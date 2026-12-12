@@ -41,7 +41,7 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Data.Rat.Geometric.QuarterRadius
   (quarterRadius quarterRadius_pos quarterRadius_nonneg quarterRadius_le_scale)

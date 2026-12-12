@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Attachment
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Continuation
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Loop
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Refinement
+import Purelib.Geometry.Rectangle.Partition.ClearSheetSubdivisionRefinement
 import Purelib.Data.Rat.Interval.Partition.Chain
 
 /-! # Retained endpoint caches of the actual cap quadrature
@@ -29,7 +29,7 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.RationalFunctions.Curve (RationalCurve)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
 open Purelib.Integration.Partition (Interval)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus}

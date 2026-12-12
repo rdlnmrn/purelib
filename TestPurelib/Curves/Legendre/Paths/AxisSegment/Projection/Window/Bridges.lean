@@ -3,7 +3,7 @@ module
 import Purelib.Curves.Legendre.Paths.AxisSegment.Projection.Window.Bridges
 import Purelib.Curves.Legendre.Paths.AxisSegment.Projection.Window.Samples
 import Purelib.Curves.Legendre.Paths.AxisSegment.Projection.Window.Overlap
-import Purelib.RootIsolation.Progressive.Chamber.Overlap
+import Purelib.Roots.Progressive.Chamber.Overlap
 import Purelib.Curves.Legendre.Paths.AxisSegment.Projection.Window
 import Purelib.Curves.Legendre.Paths.AxisSegment.Projection
 import Purelib.Curves.Legendre.Paths
@@ -15,8 +15,8 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.RootIsolation.Owner.Bridge.Basic
-import Purelib.RootIsolation.Owner.Local.Transport
+import Purelib.Roots.Owner.Bridge.Basic
+import Purelib.Roots.Owner.Local.Transport
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
@@ -29,7 +29,7 @@ namespace TestPurelib.Curves.Legendre.Paths.AxisSegment.Projection.Window.Bridge
 open Purelib.Curves.Legendre.Paths
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial
 
 /-- The original moving branch crosses the zero reading at height one. -/

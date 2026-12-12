@@ -14,8 +14,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleFourSideCorrection
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleLiftedSides
 import Init.Prelude
@@ -33,13 +33,13 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.RectangularStitchedPerimeter
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.RectangularObservationAssembly
+import Purelib.Integration.Rectangular.RectangularStitchedPerimeter
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Integration.Readings.RectangularObservationAssembly
 
 open Purelib
 
@@ -61,7 +61,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched
 
 open Purelib.Data.Vector
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
@@ -75,8 +75,8 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes (Regu
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes.RegularMeshes (CommonCuts Preflights
   Numerics)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest (TwoSheetRequest)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings (TriangleReadings)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleFourSideCorrection (fourSideHoleCorrection)
@@ -96,7 +96,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     RegularMeshes.build domains cuts sheet
     coarseDepth) fixed target}
 
-open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleLiftedSides.FramedPuncturedGrid.HoleAdjacentFace (LiftedSide)
 
 /-- The actual root-sheet lifts of all four retained hole-adjacent faces.

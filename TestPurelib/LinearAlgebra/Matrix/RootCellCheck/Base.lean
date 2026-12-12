@@ -4,17 +4,17 @@ public import Purelib.LinearAlgebra.SpectralFlow.Clusters.RootCell
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.RootFamily
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate.Translation.Synthetic
 import Purelib.System.IO
-import Purelib.RootIsolation.Newton.Extraction.Source
-public import Purelib.RootIsolation.Newton.Extraction.Source.Replay
-import Purelib.RootIsolation.Newton.Extraction.Geometry
-import Purelib.RootIsolation.Newton.Band.Build
-import Purelib.RootIsolation.Newton.Band.Replay
-public import Purelib.RootIsolation.Newton.Band.State
-import Purelib.RootIsolation.Newton.Band.State.Replay
-import Purelib.RootIsolation.State.WindingOne.Raw
-import Purelib.RootIsolation.FTA.Positive.Build
-import Purelib.RootIsolation.FTA.Squarefree.Build
-import Purelib.RootIsolation.Track.Newton.Build
+import Purelib.Roots.Newton.Extraction.Source
+public import Purelib.Roots.Newton.Extraction.Source.Replay
+import Purelib.Roots.Newton.Extraction.Geometry
+import Purelib.Roots.Newton.Band.Build
+import Purelib.Roots.Newton.Band.Replay
+public import Purelib.Roots.Newton.Band.State
+import Purelib.Roots.Newton.Band.State.Replay
+import Purelib.Roots.State.WindingOne.Raw
+import Purelib.Roots.FTA.Positive.Build
+import Purelib.Roots.FTA.Squarefree.Build
+import Purelib.Roots.Track.Newton.Build
 
 /-! Bounded execution of classified interior cell preparations. -/
 
@@ -27,15 +27,15 @@ open Purelib.LinearAlgebra renaming Matrix → MatrixOwner
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.LinearAlgebra.Matrix.Determinant.Coherent (Reading)
 open Purelib.LinearAlgebra.SpectralFlow.Clusters
-open Purelib.Riemann.RootContinuation.CoherentRoot
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Newton.Extraction.Source
+open Purelib.Roots.Coherent.CoherentRoot
+open Purelib.Roots
+open Purelib.Roots.Newton.Extraction.Source
 open Purelib.Polynomial
 open Purelib.Polynomial.Approximation.Gaussian
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Provenance
 open Dense.Gaussian.Squarefree
-open Purelib.RootIsolation.FTA.Positive
+open Purelib.Roots.FTA.Positive
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)

@@ -4,11 +4,17 @@ public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary
 public import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Segment.Comparison
-import Purelib.Riemann.Normalization.InverseModelDerivativeBounds
+import Purelib.Integration.InverseModel.InverseModelDerivativeBounds
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.InverseModel
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 /-! Full saved-row coefficient and primitive increment bounds along a paid seam. -/
 
@@ -26,11 +32,10 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (Comparison Equivalent)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
 

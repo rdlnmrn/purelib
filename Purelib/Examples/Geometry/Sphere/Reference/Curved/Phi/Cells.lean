@@ -72,7 +72,6 @@ import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Geometry.Space.Sphere.Stereographic.Cells
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Plane.Point.Vector.Matrix

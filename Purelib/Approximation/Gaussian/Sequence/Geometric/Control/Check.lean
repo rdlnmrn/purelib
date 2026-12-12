@@ -1,6 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-public import Purelib.CCL.Progressive.IntegrationQueries
+public import Purelib.Data.CCL.Transducer.Replay.Control
 import Purelib.Data.Rat.Fraction
 import Init.Prelude
 
@@ -21,7 +21,7 @@ completed object is consulted by these comparisons.
 namespace Purelib.Approximation.Gaussian.Sequence.Geometric.Control.Check
 
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.CCL.Progressive.IntegrationReplay (Control)
+open Purelib.Data.CCL.Transducer.Replay (Control)
 
 /-- The pair of rational error-scale and center-bound values determining a finite source control. -/
 abbrev ControlView := Rational × Rational

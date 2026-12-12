@@ -186,7 +186,7 @@ private def checkSouriau : IO Unit := do
     let read (r : LagrangianPiece 1) : IO (gap r r.start × gap r r.stop) := do
       let d := detPoly (yGramPiece r)
       unless (d.eval r.start != 0 || d.eval r.stop != 0) &&
-          Purelib.RootIsolation.Sturm.Count.Basic.cellCount2 d ⟨⟨r.start, r.stop, r.ordered.le⟩, r.ordered⟩ == 0 do
+          Purelib.Roots.Sturm.Count.Basic.cellCount2 d ⟨⟨r.start, r.stop, r.ordered.le⟩, r.ordered⟩ == 0 do
         throw (IO.userError "vertical chart lost Sturm clearance")
       if lo : (detPoly (crossingFormPiece r)).eval r.start ≠ 0 then
         if hi : (detPoly (crossingFormPiece r)).eval r.stop ≠ 0 then

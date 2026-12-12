@@ -1,9 +1,12 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Payment.Fold.Entry.Corner
-import Purelib.Riemann.Paths.PreparedClearPathModels
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Corner entry through the actual retained finish Owner
 
@@ -26,11 +29,10 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
-open Purelib.Riemann.Branches.PreparedSheetContinuation (Owner)
-open Purelib.Riemann.Paths (PreparedTraceBudget)
-open Purelib.Riemann.Paths.PreparedClearPathModels (CompleteSegment zeroEndpoint oneEndpoint ownerAtStart)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Roots.PreparedSheetContinuation (Owner)
+open Purelib.Curves.Hyperelliptic.Paths (PreparedTraceBudget)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels (CompleteSegment zeroEndpoint oneEndpoint ownerAtStart)
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}
@@ -49,7 +51,7 @@ variable (finishOwner : Owner ((Paths.polynomial parameter).eval corner))
 variable (finishOwner_eq : finishOwner = previous.finishOwner)
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 include finishOwner_eq in
 /-- The actual cached finish Owner has the same source root name after the original corner index transport. -/

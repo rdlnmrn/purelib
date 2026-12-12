@@ -2,9 +2,9 @@ module
 import Purelib.Data.Gaussian.Norm.Comparison
 import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Gaussian.Process.Recipe.Basic
-import Purelib.Approximation.Rational.Geometric.Search
+public import Purelib.Approximation.Rational.Geometric.Search
 public import Purelib.Approximation.Rational.Request.Common
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Data.CCL.Transducer.Replay.Control
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -19,7 +19,7 @@ open Purelib.Approximation.Rational.Geometric
 
 open Purelib.Approximation.Rational.Request
 
-open Purelib.CCL.Progressive
+open Purelib.Data.CCL.Transducer.Replay (Control)
 
 open Purelib.Data.Gaussian.Basic.Canonical.Norm
 
@@ -49,7 +49,7 @@ section Recipe
 
 /-- The exact target formulas used by the current process implementations. Neither source samples nor polynomial tables
 are read to compute these. -/
-def sourceTarget (control : IntegrationReplay.Control)
+def sourceTarget (control : Control)
   : Recipe → Fraction.Rational → Fraction.Rational
   | .source, target => target
   | .translate child _ _, target => child.sourceTarget control (target / 4)
@@ -64,13 +64,13 @@ def sourceTarget (control : IntegrationReplay.Control)
 
 /-- Compute a finite source index satisfying the numerical recipe's propagated target, starting no earlier than the
 supplied index. -/
-def refine (control : IntegrationReplay.Control)
+def refine (control : Control)
   (recipe : Recipe) (current : Nat) (target : Fraction.Rational) : Nat :=
   Search.firstQuarterBelow control.errorScale current (recipe.sourceTarget control target)
 
 /-- Numerical recipe refinement never decreases the original source index. -/
 theorem refine_ge (control :
-  IntegrationReplay.Control) (recipe : Recipe) (current : Nat) (target :
+  Control) (recipe : Recipe) (current : Nat) (target :
   Fraction.Rational) :
     current ≤ recipe.refine control current target := Search.firstQuarterBelow_ge _ _ _
 end Recipe

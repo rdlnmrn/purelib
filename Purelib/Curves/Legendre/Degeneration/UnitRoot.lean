@@ -1,24 +1,27 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration
-public import Purelib.Riemann.Topology.SquareRootContinuationChain
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Data.Gaussian.Constants
-import Purelib.RootIsolation.Progressive.Power.Owner.Transport
-import Purelib.RootIsolation.Owner.Local.Split
-import Purelib.RootIsolation.Owner.Local.Transport
-import Purelib.RootIsolation.Owner.Local.Track
-import Purelib.RootIsolation.State.WindingOne.Transport
+import Purelib.Roots.Progressive.Power.Owner.Transport
+import Purelib.Roots.Owner.Local.Split
+import Purelib.Roots.Owner.Local.Transport
+import Purelib.Roots.Owner.Local.Track
+import Purelib.Roots.State.WindingOne.Transport
 import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
-import Purelib.Riemann.RootContinuation.SquareRootDegree
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootDegree
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
 import Purelib.Data.Fin.Two
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Riemann.Branches.SquareRootSheets
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSheets
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Original cofactor root owners on Legendre collision patches
@@ -47,9 +50,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Geometry.Rational
 open Purelib.Polynomial
-open Purelib.RootIsolation
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology
+open Purelib.Roots
 
 /-- The original cofactor's signed reference root at the selected zero or one node. -/
 @[expose] def seed (site : Fin 2) : Canonical := Data.Fin.cases Constants.imaginaryUnit (fun _ => 1) site
@@ -142,16 +143,16 @@ the same positive candidate floor without selecting another root or sheet.
 -/
 theorem root_normSq_lower (site : Fin 2) {point root : Canonical} (inside : (spatialBox site).Contains point)
     (residual : Norm.Basic.normSq (root * root - (unitPolynomial site).eval point) ≤
-      Riemann.Branches.SquareRootSheets.residualTarget ((unitPolynomial site).eval point)) :
+      SquareRootSheets.residualTarget ((unitPolynomial site).eval point)) :
     (1 / 16 : Rat.Fraction.Rational) ≤ Norm.Basic.normSq root := by
   have unitLower := unit_lower site inside
   have quarter : (1 / 16 : Rat.Fraction.Rational) ≤
-      Riemann.Branches.SquareRootSheets.residualTarget ((unitPolynomial site).eval point) := by
-    unfold Riemann.Branches.SquareRootSheets.residualTarget
+      SquareRootSheets.residualTarget ((unitPolynomial site).eval point) := by
+    unfold SquareRootSheets.residualTarget
     rewrite [← Norm.Basic.normSq_eq_canonical, Algebra.Field.ExplicitField.div_eq_mul_inv]
     exact (show (1 / 16 : Rat.Fraction.Rational) = (1 / 4) * (4 : Rat.Fraction.Rational)⁻¹ by decide +kernel).trans_le
       (Order.Arithmetic.mul_le_mul_of_nonneg_right_direct unitLower (by decide +kernel))
-  have sampleLower := Riemann.Branches.SquareRootSheets.normSq_lower_of_square_residual (by
+  have sampleLower := SquareRootSheets.normSq_lower_of_square_residual (by
     rewrite [← Norm.Basic.normSq_eq_canonical]
     exact residual)
   rewrite [← Norm.Basic.normSq_eq_canonical] at sampleLower

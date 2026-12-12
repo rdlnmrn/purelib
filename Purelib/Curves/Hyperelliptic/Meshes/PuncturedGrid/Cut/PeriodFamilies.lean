@@ -11,10 +11,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.FaceBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveChargeBounds
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PeriodPrimitiveComparison
 public import Purelib.Data.Vector.Dependent
 import Purelib.Approximation.Budget.PreparedPrimitiveBatchBudget
@@ -28,12 +28,12 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.CutCycleChains
@@ -49,7 +49,7 @@ open Purelib.Curves
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 

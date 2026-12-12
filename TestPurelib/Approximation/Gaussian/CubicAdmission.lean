@@ -1,30 +1,30 @@
 module
 
 public import scripts.checkpoint.RootRefinement
-import Purelib.RootIsolation.FTA.Squarefree.Prepare
+import Purelib.Roots.FTA.Squarefree.Prepare
 import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Root
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Provenance
 
 import scripts.checkpoint.CoherentRootSamples
-import Purelib.Riemann.RootContinuation.CoherentRoot.Accelerated
+import Purelib.Roots.Coherent.CoherentRoot.Accelerated
 import TestPurelib.Approximation.Gaussian.Geometric
 import TestPurelib.Approximation.Gaussian.Geometric.Enclosure
 import TestPurelib.Approximation.Gaussian.CheckedGeometric
 import TestPurelib.Approximation.Gaussian.CheckedGeometric.Compound
 import TestPurelib.Approximation.Gaussian.ExpressionEnclosure
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Box
-import Purelib.Riemann.RootContinuation.CoherentRoot.Reconditioning.Algebraic
+import Purelib.Roots.Coherent.CoherentRoot.Reconditioning.Algebraic
 import Purelib.System.FilePath
 
 public import Purelib.Approximation.Gaussian.Acquisition.Expression.Checked.Acquisition
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Reality
-import Purelib.RootIsolation.Track.Newton.Build
+public import Purelib.Roots.Coherent.CoherentRoot.Reality
+import Purelib.Roots.Track.Newton.Build
 import Purelib.Polynomial.Elimination.Axis.Separated
 import Purelib.Polynomial.Clearance.Box.Line.Bezout
 import Purelib.Polynomial.Dense.Rational.Bezout.GCD
 import Purelib.Polynomial.Clearance.Box.Boundary.Lines
 import Purelib.Polynomial.Power.Gaussian.Squarefree
-import Purelib.RootIsolation.FTA.Squarefree.Input
+import Purelib.Roots.FTA.Squarefree.Input
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Refinement
@@ -33,10 +33,12 @@ import Purelib.System.IO
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Provenance.Algebraic.Comparison
-import Purelib.Riemann.RootContinuation.CoherentRoot.CommonSource
+import Purelib.Roots.Coherent.CoherentRoot.CommonSource
 import Purelib.Approximation.Gaussian.Division.Acquisition.State
 import Purelib.Approximation.Gaussian.Division.Acquisition.Report
 import Purelib.Approximation.Gaussian.Division.Acquisition.Dispatch
+
+open Purelib.Roots.Coherent
 
 /-! # Actual local cubic winding owner in checked-expression acquisition -/
 
@@ -44,9 +46,8 @@ namespace TestPurelib.Approximation.Gaussian.CubicAdmission
 
 open Purelib
 open Purelib.Polynomial
-open Purelib.RootIsolation
-open Purelib.RootIsolation.FTA.Squarefree (Input)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
+open Purelib.Roots.FTA.Squarefree (Input)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Acquisition (Annotated)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)

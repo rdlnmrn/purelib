@@ -14,9 +14,9 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -48,7 +48,6 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Inverse
 
 open Purelib
 
-
 open Purelib.Curves.Hyperelliptic.Branches
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
@@ -62,15 +61,15 @@ open _root_.Purelib.Polynomial.Dense.Basic renaming CoefficientPolynomial -> Den
 
 open Purelib.Polynomial.Dense.Gaussian
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial
+open Purelib.Approximation.InverseRootPolynomial
 
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Polynomial.Dense.Basic.DensePolynomial
-open Purelib.Riemann.Normalization.OwnerSeededInverseRoot (Seed)
-open Purelib.Riemann.Normalization.InverseModelRootSamples (refineValue)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian Box Model correction_residual)
+open Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot (Seed)
+open Purelib.Integration.InverseModel.InverseModelRootSamples (refineValue)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian Box Model correction_residual)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse (residual_step_bound)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar (Data)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)

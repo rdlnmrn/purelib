@@ -14,10 +14,9 @@ open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 open BoundaryGrid.ComponentPoint (ChartParameter)
@@ -26,7 +25,7 @@ open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Data.Fin.Cyclic.Successor (cyclicSuccessor)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseLipschitzBound)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (Disk)
 

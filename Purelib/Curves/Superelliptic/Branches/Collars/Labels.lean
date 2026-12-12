@@ -21,7 +21,7 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}

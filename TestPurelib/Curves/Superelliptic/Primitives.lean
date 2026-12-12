@@ -2,7 +2,7 @@ module
 
 import TestPurelib.Curves.Superelliptic.Inputs
 import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Primitive
-import Purelib.Riemann.Normalization.InverseRootPolynomial.Seed
+import Purelib.Approximation.InverseRootPolynomial.Seed
 import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Data.Rat.Fraction.Power.Order
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -18,6 +18,10 @@ import Purelib.Data.Vector.Basic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 /-!
 # Full mixed primitive caches on retained positive-power Models
@@ -41,7 +45,6 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
-open Purelib.Riemann.Normalization
 open Purelib.Approximation.Gaussian.Equivalence (Equivalent Comparison)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)

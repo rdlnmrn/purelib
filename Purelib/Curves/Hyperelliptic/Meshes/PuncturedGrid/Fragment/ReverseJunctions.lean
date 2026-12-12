@@ -4,7 +4,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes
@@ -15,16 +15,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SheetEntries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
-import Purelib.Riemann.Integration.PreparedQueryNegation
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Integration.PreparedQueryNegation
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.JunctionSheets
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -37,12 +37,14 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.EdgeSides
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Meshes.PuncturedEdgeFaces
-import Purelib.Riemann.Meshes.PuncturedFaceLookup
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedEdgeFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedFaceLookup
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
 import Purelib.Tactic.QuotientFreeOmega
-import Purelib.RootIsolation.SquareRoot.Grid.EdgeCoherence
+import Purelib.Roots.SquareRoot.Grid.EdgeCoherence
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Approximation
 
@@ -54,9 +56,9 @@ open Purelib.Data.Rat
 
 open Purelib.Geometry
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 open Purelib
 
@@ -92,7 +94,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 edge endpoint. This changes only the proof of the same retained reach. -/
 theorem from_finish (right : LiftedSource rightEntry
   mesh) {point : Gaussian.Basic.Canonical}
-    {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval point)}
+    {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval point)}
     (reached : Integration.Observation.PreparedFaceTracePrefixes.Reached
       base.faces.regulars[rightFragment.face.located.index.val].cell.box
       (vertices.owner frames right.side.edge.start) owner) :
@@ -136,10 +138,10 @@ theorem sheet_eq_of_reverse_query_junction
     vertices.sheet left.side.edge.start = vertices.sheet right.side.edge.finish := by
   have coordinateEq := left.side.start_eq.trans (startEq.trans right.side.finish_eq.symm)
   have equivalent : Gaussian.Equivalence.NamedEquivalent
-      (Paths.OwnerTraceReadings.ownerName (Integration.PreparedQueryNegation.PreparedEdge.ownerAtPoint parent.edge
+      (OwnerTraceReadings.ownerName (Integration.PreparedQueryNegation.PreparedEdge.ownerAtPoint parent.edge
         leftInterval.upper left.finishInside
         leftFragment.located.last leftFragment.located.last_eq.symm))
-      (Paths.OwnerTraceReadings.ownerName (Integration.PreparedQueryNegation.PreparedEdge.ownerAtPoint rightParent.edge
+      (OwnerTraceReadings.ownerName (Integration.PreparedQueryNegation.PreparedEdge.ownerAtPoint rightParent.edge
         rightInterval.lower rightEntry.fractionInside
         rightFragment.located.first rightFragment.located.first_eq.symm)) := by
     rw [Integration.PreparedQueryNegation.PreparedEdge.ownerAtPoint_name,

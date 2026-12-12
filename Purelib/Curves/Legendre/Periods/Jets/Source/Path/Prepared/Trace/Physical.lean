@@ -1,11 +1,11 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Trace.Schedule
-public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Observation
-public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.Acquisition.Observation
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.Acquisition.Parents
 import Purelib.Curves.Legendre.Periods.Jets.Source.Row
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -16,7 +16,11 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+
+open Purelib.Roots.Continuation
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Actual physical primitive increments on the identical paid source parents
@@ -36,15 +40,15 @@ namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Trace
 open Purelib
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge CenterStates centeredEdges)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge CenterStates centeredEdges)
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath
-open Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath
+open Purelib.Roots.OwnerTracePath.OwnerPath
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {ambient : Geometry.Rational.Box} {start finish : Canonical}
@@ -58,8 +62,8 @@ variable (retained : Acquisition.Segment (segment := segment) (within := within)
 variable (parents : Acquisition.Segment.Parents (curve := Fibre.frameCurve frame) basis sheet count retained)
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] CertifiedSquareRoot.rawRoot
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 /-- Transport the SAME original cover/source pair to its stored center family's exact extracted parent index.
 
@@ -313,7 +317,7 @@ theorem observed_heq : HEq compared.observed observed :=
 theorem first_value : compared.observed.first.value = observed.first.value :=
   (congrArg (fun old : Primitive.Spine
     (row.expression parameter)
-    accuracy (Riemann.Paths.PreparedSubdivisionTrace.PreparedTraceBudget.ownerPath retained.traced.budget
+    accuracy (PreparedSubdivisionTrace.PreparedTraceBudget.ownerPath retained.traced.budget
       retained.traced.prepared.subdivision retained.traced.fits) => old.first.value) compared.observed_eq).trans
     (retained.internalSpine_first_value observed)
 
@@ -321,7 +325,7 @@ theorem first_value : compared.observed.first.value = observed.first.value :=
 theorem last_value : compared.observed.last.value = observed.last.value :=
   (congrArg (fun old : Primitive.Spine
     (row.expression parameter)
-    accuracy (Riemann.Paths.PreparedSubdivisionTrace.PreparedTraceBudget.ownerPath retained.traced.budget
+    accuracy (PreparedSubdivisionTrace.PreparedTraceBudget.ownerPath retained.traced.budget
       retained.traced.prepared.subdivision retained.traced.fits) => old.last.value) compared.observed_eq).trans
     (retained.internalSpine_last_value observed)
 

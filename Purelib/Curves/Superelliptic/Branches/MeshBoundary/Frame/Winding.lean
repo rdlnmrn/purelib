@@ -3,10 +3,10 @@ module
 public import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Frame
 public import Purelib.Curves.Superelliptic.Ramification
 import Purelib.Curves.Superelliptic.Branches.Grid.Frame
-import Purelib.RootIsolation.Power.Grid.FrameBank
-import Purelib.RootIsolation.Power.Grid.EdgeBank
-import Purelib.RootIsolation.Power.Grid.EdgeBank.Walk.Cycle
-import Purelib.RootIsolation.Power.Grid.EdgeBank.Walk.Loop.Winding
+import Purelib.Roots.Power.Grid.FrameBank
+import Purelib.Roots.Power.Grid.EdgeBank
+import Purelib.Roots.Power.Grid.EdgeBank.Walk.Cycle
+import Purelib.Roots.Power.Grid.EdgeBank.Walk.Loop.Winding
 import Purelib.Polynomial.Geometry.Grid.Boundary.Simplicity
 import Purelib.Data.Int.Arithmetic
 import Purelib.Data.Int.Divisibility
@@ -36,9 +36,9 @@ open Purelib.Data.Gaussian.Components.Basic (point)
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Grid.EdgeBank
-open Purelib.Riemann.Paths
+open Purelib.Roots
+open Purelib.Roots.Power.Grid.EdgeBank
+open Purelib.Curves.Hyperelliptic.Paths
 
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors
 

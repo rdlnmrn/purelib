@@ -66,7 +66,6 @@ left-handed mirrors have negated signature (`σ(3_1*) = +2`), and amphichiral kn
 theorem unknot_signature : knotSignature ⟨1, []⟩ = 0 ∧ knotNullity ⟨1, []⟩ = 0 := by
   decide
 
-
 /-- **Murasugi signature-nullity bound on the braid Seifert surface**:
 `|σ(c)| + η(c) ≤ b₁(S(c))` for every braid closure `c`. -/
 theorem abs_knotSignature_add_nullity_le (c : Closure) :
@@ -88,7 +87,6 @@ theorem abs_knotSignature_div_two_le_seifertGenus {c : Closure}
   change (knotSignature c).natAbs / 2 ≤ (seifertBetti1 c + 1 - 1) / 2
   rw [Nat.add_sub_cancel]
   exact Data.Nat.Division.div_le_div_right hLeBetti 2
-
 
 private theorem sylvesterInertia_cast {k₁ k₂ : Nat} (h : k₁ = k₂)
     (A : IntMat k₁) (B : IntMat k₂)

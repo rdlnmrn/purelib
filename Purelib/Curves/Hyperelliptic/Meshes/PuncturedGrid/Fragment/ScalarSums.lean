@@ -18,11 +18,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RegularFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SheetEntries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.ScalarAccuracy
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SharedSums
 import Mathlib.Algebra.Ring.Defs
@@ -32,9 +32,9 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Readings.PreparedPrimitiveRequests
 import Purelib.Tactic.Ring
 
 open Purelib.Approximation.Rational.Budget
@@ -53,9 +53,9 @@ open Purelib.Data.Rat
 
 open Purelib.Geometry
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 public section
 

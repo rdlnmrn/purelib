@@ -12,7 +12,7 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary.Continuations.Lift.Cycle.BranchOverlaps

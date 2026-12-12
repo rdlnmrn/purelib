@@ -3,7 +3,6 @@ module
 public import Purelib.Curves.Superelliptic.Branches.Attachment.Frame.Refinement
 public import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Frame.Refinement.Children
 import Purelib.Curves.Superelliptic.Branches.Mesh.Refinement.Occurrences.Children
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Topology.Surface.Sewing.VertexSewing
 
 /-! # Identified signed children of an attached cap frame -/
@@ -14,7 +13,7 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Sewing
 open Framed (ChartDomains)

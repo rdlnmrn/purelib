@@ -35,7 +35,7 @@ open Paired.SpanningRows (BasisCoordinates)
 open Purelib.Curves.Legendre.Degeneration (fixedLabel)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply vector_ext)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Topology.Knot.Braid.ThreeStrand.Integral
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface

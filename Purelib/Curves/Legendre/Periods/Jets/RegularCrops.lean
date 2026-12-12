@@ -5,9 +5,9 @@ public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Crop.Mod
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.Occurrence
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Regular
 public import Purelib.Data.List.DependentProduct
-public import Purelib.Riemann.Meshes.LiftedPuncturedGrid.Refinement.CoveredRoutes
-import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-import Purelib.Riemann.Integration.PreparedDyadicRefinements
+public import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid.Refinement.CoveredRoutes
+import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Integration.PreparedDyadicRefinements
 
 /-! # All physical source crops on the retained regular grid fragments
 
@@ -36,11 +36,12 @@ open Purelib.Data.List (DependentProduct)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Integration.PreparedDyadicRefinements (AllParentsProper)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
-open Purelib.Riemann.Readings.UniformPreparedRequests (RequestedParents)
-open Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests (ControlledParents)
+open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDyadicRefinements (AllParentsProper)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (RequestedParents)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests (ControlledParents)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {count floor : Nat} {sheet : Fin 2}
@@ -75,7 +76,7 @@ theorem occurrences_proper : (parents : List (CenteredEdge (Fibre.frameCurve fra
 variable {branches : BranchIsolation.Data (Fibre.frameCurve frame)}
 variable {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
 variable {bank : BranchCellBank (Fibre.frameCurve frame) branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)} {splits : PrimitiveSplits axes parents}
 variable (located : LocatedPrimitiveSplits axes splits)
 variable (classified : LocatedPrimitiveSplits.Classifications faces located)
@@ -93,7 +94,7 @@ interval receives the six differential restrictions and the independently
 restricted primitive row, in the order of the given split.
 -/
 @[expose] def CropModels
-    (covered : Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh.CoveredParents count parents)
+    (covered : CoveredParents count parents)
     (prepared : PreparedParents covered floor targets) (row : Row) : Type _ :=
   DependentProduct parents (fun index =>
     DependentProduct (splits.partitionAt index).intervals (fun position =>
@@ -104,7 +105,7 @@ namespace CropModels
 
 /-- Restrict the actual retained source models once for every ordered crop occurrence. -/
 def build
-    (covered : Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh.CoveredParents count parents)
+    (covered : CoveredParents count parents)
     (prepared : PreparedParents covered floor targets) (row : Row) :
     CropModels (splits := splits) covered prepared row :=
   DependentProduct.ofFn parents (fun index =>
@@ -114,7 +115,7 @@ def build
 
 /-- Read the restricted models at the given original parent and interval occurrences. -/
 @[expose] def entry
-    {covered : Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh.CoveredParents count parents}
+    {covered : CoveredParents count parents}
     {prepared : PreparedParents covered floor targets} {row : Row}
     (models : CropModels (splits := splits) covered prepared row) (index : Fin parents.length)
     (position : Fin (splits.partitionAt index).intervals.length) :
@@ -129,7 +130,7 @@ estimate uses the source preparation and restriction at the same two
 occurrence indices; it does not cancel cross-face primitive jumps.
 -/
 theorem primitive_error_le
-    {covered : Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh.CoveredParents count parents}
+    {covered : CoveredParents count parents}
     {prepared : PreparedParents covered floor targets} {row : Row}
     (located : LocatedPrimitiveSplits axes splits)
     (models : CropModels (splits := splits) covered prepared row) (index : Fin parents.length)
@@ -251,17 +252,17 @@ theorem sheet_eq (index : Fin parents.length)
 
 section Route
 
-variable {routeBase : Riemann.Meshes.FramedPuncturedGrid (Fibre.frameCurve frame) branches higher}
-variable (originalRoute : Riemann.Meshes.LiftedPuncturedGrid routeBase)
-variable (covered : Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh.CoveredParents
+variable {routeBase : Curves.Hyperelliptic.Meshes.FramedPuncturedGrid (Fibre.frameCurve frame) branches higher}
+variable (originalRoute : Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid routeBase)
+variable (covered : CoveredParents
   localCount parents)
 variable {routePoint : LiftedPoint 2}
-variable (routeChain : Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain parents
+variable (routeChain : Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements.CenteredPathChain parents
   (start := routePoint) (finish := routePoint))
 variable (inside : ∀ parent ∈ parents,
   (Cuts.Ambient (Fibre.frameCurve frame)).Contains (parent.edge.point 0) ∧
     (Cuts.Ambient (Fibre.frameCurve frame)).Contains (parent.edge.point 1))
-variable (route : Riemann.Meshes.LiftedPuncturedGrid.CoveredRoute originalRoute covered routeChain inside)
+variable (route : Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid.CoveredRoute originalRoute covered routeChain inside)
 variable (occurrences) (routeTarget : Rational) (positive : 0 < routeTarget)
 
 /-- Original requests, shared domains and physical crops on one GIVEN abstract covered route.

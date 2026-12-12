@@ -11,11 +11,11 @@ import Purelib.LinearAlgebra.Matrix.Shear.Integral.Basic
 import Purelib.LinearAlgebra.Vector.Update
 import Purelib.LinearAlgebra.Vector.Weighted
 
-import Purelib.Riemann.Periods.WeightedPeriods
+import Purelib.Approximation.Budget.WeightedPeriods
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Topology.Surface.Boundary.DualCoordinateBounds
 public import Purelib.Topology.Surface.Boundary.NormalFormArea
-public import Purelib.Riemann.Readings.PrimitiveAreaBounds
+public import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.LinearAlgebra.Alternating.Reduction.Dual
@@ -30,11 +30,9 @@ open Purelib.LinearAlgebra.Alternating
 
 open Purelib.LinearAlgebra.Vector
 
-open Purelib.Riemann.Periods
+open Purelib.Approximation.Budget
 
-open Purelib.Riemann.Readings
-
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Topology.Polygon
 
@@ -67,7 +65,7 @@ open _root_.Purelib.Data.Gaussian.Basic (conj)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Topology.Surface.Boundary.DualCoordinateBounds (DualMagnitude)
 open _root_.Purelib.Topology.Surface.Boundary (NormalFormArea)
-open Purelib.Riemann.Readings.PrimitiveAreaBounds (AreaCoordinate)
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds (AreaCoordinate)
 
 /-- Gaussian conjugation commutes with negation. -/
 private theorem conj_neg (value : Gaussian.Basic.Canonical) : Data.Gaussian.Basic.conj (-value) =

@@ -7,7 +7,7 @@ import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Alternating.Handle.Basic
 import Purelib.LinearAlgebra.Alternating.NormalForm.Basic
 
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.NormalFormArea
 import Purelib.Topology.Surface.Cut.BoundaryWord
@@ -15,13 +15,13 @@ import Purelib.Topology.Surface.Cut.IntegralPairing
 import Purelib.Topology.Surface.Sewing.ChordCycleBank
 import Purelib.Topology.Surface.Sewing.CutCycleChains
 public import Purelib.Topology.Surface.Sewing.NormalFormCycles
-public import Purelib.Riemann.Readings.WeightedRowBudgets
+public import Purelib.Topology.Surface.Boundary.WeightedRowBudgets
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Riemann.Periods.WeightedPeriods
+import Purelib.Approximation.Budget.WeightedPeriods
 import Mathlib.Data.Int.Cast.Defs
 import Purelib.LinearAlgebra.Alternating.Reduction.CycleRows
 import Purelib.Topology.Surface.Sewing.VertexSewing
@@ -31,9 +31,7 @@ import Purelib.Tactic.Ring
 
 open Purelib
 
-open Purelib.Riemann.Readings
-
-open Purelib.Riemann.Readings.WeightedRowBudgets
+open Purelib.Topology.Surface.Boundary.WeightedRowBudgets
 
 open Purelib.Data
 
@@ -43,9 +41,7 @@ open Purelib.Data.Rat
 
 open Purelib.LinearAlgebra.Alternating
 
-open Purelib.Riemann.Readings
-
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Topology.Polygon
 
@@ -80,13 +76,13 @@ namespace Purelib.Topology.Surface.Boundary.NormalFormErrorBounds
 
 open Purelib.Topology.Polygon.Stokes (OrientedEdge PrimitivePoint)
 
-open Purelib.Riemann.Readings.WeightedRowBudgets (CoefficientRows)
+open Purelib.Topology.Surface.Boundary.WeightedRowBudgets (CoefficientRows)
 open Purelib.Topology.Surface.Cut.BoundaryWord (CutBoundaryWord)
 open _root_.Purelib.Topology.Surface.Cut.IntegralPairing renaming CutBoundaryWord -> IntegralPairing
 open _root_.Purelib.Topology.Surface.Sewing (ChordCycleBank)
 open _root_.Purelib.Topology.Surface.Boundary (NormalFormArea)
 open _root_.Purelib.Topology.Surface.Sewing (NormalFormCycles)
-open Purelib.Riemann.Readings.PrimitiveAreaBounds (AreaCoordinate)
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds (AreaCoordinate)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.LinearAlgebra.Alternating.Handle.Basic (PivotIndices)
 open _root_.Purelib.LinearAlgebra.Alternating (NormalForm)

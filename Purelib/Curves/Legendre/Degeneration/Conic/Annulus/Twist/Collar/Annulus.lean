@@ -77,7 +77,7 @@ namespace Purelib.Curves.Legendre.Degeneration.Conic.Lift
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Equivalence (Equivalent NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Basic (Named)

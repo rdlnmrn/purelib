@@ -6,6 +6,11 @@ import Purelib.Data.Vector.Dependent
 -- The actual leaf bank reads its original nested dependent maps and preparation body.
 import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Leaves
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Read the exact original primitive of one materialized leaf and physical sheet -/
 
 namespace Purelib.Curves.Superelliptic.Curve.RowPolynomials
@@ -18,10 +23,9 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
-open Purelib.Riemann.Normalization
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve degree.value DegreeShape} {coefficients : GaussianVector curve.differentialDimension}

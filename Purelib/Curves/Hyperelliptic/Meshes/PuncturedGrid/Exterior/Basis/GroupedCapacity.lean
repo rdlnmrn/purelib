@@ -16,13 +16,13 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentIn
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.GroupedSideReadback
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 
 /-! Count physical fragments from geometry before acquiring their numerical samples. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.GroupedCapacity
@@ -33,12 +33,12 @@ open Purelib.Data.List
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram
   (SurfacePreparation)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms (ExteriorProgram)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Preparation (CommonBasisPreparation)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentIndices (parentIndex parentIndex_read
   occurrenceAt)
@@ -67,7 +67,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     SurfacePreparation
     regular domains program}
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
 variable (retained : CommonBasisPreparation
   prepared) {index : Nat} (inputs : retained.Inputs index)
   (outer : Fin prepared.occurrences.length) {faceIndex : Nat}

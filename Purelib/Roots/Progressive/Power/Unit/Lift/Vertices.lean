@@ -1,0 +1,155 @@
+module
+
+import Purelib.Data.Gaussian.Basic
+import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Gaussian.Norm.Nonzero
+import Purelib.Data.Nat.Positive
+import Purelib.Geometry.Rational.Box.Sample
+import Purelib.Roots.Power.Unit.Box
+import Purelib.Roots.Power.Unit.Move.Budget
+import Purelib.Roots.Progressive.Power.Unit.Frame
+public import Purelib.Roots.Progressive.Power.Unit.Rebase.Geometry
+import Purelib.Data.Rat.Fraction
+import Purelib.Data.Rat.Fraction.Arithmetic
+import Purelib.Geometry.Rational.Box.Basic
+import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
+import Purelib.Polynomial.Power.Gaussian
+import Purelib.Roots.Owner.Local.Basic
+import Purelib.Roots.Progressive.Chamber.Frame
+import Purelib.Roots.State.WindingOne.Basic
+
+/-! Lifted root vertices along small unit-circle power-family moves. -/
+
+public section
+
+open Purelib.Data.Nat.Positive (RootDegree)
+open Purelib.Roots.Power.Unit.Move.Budget (UnitMoveSmall)
+open Purelib.Data.Gaussian.Norm.Basic (normSq)
+open Purelib.Data
+open Purelib
+open Purelib.Geometry.Rational
+open Purelib.Roots
+
+namespace Purelib.Roots.Progressive.Power.Unit.Lift.Vertices
+
+open Purelib.Data.Gaussian
+
+/-- The original move bridge anchor lies strictly inside its source robust box. -/
+theorem unitMoveBridgeAnchor_inside_sourceRobustBox
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : (Frame.robustChamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one
+      sourceUnit)
+      sourceUnit degree degreeAtLeastTwo).Index) :
+    (Power.Unit.Box.unitRobustBox (Norm.Nonzero.nonzero_of_normSq_eq_one sourceUnit) sourceUnit degree
+      degreeAtLeastTwo
+      (Rebase.Geometry.unitMoveSourceDegreeIndexFromFrame sourceUnit targetUnit degree
+        degreeAtLeastTwo index)).Contains
+      (Rebase.Geometry.unitMoveBridgeState sourceUnit targetUnit degree degreeAtLeastTwo small
+        index).box.anchor := by
+  have inside := (Rebase.Geometry.unitMoveBridgeState_refines_sourceOwner sourceUnit targetUnit
+    degree degreeAtLeastTwo small index).contains
+      (Rebase.Geometry.unitMoveBridgeState sourceUnit targetUnit degree degreeAtLeastTwo small
+        index).box.contains_anchor
+  rw [Frame.robustChamberFrame_owner_box] at inside
+  exact inside
+
+open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
+
+/-- Read the exact source robust owner anchor used as the lifted move's base point. -/
+@[expose] def unitMoveLiftBase
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (_targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (index : (Frame.robustChamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one
+      sourceUnit)
+      sourceUnit degree degreeAtLeastTwo).Index) : Gaussian :=
+  ((Frame.robustChamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one sourceUnit)
+    sourceUnit degree
+    degreeAtLeastTwo).owner index).box.anchor
+
+/-- The lifted move's retained base anchor lies strictly inside its source robust box. -/
+theorem unitMoveLiftBase_inside_sourceRobustBox
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (index : (Frame.robustChamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one
+      sourceUnit)
+      sourceUnit degree degreeAtLeastTwo).Index) :
+    (Power.Unit.Box.unitRobustBox (Norm.Nonzero.nonzero_of_normSq_eq_one sourceUnit) sourceUnit degree
+      degreeAtLeastTwo
+      (Rebase.Geometry.unitMoveSourceDegreeIndexFromFrame sourceUnit targetUnit degree
+        degreeAtLeastTwo index)).Contains
+      (unitMoveLiftBase sourceUnit targetUnit degree degreeAtLeastTwo index) := by
+  unfold unitMoveLiftBase
+    Rebase.Geometry.unitMoveSourceDegreeIndexFromFrame
+  rw [Frame.robustChamberFrame_owner_box]
+  exact Box.contains_anchor _
+
+/-- List the original bridge anchor, overlap point and target anchor in lifted path order. -/
+@[expose] def unitMoveLiftVertices
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : (Frame.robustChamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one
+      sourceUnit)
+      sourceUnit degree degreeAtLeastTwo).Index) : List Gaussian :=
+  [(Rebase.Geometry.unitMoveBridgeState sourceUnit targetUnit degree degreeAtLeastTwo small
+      index).box.anchor,
+    Rebase.Geometry.unitMoveOverlapPoint sourceUnit targetUnit degree degreeAtLeastTwo small
+      index,
+    (Power.Unit.Box.unitRobustBox (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit) targetUnit degree
+      degreeAtLeastTwo
+      (Rebase.Geometry.unitMoveTargetDegreeIndexFromSource sourceUnit targetUnit degree
+        degreeAtLeastTwo small index)).anchor]
+
+/-- The retained overlap point lies strictly inside the source robust box used by the lifted move. -/
+theorem unitMoveOverlapPoint_inside_sourceRobustBox
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : (Frame.robustChamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one
+      sourceUnit)
+      sourceUnit degree degreeAtLeastTwo).Index) :
+    (Power.Unit.Box.unitRobustBox (Norm.Nonzero.nonzero_of_normSq_eq_one sourceUnit) sourceUnit degree
+      degreeAtLeastTwo
+      (Rebase.Geometry.unitMoveSourceDegreeIndexFromFrame sourceUnit targetUnit degree
+        degreeAtLeastTwo index)).Contains
+      (Rebase.Geometry.unitMoveOverlapPoint sourceUnit targetUnit degree degreeAtLeastTwo small
+        index) := by
+  have inside := Rebase.Geometry.unitMoveOverlapPoint_inside_sourceOwner sourceUnit targetUnit
+    degree degreeAtLeastTwo small index
+  rw [Frame.robustChamberFrame_owner_box] at inside
+  exact inside
+
+/-- List the three retained target-parameter vertices paired with the lifted move edges. -/
+@[expose] def unitMoveParameterVertices (target :
+  Basic.Canonical) : List Gaussian :=
+  [target, target, target]
+
+/-- The retained target anchor lies strictly inside its assigned target robust box. -/
+theorem unitMoveTargetAnchor_inside_targetRobustBox
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : (Frame.robustChamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one
+      sourceUnit)
+      sourceUnit degree degreeAtLeastTwo).Index) :
+    (Power.Unit.Box.unitRobustBox (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit) targetUnit degree
+      degreeAtLeastTwo
+      (Rebase.Geometry.unitMoveTargetDegreeIndexFromSource sourceUnit targetUnit degree
+        degreeAtLeastTwo small index)).Contains
+      (Power.Unit.Box.unitRobustBox (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit) targetUnit degree
+        degreeAtLeastTwo
+        (Rebase.Geometry.unitMoveTargetDegreeIndexFromSource sourceUnit targetUnit degree
+          degreeAtLeastTwo small index)).anchor :=
+  Box.contains_anchor _
+
+end Purelib.Roots.Progressive.Power.Unit.Lift.Vertices
+
+end

@@ -2,7 +2,6 @@ module
 
 public import Purelib.Curves.Superelliptic.Branches.OuterWall.FanChild
 
-
 public import Purelib.Curves.Superelliptic.Branches.Attachment.Images.Ordinary
 public import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision.Coordinates
 public import Purelib.Approximation.Gaussian.Equivalence
@@ -19,8 +18,8 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open PuncturedFaces
-open Purelib.Riemann.Branches.ClearSheetContinuation
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation
+open Purelib.Roots
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial
 open Purelib.Data.Fin.Product
@@ -31,7 +30,7 @@ open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (SourceEdge)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement
 open Exteriors.Sewing.Vertices.Meshes (Incidence)

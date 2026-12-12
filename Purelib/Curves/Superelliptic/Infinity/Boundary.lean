@@ -16,9 +16,9 @@ import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
 import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence
 import Purelib.Curves.Superelliptic.Branches.Mesh.Sides
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Partition
-import Purelib.RootIsolation.Power.Frame.Preparation.Region
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
-import Purelib.RootIsolation.Power.Mesh.Transport
+import Purelib.Roots.Power.Frame.Preparation.Region
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Mesh.Transport
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.Rat.Fraction
 import Purelib.LinearAlgebra.Gaussian.Energy
@@ -47,7 +47,7 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Polynomial
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget (Vertices)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget (Vertices)
 open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
@@ -67,7 +67,7 @@ variable {payment : OuterRadius retained extra} {point : Canonical}
   {baseAmbient : Geometry.Rational.Box}
   {cell : Geometry.Grid.ClearGrid.Cell curve.polynomial baseAmbient}
   {clearance : Clearance.Box.Region.RegionClearance curve.polynomial cell.box}
-  {budget : RootIsolation.Power.Frame.Preparation.Region.Budget cell clearance curve.rootDegree}
+  {budget : Roots.Power.Frame.Preparation.Region.Budget cell clearance curve.rootDegree}
 
 /-- The original all-sheet physical table of a supplied retained ordinary matching at its same point. -/
 @[expose] def Table (fibre : FibreAt payment point outside requested)

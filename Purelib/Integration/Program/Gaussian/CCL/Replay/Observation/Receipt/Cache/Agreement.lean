@@ -28,7 +28,7 @@ open Purelib.Integration.Program.Gaussian.CCL
 open Purelib.Integration.Program.Gaussian.CCL.Replay
 open Purelib.Integration.Program.Gaussian.CCL.Replay.Observation
 open Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Basic (computationUsing)
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 
 /-- Matching acquired receipts and inner exchanges preserve the actual returned read state.
 

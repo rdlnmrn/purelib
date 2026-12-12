@@ -55,7 +55,7 @@ open Purelib.Geometry.Rational
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Data.Rat.Geometric.QuarterRadius
   (quarterRadius quarterRadius_pos quarterRadius_nonneg quarterRadius_le_scale)
 open Framed (ChartDomains)

@@ -32,13 +32,13 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Boundary
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedExteriorReciprocal
-public import Purelib.Riemann.RootContinuation.SquareRootProvenance
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootProvenance
 import Purelib.Curves.Hyperelliptic.Differentials.PreparedModels
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Roots.PreparedSheetContinuationCore
 import Purelib.Approximation.Gaussian.Process.Apart.Preparation
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
@@ -58,6 +58,10 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Roots
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Algebra.Field
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
@@ -101,13 +105,9 @@ open Purelib.Data.Rat
 
 open Purelib.Geometry.Rational.Box
 
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Branches
 
-open Purelib.Riemann.Integration
-
-open Purelib.Riemann.RootContinuation
-
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Integration
 
 @[expose] public section
 
@@ -141,7 +141,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed.Coherence (exact
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed (mul)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence (coherentMul_respects)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws (coherentMul_assoc coherentMul_comm)
-open Purelib.Riemann.RootContinuation.SquareRootProvenance (SquareIdentity)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootProvenance (SquareIdentity)
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Expression)
 open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 open Purelib.Algebra.Quadratic
@@ -371,7 +371,7 @@ private theorem inverse_inverse (source : Gaussian) (nonzero : source ≠ 0) : (
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.PreparedModels (rootAtCached)
-open Purelib.Riemann.Integration.PreparedConstantModels (PreparedEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels (PreparedEdge)
 
 /-- The reciprocal root scale is the inverse original coordinate raised to genus plus one. -/
 def factor (genus : Nat) (source : Gaussian) : Gaussian := (source⁻¹) ^ (genus + 1)

@@ -4,7 +4,6 @@ public import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Frame
 import Purelib.Curves.Superelliptic.Branches.MeshCoords
 import Purelib.Polynomial.Geometry.Grid.CellBoundary.Sides.Location
 import Purelib.Polynomial.Geometry.Grid.ClearGridCoverage
-import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Search
 import Purelib.Data.Rat.Fraction
@@ -25,7 +24,7 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors
 namespace Sewing.Vertices.Meshes.Incidence.BoundaryPreparation.FrameSources.SourceOccurrences
@@ -34,8 +33,8 @@ variable {chosenDepth sheets : Nat} {DegreeShape : CoefficientPolynomial → Typ
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchGrid neighborhoods higher}
   {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : Refinement cells chosenDepth} {exteriors : Exteriors refined}
   {sewing : exteriors.Sewing} {vertices : VertexBank refined} {identified : sewing.Vertices vertices}
   {meshes : identified.Meshes} {assembly : Incidence meshes} {neighbors : faces.NeighborBank}

@@ -15,8 +15,8 @@ import Purelib.Data.Fin
 import Purelib.Data.Fin.Cases
 import Purelib.Data.Fin.Two
 import Purelib.Data.Vector.Dependent
-import Purelib.RootIsolation.Owner.Bridge.Basic
-import Purelib.RootIsolation.Owner.Local.Basic
+import Purelib.Roots.Owner.Bridge.Basic
+import Purelib.Roots.Owner.Local.Basic
 import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
@@ -37,7 +37,7 @@ namespace Purelib.Curves.Legendre.Paths.AxisSegment.ProjectionCollision.OwnerWin
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation
+open Purelib.Roots
 open Fraction.Order
 
 /-- The same cached radius pays the original moving-owner gap and both retained fixed-owner outside-side gaps. -/

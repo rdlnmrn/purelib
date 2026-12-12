@@ -70,5 +70,4 @@ private def tetraFace : Fin Tetrahedron.description.entries.length := ⟨0, Tetr
 example (point : Point Rational) : (Tetrahedron.prepared.faceValues tetraFace point).curvature.gaussian = 0 :=
   Tetrahedron.prepared.faceValues_gaussian tetraFace point
 
-
 end TestPurelib.Geometry.RationalPolytope

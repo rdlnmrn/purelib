@@ -19,8 +19,8 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Monomial.Coordinate (coordinatePolynomial)
 open Dense.Gaussian.Bounds.RootRadius.Box (largeSquareBox)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
   {charts : ComponentCoordinates products} {coefficients : GaussianVector curve.differentialDimension}

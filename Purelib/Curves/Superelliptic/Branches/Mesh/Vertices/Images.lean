@@ -15,7 +15,7 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 
 open Purelib
 open Purelib.Data
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial
 open Purelib.Data.Fin (addCases addCases_left addCases_right)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)

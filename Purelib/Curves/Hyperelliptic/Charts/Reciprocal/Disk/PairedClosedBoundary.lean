@@ -20,9 +20,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Topology.PreparedRefinementRootChains
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedBoundaryClosure
 import Init.Data.Nat.Basic
@@ -37,9 +37,11 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Polynomial.Dense.Gaussian
 
 public section
 
@@ -57,21 +59,21 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedBoundaryEndpoints
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest
 open Purelib.Data.Rat
 open Purelib.Geometry.Path.Gaussian
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Topology
 open Purelib.Topology.Polygon
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (DirectPathChain)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (DirectPathChain)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest (Request Plan)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentBoundaries (BoundaryBankRequest)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentCharts (ChartParent)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedBoundaryEndpoints.BoundaryBankRequest (EndpointJoin
   JunctionRequest endpointJoin)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (RootChain)
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (RootChain)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Rat.Fraction.Compatibility
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)

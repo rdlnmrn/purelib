@@ -1,26 +1,26 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Branches.PreparedSheetContinuation.Congruence
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Roots.PreparedSheetContinuation.Congruence
 import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Riemann.RootContinuation.UniformSquareRootPreparation
-import Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
+import Purelib.Roots.Continuation.UniformSquareRootPreparation
+import Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Geometry.Rational.Box.Hull
 import Purelib.Geometry.Rational.Box.Point
 import Purelib.Geometry.Rational.Box.Square.Centered
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.OwnerTraceReadings
-public import Purelib.Riemann.RootContinuation.PreparedCachedParentRoots
+import Purelib.Roots.OwnerTracePath
+import Purelib.Roots.OwnerTraceReadings
+public import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedCachedParentRoots
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Cells
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Primitive
 import Purelib.Polynomial.Dense.Power
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.InverseRootPrimitive
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -29,10 +29,18 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Owner.Transport
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Paid owner moves and their retained primitive comparisons
@@ -55,7 +63,7 @@ namespace Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Sp
 open Purelib.Approximation.Rational
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Bounds renaming Data → WaistBounds
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds (PointRadius)
+open Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods.Bounds (PointRadius)
 
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Rat.Fraction.Cast.Order (natCast_pos_direct natCast_le_direct)
@@ -67,19 +75,19 @@ open Purelib.Data.Gaussian.Basic.Canonical (normSq)
 open Purelib.Data.Rat
 open Purelib.Data.List (DependentProduct)
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath OwnerLink)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.OwnerTraceReadings (OwnerTail OwnerJoin ownerApproximation)
-open Purelib.Riemann.Branches.PreparedSheetContinuation (StepRequest CachedSource)
+open Purelib.Curves.Hyperelliptic.RootContinuation
+open Purelib.Roots.Coherent.CoherentRoot.StateCache (Entry)
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Roots.OwnerTracePath (OwnerPath OwnerLink)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Roots.OwnerTraceReadings (OwnerTail OwnerJoin ownerApproximation)
+open Purelib.Roots.PreparedSheetContinuation (StepRequest CachedSource)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
 open Purelib.Approximation
-open Purelib.RootIsolation.SquareRoot.Owner
+open Purelib.Roots.SquareRoot.Owner
 open Purelib.Integration.Path.Dyadic
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
@@ -106,7 +114,7 @@ theorem diameter_positive (regular : parameter ≠ criticalValue site) : 0 < dia
 
 /-- The actual original preparation request uses the genuine target endpoint and common root-box diameter. -/
 @[expose] def request (regular : parameter ≠ criticalValue site) : StepRequest :=
-  ⟨Riemann.Branches.ClearSheetContinuation.Subdivision.Endpoint.last,
+  ⟨ClearSheetContinuation.Subdivision.Endpoint.last,
     diameter site parameter, diameter_positive regular⟩
 
 /-- The original move request retains the exact common source-diameter allowance. -/
@@ -150,7 +158,7 @@ theorem floor_positive {leg : Leg site parameter quarter} {coarse : Leg.TraceBud
 
 section
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 open Purelib.Geometry.Rational (Box)
 
 /-- Original uniform primitive bounds in the same retained source frame with one whole-ambient point radius.
@@ -555,7 +563,7 @@ theorem floor_le_prepared (budget : OwnerBudget leg coarse limit)
     {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
     (geometry : Geometry reading targetReading leg.regular payment)
     (source : Owner ((Paths.polynomial parameter).eval (coordinate site parameter 2 quarter (by decide +kernel) first)))
-    (cached : Riemann.Branches.PreparedSheetContinuation.CachedSource.Start
+    (cached : PreparedSheetContinuation.CachedSource.Start
       (geometry.chord coarse.bounds coarse.bounds_eq) source (request leg.regular)) :
     budget.floor.val ≤ (CachedSource.startPrepared
       (start := coordinate site parameter 2 quarter (by decide +kernel) first)
@@ -1404,9 +1412,9 @@ end
 
 section Primitive
 
-open Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods (Bounds)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods (Bounds)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Geometry.Rational (Box)
 
 variable {clearance : OwnerBudget.SourceClearance leg}
@@ -1796,9 +1804,9 @@ not rebuild a source preparation, common seed, Point or isolation owner.
 section SourceScalarCell
 
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive (PrimitiveModel)
 open Purelib.Polynomial.Dense.Power (OddPowers)
 
 namespace SourcePoint
@@ -2348,7 +2356,6 @@ structure CurvePoint (cached : PrimitiveTarget bounds original count) (time : Fr
     storedSample.certificate.value.name
 
 end
-
 
 end PrimitiveTarget
 

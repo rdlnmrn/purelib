@@ -1,11 +1,12 @@
 module
+public import Purelib.Topology.Mesh.DualWalks
 
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.LeafContacts
 import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.LeafDual
 import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.InternalLeafDual
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions.Connectivity
-import Purelib.RootIsolation.Power.MeshCoords.LeafContacts.Rows
-import Purelib.RootIsolation.Power.MeshCoords.Sides.Incoming
+import Purelib.Roots.Power.MeshCoords.LeafContacts.Rows
+import Purelib.Roots.Power.MeshCoords.Sides.Incoming
 import Purelib.Data.List.Membership
 
 /-! # Dual reachability across all leaves of one original ordinary cell -/
@@ -17,7 +18,7 @@ open Purelib.Data
 open Purelib.Data.List
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Power.Frame.Preparation.Region.Budget
 open Power.Frame.Preparation.Region.Budget.Mesh.Coordinates
 open Purelib.Topology.Mesh.DualWalks

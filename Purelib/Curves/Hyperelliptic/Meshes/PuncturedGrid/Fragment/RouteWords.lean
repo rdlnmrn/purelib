@@ -22,11 +22,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RootedWords
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SkeletonFaceAssignments
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RouteContacts
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -44,12 +44,12 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.EdgeSides
-import Purelib.Riemann.Meshes.PuncturedEdgeFaces
-import Purelib.Riemann.Meshes.PuncturedFaceLookup
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Paths.ClearBoxPaths
-import Purelib.Riemann.Readings.UniformPreparedRequests
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedEdgeFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedFaceLookup
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Roots.Continuation.ClearBoxPaths
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
 import Purelib.Tactic.Ring
 import Purelib.Data.List.OfFn.Basic
 
@@ -64,8 +64,8 @@ open Purelib.Approximation
 open Purelib.Curves
 open Purelib.Data
 open Purelib.Data.Rat
-open Purelib.Riemann
-open Purelib.RootIsolation
+open Purelib.Curves.Hyperelliptic
+open Purelib.Roots
 open Purelib
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic.OddPowerDifferential (Ordinary)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)

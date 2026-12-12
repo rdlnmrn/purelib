@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Deck.Orbit
 import Purelib.Curves.Superelliptic.Charts.Infinity.Deck.Orbit.PhaseOwners
-public import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Preparation
+public import Purelib.Roots.Progressive.Power.Unit.Circuit.Loop.Preparation
 public import Purelib.Curves.Superelliptic.Sheets.Owners
 import Purelib.Data.Fin.Cyclic.Bijection
 
@@ -21,7 +21,7 @@ namespace Purelib.Curves.Superelliptic.Charts.Infinity.Deck.Orbit
 
 open Purelib
 open Purelib.Data
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Equivalence

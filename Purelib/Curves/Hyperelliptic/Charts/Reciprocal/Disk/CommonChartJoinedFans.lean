@@ -21,10 +21,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCov
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartFanBank
 import Mathlib.Algebra.Ring.Defs
@@ -39,6 +39,10 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
 public section
 
 /-! The common-cover fan bank with all internal radial junctions paid.
@@ -49,7 +53,7 @@ open Purelib.Algebra
 open Purelib.Curves
 open Purelib.Data
 open Purelib
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib.Data.Rat
 
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
@@ -119,7 +123,7 @@ variable {genus count otherCount depth floor index : Nat} {curve : Basic.Hyperel
     UniformReciprocalCover.Cover otherData}
   {regular : RegularBounds.Data cap} {common :
     UniformReciprocalCommonCover.CommonCover cover otherCover}
-  {target : Normalization.InverseRootPolynomial.Coordinate} {request :
+  {target : InverseRootPolynomial.Coordinate} {request :
     CommonChartBank.ChartRequest regular common depth target floor}
   {evaluated : CommonChartBank.ChartRequest.Evaluation request index}
 
@@ -195,7 +199,7 @@ theorem joined_boundary (radialDepth : Nat) :
   rw [← telescoping]
   ring1
 
-variable {requested : Normalization.InverseRootPolynomial.Coordinate} {minimum : Nat}
+variable {requested : InverseRootPolynomial.Coordinate} {minimum : Nat}
 
 /-- The retained radial junction data at every original common-cover interval transition. -/
 @[expose] def Junctions (planned : CommonChartFanBank.FanBankRequest evaluated
@@ -211,7 +215,7 @@ theorem junctions_bounded (planned : CommonChartFanBank.FanBankRequest evaluated
       open Purelib.Data.Rat in by
   have allowance : request.allowance / 16 ≤ request.allowance :=
     (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct (show (16 :
-      Normalization.InverseRootPolynomial.Coordinate)⁻¹ ≤ 1 by decide +kernel)
+      InverseRootPolynomial.Coordinate)⁻¹ ≤ 1 by decide +kernel)
       request.positive.le).trans_eq (mul_one _)
   have bound := Gaussian.Norm.Sum.Indexed.normSq_sumFin_le (fun i => (junctions.get i).difference)
     request.allowance (fun i => ((junctions.get i).bounded.trans_le allowance).le)
@@ -219,11 +223,11 @@ theorem junctions_bounded (planned : CommonChartFanBank.FanBankRequest evaluated
     (common.intervals.length - 1)))
     (Fraction.Cast.Order.natCast_le_direct (Nat.sub_le common.intervals.length 1)) 2
   have counted := Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct squares request.positive.le
-  have paid : (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2 * request.allowance < target
+  have paid : (common.intervals.length : InverseRootPolynomial.Coordinate)^2 * request.allowance < target
     :=
-    (by ring1 : (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2 * request.allowance =
-      (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate) * ((common.intervals.length :
-        Normalization.InverseRootPolynomial.Coordinate) * request.allowance)).trans_lt request.paid
+    (by ring1 : (common.intervals.length : InverseRootPolynomial.Coordinate)^2 * request.allowance =
+      (common.intervals.length : InverseRootPolynomial.Coordinate) * ((common.intervals.length :
+        InverseRootPolynomial.Coordinate) * request.allowance)).trans_lt request.paid
   exact bound.trans_lt (counted.trans_lt paid)
 
 /-- The sampled fan bank after subtracting its actual retained radial-junction corrections.

@@ -20,9 +20,9 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.FamilyReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourIntersection
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.WeightedPeriods
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.Budget.WeightedPeriods
 import Purelib.Topology.Surface.Chord.Spanning
 import Purelib.Topology.Surface.Cut.IntegralPairing
 import Purelib.Topology.Surface.Sewing.SewingRetraction
@@ -49,12 +49,12 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.JumpPaths
@@ -66,6 +66,8 @@ import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Sewing.VertexSewing
 
+open Purelib.Approximation.Budget
+
 open Purelib.Approximation
 
 open Purelib.Curves
@@ -76,7 +78,7 @@ open Purelib.Data.Rat
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -162,7 +164,7 @@ theorem cached_weighted_eq
       by
   dsimp only [CachedWeightedEq]
   rw [period.sample_eq]
-  unfold Periods.WeightedPeriods.Coefficients.combine
+  unfold WeightedPeriods.Coefficients.combine
   exact FiniteSum.Fin.sumFin_congr fun entry => congrArg
     (fun value => period.coefficients.values entry * value) (common.common.values_eq entry)
 

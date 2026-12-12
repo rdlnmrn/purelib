@@ -9,6 +9,8 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 
+open Purelib.Roots.Continuation
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Actual repeated-route visits pay neighboring normalized seed windows
 
@@ -33,7 +35,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
 
 variable {site : Fin 2} {parameter : Canonical} {firstQuarter lastQuarter : UnitCircuitQuarter}
 variable {firstPositive lastPositive : (0 : Fraction.Rational) < 2}

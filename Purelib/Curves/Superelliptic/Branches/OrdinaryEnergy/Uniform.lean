@@ -3,11 +3,16 @@ module
 import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Host
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.SourceCorners
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.Energy
-public import Purelib.RootIsolation.Power.Mesh.EnergyLoss
+public import Purelib.Roots.Power.Mesh.EnergyLoss
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Paid uniform energy losses on the exact ordinary source cell of an assembled mesh -/
@@ -23,9 +28,9 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 open PrimitiveSewing (PrimitiveValues)

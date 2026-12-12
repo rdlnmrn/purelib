@@ -16,9 +16,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.TerminalComparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.ChartVertices
 public import Purelib.Integration.Path.IncrementAreaJoins
 import Init.Prelude
@@ -50,22 +50,23 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.ContinuedInverseRootRequests
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootRequests
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.TracedPrimitiveNeighborhood
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
-import Purelib.Riemann.Readings.SeededPrimitiveBounds
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRootRequests
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootRequests
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.TracedPrimitiveNeighborhood
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
+import Purelib.Curves.Hyperelliptic.Readings.SeededPrimitiveBounds
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib
 
@@ -77,7 +78,7 @@ open Purelib.Integration.Path
 
 open Purelib.Integration.Path.IncrementAreaJoins
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 public section
 
@@ -94,7 +95,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FineCharts
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.TerminalModels (Terminal)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathCover (Parent ParentData)
@@ -144,9 +145,9 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   {cap : ReciprocalInnerInverse.Data curve collar} {differential :
     Differential genus}
   {firstCenter lastCenter : Gaussian} {firstCount lastCount : Nat}
-  {firstOwner : Riemann.Topology.SquareRootContinuationChain.Owner
+  {firstOwner : SquareRootContinuationChain.Owner
     ((HyperellipticReciprocal.polynomial curve).eval firstCenter)}
-  {lastOwner : Riemann.Topology.SquareRootContinuationChain.Owner
+  {lastOwner : SquareRootContinuationChain.Owner
     ((HyperellipticReciprocal.polynomial curve).eval lastCenter)}
   {firstTerminal : Terminal cap firstOwner firstCount} {lastTerminal : Terminal cap lastOwner lastCount}
   {firstComparison : TerminalComparison.Data firstTerminal

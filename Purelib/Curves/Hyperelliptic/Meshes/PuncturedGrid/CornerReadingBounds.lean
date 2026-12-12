@@ -11,12 +11,12 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
-import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.RectangularPointReadings
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+import Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -31,15 +31,21 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
-import Purelib.Riemann.Integration.RectangularPrimitiveOverlap
+import Purelib.Integration.Rectangular.RectangularPrimitiveOverlap
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib
 
@@ -49,13 +55,13 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Comparison
+open Purelib.Curves.Hyperelliptic.Comparison
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
 @[expose] public section
 
@@ -65,16 +71,16 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CornerReadingBounds
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank (FaceModels)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData (DomainPrimitives)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners.FaceCorners (point)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Polynomial)
-open Purelib.Riemann.Integration.RectangularPrimitiveModels (Primitives)
-open Purelib.Riemann.Integration.RectangularPrimitiveGluing (PrimitiveAnchors)
-open Purelib.Riemann.Readings.RectangularPointReadings (PointReadings)
-open Purelib.Riemann.Integration.RectangularOwnedTriangulation (OwnedVertex)
+open Purelib.Approximation.InverseRootPolynomial (Polynomial)
+open Purelib.Integration.Rectangular.RectangularPrimitiveModels (Primitives)
+open Purelib.Integration.Rectangular.RectangularPrimitiveGluing (PrimitiveAnchors)
+open Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings (PointReadings)
+open Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation (OwnedVertex)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods (PeriodDomain)
 
@@ -82,7 +88,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid}
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid}
 
 variable {numerator : Polynomial} {pairs : Nat}
 

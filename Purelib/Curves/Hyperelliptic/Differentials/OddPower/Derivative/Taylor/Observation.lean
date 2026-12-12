@@ -17,6 +17,8 @@ import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # Paid original primitive and independent derivative observations
 
 The original spatial Taylor expansion retains both actual sheet readings.
@@ -48,7 +50,6 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Algebra.Quadratic (Pair)
-open Purelib.Riemann.RootContinuation
 
 variable {radicand : Pair.Polynomial.Coefficients}
 

@@ -88,7 +88,7 @@ def Refines (inner outer :
 
 end Purelib.Geometry.Rational.Box.Certificate.RationalBoxData
 
-namespace Purelib.Riemann.Periods.QuarticPeriodCertificateVerifier.RationalBoxData
+namespace Purelib.Curves.Hyperelliptic.Periods.QuarticPeriodCertificateVerifier.RationalBoxData
 
 /-- Decide raw box membership by the four retained rational comparisons. -/
 instance (box : Purelib.Geometry.Rational.Box.Certificate.RationalBoxData) (point : Raw.GaussianData) :
@@ -107,7 +107,7 @@ instance (inner outer : Purelib.Geometry.Rational.Box.Certificate.RationalBoxDat
       RationalData.Le outer.yLower inner.yLower ∧
       RationalData.Le inner.yUpper outer.yUpper))
 
-end Purelib.Riemann.Periods.QuarticPeriodCertificateVerifier.RationalBoxData
+end Purelib.Curves.Hyperelliptic.Periods.QuarticPeriodCertificateVerifier.RationalBoxData
 
 namespace Purelib.Geometry.Rational.Box.Certificate.RationalBoxData
 

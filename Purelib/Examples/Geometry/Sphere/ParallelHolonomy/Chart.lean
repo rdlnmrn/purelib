@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 
 public import Purelib.Examples.Geometry.Sphere.ParallelHolonomy
 public import Purelib.Examples.Geometry.Sphere.FrameSources.Transport
@@ -25,6 +26,8 @@ import Purelib.Integration.Program.Gaussian.Scale
 import Purelib.Examples.Geometry.Sphere.Reference.Seams.CutMaps
 
 /-! # The original spherical sector's parallel field in both stereographic charts -/
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 namespace Purelib.Examples.Geometry.Sphere.ParallelHolonomy
 
@@ -442,7 +445,7 @@ private def imageLast (reading : Reading) : Endpoint.Observation Canonical.canon
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.Vector.Basic (vectorOfFn_apply)
 open Purelib.Geometry.Plane.Metric (Gram)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial (diamondSide)
 open Purelib.Examples.Geometry.Sphere.Reference.Seams.RadialStrips.Chords.Pairs
 open Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Signed
@@ -460,12 +463,12 @@ private theorem nativeLast_fold (reading : Reading) :
 /-- The same native and phase east anchors have equivalent saved normalized readings. -/
 private def east_meeting (reading : Reading) :
     NamedEquivalent phaseLast.fold.1.name (nativeFirst reading).fold.1.name := by
-  have phaseCompared : NamedEquivalent phaseLast.fold.1.name (PeriodMatrix.geometricNamed phaseLast.fold.2).name := by
+  have phaseCompared : NamedEquivalent phaseLast.fold.1.name (geometricNamed phaseLast.fold.2).name := by
     unfold phaseLast
     rw [Endpoint.Observation.cast_fold]
     exact (Closed.terminalCompared.get 0).2
   have nativeCompared : NamedEquivalent (nativeFirst reading).fold.1.name
-      (PeriodMatrix.geometricNamed (nativeFirst reading).fold.2).name := by
+      (geometricNamed (nativeFirst reading).fold.2).name := by
     rw [nativeFirst_fold]
     exact (reading.preparation.input.segments 1).endpoints.initialCompared
   exact Endpoint.Observation.equivalent_ofComparisons Canonical.canonical Canonical.canonical.periodProgram rfl

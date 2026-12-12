@@ -7,7 +7,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.Rat.Fraction
 
 import Purelib.Approximation.Gaussian.Acquisition.Provenance
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Provenance
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Separated
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Fold.Basic
@@ -35,6 +35,8 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Bounds.Quarter
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib
 
@@ -73,7 +75,6 @@ Nonzeroness of the input alone is no certificate for every word denominator.
 namespace Purelib.Curves.Legendre.Acquisition.Words
 
 open Purelib.Approximation
-open Purelib.Riemann.RootContinuation
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)

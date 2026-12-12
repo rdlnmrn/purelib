@@ -184,7 +184,6 @@ theorem edge_value (boundaries : Sector.Boundaries) (index : Quadrant)
     denominator_norm boundaries index time, position boundaries index source target time]
   rfl
 
-
 section Frame
 
 /-- The compact phase point equals the original overlap frame coordinates on the same quarter arc.

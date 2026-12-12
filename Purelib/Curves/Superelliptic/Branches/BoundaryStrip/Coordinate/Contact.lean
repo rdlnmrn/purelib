@@ -18,7 +18,7 @@ open Purelib.Data.Rat
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational.Polygon
 open Framed (ChartDomains)
 open PuncturedFaces

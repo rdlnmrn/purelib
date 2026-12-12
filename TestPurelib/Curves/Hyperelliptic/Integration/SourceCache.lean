@@ -5,7 +5,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Examples.Curves.Legendre.LoopBaseBranches
 
-import Purelib.Riemann.Integration.PreparedSwitchedRefinements
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSwitchedRefinements
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -14,8 +14,8 @@ import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
 
 open Purelib.Curves
 
@@ -39,8 +39,8 @@ substitutes for the nonstationary Legendre period acceptance tests.
 
 namespace TestPurelib.Curves.Hyperelliptic.Integration.SourceCache
 
-open Purelib.Riemann.Curves.AlgebraicDifferentials
-open Purelib.Riemann.Integration.PreparedSwitchedRefinements
+open Purelib.Curves.Hyperelliptic.Curves.AlgebraicDifferentials
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSwitchedRefinements
 open DirectSwitchedState
 
 variable {genus : Nat}

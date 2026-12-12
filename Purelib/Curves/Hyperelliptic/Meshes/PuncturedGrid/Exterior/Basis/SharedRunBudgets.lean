@@ -17,14 +17,14 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Integration.Path.NoisyPathArea
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Readings.RectangularMatchedObservationSides
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Integration.Readings.RectangularMatchedObservationSides
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.HorizontalChains
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ReverseHorizontalChains
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.VerticalChains
@@ -60,20 +60,20 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularPointReadings
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Data.List.Reverse
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SharedSideBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
@@ -84,6 +84,17 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SideRemainders
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceGeometry
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
 
+open Purelib.Integration.InverseModel
+open Purelib.Integration.Readings
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Geometry.Rectangle.Partition
+
 section
 
 open Purelib.Integration.Path
@@ -93,12 +104,13 @@ public section
 /-! The actual side groups inherit the selected piece and junction budgets. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SideBudgets
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
-  {higher : 1 < curve.polynomial.natDegree} {base : Riemann.Meshes.FramedPuncturedGrid curve branches higher}
-  {lifted : Riemann.Meshes.LiftedPuncturedGrid base} {differential :
+  {higher : 1 < curve.polynomial.natDegree} {base : Curves.Hyperelliptic.Meshes.FramedPuncturedGrid curve branches
+    higher}
+  {lifted : Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid base} {differential :
     Differentials.Basic.Differential genus}
   {collar : Charts.Reciprocal.ReciprocalExteriorCollar.Data curve} {cap :
     Charts.Reciprocal.ReciprocalInnerInverse.Data curve collar}
@@ -109,18 +121,18 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation
     regular domains program}
 
-open Purelib.Riemann.Normalization.RectangularInverseModels
+open Purelib.Integration.InverseModel.RectangularInverseModels
 
 variable (retained : Preparation.CommonBasisPreparation
   prepared) {index : Nat} (inputs : retained.Inputs index)
   (outer : Fin prepared.occurrences.length)
   {lc lr rc rr depth faceIndex : Nat} {lg : RectangularInverseModels.Geometry lc lr} {rg :
     RectangularInverseModels.Geometry rc rr}
-  {leftCuts : Riemann.Paths.RectangularSegmentSplitting.GridCuts lg} {rightCuts :
-    Riemann.Paths.RectangularSegmentSplitting.GridCuts rg} {leftBox rightBox :
+  {leftCuts : RectangularSegmentSplitting.GridCuts lg} {rightCuts :
+    RectangularSegmentSplitting.GridCuts rg} {leftBox rightBox :
     Geometry.Rational.Box}
-  {left : Riemann.Meshes.RectangularObservationMesh.ObservationMesh leftCuts leftBox} {right :
-    Riemann.Meshes.RectangularObservationMesh.ObservationMesh rightCuts rightBox}
+  {left : RectangularObservationMesh.ObservationMesh leftCuts leftBox} {right :
+    RectangularObservationMesh.ObservationMesh rightCuts rightBox}
   {data : FragmentQueries.RowData
     (ParentIndices.occurrenceAt prepared.occurrences
     outer) faceIndex}
@@ -129,7 +141,7 @@ variable (retained : Preparation.CommonBasisPreparation
 section Horizontal
 variable {leftRow : Fin left.partition.y.intervals.length} {rightRow : Fin right.partition.y.intervals.length} {height :
   InverseRootPolynomial.Coordinate}
-  {side : Riemann.Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide left right
+  {side : RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide left right
     leftRow rightRow height}
   (trace : side.Trace depth)
   (blocks : ParentBank.ParentBlockBank
@@ -142,7 +154,7 @@ variable {leftRow : Fin left.partition.y.intervals.length} {rightRow : Fin right
 
 variable {allowance : InverseRootPolynomial.Coordinate} (budget :
   NoisyPathArea.LengthErrorBudget
-  (Riemann.Paths.RectangularDyadicPairedTrace.dyadicCount depth) allowance)
+  (Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace.dyadicCount depth) allowance)
     (owners : OwnerRequest
       (ParentIndices.occurrenceAt prepared.occurrences
       outer) budget.tolerance)
@@ -194,7 +206,7 @@ open Purelib.Curves in
 open Purelib.Geometry in
 open Purelib.Integration in
 open Purelib in
-open Purelib.Riemann in
+open Purelib.Curves.Hyperelliptic in
 /-- Grouping the forward horizontal word by its original parents preserves both budget bounds for every retained
 fragment. -/
 theorem horizontal_grouped_budget : ∀ run ∈
@@ -212,7 +224,7 @@ end Horizontal
 section Horizontal
 variable {leftRow : Fin left.partition.y.intervals.length} {rightRow : Fin right.partition.y.intervals.length} {height :
   InverseRootPolynomial.Coordinate}
-  {side : Riemann.Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide left right
+  {side : RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide left right
     leftRow rightRow height}
   (trace : side.Trace depth)
   (blocks : ParentBank.ParentBlockBank
@@ -225,7 +237,7 @@ variable {leftRow : Fin left.partition.y.intervals.length} {rightRow : Fin right
 
 variable {allowance : InverseRootPolynomial.Coordinate} (budget :
   NoisyPathArea.LengthErrorBudget
-  (Riemann.Paths.RectangularDyadicPairedTrace.dyadicCount depth) allowance)
+  (Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace.dyadicCount depth) allowance)
     (owners : OwnerRequest
       (ParentIndices.occurrenceAt prepared.occurrences
       outer) budget.tolerance)
@@ -277,7 +289,7 @@ open Purelib.Curves in
 open Purelib.Geometry in
 open Purelib.Integration in
 open Purelib in
-open Purelib.Riemann in
+open Purelib.Curves.Hyperelliptic in
 /-- Grouping the reversed horizontal word by its original parents preserves both budget bounds for every retained
 fragment. -/
 theorem horizontal_reverse_grouped_budget : ∀ run ∈
@@ -295,7 +307,7 @@ end Horizontal
 section Vertical
 variable {leftColumn : Fin left.partition.x.intervals.length} {rightColumn : Fin right.partition.x.intervals.length}
   {width : InverseRootPolynomial.Coordinate}
-  {side : Riemann.Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide left right
+  {side : RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide left right
     leftColumn rightColumn width}
   (trace : side.Trace depth)
   (blocks : ParentBank.ParentBlockBank
@@ -308,7 +320,7 @@ variable {leftColumn : Fin left.partition.x.intervals.length} {rightColumn : Fin
 
 variable {allowance : InverseRootPolynomial.Coordinate} (budget :
   NoisyPathArea.LengthErrorBudget
-  (Riemann.Paths.RectangularDyadicPairedTrace.dyadicCount depth) allowance)
+  (Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace.dyadicCount depth) allowance)
     (owners : OwnerRequest
       (ParentIndices.occurrenceAt prepared.occurrences
       outer) budget.tolerance)
@@ -359,7 +371,7 @@ open Purelib.Curves in
 open Purelib.Geometry in
 open Purelib.Integration in
 open Purelib in
-open Purelib.Riemann in
+open Purelib.Curves.Hyperelliptic in
 /-- Grouping the forward vertical word by its original parents preserves both budget bounds for every retained fragment.
 -/
 theorem vertical_grouped_budget : ∀ run ∈
@@ -377,7 +389,7 @@ end Vertical
 section Vertical
 variable {leftColumn : Fin left.partition.x.intervals.length} {rightColumn : Fin right.partition.x.intervals.length}
   {width : InverseRootPolynomial.Coordinate}
-  {side : Riemann.Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide left right
+  {side : RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide left right
     leftColumn rightColumn width}
   (trace : side.Trace depth)
   (blocks : ParentBank.ParentBlockBank
@@ -390,7 +402,7 @@ variable {leftColumn : Fin left.partition.x.intervals.length} {rightColumn : Fin
 
 variable {allowance : InverseRootPolynomial.Coordinate} (budget :
   NoisyPathArea.LengthErrorBudget
-  (Riemann.Paths.RectangularDyadicPairedTrace.dyadicCount depth) allowance)
+  (Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace.dyadicCount depth) allowance)
     (owners : OwnerRequest
       (ParentIndices.occurrenceAt prepared.occurrences
       outer) budget.tolerance)
@@ -442,7 +454,7 @@ open Purelib.Curves in
 open Purelib.Geometry in
 open Purelib.Integration in
 open Purelib in
-open Purelib.Riemann in
+open Purelib.Curves.Hyperelliptic in
 /-- Grouping the reversed vertical word by its original parents preserves both budget bounds for every retained
 fragment. -/
 theorem vertical_reverse_grouped_budget : ∀ run ∈
@@ -472,9 +484,9 @@ open Purelib.Curves
 open Purelib.Geometry
 open Purelib.Integration
 open Purelib
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -488,7 +500,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation
     regular domains program}
 
-open Purelib.Riemann.Normalization.RectangularInverseModels
+open Purelib.Integration.InverseModel.RectangularInverseModels
 
 namespace SharedHorizontalRuns
 open _root_.Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SharedHorizontalRuns
@@ -497,13 +509,13 @@ variable (retained : Preparation.CommonBasisPreparation prepared)
   {index : Nat} (inputs : retained.Inputs index)
   (outer : Fin prepared.occurrences.length) {stage depth : Nat}
 
-variable {cuts : Paths.RectangularSegmentSplitting.GridCuts ((domains.get
+variable {cuts : RectangularSegmentSplitting.GridCuts ((domains.get
   (ParentIndices.occurrenceAt prepared.occurrences
   outer).sideOccurrence.position).domain (ParentIndices.occurrenceAt
   prepared.occurrences outer).sideOccurrence.sheet).geometry}
-  {meshBox : Rational.Box} {mesh : Meshes.RectangularObservationMesh.ObservationMesh cuts meshBox}
+  {meshBox : Rational.Box} {mesh : RectangularObservationMesh.ObservationMesh cuts meshBox}
   {firstRow secondRow : Fin mesh.partition.y.intervals.length} {height : InverseRootPolynomial.Coordinate}
-  {side : Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide mesh mesh firstRow secondRow
+  {side : RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide mesh mesh firstRow secondRow
     height}
   (trace : side.Trace depth) (cache : RegularDomainMeshes.RegularMeshes.Numerics
     domains stage)
@@ -601,14 +613,14 @@ variable (retained : Preparation.CommonBasisPreparation prepared)
   {index : Nat} (inputs : retained.Inputs index)
   (outer : Fin prepared.occurrences.length) {stage depth : Nat}
 
-variable {cuts : Paths.RectangularSegmentSplitting.GridCuts ((domains.get
+variable {cuts : RectangularSegmentSplitting.GridCuts ((domains.get
   (ParentIndices.occurrenceAt prepared.occurrences
   outer).sideOccurrence.position).domain (ParentIndices.occurrenceAt
   prepared.occurrences outer).sideOccurrence.sheet).geometry}
-  {meshBox : Rational.Box} {mesh : Meshes.RectangularObservationMesh.ObservationMesh cuts meshBox}
+  {meshBox : Rational.Box} {mesh : RectangularObservationMesh.ObservationMesh cuts meshBox}
   {firstColumn secondColumn : Fin mesh.partition.x.intervals.length} {width :
     InverseRootPolynomial.Coordinate}
-  {side : Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide mesh mesh firstColumn
+  {side : RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide mesh mesh firstColumn
     secondColumn width}
   (trace : side.Trace depth) (cache : RegularDomainMeshes.RegularMeshes.Numerics
     domains stage)

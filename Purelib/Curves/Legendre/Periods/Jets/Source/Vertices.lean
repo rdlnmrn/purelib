@@ -3,12 +3,15 @@ module
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Endpoint
 public import Purelib.Data.Cached
 public import Purelib.Approximation.Gaussian.Equivalence.Observation
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
 import Purelib.Data.Rat.Bounds.AccuracyRadius
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 public import Purelib.Geometry.Path.Gaussian.Lifted.Basic
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Original continued vertex banks
@@ -30,10 +33,8 @@ open Purelib.Data.Gaussian
 open Purelib.Curves.Legendre.PicardFuchs
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point
-open Purelib.Riemann.Topology
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Coefficients Expression)

@@ -15,7 +15,7 @@ import Purelib.Polynomial.Geometry.Grid.Axis.Full
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Polynomial.Geometry.Grid.Winding
-import Purelib.Riemann.Paths.PreparedPathWinding
+import Purelib.Polynomial.Geometry.ClearPath.Winding
 import Purelib.Polynomial.Geometry.Grid.WindowAxes
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 public import Purelib.Polynomial.Geometry.Grid.CellBoundary
@@ -235,7 +235,7 @@ theorem boundary_value (window : Window grid box) (values :
 theorem horizontal_winding (window : Window grid box) {y : Fraction.Rational}
     (line : AxisWalks.Lookup (key := ClearGrid.HorizontalLine.coordinate) grid.horizontal y)
       :
-    Riemann.Paths.PreparedPathWinding.ClearPath.rawWinding (window.horizontal line).path =
+    Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath.rawWinding (window.horizontal line).path =
       (Sides.horizontalEdge polynomial y box.xLower box.xUpper).doubledWinding := by
   dsimp only [horizontal]
   rw [Winding.Walk.castEndpoints_winding, Winding.Walk.horizontalIncreasing_winding,
@@ -244,7 +244,7 @@ theorem horizontal_winding (window : Window grid box) {y : Fraction.Rational}
 /-- The vertical window subdivision has the winding of its full oriented edge. -/
 theorem vertical_winding (window : Window grid box) {x : Fraction.Rational}
     (line : AxisWalks.Lookup (key := ClearGrid.VerticalLine.coordinate) grid.vertical x) :
-    Riemann.Paths.PreparedPathWinding.ClearPath.rawWinding (window.vertical line).path =
+    Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath.rawWinding (window.vertical line).path =
       (Sides.verticalEdge polynomial x box.yLower box.yUpper).doubledWinding := by
   dsimp only [vertical]
   rw [Winding.Walk.castEndpoints_winding, Winding.Walk.verticalIncreasing_winding,
@@ -252,7 +252,8 @@ theorem vertical_winding (window : Window grid box) {x : Fraction.Rational}
 
 /-- The subdivided window boundary has the raw winding of its box. -/
 theorem boundary_winding (window : Window grid box) :
-    Riemann.Paths.PreparedPathWinding.ClearPath.rawWinding window.boundary.path = Winding.Box.Basic.quadrupledBoxWinding
+    Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath.rawWinding window.boundary.path =
+      Winding.Box.Basic.quadrupledBoxWinding
       polynomial box := by
   dsimp only [boundary]
   rw [Winding.Walk.append_winding, Winding.Walk.append_winding,

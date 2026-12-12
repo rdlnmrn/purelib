@@ -21,12 +21,12 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 public import Purelib.Integration.Path.IncrementAreaComparison
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceRequests
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
@@ -49,13 +49,17 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -86,18 +90,18 @@ open Purelib.Integration.Path
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData (FacePrimitiveBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings (TriangleReadings)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram
   (AllSurfacePreparation)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceRequests.AllSurfacePreparation
   (Entry SampledEntry Samples Request sourceMaximum sourceMaximum_nonnegative)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Integration.Path.IncrementArea (Summary)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :

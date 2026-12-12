@@ -4,7 +4,6 @@ import Purelib.Data.List.Membership
 import Purelib.Data.List.Prefix.Take
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Basic
-import Purelib.Data.List.Map
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -12,8 +11,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.Faces
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.LiftedBoundary
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SkeletonFaceAssignments
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.PrimitiveComparison
@@ -24,11 +23,11 @@ import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 
 public section
@@ -39,7 +38,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.LapSources
 
 open Purelib.Curves
 open Purelib.Data.Rat
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib
 
 open Purelib.Topology.Polygon.Stokes

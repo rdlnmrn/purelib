@@ -2,8 +2,8 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Stage
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Blocks
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.Blocks
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Integration.Program.Gaussian.Name
@@ -28,10 +28,12 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Original source programmes on a retained covered-block spine
 
@@ -44,7 +46,7 @@ Stationary owner handoffs forward the unchanged tail without a summand.
 
 public section
 
-attribute [local irreducible] Purelib.Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
+attribute [local irreducible] CertifiedSquareRoot.rawRoot
 
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents
 
@@ -60,17 +62,17 @@ open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath (Blocks)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath (Blocks)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian
 open Purelib.Data.Rat.Geometric.QuarterRadius
   (quarterRadius quarterRadius_eq_mul_pow quarterRadius_nonneg)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1} {count : Nat}
 variable {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)}
@@ -276,7 +278,8 @@ theorem geometric_cons {first middle last : Canonical} {ambient : Geometry.Ratio
     {path : Polynomial.Geometry.ClearPath (Fibre.frameCurve frame).polynomial ambient first middle}
     {source : Owner ((Fibre.frameCurve frame).polynomial.eval first)}
     {target : Owner ((Fibre.frameCurve frame).polynomial.eval last)}
-    (covered : Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath path source)
+    (covered : Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath path
+      source)
     (tail : Blocks (Fibre.frameCurve frame).polynomial middle covered.traced.finishOwner last target)
     {caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet (.cons covered tail)}
     (actual : BlockPrograms caches) (channel : Fin 6) :
@@ -342,7 +345,7 @@ theorem samples_close {allocationStart allocationFinish : LiftedPoint 2}
       have tailBound := samples_close (blocks := tail) caches.2 actual.2 divided.2 channel
       change Norm.Basic.normSq
         ((PathModel.mk ((sources
-          (Riemann.Integration.PreparedCoveredParentLists.CoveredParents.append
+          (Curves.Hyperelliptic.Integration.PreparedCoveredParentLists.CoveredParents.append
             caches.1.covered (Blocks.ParentCaches.covered caches.2))
           whole caches.centeredChain).cells channel)).integralSample -
           (actual.geometric channel).sample index) ≤ quarterRadius (actual.geometric channel).errorScale index

@@ -31,7 +31,6 @@ open Purelib.Approximation.Gaussian.Exponential.Horner
 
 open Purelib.Approximation.Gaussian.Exponential.Taylor
 
-
 open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Gaussian

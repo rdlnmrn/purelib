@@ -4,6 +4,8 @@ public import Purelib.Examples.Curves.Legendre.RegularCycle.Periods
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Curves.Legendre.Periods.Jets.Source.Stage
 
+open Purelib.Roots.SquareRoot.Continuation
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Closed regular representatives with different starting vertices
@@ -34,7 +36,7 @@ variable {sheet : Fin 2} {cache : Cache (patch sheet)} {floor index : Nat} {targ
     {request : Request cache floor target} {plans : Stages.Plans sheet index} {bank : Stages.Bank plans}
 
 attribute [local irreducible] patch lowerLeft lowerRight upperRight upperLeft
-  Purelib.Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
+  CertifiedSquareRoot.rawRoot
 
 /-- The same four original continued sides, starting at the actual lower-right lifted corner. -/
 @[expose] def loop (sheet : Fin 2) : ClosedLiftedPath 2 :=

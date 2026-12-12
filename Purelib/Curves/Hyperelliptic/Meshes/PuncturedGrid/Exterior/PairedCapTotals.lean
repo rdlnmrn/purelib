@@ -19,10 +19,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-public import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+public import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceAlignment
@@ -40,13 +40,15 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
+
+open Purelib.Topology.Surface.Boundary
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid
 
@@ -64,14 +66,14 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib
 
 open Purelib.Data.List
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceRequests.AllSurfacePreparation
   (Request SampledEntry Samples sourceMaximum_nonnegative)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
   Hyperelliptic.Branches.BranchIsolation.Data curve}
@@ -244,10 +246,10 @@ theorem paired_area_error :
       AllSurfacePreparation.sourceMaximum_nonnegative
       prepared.occurrences).trans (Fraction.Order.Basic.le_max_left _ _)
   have pointBounds : ∀ pair ∈ left.pairedValues right,
-      Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded (pair.1.sub pair.2) (max requested.localTarget
+      PrimitiveAreaBounds.PrimitivePoint.Bounded (pair.1.sub pair.2) (max requested.localTarget
         otherRequest.localTarget) ∧
-        Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded pair.1 (2 * (slope + 1)) ∧
-          Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded pair.2 (2 * (slope + 1)) := by
+        PrimitiveAreaBounds.PrimitivePoint.Bounded pair.1 (2 * (slope + 1)) ∧
+          PrimitiveAreaBounds.PrimitivePoint.Bounded pair.2 (2 * (slope + 1)) := by
     intro pair member
     obtain ⟨entries, retained, equal⟩ := Data.List.Map.mem_map.mp member
     cases equal

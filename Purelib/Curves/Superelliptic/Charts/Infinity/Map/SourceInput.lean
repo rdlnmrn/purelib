@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Map
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 import Purelib.Approximation.Gaussian.Geometric.Apart
 
 /-!
@@ -20,7 +20,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (Equivalent NamedEquivalent)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
 
 variable {sheets : Nat}
 

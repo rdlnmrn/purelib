@@ -24,7 +24,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
     {count : Nat} {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)}

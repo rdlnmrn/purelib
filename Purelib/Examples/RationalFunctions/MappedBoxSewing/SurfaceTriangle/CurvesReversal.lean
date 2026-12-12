@@ -367,7 +367,6 @@ private theorem cancellation_original (saved : Observations) (side : Fin 4) :
 private theorem forward_original (side : Fin 4) : (Relative.Geodesic.comparisons.get side).1 =
     Relative.physicalObservations.get side := Relative.Geodesic.comparison_observation side
 
-
 end Jacobian.Boundary.SurfaceReference.Triangle.Curves.Reversal
 
 end Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain

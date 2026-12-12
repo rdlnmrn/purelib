@@ -1,10 +1,12 @@
 module
 
 import Purelib.Curves.Legendre.Degeneration.UnitRoot.PreparedTransport
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Riemann.Paths.PreparedPathTrace
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Riemann.Paths.OwnerTracePath
+import Purelib.Roots.OwnerTracePath
+
+open Purelib.Roots
 
 /-! # Complete original cofactor continuation with retained prepared handoffs -/
 
@@ -14,9 +16,9 @@ open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Curves.Legendre
 open Purelib.Curves.Legendre.Degeneration.UnitRoot.PreparedTransport
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
-open Purelib.Riemann.Paths.PreparedPathTrace (TracedSegment TracedPath)
-open Purelib.Riemann.Paths
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace (TracedSegment TracedPath)
+open Purelib.Curves.Hyperelliptic.Paths
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
 /-- Every complete prepared result derives comparison with the independent patch reading internally. -/

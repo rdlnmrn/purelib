@@ -12,7 +12,7 @@ import Purelib.Data.Gaussian.Power
 import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Tactic.Ring
@@ -31,6 +31,8 @@ public section
 
 namespace Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm.Period
 
+open Purelib.Approximation.Matrix.Operational
+
 open Purelib
 open Purelib.Data
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -45,7 +47,7 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Process.Imaginary.Positive.Basic (PositiveEnclosure)
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 /-- The twelve original circle programs have purely imaginary samples of height between `47/8` and `13/2`.
 
@@ -208,7 +210,7 @@ def requestSourcePrefix (seed : Chart.Anchored.AnchoredChart (CoherentNamed.Cohe
 /-- Read the certified lower bound of four on any later source ball without acquiring the block again. -/
 @[expose] def SourcePrefix.positiveAt {source : GeometricApproximation} {current : Nat}
     (saved : SourcePrefix source current) (later : Nat) (ordered : saved.stage ≤ later) :
-    PositiveEnclosure (PeriodMatrix.geometricNamed source) where
+    PositiveEnclosure (Named.geometricNamed source) where
   state := later
   lower := 4
   positive := by decide
@@ -224,7 +226,7 @@ def requestSourcePrefix (seed : Chart.Anchored.AnchoredChart (CoherentNamed.Cohe
 @[expose] def positiveEnclosure (seed : Chart.Anchored.AnchoredChart (CoherentNamed.Coherence.exact 1))
     (programs : List RefinementProgram) (retained : programs = (unitLoop seed).2.programs)
     (source : GeometricApproximation) (source_eq : source = RefinementProgram.geometricSum programs) :
-    PositiveEnclosure (PeriodMatrix.geometricNamed source) :=
+    PositiveEnclosure (Named.geometricNamed source) :=
   let saved := requestSourcePrefix seed programs retained source source_eq 0
   saved.positiveAt saved.stage (Nat.le_refl _)
 

@@ -3,7 +3,7 @@ module
 import Purelib.Curves.Superelliptic.Basic
 public import Purelib.Curves.Superelliptic.Branches
 meta import Purelib.Elab.ConstructiveInjectivity
-public import Purelib.RootIsolation.FTA.Squarefree.Approximation
+public import Purelib.Roots.FTA.Squarefree.Approximation
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.CCL.Semantics
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -15,16 +15,16 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Elimination.Axis.Separated
-import Purelib.RootIsolation.FTA.Positive.CCL.Basic
-public import Purelib.RootIsolation.FTA.Positive.CCL.Build
-import Purelib.RootIsolation.Newton.Band.Build
-import Purelib.RootIsolation.State.Raw
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Track.Basic
-import Purelib.RootIsolation.Track.Newton.Build
-import Purelib.RootIsolation.Track.Newton.Refinement
+import Purelib.Roots.FTA.Positive.CCL.Basic
+public import Purelib.Roots.FTA.Positive.CCL.Build
+import Purelib.Roots.Newton.Band.Build
+import Purelib.Roots.State.Raw
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.Track.Basic
+import Purelib.Roots.Track.Newton.Build
+import Purelib.Roots.Track.Newton.Refinement
 
-public import Purelib.Riemann.RootContinuation.CoherentRoot
+public import Purelib.Roots.Coherent.CoherentRoot
 import Init.Data.Fin.Basic
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -43,10 +43,12 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor
 import Purelib.Polynomial.Elimination.Axis.Certificate
 import Purelib.Polynomial.Winding.Box.Basic
-import Purelib.RootIsolation.FTA.Squarefree.Basic
-import Purelib.RootIsolation.Newton.Band.Basic
-import Purelib.RootIsolation.Roots.CCL.Terminal.Basic
+import Purelib.Roots.FTA.Squarefree.Basic
+import Purelib.Roots.Newton.Band.Basic
+import Purelib.Roots.CCL.Terminal.Basic
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Roots.Coherent
 
 open Purelib
 
@@ -70,19 +72,17 @@ open Purelib.Polynomial.Dense.Gaussian.Bounds
 
 open Purelib.Polynomial.Elimination.Axis
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
 
-open Purelib.RootIsolation
+open Purelib.Roots.FTA.Positive
 
-open Purelib.RootIsolation.FTA.Positive
+open Purelib.Roots.FTA.Positive.CCL
 
-open Purelib.RootIsolation.FTA.Positive.CCL
+open Purelib.Roots.Newton.Band
 
-open Purelib.RootIsolation.Newton.Band
+open Purelib.Roots.State
 
-open Purelib.RootIsolation.State
-
-open Purelib.RootIsolation.Track.Newton
+open Purelib.Roots.Track.Newton
 
 @[expose] public section
 
@@ -98,7 +98,7 @@ CCL name and every finite prefix has exact parser semantics.
 
 namespace Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 
-open Purelib.Riemann.Curves.AlgebraicDifferentials
+open Purelib.Curves.Hyperelliptic.Curves.AlgebraicDifferentials
 
 /-- A productive finite Gaussian name with exact process semantics. -/
 abbrev Named := Basic.Named

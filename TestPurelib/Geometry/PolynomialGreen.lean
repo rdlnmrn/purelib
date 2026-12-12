@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Geometry.Plane.PolynomialForm.Green
@@ -24,7 +25,7 @@ import Purelib.Geometry.Rational.Box.Polynomial.Green
 import Purelib.Integration.Polynomial.Multivariate.HorizontalStrip
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Plane.PolynomialForm.Pullback.Family
-import Purelib.CCL.Progressive.IntegrationPrograms
+import Purelib.Integration.CCL.Programs
 import Purelib.Integration.Polynomial.Gaussian.Partition.Source
 import Purelib.Geometry.Plane.Point.RationalMap
 import Purelib.Geometry.Rational.Box.Basic
@@ -45,6 +46,8 @@ sewn original program also compares with the exact independent parabolic
 strip moment of the same physical density.
 -/
 
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
+
 namespace TestPurelib.Geometry.PolynomialGreen
 
 open Purelib.Data.Rat.Fraction (Rational)
@@ -58,7 +61,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box (PolynomialBoundary)
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Polynomial.Ascending.Rational.Coefficientwise (CoefficientwiseEqual)
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 open Purelib.Integration.Polynomial.Gaussian.Partition
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
@@ -207,16 +210,16 @@ private def firstSource := firstBoundary.source
 private def secondSource := secondBoundary.source
 
 /-- The actual first source uses its supplied original finite partition policy. -/
-private def firstPolicy : IntegrationPrograms.PartitionPolicy firstSource := .uniform 0 1
+private def firstPolicy : Programs.PartitionPolicy firstSource := .uniform 0 1
 
 /-- The actual second source retains an independent finite partition policy. -/
-private def secondPolicy : IntegrationPrograms.PartitionPolicy secondSource := .uniform 1 2
+private def secondPolicy : Programs.PartitionPolicy secondSource := .uniform 1 2
 
 /-- Build the original first program from its already retained source occurrence bank. -/
-private def firstProgram := IntegrationPrograms.polynomialProgram firstSource firstPolicy
+private def firstProgram := Programs.polynomialProgram firstSource firstPolicy
 
 /-- Build the independent original second program from its same stored sources. -/
-private def secondProgram := IntegrationPrograms.polynomialProgram secondSource secondPolicy
+private def secondProgram := Programs.polynomialProgram secondSource secondPolicy
 
 /-- The independent ambient strip's left profile is the parabola. -/
 private def firstPhysicalLeft : Sparse Rational 2 :=
@@ -295,7 +298,7 @@ private theorem firstProgram_strip (stage : Nat) :
       intro ordinate _ _
       rewrite [first_eval, firstPhysicalRight_eval]
       rfl)
-  have originalSample := (IntegrationPrograms.polynomialProgram_sample firstSource firstPolicy stage).trans
+  have originalSample := (Programs.polynomialProgram_sample firstSource firstPolicy stage).trans
     firstBoundary.source_sample
   refine originalSample.trans (firstBoundary.green.trans ?_)
   exact congrArg (fun value : Rational => (⟨value, 0⟩ : Canonical)) (sourceMoment.trans physicalMoment)
@@ -418,7 +421,7 @@ private theorem secondProgram_strip (stage : Nat) :
       intro ordinate _ _
       rewrite [second_eval, outerPhysicalRight_eval]
       rfl)
-  have originalSample := (IntegrationPrograms.polynomialProgram_sample secondSource secondPolicy stage).trans
+  have originalSample := (Programs.polynomialProgram_sample secondSource secondPolicy stage).trans
     secondBoundary.source_sample
   refine originalSample.trans (secondBoundary.green.trans ?_)
   exact congrArg (fun value : Rational => (⟨value, 0⟩ : Canonical)) (sourceMoment.trans physicalMoment)
@@ -439,14 +442,14 @@ private theorem outerSource_sample : Source.sourceSample outerSource =
   ring1
 
 /-- The actual original outer program consumes the same already retained six-source list. -/
-private def outerProgram := IntegrationPrograms.polynomialProgram outerSource (.uniform 0 2)
+private def outerProgram := Programs.polynomialProgram outerSource (.uniform 0 2)
 
 /-- Every actual outer stage reads those same six original source samples. -/
 private theorem outerSamples (stage : Nat) : outerProgram.geometric.sample stage =
     firstBoundary.bottomSource.integralSample + secondBoundary.leftSource.integralSample +
       secondBoundary.bottomSource.integralSample + secondBoundary.rightSource.integralSample +
       firstBoundary.topSource.integralSample + firstBoundary.leftSource.integralSample :=
-  (IntegrationPrograms.polynomialProgram_sample outerSource (.uniform 0 2) stage).trans outerSource_sample
+  (Programs.polynomialProgram_sample outerSource (.uniform 0 2) stage).trans outerSource_sample
 
 /-- The original surviving six-source program equals the independent whole physical strip moment.
 
@@ -459,9 +462,9 @@ example (stage : Nat) : outerProgram.geometric.sample stage =
       Canonical) := by
   have outer := (outerSamples stage).trans (PolynomialForm.Pullback.integral_sewn seam firstUnit secondUnit
     firstExpressions secondExpressions original firstBoundary secondBoundary).symm
-  have first := (IntegrationPrograms.polynomialProgram_sample firstSource firstPolicy stage).trans
+  have first := (Programs.polynomialProgram_sample firstSource firstPolicy stage).trans
     firstBoundary.source_sample
-  have second := (IntegrationPrograms.polynomialProgram_sample secondSource secondPolicy stage).trans
+  have second := (Programs.polynomialProgram_sample secondSource secondPolicy stage).trans
     secondBoundary.source_sample
   calc
     _ = firstBoundary.integral + secondBoundary.integral := outer
@@ -483,7 +486,6 @@ private def outputComparison :=
 example : Equivalence.NamedEquivalent (CoherentNamed.add firstProgram.output secondProgram.output).name
     (CoherentNamed.ofApproximation outerProgram.geometric.toApproximation).name := outputComparison
 
-
 namespace PatchFamily
 
 open Purelib.Approximation.Gaussian.Coherent.Additive.Sum (sumNamed)
@@ -492,7 +494,7 @@ open Purelib.Geometry.Plane.PolynomialForm.Pullback
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.List
 open Purelib.Data.Gaussian.Norm.Sum
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Integration.Program.Gaussian.Cached.Basic (CachedProgram)
 
 /-- The third original shear patch turns both parameter axes and shares the second patch's upper image edge. -/
@@ -543,10 +545,10 @@ private def thirdBoundary :=
 private def thirdSource := thirdBoundary.source
 
 /-- The third source uses its own original finite partition policy. -/
-private def thirdPolicy : IntegrationPrograms.PartitionPolicy thirdSource := .uniform 2 1
+private def thirdPolicy : Programs.PartitionPolicy thirdSource := .uniform 2 1
 
 /-- The original third program consumes its already stored source occurrences. -/
-private def thirdProgram := IntegrationPrograms.polynomialProgram thirdSource thirdPolicy
+private def thirdProgram := Programs.polynomialProgram thirdSource thirdPolicy
 
 /-- Adopt all three actual original maps, including the two pre-existing patch owners. -/
 private def maps : VectorData RationalMap 3 := .cons firstMap (.cons secondMap (.cons thirdMap .nil))
@@ -592,7 +594,7 @@ private theorem unit (index : Fin 3) : (maps.get index).UnitDenominators := by
 
 /-- The same retained programs keep their original source/policy constructor provenance. -/
 private theorem programsOriginal (index : Fin 3) : programs.get index =
-    IntegrationPrograms.polynomialProgram (sources.get index) (policies.get index) := by
+    Programs.polynomialProgram (sources.get index) (policies.get index) := by
   rcases position index with rfl | rfl | rfl <;> rfl
 
 /-- The second and third original coordinate restriction tables agree at their actual shared seam. -/
@@ -651,12 +653,12 @@ private theorem geometry (pair : Fin 3 × Fin 3) (member : pair ∈ seams) :
 private def outerSource : Source.PolynomialPath := outer.map (Family.side sources sourcesOriginal)
 
 /-- Build the original outer program only after its actual source occurrence cache has been retained. -/
-private def outerProgram := IntegrationPrograms.polynomialProgram outerSource (.uniform 1 2)
+private def outerProgram := Programs.polynomialProgram outerSource (.uniform 1 2)
 
 /-- Every actual outer stage reads the same original eight cached source segments. -/
 private theorem outerSamples (stage : Nat) : outerProgram.geometric.sample stage =
     Basic.gaussianSum (outer.map (fun occurrence => (Family.side sources sourcesOriginal occurrence).integralSample)) :=
-  (IntegrationPrograms.polynomialProgram_sample outerSource (.uniform 1 2) stage).trans (by
+  (Programs.polynomialProgram_sample outerSource (.uniform 1 2) stage).trans (by
     rewrite [Source.sourceSample_eq_gaussianSum]
     rfl)
 
@@ -674,7 +676,7 @@ example : Purelib.Algebra.FiniteSum.Fin.sumFin (fun index =>
 
 /-- The original three program outputs sew operationally to the independently retained outer program. -/
 example : Equivalence.NamedEquivalent (sumNamed (fun index => (programs.get index).output)).name
-    (PeriodMatrix.geometricNamed outerProgram.geometric).name := outputComparison
+    (geometricNamed outerProgram.geometric).name := outputComparison
 
 end PatchFamily
 

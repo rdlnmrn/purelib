@@ -3,6 +3,11 @@ module
 public import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision.Coordinates.Primitive
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.MixedView
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Signed pullback quantities on one retained fine host -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -14,9 +19,8 @@ open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Branches.ClearSheetContinuation
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation
+open Purelib.Roots
 open Framed (ChartDomains)
 open PuncturedFaces
 

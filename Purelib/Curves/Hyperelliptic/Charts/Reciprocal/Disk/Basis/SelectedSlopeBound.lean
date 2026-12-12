@@ -6,12 +6,12 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentPla
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPrimitiveBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceLocations
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.NumericalSelection
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.WeightedResampling
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.Integration.PreparedParentSplitSelection
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitSelection
+import Purelib.Approximation.InverseRootPolynomial
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -23,7 +23,7 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.NumericalSelectio
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.WeightedResampling.BasisCommonParentBank
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
 @[expose] public section
 
@@ -31,11 +31,11 @@ open Purelib.Riemann.Integration
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SelectedSlopeBound
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover (ParentCovers Cover)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceLocations (BasisSourceCovers
   BasisParentSourceCovers)
-open Purelib.Riemann.Integration.PreparedParentSplitSelection (parentAt)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitSelection (parentAt)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentPlans (NumericalBank)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.NumericalSelection (SelectedInput)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.NumericalSelection.NumericalBank (select)

@@ -6,7 +6,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Projective.Chordal.Basic
 import Purelib.Geometry.Projective.Line.Basic
 
-public import Purelib.CCL.Measure.Basic
+public import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -39,7 +39,7 @@ chosen.
 
 namespace Purelib.Approximation.CCL.Prefix
 
-open Purelib.CCL.Measure (Coordinate)
+open Purelib.Data.Rat.Fraction (Rational)
 
 /-- Two explicit realizations of one finite prefix have probe separation at most the sensitivity-scaled cylinder spread.
 -/
@@ -47,7 +47,7 @@ theorem realized_probe_separation_le
     {blocks : List Data.CCL.Encoding.Block} {leftPoint rightPoint : Line.GaussianLine}
     (leftRealizes : Cylinder.Basic.Realizes blocks leftPoint)
     (rightRealizes : Cylinder.Basic.Realizes blocks rightPoint)
-    (probe : Line.GaussianLine → Coordinate) (factor : Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤

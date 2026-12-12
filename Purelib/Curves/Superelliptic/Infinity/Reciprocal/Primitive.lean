@@ -13,8 +13,8 @@ import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Nat.Order
 import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.InverseModel
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.Value
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.InverseModel
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.Value
 import Purelib.Tactic.Ring
 
 /-!
@@ -50,7 +50,7 @@ open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Algebra.FiniteSum.Fin
 open Purelib.Integration
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   {coefficients : GaussianVector curve.differentialDimension}
@@ -118,7 +118,7 @@ theorem mixed_uniform_error (retained : ReciprocalPreparation charts rows start)
   have lower : bounds.1.val ≤ normSq (output.geometric.sample stage) :=
     (retained.payment_lower_eq component).trans_le
       (retained.lower.property.1.trans_le
-        (RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.ValuePreparation.sample_lower
+        (Roots.Power.Track.Neighborhood.Coordinates.Progressive.ValuePreparation.sample_lower
           (coordinates := charts.coordinates component) retained.floor output stage floorPaid))
   have numeratorNonnegative : 0 ≤ quarterRadius (retained.constants.allowance / 4) index +
       64 * normSq retained.constants.inverse * (quarterRadius 1 stage / retained.bound.val) :=

@@ -1,8 +1,13 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.InverseModel
-import Purelib.RootIsolation.Power.MeshCoords.InverseModel.Leaf
+import Purelib.Roots.Power.MeshCoords.InverseModel.Leaf
 import Purelib.Geometry.Rational.Box.Gaussian.Corners
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Whole native leaf coverage of the retained ordinary inverse models -/
 
@@ -14,10 +19,9 @@ open Purelib.Data.Rat
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
-open Purelib.Riemann.Normalization
 open Purelib.Geometry.Rational.Box.Gaussian.Corners (lowerLeft lowerLeft_inside upperRight upperRight_inside)
 
 variable {sheets : Nat}

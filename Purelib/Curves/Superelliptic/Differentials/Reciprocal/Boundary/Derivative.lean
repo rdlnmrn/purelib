@@ -2,9 +2,15 @@ module
 
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary
 public import Purelib.Polynomial.Dense.Gaussian.PowerSum
-public import Purelib.Riemann.Normalization.InverseModelDerivativeBounds
+public import Purelib.Integration.InverseModel.InverseModelDerivativeBounds
 import Purelib.Polynomial.Dense.Gaussian.Primitive.DerivativeBound
-import Purelib.Riemann.Normalization.InverseModelDerivativeBounds.Constant
+import Purelib.Integration.InverseModel.InverseModelDerivativeBounds.Constant
+
+open Purelib.Integration.InverseModel
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 /-! # Stage-uniform derivative control for the original boundary primitives -/
 
@@ -21,10 +27,9 @@ open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
-open Purelib.Riemann.Normalization
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve degree.value DegreeShape} {coefficients : GaussianVector curve.differentialDimension}

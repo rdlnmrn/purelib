@@ -1,11 +1,13 @@
 module
 
 import Purelib.Examples.Curves.Legendre.RegularCycle
-import Purelib.Riemann.Normalization.InverseModelDifferentialResidual
+import Purelib.Integration.InverseModel.InverseModelDifferentialResidual
 import Purelib.Polynomial.Dense.Power
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.InverseModel
 
 /-!
 # A nonzero residual at an admitted Legendre root query
@@ -26,8 +28,8 @@ open Purelib.Curves.Legendre
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 

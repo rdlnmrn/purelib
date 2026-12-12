@@ -113,7 +113,6 @@ public def Coordinates.segment {corners : Fin 3 → Vector3 Rational} {first las
   exact Vector3.ext (coordinate Vector3.t (fun _ => rfl)) (coordinate Vector3.r (fun _ => rfl))
     (coordinate Vector3.s (fun _ => rfl))
 
-
 /-- Interpolate the original normalized coordinate rows to read their exact spatial segment. -/
 public theorem Coordinates.segment_position {corners : Fin 3 → Vector3 Rational} {first last : Vector3 Rational}
     (left : Coordinates corners first) (right : Coordinates corners last) (clock : Rational)

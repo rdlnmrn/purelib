@@ -7,6 +7,11 @@ public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.CutPaymen
 public import Purelib.Topology.Surface.BoundaryCaps.AttachmentFamily.Primitive
 public import Purelib.Curves.Superelliptic.Branches.Perimeter.Components.OrdinaryHosts
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Transfer the original rim payments to the closed contact bank -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -19,12 +24,11 @@ open Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Topology.Surface.Boundary
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.Topology.Surface.Sewing
 open PrimitiveSewing (PrimitiveValues)
 open SewnPrimitiveContacts (SourceContact SourceEdge)

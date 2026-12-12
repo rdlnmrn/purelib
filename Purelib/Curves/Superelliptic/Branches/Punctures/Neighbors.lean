@@ -20,7 +20,7 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 
 variable {sheets : Nat}
   {DegreeShape : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial → Type}

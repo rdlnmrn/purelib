@@ -16,7 +16,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Polygon
 open Purelib.Topology.Mesh
 open Purelib.Topology.Mesh.IndexedQuadrilaterals (CyclicOuterRefinement)

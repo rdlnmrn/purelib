@@ -1,6 +1,6 @@
 module
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -13,12 +13,12 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PairedEdgeR
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
 import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Mesh.QuadrilateralDual
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PairedEdgeCancellation
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
@@ -35,6 +35,10 @@ import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
 open Purelib
 
 open Purelib.Curves.Hyperelliptic
@@ -49,7 +53,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PairedEdgeRequests
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Topology.Mesh.QuadrilateralDual
 
@@ -66,8 +70,8 @@ cut-surface formulas, at independently chosen later primitive indices.
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleSheetCancellation
 
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData (FacePrimitiveBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings (TriangleReadings)
@@ -77,8 +81,8 @@ open Purelib.Topology.Mesh.QuadrilateralDual (QuadOccurrence)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples (differentialNumerator)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
@@ -91,9 +95,9 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {vertices :
-    Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
-    Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {vertices :
+    Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
+    Purelib.Roots.SquareRoot.Grid.RootEdgeBank frames}
   {faces : PuncturedFaces bank} {mesh :
     LiftedMesh vertices edges faces}
   {domains : FaceDomainBank frames faces.regulars}

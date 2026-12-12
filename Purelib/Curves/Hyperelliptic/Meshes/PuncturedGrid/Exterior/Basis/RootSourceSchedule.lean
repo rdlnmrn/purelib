@@ -19,9 +19,9 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RootJoiningBudget
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.FixedSourceMagnitude
 import Mathlib.Algebra.Ring.Defs
@@ -34,14 +34,14 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Integration.Budget.Trace.Family
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
 import Purelib.Tactic.Ring
 import Purelib.Data.List.Map
 import Purelib.Geometry.Rational.Box.Basic
@@ -52,6 +52,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SurfaceT
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RootSurfaceRequest
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.HierarchicalRequest.CommonBasisRequest
 
@@ -70,16 +72,16 @@ open Purelib.Geometry
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
 /-! Pay retained root restoration before numerical and physical acquisition. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RootSourceBudget
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -314,14 +316,14 @@ open Purelib
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
 /-! Pay every root-restoration cost before scheduling the complete surface. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RootSourceSurface
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RootSourceBudget.CommonBasisRequest.Sampled
   (rootSourceTarget rootSourceTarget_positive rootSourceCost_paid)
@@ -492,14 +494,14 @@ open Purelib
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
 /-! Construct source and physical root-comparison payments from positive budgets. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Data.Rat.Fraction.Compatibility
 

@@ -8,6 +8,11 @@ public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Host.Mode
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Polynomial integration on the original ordinary host edge of a closed cut -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -17,12 +22,11 @@ open Purelib.Data
 open Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Topology.Surface.Boundary
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.Topology.Surface.Sewing
 open PrimitiveSewing (PrimitiveValues)
 open SewnPrimitiveContacts

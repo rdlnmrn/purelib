@@ -17,7 +17,7 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseLipschitzBound)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid (LiftedMeshes)

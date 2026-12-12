@@ -30,7 +30,6 @@ open Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local
 
 open Purelib.Approximation.Rat.Logarithm.Horner
 
-
 open Purelib.Data.Rat
 
 section

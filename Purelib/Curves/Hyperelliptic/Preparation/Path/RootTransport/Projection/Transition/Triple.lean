@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Projection.Transition
-public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Triple.Frame
+public import Purelib.Roots.Progressive.Braid.Projected.DirectionChange.Triple.Frame
 
 /-! # Actual triple-tie resolution at an adjacent affine chart boundary
 
@@ -19,8 +19,8 @@ open Purelib.Data.Rat
 open Fraction (Rational)
 open Purelib.Geometry.Rational.Box.Rotation (Before realBounds interpolate)
 open Purelib.Polynomial.Dense.Bivariate
-open Purelib.RootIsolation.Track
-open Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange (FrameTriple)
+open Purelib.Roots.Track
+open Purelib.Roots.Progressive.Braid.Projected.DirectionChange (FrameTriple)
 
 variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical}
   {interval : Interval.Bounds} {data : Prepared family origin direction interval}

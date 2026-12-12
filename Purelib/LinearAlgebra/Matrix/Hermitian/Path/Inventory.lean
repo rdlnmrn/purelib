@@ -4,7 +4,7 @@ public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.RootLocation
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Coherent
 public import Purelib.LinearAlgebra.Matrix.Determinant.Coherent
 public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Coverage
-public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Admission
+public import Purelib.Roots.Multiplicity.CCL.Polynomial.Admission
 import Purelib.Data.List.Search
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Decomposition
@@ -30,10 +30,10 @@ namespace Purelib.LinearAlgebra.Matrix.Hermitian.Path
 
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 open Purelib.LinearAlgebra.Matrix.Determinant
-open Purelib.RootIsolation
-open Purelib.Riemann.RootContinuation.CoherentRoot
+open Purelib.Roots
+open Purelib.Roots.Coherent.CoherentRoot
 open Purelib.Polynomial.Dense.Gaussian.Roots.Certificate (ExactRoot)
-open Purelib.RootIsolation.FTA.Positive
+open Purelib.Roots.FTA.Positive
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
 open Purelib.Polynomial.Dense
@@ -48,16 +48,16 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq normSq_zero normSq_mul normSq_nonn
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonneg quarterRadius_eq_mul_pow)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.RootContinuation.CoherentRoot.Multiplicity (Realization count)
+open Purelib.Roots.Coherent.CoherentRoot.Multiplicity (Realization count)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box (largeSquareBox)
 open Purelib.Geometry
-open Purelib.RootIsolation.Multiplicity
+open Purelib.Roots.Multiplicity
 open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side (PositiveSideInput)
 open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side.PositiveSideInput (FactorObservation)
 open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic (PositiveContext)
-open Purelib.RootIsolation.Multiplicity.Observation.CCL (Admission)
-open Purelib.RootIsolation.Multiplicity.Observation.CCL.Basic (ObservationCCL)
-open Purelib.RootIsolation.Multiplicity.Observation.Index (ObservationIndex)
+open Purelib.Roots.Multiplicity.Observation.CCL (Admission)
+open Purelib.Roots.Multiplicity.Observation.CCL.Basic (ObservationCCL)
+open Purelib.Roots.Multiplicity.Observation.Index (ObservationIndex)
 
 /-- A structural cache indexed by the original returned factor list. -/
 inductive FactorRootCaches : List FTA.Multiplicity.Basic.BoxFactor → Type 1 where

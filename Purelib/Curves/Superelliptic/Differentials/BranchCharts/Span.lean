@@ -25,7 +25,7 @@ open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Primitive.Certificate (DensePrimitive)
-open Purelib.RootIsolation.Track
+open Purelib.Roots.Track
 open Branches.Neighborhoods
 
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}

@@ -9,6 +9,10 @@ import Purelib.Polynomial.Dense.Gaussian.PowerSum.Envelope
 import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary
 import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Primitive
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
 /-! # The exact retained boundary primitive under a normalized coefficient ceiling -/
 
 namespace Purelib.Curves.Superelliptic.Curve.RowPolynomials
@@ -23,12 +27,11 @@ open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Dense.Gaussian.Antiderivative (denseAntiderivative)
 open Dense.Gaussian.Bounds.Box.Taylor (denseTaylorRemainderBound)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
 open Mesh.Coordinates (QueryAt)
 open Mesh.Coordinates.QueryAt (BoundaryPreparation)
-open Purelib.Riemann.Normalization
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve degree.value DegreeShape} {coefficients : GaussianVector curve.differentialDimension}

@@ -1,13 +1,13 @@
 module
 
 public import Purelib.Integration.Polynomial.Gaussian.Pullback.Signed.Observation.Payment
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord.Increment.Payment
+public import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord.Increment.Payment
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
 /-! # The signed primitive increment across an original dyadic endpoint word -/
 
-namespace Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord
+namespace Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord
 
 open Purelib.Approximation.Rational.Geometric.Search (Selection)
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -111,4 +111,4 @@ public theorem signedPrimitiveIncrement_lt {left right : Endpoint}
       (measured.trans_eq (congrArg (fun factor => spatial factor + charge) linear))
   exact fixed.trans (add_le_add_direct (Purelib.Data.Rat.Fraction.Order.Basic.le_refl _) residual)
 
-end Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord
+end Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord

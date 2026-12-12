@@ -11,7 +11,7 @@ namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
 
 open Purelib
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid (LiftedMeshes)

@@ -191,7 +191,6 @@ public def inspectCover (bank : TargetBank images) (ready : ∀ child, bank.Loca
   let selection := bank.selectChildren face
   ⟨selection, TargetFaceRows.inspectOriented (selection.rows ready)⟩
 
-
 /-- Retain the actual ordered selection and check of every original target face. -/
 public abbrev CoverBank (bank : TargetBank images) (ready : ∀ child, bank.Located child) :=
   DependentVector fun face : Fin next.flat.faceCount =>

@@ -8,6 +8,7 @@ import Purelib.Data.List.Map
 import Purelib.Tactic.Ring
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Integration.Program.Comparison
+import Purelib.Approximation.Matrix.Operational.Named
 
 /-!
 # Finite source discrepancies from actual per-occurrence admissions
@@ -28,12 +29,12 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Integration.Program
-open Purelib.Riemann.Periods
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Algebra.FiniteSum.Rational
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Rational.Geometric
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-- Genuine per-occurrence coefficient bounds pay the two actual ordered source sample sums.
 
@@ -276,11 +277,11 @@ def outputSum_add_ofObservations {Item : Type} (items : List Item)
     (rightOriginal : rightGeometric = RefinementProgram.geometricSum (items.map right))
     (sourceOutput leftOutput rightOutput : CoherentNamed)
     (sourceComparison : Equivalence.NamedEquivalent sourceOutput.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (leftComparison : Equivalence.NamedEquivalent leftOutput.name
-      (PeriodMatrix.geometricNamed leftGeometric).name)
+      (geometricNamed leftGeometric).name)
     (rightComparison : Equivalence.NamedEquivalent rightOutput.name
-      (PeriodMatrix.geometricNamed rightGeometric).name)
+      (geometricNamed rightGeometric).name)
     (payment : Rational) (paymentOriginal : payment = additionScale items source left right) :
     Equivalence.NamedEquivalent sourceOutput.name (CoherentNamed.add leftOutput rightOutput).name := by
   have paid (stage : Nat) : Norm.Basic.normSq (sourceGeometric.sample stage -
@@ -314,11 +315,11 @@ private theorem outputSum_add_value {Item : Type} (items : List Item)
     (rightOriginal : rightGeometric = RefinementProgram.geometricSum (items.map right))
     (sourceOutput leftOutput rightOutput : CoherentNamed)
     (sourceComparison : Equivalence.NamedEquivalent sourceOutput.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (leftComparison : Equivalence.NamedEquivalent leftOutput.name
-      (PeriodMatrix.geometricNamed leftGeometric).name)
+      (geometricNamed leftGeometric).name)
     (rightComparison : Equivalence.NamedEquivalent rightOutput.name
-      (PeriodMatrix.geometricNamed rightGeometric).name)
+      (geometricNamed rightGeometric).name)
     (payment : Rational) (paymentOriginal : payment = additionScale items source left right) :
     outputSum_add_ofObservations
       items source left right first second third sourceAdmitted leftAdmitted rightAdmitted coefficients
@@ -356,11 +357,11 @@ theorem outputSum_add_ofObservations_original {Item : Type} (items : List Item)
     (rightOriginal : rightGeometric = RefinementProgram.geometricSum (items.map right))
     (sourceOutput leftOutput rightOutput : CoherentNamed)
     (sourceComparison : Equivalence.NamedEquivalent sourceOutput.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (leftComparison : Equivalence.NamedEquivalent leftOutput.name
-      (PeriodMatrix.geometricNamed leftGeometric).name)
+      (geometricNamed leftGeometric).name)
     (rightComparison : Equivalence.NamedEquivalent rightOutput.name
-      (PeriodMatrix.geometricNamed rightGeometric).name)
+      (geometricNamed rightGeometric).name)
     (payment : Rational) (paymentOriginal : payment = additionScale items source left right) :
     outputSum_add_ofObservations
       items source left right first second third sourceAdmitted leftAdmitted rightAdmitted coefficients
@@ -440,11 +441,11 @@ def outputSum_real_add_ofObservations {Item : Type} (items : List Item)
     (rightOriginal : rightGeometric = RefinementProgram.geometricSum (items.map right))
     (sourceOutput leftOutput rightOutput : CoherentNamed)
     (sourceComparison : Equivalence.NamedEquivalent sourceOutput.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (leftComparison : Equivalence.NamedEquivalent leftOutput.name
-      (PeriodMatrix.geometricNamed leftGeometric).name)
+      (geometricNamed leftGeometric).name)
     (rightComparison : Equivalence.NamedEquivalent rightOutput.name
-      (PeriodMatrix.geometricNamed rightGeometric).name)
+      (geometricNamed rightGeometric).name)
     (payment : Rational) (paymentOriginal : payment = additionScale items source left right)
     (sourceReal leftReal rightReal : GeometricApproximation)
     (sourceRealOriginal : sourceReal = (GeometricApproximation.exact (⟨1 / 2, 0⟩ : Canonical)).mul
@@ -454,9 +455,9 @@ def outputSum_real_add_ofObservations {Item : Type} (items : List Item)
     (rightRealOriginal : rightReal = (GeometricApproximation.exact (⟨1 / 2, 0⟩ : Canonical)).mul
       (rightGeometric.add rightGeometric.conj))
     (sourceName leftName rightName : CoherentNamed)
-    (sourceNameOriginal : sourceName = PeriodMatrix.geometricNamed sourceReal)
-    (leftNameOriginal : leftName = PeriodMatrix.geometricNamed leftReal)
-    (rightNameOriginal : rightName = PeriodMatrix.geometricNamed rightReal) :
+    (sourceNameOriginal : sourceName = geometricNamed sourceReal)
+    (leftNameOriginal : leftName = geometricNamed leftReal)
+    (rightNameOriginal : rightName = geometricNamed rightReal) :
     Equivalence.NamedEquivalent sourceOutput.name (CoherentNamed.add leftOutput rightOutput).name ×
       Equivalence.NamedEquivalent sourceName.name (CoherentNamed.add leftName rightName).name := by
   let actual := outputSum_add_ofObservations items source left right first second third
@@ -476,8 +477,8 @@ def outputSum_real_add_ofObservations {Item : Type} (items : List Item)
         sourceOriginal leftOriginal rightOriginal stage)
   have nonnegative : 0 ≤ payment := paymentOriginal.symm ▸ additionScale_nonnegative items source left right
   have retain (output : CoherentNamed) (geometric : GeometricApproximation)
-      (original : output = PeriodMatrix.geometricNamed geometric) :
-      Equivalence.NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name :=
+      (original : output = geometricNamed geometric) :
+      Equivalence.NamedEquivalent output.name (geometricNamed geometric).name :=
     Eq.ndrec (motive := fun target => Equivalence.NamedEquivalent output.name target.name)
       (Equivalence.NamedEquivalent.refl output.name) original
   let combined := leftReal.add rightReal
@@ -501,11 +502,11 @@ private theorem real_add_source {Item : Type} (items : List Item)
     (rightOriginal : rightGeometric = RefinementProgram.geometricSum (items.map right))
     (sourceOutput leftOutput rightOutput : CoherentNamed)
     (sourceComparison : Equivalence.NamedEquivalent sourceOutput.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (leftComparison : Equivalence.NamedEquivalent leftOutput.name
-      (PeriodMatrix.geometricNamed leftGeometric).name)
+      (geometricNamed leftGeometric).name)
     (rightComparison : Equivalence.NamedEquivalent rightOutput.name
-      (PeriodMatrix.geometricNamed rightGeometric).name)
+      (geometricNamed rightGeometric).name)
     (payment : Rational) (paymentOriginal : payment = additionScale items source left right)
     (sourceReal leftReal rightReal : GeometricApproximation)
     (sourceRealOriginal : sourceReal = (GeometricApproximation.exact (⟨1 / 2, 0⟩ : Canonical)).mul
@@ -515,9 +516,9 @@ private theorem real_add_source {Item : Type} (items : List Item)
     (rightRealOriginal : rightReal = (GeometricApproximation.exact (⟨1 / 2, 0⟩ : Canonical)).mul
       (rightGeometric.add rightGeometric.conj))
     (sourceName leftName rightName : CoherentNamed)
-    (sourceNameOriginal : sourceName = PeriodMatrix.geometricNamed sourceReal)
-    (leftNameOriginal : leftName = PeriodMatrix.geometricNamed leftReal)
-    (rightNameOriginal : rightName = PeriodMatrix.geometricNamed rightReal) :
+    (sourceNameOriginal : sourceName = geometricNamed sourceReal)
+    (leftNameOriginal : leftName = geometricNamed leftReal)
+    (rightNameOriginal : rightName = geometricNamed rightReal) :
     (outputSum_real_add_ofObservations
     items source left right first second third sourceAdmitted leftAdmitted rightAdmitted coefficients
     sourceGeometric leftGeometric rightGeometric sourceOriginal leftOriginal rightOriginal
@@ -543,11 +544,11 @@ theorem outputSum_real_add_ofObservations_source {Item : Type} (items : List Ite
     (rightOriginal : rightGeometric = RefinementProgram.geometricSum (items.map right))
     (sourceOutput leftOutput rightOutput : CoherentNamed)
     (sourceComparison : Equivalence.NamedEquivalent sourceOutput.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (leftComparison : Equivalence.NamedEquivalent leftOutput.name
-      (PeriodMatrix.geometricNamed leftGeometric).name)
+      (geometricNamed leftGeometric).name)
     (rightComparison : Equivalence.NamedEquivalent rightOutput.name
-      (PeriodMatrix.geometricNamed rightGeometric).name)
+      (geometricNamed rightGeometric).name)
     (payment : Rational) (paymentOriginal : payment = additionScale items source left right)
     (sourceReal leftReal rightReal : GeometricApproximation)
     (sourceRealOriginal : sourceReal = (GeometricApproximation.exact (⟨1 / 2, 0⟩ : Canonical)).mul
@@ -557,9 +558,9 @@ theorem outputSum_real_add_ofObservations_source {Item : Type} (items : List Ite
     (rightRealOriginal : rightReal = (GeometricApproximation.exact (⟨1 / 2, 0⟩ : Canonical)).mul
       (rightGeometric.add rightGeometric.conj))
     (sourceName leftName rightName : CoherentNamed)
-    (sourceNameOriginal : sourceName = PeriodMatrix.geometricNamed sourceReal)
-    (leftNameOriginal : leftName = PeriodMatrix.geometricNamed leftReal)
-    (rightNameOriginal : rightName = PeriodMatrix.geometricNamed rightReal) :
+    (sourceNameOriginal : sourceName = geometricNamed sourceReal)
+    (leftNameOriginal : leftName = geometricNamed leftReal)
+    (rightNameOriginal : rightName = geometricNamed rightReal) :
     (outputSum_real_add_ofObservations
     items source left right first second third sourceAdmitted leftAdmitted rightAdmitted coefficients
     sourceGeometric leftGeometric rightGeometric sourceOriginal leftOriginal rightOriginal
@@ -604,9 +605,9 @@ def outputSum_comparison_ofObservations {Item : Type} (items : List Item)
     (sourceOriginal : sourceGeometric = geometricSum (items.map source))
     (targetOriginal : targetGeometric = geometricSum (items.map target))
     (sourceMeaning : Equivalence.NamedEquivalent sourceOutput.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (targetMeaning : Equivalence.NamedEquivalent targetOutput.name
-      (PeriodMatrix.geometricNamed targetGeometric).name)
+      (geometricNamed targetGeometric).name)
     (epsilon : Rational) (positive : 0 < epsilon)
     (physicalPaid : 8 * (items.length : Rational) * Squares.coordinateSum (items.map bound) ≤ epsilon / 512)
     (sourceStart leftStart rightStart : Nat) :

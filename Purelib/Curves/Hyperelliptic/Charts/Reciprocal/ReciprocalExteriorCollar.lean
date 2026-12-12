@@ -30,14 +30,14 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPathSamples
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedExteriorReciprocal
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocalCurve
-public import Purelib.Riemann.Paths.PreparedBoundarySegments
-public import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedSegmentBoundaryGeometry
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedSegmentBoundaryGeometry
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -47,8 +47,10 @@ import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -102,22 +104,20 @@ open Purelib.Polynomial.Geometry
 open Purelib.Polynomial.Geometry.ClearPath
 open _root_.Purelib.Polynomial.Geometry renaming ClearPath -> ClearPath
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Paths.PreparedPathParentCaches
-
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Branches.Cuts (Ambient)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
-open Purelib.Riemann.Paths.PreparedBoundarySegments (ParentOnBoundary SameSide)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Paths.PreparedPathDecomposition (CoveredSegment)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments (ParentOnBoundary SameSide)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition (CoveredSegment)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Gaussian.Scale (scale normSq_scale)
 open Purelib.Geometry.Rational.Box.Boundary (OnBoxBoundary)

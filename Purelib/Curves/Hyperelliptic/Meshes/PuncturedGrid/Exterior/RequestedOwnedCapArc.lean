@@ -22,10 +22,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Integration.Path.ConjugateIncrementComparison
 import Purelib.Integration.Path.JoinedTrace
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.CenteredBilinearPath
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceRunRefinement
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.OwnedCapArcComparison
@@ -49,11 +49,17 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.UniformPrimitiveMesh
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.UniformPrimitiveMesh
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 public section
 
@@ -70,12 +76,12 @@ open Purelib.Data.List
 open Purelib.Data.Rat
 open Purelib.Integration.Path
 open Purelib.Integration.Path.JoinedTrace
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Topology.Polygon
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedSourceReferences (PairedSourcePlan)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedSourceReferences.PairedSourcePlan
@@ -89,37 +95,38 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceRunRefinem
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior (SourceRunRefinement)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram
   (SurfaceOccurrence)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
-open Purelib.Riemann.Periods.CenteredBilinearPath (Sample)
+open Purelib.Integration.Periods.CenteredBilinearPath (Sample)
 open Purelib.Integration.Path.NoisyPathArea (LengthErrorBudget)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Gaussian.Norm.Basic (normSq_nonneg)
 open Purelib.Data.Rat.Fraction.Compatibility
-variable {genus : Nat} {curve : Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
-  Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
-  {higher : 1 < curve.polynomial.natDegree} {base : Riemann.Meshes.FramedPuncturedGrid curve branches higher}
-  {lifted : Riemann.Meshes.LiftedPuncturedGrid base} {differential other :
-    Curves.Hyperelliptic.Differentials.Basic.Differential genus}
-  {collar : Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar.Data curve} {cap :
-    Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse.Data curve collar}
-  {regular : Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds.Data cap} {domains :
-    Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars}
+variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
+  Hyperelliptic.Branches.BranchIsolation.Data curve}
+  {higher : 1 < curve.polynomial.natDegree} {base : Hyperelliptic.Meshes.FramedPuncturedGrid curve branches
+    higher}
+  {lifted : Hyperelliptic.Meshes.LiftedPuncturedGrid base} {differential other :
+    Hyperelliptic.Differentials.Basic.Differential genus}
+  {collar : Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar.Data curve} {cap :
+    Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse.Data curve collar}
+  {regular : Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds.Data cap} {domains :
+    Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars}
   {occurrence :
     SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfaceOccurrence
-    regular domains differential} {target : Riemann.Normalization.InverseRootPolynomial.Coordinate} {minimum stage fine
+    regular domains differential} {target : InverseRootPolynomial.Coordinate} {minimum stage fine
     index : Nat}
   {box otherBox : Purelib.Geometry.Rational.Box}
-  {sample : Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Sample cap differential stage box}
-  {otherSample : Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Sample cap other stage otherBox}
-  {plan : Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedSourceReferences.PairedSourcePlan occurrence other
+  {sample : Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Sample cap differential stage box}
+  {otherSample : Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Sample cap other stage otherBox}
+  {plan : Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedSourceReferences.PairedSourcePlan occurrence other
     target minimum}
 
 variable {evaluated :
-  Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedSourceReferences.PairedSourcePlan.ParentEvaluation plan
+  Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedSourceReferences.PairedSourcePlan.ParentEvaluation plan
   sample otherSample fine}
-  {data : Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentValues.FirstData occurrence index} {otherData
-    : Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentValues.SecondData occurrence other index}
+  {data : Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentValues.FirstData occurrence index} {otherData
+    : Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentValues.SecondData occurrence other index}
 
 open Purelib.Integration.Path.PairedIncrementArea (area)
 open Purelib.Integration.Path.ConjugateIncrementComparison (conjugateFirst)

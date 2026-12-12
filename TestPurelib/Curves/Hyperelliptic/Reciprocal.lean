@@ -3,15 +3,15 @@ module
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Coordinates
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootOwners
 import Purelib.Examples.Curves.Legendre.Prepared.RealMinusOne
-import Purelib.Riemann.Periods.PeriodCurves
+import Purelib.Curves.Hyperelliptic.Periods.PeriodCurves
 
 namespace TestPurelib.Curves.Hyperelliptic.Reciprocal
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Examples.Curves.Legendre.Prepared
-open Purelib.Riemann.Periods
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Periods
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction

@@ -16,15 +16,17 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.RectangularSharedPrimitives
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Rectangular
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 
@@ -52,20 +54,20 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Integration.RectangularSharedPrimitives.SharedPrimitiveValues (atPoint)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.RootContinuation.RootOwnerFrames (OwnerSelection)
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives.SharedPrimitiveValues (atPoint)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Roots.Continuation.RootOwnerFrames (OwnerSelection)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest)
 
 private theorem zero_le_two : (0 : Rational) ≤ 2 := by decide
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential : Differential genus}
 variable {branches : BranchIsolation.Data curve} {higher : 1 < curve.polynomial.natDegree}
 variable {bank : BranchCellBank curve branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {parent : CenteredEdge curve differential} {requestTarget : Rational}
 variable {cuts : List Rational} {partition : Geometry.Rectangle.AxisPartition 0 1 cuts}
 variable {interval : PreparedAxisPartitions.Interval} {domains : FaceDomainBank frames faces.regulars}
@@ -180,7 +182,7 @@ included in this physical-piece estimate.
 -/
 theorem physicalPiece_analytic_lt
     (sourceLater : scalar.certificate.minimumIndex ≤ request.request.index)
-    (piece : Riemann.Paths.RectangularSegmentSplitting.SegmentPiece
+    (piece : RectangularSegmentSplitting.SegmentPiece
       retained.compared.domain.geometry fragment.first fragment.last) :
     2 * request.facePieceCharge retained.compared.domain prepared.shared.bounds piece prepared.budget.grid.index <
       scalar.certificate.perFragment / 2 := by
@@ -221,7 +223,7 @@ theorem bound_lt (countLe : retained.compared.split.count ≤ fragments)
   let split := retained.compared.split
   let count : Rational := Aggregate.countCoordinate split.count
   let allowance := scalar.certificate.perFragment
-  let charge := fun piece : Riemann.Paths.RectangularSegmentSplitting.SegmentPiece
+  let charge := fun piece : RectangularSegmentSplitting.SegmentPiece
       retained.compared.domain.geometry fragment.first fragment.last =>
     request.facePieceCharge retained.compared.domain prepared.shared.bounds piece prepared.budget.grid.index
   have countNonnegative : 0 ≤ count := by

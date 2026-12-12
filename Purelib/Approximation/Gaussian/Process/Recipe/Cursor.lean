@@ -3,7 +3,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Gaussian.Process.Recipe.Request
 import Purelib.Approximation.Gaussian.Process.Recipe.Basic
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Data.CCL.Transducer.Replay.Control
 import Purelib.Data.Gaussian.Basic
 import Init.Prelude
 
@@ -11,7 +11,7 @@ open Purelib
 
 open Purelib.Approximation
 
-open Purelib.CCL.Progressive
+open Purelib.Data.CCL.Transducer.Replay (Control)
 
 open Purelib.Data.Rat
 
@@ -47,19 +47,19 @@ constructive_injectivity Cursor
 namespace Cursor
 
 /-- Refine the source index to the propagated numerical target while retaining the same recipe. -/
-def refined (control : IntegrationReplay.Control)
+def refined (control : Control)
   (cursor : Cursor) (target : Fraction.Rational) :
   Cursor :=
   ⟨cursor.recipe, cursor.recipe.refine control cursor.index target⟩
 
 /-- Scale the retained numerical recipe while preserving the current source index. -/
-def scaled (control : IntegrationReplay.Control)
+def scaled (control : Control)
   (cursor : Cursor) (factor : Data.Gaussian.Basic.Canonical) :
   Cursor :=
   ⟨cursor.recipe.scaled control factor, cursor.index⟩
 
 /-- Translate the retained numerical recipe while preserving the current source index. -/
-def translated (control : IntegrationReplay.Control)
+def translated (control : Control)
   (cursor : Cursor) (shift : Data.Gaussian.Basic.Canonical) :
   Cursor :=
   ⟨cursor.recipe.translated control shift, cursor.index⟩

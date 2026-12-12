@@ -7,7 +7,7 @@ public import Purelib.Curves.Superelliptic.Branches.BoundaryStrip.Coordinate.Sec
 public import Purelib.Curves.Superelliptic.Differentials.BranchCharts.FixedSlope.Pullback.Residual
 public import Purelib.Curves.Superelliptic.Differentials.BranchCharts.Pullback
 public import Purelib.Curves.Superelliptic.Differentials.Polynomial.BranchDensity
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord.Increment.Payment
+public import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord.Increment.Payment
 public import Purelib.Approximation.Rational.Geometric.Search
 public import Purelib.Algebra.FiniteSum.Fin
 public import Purelib.Geometry.Rational.Box.Bounds
@@ -25,6 +25,11 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Uniform non-circular pre-stage requirements and scalar bounds for outer-fan contacts -/
 
@@ -48,9 +53,8 @@ open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Rational.Geometric.Search (Selection)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_zero)
 open Purelib.Algebra.FiniteSum.Rational.Order.IndexedBudget (sumFin_le)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -398,7 +402,7 @@ public theorem branch_paidSlope_normSq_le
       cases roots with
       | terminal _ deg => exact (Nat.ne_of_gt higher deg).elim
       | higher _ _ =>
-        exact Purelib.RootIsolation.Owner.Local.Fibre.Neighborhood.Coordinate.lowerSq_eq
+        exact Purelib.Roots.Owner.Local.Fibre.Neighborhood.Coordinate.lowerSq_eq
           (inside := (realization.get branch).fibre.power_inside ⟨sheets, positive⟩ point inside)
           coordinate.original
   have derivLower : (neighborhoods.separation higher).margin / 8 ≤
@@ -423,14 +427,14 @@ public theorem branch_paidSlope_normSq_le
 public def polynomialDensityError_le_of_ge
     {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
     {curve : Curve sheets DegreeShape} {coefficients : GaussianVector curve.differentialDimension}
-    {ambient : Box} {track : RootIsolation.Track.Basic.WindingOneTrack curve.polynomial ambient}
+    {ambient : Box} {track : Roots.Track.Basic.WindingOneTrack curve.polynomial ambient}
     {separation : Purelib.Polynomial.Dense.Gaussian.Derivative.Separation.Basic.Certificate
       curve.polynomial ambient}
-    {neighborhood : RootIsolation.Track.Inverse.Neighborhood track separation}
+    {neighborhood : Roots.Track.Inverse.Neighborhood track separation}
     {zeroInside : neighborhood.fibre.box.Contains 0}
-    {center : RootIsolation.Owner.Local.Fibre.Neighborhood.Coordinate neighborhood.fibre 0 zeroInside}
+    {center : Roots.Owner.Local.Fibre.Neighborhood.Coordinate neighborhood.fibre 0 zeroInside}
     (rows : curve.RowPolynomials coefficients)
-    (anchor : RootIsolation.Track.Inverse.Neighborhood.FixedSlopeAnchor center)
+    (anchor : Roots.Track.Inverse.Neighborhood.FixedSlopeAnchor center)
     (region : Box) (target : Rational) (targetPos : 0 < target) :
     { depthFloor : Nat // ∀ depth stage, depthFloor ≤ depth → depth ≤ stage →
       rows.polynomialDensityError anchor region (2 * depth) depth stage ≤ target } := by

@@ -1,12 +1,14 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport
-public import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Coordinates.Injective
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Owner.Transport
+
+open Purelib.Roots.Continuation
 
 /-! # Original parallel readings at an identical physical point
 
@@ -26,8 +28,7 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
@@ -42,7 +43,7 @@ variable {firstInside : FixedRootBoxPath.Inside first} {lastInside : FixedRootBo
 /-- The actual original cofactor query refines the identical retained quarter reference Owner's source box. -/
 theorem unit_refines (reading : Reading actual first firstInside) :
     reading.unit.track.initial.box.Refines actual.data.source.track.initial.box := by
-  rewrite [reading.unit_eq, RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter_initial_box]
+  rewrite [reading.unit_eq, Roots.SquareRoot.Owner.Transport.castOwnerParameter_initial_box]
   exact reading.trace.refines
 
 /-- Distinct original cofactor Owners agree at the same base under the retained original quarter budget. -/

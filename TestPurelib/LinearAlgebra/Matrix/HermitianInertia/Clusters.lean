@@ -31,9 +31,9 @@ import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Selection
 import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Coverage
 import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Coherent
 import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Spectrum
-import Purelib.RootIsolation.Subdivision.WindingOne
+import Purelib.Roots.Subdivision.WindingOne
 import Purelib.NumberTheory.SquareClass.Gaussian.Nonsquare
-import TestPurelib.RootIsolation.Power
+import TestPurelib.Roots.Power
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.GaussianColumn
@@ -55,6 +55,8 @@ import Purelib.Approximation.Gaussian.Sequence.Constant
 import Purelib.Geometry.Rational.Box.Point
 import Purelib.Tactic.Ring
 import Purelib.Algebra.FiniteSum.Fin
+
+open Purelib.Roots.Coherent
 
 /-! Spectral cluster tracking, boundary clearance, and path-mesh transport regressions. -/
 
@@ -82,14 +84,14 @@ open Purelib.Approximation
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Multiplicity
-open Purelib.Riemann
-open Purelib.Riemann.RootContinuation.CoherentRoot (PointComparison PointSeparation)
+open Purelib.Roots
+open Purelib.Roots.Multiplicity
+open Purelib.Curves.Hyperelliptic
+open Purelib.Roots.Coherent.CoherentRoot (PointComparison PointSeparation)
 open Purelib.Data.Gaussian.Components
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
-open TestPurelib.RootIsolation.Power (squarePolynomial ambient powerInput squareInitial)
+open TestPurelib.Roots.Power (squarePolynomial ambient powerInput squareInitial)
 open Purelib.LinearAlgebra.Matrix.Determinant.Laplace (scalarDeterminant)
 open Purelib.LinearAlgebra.Matrix.Multiplication (mul)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply vector_ext)
@@ -265,15 +267,15 @@ private theorem quadraticDeterminantPolynomial : quadraticDeterminantInventory.p
 /-- The irrational track and its certificate transported together along the determinant identity. -/
 private def quadraticDeterminantTrackWithRoot :
     (track : Track.Basic.WindingOneTrack quadraticDeterminantInventory.polynomial ambient) ×'
-      RootContinuation.CoherentRoot.CertifiedName track :=
+      CoherentRoot.CertifiedName track :=
   Eq.mp (congrArg (fun polynomial =>
     (track : Track.Basic.WindingOneTrack polynomial ambient) ×'
-      RootContinuation.CoherentRoot.CertifiedName track) quadraticDeterminantPolynomial.symm)
+      CoherentRoot.CertifiedName track) quadraticDeterminantPolynomial.symm)
     ⟨squareParameterTrack, squareParameter⟩
 
 /-- The same certified source on the original determinant track. -/
 private def quadraticDeterminantRoot :
-    RootContinuation.CoherentRoot.CertifiedName quadraticDeterminantTrackWithRoot.1 :=
+    CoherentRoot.CertifiedName quadraticDeterminantTrackWithRoot.1 :=
   quadraticDeterminantTrackWithRoot.2
 
 /-- The actual positive branch of the quadratic determinant isolation. -/
@@ -347,7 +349,7 @@ example (index : CCL.Polynomial.Index.NonzeroResult.RootIndex quadraticDetermina
     ⟨quadraticDeterminantInventory.locateAdmission_mem branch.observed admission⟩⟩
 
 /-- A retained multiplicity site locates in the actual quadratic determinant isolation. -/
-example {opposite : RootContinuation.CoherentRoot.GaussianPolynomial}
+example {opposite : CoherentRoot.GaussianPolynomial}
     {input : Multiplicity.Site.Basic.TrackSiteInput quadraticDeterminantInventory.polynomial opposite}
     (site : Multiplicity.Site.Realization input) :
     let branch := quadraticDeterminantPositive
@@ -376,7 +378,7 @@ example :
 private theorem quadraticDeterminantResidual (index : Nat) :
     normSq (quadraticDeterminantInventory.polynomial.eval (squareParameter.geometric.sample index)) ≤
       quarterRadius
-        (RootContinuation.CoherentRoot.residualScale squarePolynomial ambient squareParameterTrack) index := by
+        (CoherentRoot.residualScale squarePolynomial ambient squareParameterTrack) index := by
   rw [quadraticDeterminantPolynomial]
   have residual := squareParameter.residual index
   rw [← squareParameter.approximation_eq] at residual
@@ -389,14 +391,14 @@ example (preprocessing : Compute.PositivePreprocessing quadraticDeterminantInven
       (Part.Factor.toPart left.factor) (Part.Factor.toPart right.factor))
     (observed : quadraticDeterminantInventory.isolation.result = .positive preprocessing factors nonempty pairwise) :
     let location := quadraticDeterminantInventory.locateSource observed squareParameter.geometric
-      (RootContinuation.CoherentRoot.residualScale squarePolynomial ambient squareParameterTrack)
-      (RootContinuation.CoherentRoot.residualScale_nonneg squarePolynomial ambient squareParameterTrack)
+      (CoherentRoot.residualScale squarePolynomial ambient squareParameterTrack)
+      (CoherentRoot.residualScale_nonneg squarePolynomial ambient squareParameterTrack)
       quadraticDeterminantResidual
     location.index.factor = location.factor.factorIndex ∧
       location.index ∈ Characteristic.RootIndex.enumerate factors := by
   let location := quadraticDeterminantInventory.locateSource observed squareParameter.geometric
-    (RootContinuation.CoherentRoot.residualScale squarePolynomial ambient squareParameterTrack)
-    (RootContinuation.CoherentRoot.residualScale_nonneg squarePolynomial ambient squareParameterTrack)
+    (CoherentRoot.residualScale squarePolynomial ambient squareParameterTrack)
+    (CoherentRoot.residualScale_nonneg squarePolynomial ambient squareParameterTrack)
     quadraticDeterminantResidual
   exact ⟨location.factor_eq, location.member⟩
 
@@ -870,7 +872,7 @@ private theorem squareRootCellAttempt_found :
 /-- A later fitting stage guarantees success of the original two-stage cell scan. -/
 example : ((squareRootCellAttempt 2).location (pieces := [nondiagonalFirst, nondiagonalSecond])
     squareParameter ⟨1, by decide⟩ squareRootCellMesh).isSome = true := by
-  have nested := (RootContinuation.CoherentRoot.state squareParameterTrack 1).refinesAmbient
+  have nested := (CoherentRoot.state squareParameterTrack 1).refinesAmbient
   rw [← squareParameter.stateAt_eq 1] at nested
   have lower : squareRootCellMesh.head.lower ≤ (squareParameter.stateAt 1).box.xLower := by
     change (1 : Rational) ≤ (squareParameter.stateAt 1).box.xLower
@@ -898,7 +900,7 @@ private def squareRootPreparationOfSeparations
   have right := squareParameterRightSeparation.separation
   rw [squareParameterRightSeparation.current_eq] at right
   have axis := RootLocation.meetsAxis_of_realSamples squareParameter squareParameterReal (fun _ => rfl)
-    (fun _ => rfl) _ (RootContinuation.CoherentRoot.residualScale_nonneg squarePolynomial ambient
+    (fun _ => rfl) _ (CoherentRoot.residualScale_nonneg squarePolynomial ambient
       squareParameterTrack) squareParameter_projection_bound squareParameterSeparationStage
   have overlap := RootLocation.overlaps_of_sample (pieces := [nondiagonalFirst, nondiagonalSecond])
     squareParameter ⟨1, by decide⟩

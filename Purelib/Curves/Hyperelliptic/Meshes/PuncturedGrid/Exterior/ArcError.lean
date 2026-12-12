@@ -24,11 +24,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Integration.Path.Dyadic.RadialTriangles
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ComponentArea
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBoundary
 import Mathlib.Algebra.Ring.Defs
@@ -44,10 +44,12 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -69,9 +71,9 @@ open Purelib.Data
 open Purelib.Geometry
 open Purelib.Integration
 open Purelib.Polynomial
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Data.Gaussian.Basic.Canonical
 

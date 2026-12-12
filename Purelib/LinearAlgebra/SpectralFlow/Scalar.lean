@@ -2,7 +2,7 @@ module
 
 public import Purelib.Polynomial.Dense.Rational.Roots.Crossing
 public import Purelib.Polynomial.Dense.Rational.Roots.Removal
-public import Purelib.RootIsolation.Sturm.Count.Interior
+public import Purelib.Roots.Sturm.Count.Interior
 import Purelib.Polynomial.Dense.Rational.Roots.Gaps
 import Purelib.Polynomial.Dense.Rational.Roots.Extension
 import Purelib.Data.Nat.Division
@@ -26,7 +26,7 @@ open Purelib.Polynomial.Dense.Rational
 open Purelib.Polynomial.Dense.Rational.Roots
 open FactorAt (negativeInertia)
 open Purelib.Data.Rat.Sign.Basic (sign)
-open Purelib.RootIsolation.Sturm.Count.Basic (sturmRootCount2)
+open Purelib.Roots.Sturm.Count.Basic (sturmRootCount2)
 open Purelib.Data.List
 
 /-- The original rational coordinate and its complete local linear-factor certificate. -/
@@ -111,7 +111,7 @@ theorem residual_sign_constant_of_sturm_zero {p q : CoordinatePolynomial} (nz : 
     ∀ x y, cell.interval.lower < x → x < cell.interval.upper →
       cell.interval.lower < y → y < cell.interval.upper → sign (q.eval x) = sign (q.eval y) := by
   have regular := fun x inside => removed.residual_regular nz (x := x) inside
-  have const := fun x inside => Purelib.RootIsolation.Sturm.Count.sign_at_of_count_zero cell.interval
+  have const := fun x inside => Purelib.Roots.Sturm.Count.sign_at_of_count_zero cell.interval
     (regular _ ⟨le_rfl, cell.interval.valid⟩) (regular _ ⟨cell.interval.valid, le_rfl⟩) clear (x := x) inside
   exact fun _ _ hx1 hx2 hy1 hy2 => (const _ ⟨hx1.le, hx2.le⟩).symm.trans (const _ ⟨hy1.le, hy2.le⟩)
 
@@ -142,7 +142,7 @@ theorem missed_iff {p q : CoordinatePolynomial} (nz : p.isZero = false) (cell : 
       ∃ root : RationalOrderedRoot p cell.interval.lower cell.interval.upper,
         ∀ r ∈ RootCandidates.ordered p cell.interval, root.point ≠ root.embedding.ringMap.toFun r := by
   have clear := fun x inside => removed.residual_regular nz (x := x) inside
-  exact (Purelib.RootIsolation.Sturm.Count.positive_iff_root cell
+  exact (Purelib.Roots.Sturm.Count.positive_iff_root cell
     (clear _ ⟨le_rfl, cell.interval.valid⟩) (clear _ ⟨cell.interval.valid, le_rfl⟩)).trans
     (removed.orderedRoot_iff cell.interval.lower cell.interval.upper)
 
@@ -154,7 +154,7 @@ theorem complete_iff {p q : CoordinatePolynomial} (nz : p.isZero = false) (cell 
       ∀ root : RationalOrderedRoot p cell.interval.lower cell.interval.upper,
         ∃ r ∈ RootCandidates.ordered p cell.interval, root.point = root.embedding.ringMap.toFun r := by
   have clear := fun x inside => removed.residual_regular nz (x := x) inside
-  refine (Purelib.RootIsolation.Sturm.Count.zero_iff_no_root cell
+  refine (Purelib.Roots.Sturm.Count.zero_iff_no_root cell
     (clear _ ⟨le_rfl, cell.interval.valid⟩) (clear _ ⟨cell.interval.valid, le_rfl⟩)).trans ?_
   have missed := removed.orderedRoot_iff cell.interval.lower cell.interval.upper
   constructor
@@ -176,7 +176,7 @@ def residualCount (q : CoordinatePolynomial) (cell : Interval.Proper.Cell)
   if zero : doubled = 0 then exact .clear zero else
     let count := doubled.toNat / 2
     have exactCount : doubled = (count : Int) + count := by
-      obtain ⟨n, h, _⟩ := Purelib.RootIsolation.Sturm.Count.count_and_sign cell.proper.le lo hi
+      obtain ⟨n, h, _⟩ := Purelib.Roots.Sturm.Count.count_and_sign cell.proper.le lo hi
       change doubled = _ at h
       have read : count = n := by
         change doubled.toNat / 2 = n

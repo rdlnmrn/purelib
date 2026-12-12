@@ -2,8 +2,12 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Circuit.Closure.Partition
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Seam.Observation
-import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Spine
+import Purelib.Roots.OwnerTracePath.Primitive.Spine
 import Purelib.Algebra.Quadratic.Pair.Polynomial
+
+open Purelib.Roots.SquareRoot
+
+open Purelib.Roots.Coherent
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Complete old physical segment views of the same paid closed circuit
@@ -24,10 +28,10 @@ namespace Steps.Acquisition.Quarter.Circuit
 open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Expression)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Roots.OwnerTracePath (OwnerPath)
 
-open Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
+open Purelib.Roots.OwnerTracePath.OwnerPath
 
 variable {site : Fin 2} {parameter : Canonical}
 variable {circuit : Transport.Circuit site parameter}
@@ -84,8 +88,8 @@ variable (retained : Partitioned result expression defined request)
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
 /-- Factory equalities for the four retained quarter physical descents of a closed partition. -/

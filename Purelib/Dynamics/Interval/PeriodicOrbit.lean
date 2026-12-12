@@ -51,10 +51,10 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Provenance.Algebraic (Sidecar)
 open Purelib.Dynamics.Interval.EndpointCover
 open Purelib.Dynamics.Interval.Itinerary
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Basic (NonzeroResult)
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Index.NonzeroResult (RootIndex)
-open Purelib.RootIsolation.Real (RealBank)
+open Purelib.Roots.Multiplicity.CCL.Polynomial
+open Purelib.Roots.Multiplicity.CCL.Polynomial.Basic (NonzeroResult)
+open Purelib.Roots.Multiplicity.CCL.Polynomial.Index.NonzeroResult (RootIndex)
+open Purelib.Roots.Real (RealBank)
 
 /-- Algebraic admission of the periodic base channel for `Q_period = P^[period] - X`.
 

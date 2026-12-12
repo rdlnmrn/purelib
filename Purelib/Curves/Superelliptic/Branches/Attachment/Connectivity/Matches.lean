@@ -14,10 +14,10 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Topology.Mesh.DualWalks
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Boundary.BoundaryCaps.Attachment (FamilyPreparation)
 open Framed (ChartDomains)

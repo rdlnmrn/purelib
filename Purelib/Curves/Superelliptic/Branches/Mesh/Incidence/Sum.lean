@@ -11,7 +11,7 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open Purelib
 open Purelib.Data
 open Purelib.Polynomial
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 
 variable {chosenDepth : Nat}
 
@@ -23,8 +23,8 @@ variable {sheets : Nat}
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : Refinement cells chosenDepth} {exteriors : Exteriors refined}
   {sewing : exteriors.Sewing} {vertices : VertexBank refined} {identified : sewing.Vertices vertices}
 

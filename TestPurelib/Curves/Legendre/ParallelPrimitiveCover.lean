@@ -1,39 +1,48 @@
 module
 import Purelib.Data.Nat.Order
-import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
 import Purelib.Data.List.Membership
-import Purelib.Riemann.Comparison.RectangularSharedPrimitiveComparison
+import Purelib.Curves.Hyperelliptic.Comparison.RectangularSharedPrimitiveComparison
 
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Readings.RectangularPointReadings
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularPrimitiveModels
-import Purelib.Riemann.Integration.RectangularPrimitiveGluing
-import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
-import Purelib.Riemann.Integration.RectangularSharedPrimitives
-import Purelib.Riemann.Integration.RectangularOwnedTriangulation
-import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Normalization.RegularFaceInverseModels
-import Purelib.Riemann.Paths.ClearBoxPaths
-import Purelib.Riemann.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Rectangular.RectangularPrimitiveModels
+import Purelib.Integration.Rectangular.RectangularPrimitiveGluing
+import Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy
+import Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives
+import Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
+import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+import Purelib.Curves.Hyperelliptic.Normalization.RegularFaceInverseModels
+import Purelib.Roots.Continuation.ClearBoxPaths
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Geometry.Rectangle.Partition.RectangularUniformGeometry
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Riemann.Branches.ContainedPreparedPolynomialSheets
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Branches.ContainedPreparedPolynomialSheets
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.Continuation.RootOwnerFrames
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 
 import Purelib.Geometry.Rational.Box.Point
 import Purelib.Geometry.Rational.Box.Intersection
-import Purelib.Riemann.Normalization.InverseRootPrimitive
+import Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive
 import Purelib.Polynomial.Dense.Power
 import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
+
+open Purelib.Integration.InverseModel
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Exact retained factories of the actual source-anchored primitive cover
 
@@ -45,24 +54,24 @@ factory equations remain accessible without exposing the producer body.
 namespace TestPurelib.Curves.Legendre.ParallelPrimitiveCover
 
 open Purelib.Data
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Polynomial Box Gaussian Coordinate)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Readings
-open Purelib.Riemann.Comparison.PrimitiveEdgeComparison (RegionClearance PrimitiveOverlapBounds)
-open Purelib.Riemann.Integration.RectangularPrimitiveModels (Primitives)
-open Purelib.Riemann.Integration.RectangularPrimitiveGluing (PrimitiveAnchors)
-open Purelib.Riemann.Integration.RectangularOwnedTriangulation (ModelTriangle OwnedTriangulation)
-open Purelib.Riemann.Integration.RectangularSharedPrimitives (SharedPrimitiveValues)
+open Purelib.Approximation.InverseRootPolynomial (Polynomial Box Gaussian Coordinate)
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Readings
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison (RegionClearance PrimitiveOverlapBounds)
+open Purelib.Integration.Rectangular.RectangularPrimitiveModels (Primitives)
+open Purelib.Integration.Rectangular.RectangularPrimitiveGluing (PrimitiveAnchors)
+open Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation (ModelTriangle OwnedTriangulation)
+open Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives (SharedPrimitiveValues)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
-open Purelib.Riemann.Normalization.RegularFaceInverseModels (Clearance Bounds Mesh)
-open Purelib.Riemann.Meshes.RectangularFaceModels (RectangularPatch RectangularLayout)
+open Purelib.Curves.Hyperelliptic.Normalization.RegularFaceInverseModels (Clearance Bounds Mesh)
+open Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels (RectangularPatch RectangularLayout)
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Geometry.Rectangle.Partition.RectangularUniformGeometry (uniform dyadicSteps)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.PreparedPathTrace (TracedPath)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace (TracedPath)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 /-- All original cached factories remain public readbacks of one acquired cover and its actual ending Owner. -/
 example {polynomial : Polynomial} {box : Box} (clearance : Clearance polynomial box)
@@ -130,10 +139,10 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Polynomial.Geometry (ClearPath)
 open Purelib.Polynomial.Geometry.ClearPath (InBox)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.RootContinuation.RootOwnerFrames (OwnerFrame)
-open Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation.InverseRootPolynomial
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Roots.Continuation.RootOwnerFrames (OwnerFrame)
+open Purelib.Curves.Hyperelliptic.Branches.PreparedPolynomialSheetPropagation.InverseRootPolynomial
 
 /-- The actual source-to-anchor acquisition calibrates a computed containing cell to the actual retained path root.
 
@@ -209,8 +218,8 @@ example {genus : Nat} (curve : HyperellipticCurve genus) (differential : Differe
     patch.oriented_value (entered := acquired.2.1.val) enteredInside differential degreePositive reference
       index column row query⟩
 
-open Purelib.Riemann.Comparison.PrimitiveEdgeComparison (PrimitiveEdgeAccuracy)
-open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison (PrimitiveEdgeAccuracy)
+open Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive (PrimitiveModel)
 open Purelib.Geometry.Rational.Box
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box
@@ -234,7 +243,7 @@ example {polynomial numerator : Polynomial} {count index : Nat}
             rewrite [model.primitive.derivative_eq] at estimate
             exact estimate }) := rfl
 
-open Purelib.Riemann.Normalization.TransportedFaceInverseModels (TransportedCell)
+open Purelib.Curves.Hyperelliptic.Normalization.TransportedFaceInverseModels (TransportedCell)
 
 section
 
@@ -423,10 +432,10 @@ end
 
 section RetainedPathSplits
 
-open Purelib.Riemann.Integration.PreparedParentSplitting (ParentSplits PreparedSplitMesh)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Paths.RectangularSegmentSplitting (GridCuts)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting (ParentSplits PreparedSplitMesh)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Integration.Rectangular.RectangularSegmentSplitting (GridCuts)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes (traced_parent_reached)
 
 /-- Actual retained path-parent lineage gives the original uniform-grid endpoint coverage. -/

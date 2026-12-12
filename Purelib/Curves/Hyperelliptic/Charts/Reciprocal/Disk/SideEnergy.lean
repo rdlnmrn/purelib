@@ -22,10 +22,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.StageEnergy
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
-import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideEnergyRequests
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideChartConnections
 import Init.Data.List.Lemmas
@@ -55,8 +55,7 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -77,9 +76,9 @@ open Purelib.Data.Rat
 
 open Purelib.Integration.Path
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 public section
 
@@ -96,8 +95,8 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideEnergy
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Data.Gaussian.Basic.Canonical
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Integration.Path.BoundaryRibbon (area)

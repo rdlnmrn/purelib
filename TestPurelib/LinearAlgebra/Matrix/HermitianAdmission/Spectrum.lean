@@ -12,16 +12,16 @@ import Purelib.LinearAlgebra.SpectralFlow.Clusters.ProgressiveCoefficients
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.ProgressiveEvaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Elimination.Axis.Certificate
-import Purelib.RootIsolation.Exact.Divisibility
-import Purelib.RootIsolation.Exact.LargeSquare.Region
-import Purelib.RootIsolation.FTA.Squarefree.Basic
-import Purelib.RootIsolation.FTA.Squarefree.Input
-import Purelib.RootIsolation.Newton.Band.Reambient
-import Purelib.RootIsolation.Track.Basic
-import Purelib.Riemann.RootContinuation.CoherentRoot
-import Purelib.Riemann.RootContinuation.CoherentRoot.Reambient
-import Purelib.Riemann.RootContinuation.CoherentRoot.Reambient.Family
-import Purelib.Riemann.RootContinuation.CoherentRoot.Reambient.OwnerMap
+import Purelib.Roots.Exact.Divisibility
+import Purelib.Roots.Exact.LargeSquare.Region
+import Purelib.Roots.FTA.Squarefree.Basic
+import Purelib.Roots.FTA.Squarefree.Input
+import Purelib.Roots.Newton.Band.Reambient
+import Purelib.Roots.Track.Basic
+import Purelib.Roots.Coherent.CoherentRoot
+import Purelib.Roots.Coherent.CoherentRoot.Reambient
+import Purelib.Roots.Coherent.CoherentRoot.Reambient.Family
+import Purelib.Roots.Coherent.CoherentRoot.Reambient.OwnerMap
 import Purelib.Geometry.Rational.Box.Point
 
 import TestPurelib.LinearAlgebra.Matrix.HermitianAdmission.Harness
@@ -35,12 +35,12 @@ open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 open Purelib.Polynomial
 open Purelib.Polynomial.Clearance.Box.Boundary.Basic (BoundaryClearance)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Exact.Ownership.Reambient (AttemptCache OwnerMapAttempt ownerMap)
-open Purelib.RootIsolation.Multiplicity
+open Purelib.Roots.Multiplicity
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.LinearAlgebra.SpectralFlow.Clusters
-open Purelib.Riemann.RootContinuation.CoherentRoot
+open Purelib.Roots.Coherent.CoherentRoot
 open TestPurelib.LinearAlgebra.Matrix
 
 universe u

@@ -19,7 +19,7 @@ open Purelib.Topology.Polygon.Stokes
 open Purelib.Topology.Surface.Sewing
 open Purelib.Topology.Surface.Triangulation (Slot)
 open Purelib.Data.List
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes
 open Refinement

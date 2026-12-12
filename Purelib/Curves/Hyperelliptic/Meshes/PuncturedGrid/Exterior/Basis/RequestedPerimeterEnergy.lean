@@ -32,12 +32,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 import Purelib.Integration.Path.ConjugatePathReadback
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedComponentComparison
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedPerimeterBoundary
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PhysicalComponentEnergy
@@ -62,16 +61,22 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Integration.Budget.Trace.Family
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Topology.Surface.Boundary
 
 open Purelib.Curves
 
@@ -81,14 +86,14 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
 /-! Apply the odd-degree energy bound to the actual retained Newton perimeter. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedPerimeterEnergy
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -195,7 +200,7 @@ endpoints with the same source and physical request allowances. -/
 theorem requested_parent_root_error (outer : Fin prepared.occurrences.length)
     (position : Fin (ParentIndices.occurrenceAt prepared.occurrences
       outer).compared.entered.cache.parents.length) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded (Topology.Polygon.Stokes.PrimitivePoint.sub
+    PrimitiveAreaBounds.PrimitivePoint.Bounded (Topology.Polygon.Stokes.PrimitivePoint.sub
       (Path.PairedIncrementArea.total ((physical.entries.get outer).bank.physical position))
       (Path.ConjugatePathReadback.conjugateDiagonal
         (ParentRootTotals.CommonBasisRequest.Sampled.parentRootTotal

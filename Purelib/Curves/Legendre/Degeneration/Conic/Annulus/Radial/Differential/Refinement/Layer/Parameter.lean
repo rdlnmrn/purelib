@@ -7,6 +7,9 @@ public import Purelib.Curves.Legendre.Periods.Jets.Variation.Sampling.Transport
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.Nat.BinaryNormalization
 
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # Actual parameter samples on an original parallel refinement layer
 
 Successive dependent vectors retain each original piece's preparation,
@@ -40,7 +43,6 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
 
 open Purelib.Algebra.Quadratic (Pair)
 
@@ -169,8 +171,8 @@ theorem unit (layer : Layer initial depth) {regular : parameter ≠ criticalValu
 section
 
 attribute [local irreducible] Variation.Arithmetic.Weighted.Bank.build Layer.weights
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add
 
 /-- Retained preparation, anchor, parameter-step and full cubic-root spines on a refinement layer. -/

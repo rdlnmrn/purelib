@@ -69,7 +69,6 @@ import Purelib.Polynomial.Dense.Derivative
 import Purelib.Integration.Program.Gaussian.Rational.Affine
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Geometry.Space.Sphere.Stereographic.Cells
 import Purelib.Geometry.Plane.Point.Vector
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Quarter

@@ -7,6 +7,8 @@ public import Purelib.Polynomial.Dense.Gaussian.Bounds.Coefficients.Envelope.Ant
 public import Purelib.Algebra.FiniteSum.Fin.Rational
 import Purelib.Data.Vector.Basic
 
+open Purelib.Approximation
+
 /-! # The direction-independent primitive ceiling on the retained infinity models -/
 
 namespace Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts.ComponentCoordinates.ReciprocalPreparation
@@ -22,7 +24,6 @@ open Purelib.Polynomial.Dense.Gaussian.Bounds.Coefficients (Envelope)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseLipschitzBound)
 open Purelib.Polynomial.Dense.Gaussian.Antiderivative (denseAntiderivative)
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.Riemann.Normalization
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   {coefficients : GaussianVector curve.differentialDimension} {rows : curve.RowPolynomials coefficients}

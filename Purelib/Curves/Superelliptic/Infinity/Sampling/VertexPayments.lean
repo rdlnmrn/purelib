@@ -12,7 +12,6 @@ import Purelib.Curves.Superelliptic.Infinity.Boundary.Grid
 import Purelib.Curves.Superelliptic.Infinity.Parameters.Radius
 import Purelib.Data.List.DependentProduct
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
 
 /-!
 # Paid vertex words of retained boundary components
@@ -33,7 +32,7 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open SourceComponentSampling (BranchPayments)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}

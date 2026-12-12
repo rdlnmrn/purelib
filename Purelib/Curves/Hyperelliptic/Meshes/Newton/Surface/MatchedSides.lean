@@ -8,16 +8,16 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PieceIndices
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Data.Vector.Dependent
-public import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-public import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Readings.RectangularMatchedObservationSides
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
-import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+public import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+public import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Integration.Readings.RectangularMatchedObservationSides
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.MeshCompatibility
-public import Purelib.Riemann.Readings.RectangularObservationEndpoints
+public import Purelib.Integration.Readings.RectangularObservationEndpoints
 import Init.Data.Fin.Basic
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -31,13 +31,13 @@ import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Riemann.Topology.NewtonObservationSurfaceEnergy
-import Purelib.Riemann.Topology.NewtonObservationSurfacePartition
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Readings.RectangularObservationAssembly
+import Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfaceEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfacePartition
 
 open Purelib
 
@@ -47,13 +47,13 @@ open Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.MeshCompatibility
 
 open Purelib.Data.Vector
 
-open Purelib.Riemann.Readings.RectangularMatchedObservationSides
+open Purelib.Integration.Readings.RectangularMatchedObservationSides
 
-open Purelib.Riemann.Readings.RectangularMatchedObservationSides.ObservationMesh
+open Purelib.Integration.Readings.RectangularMatchedObservationSides.ObservationMesh
 
-open Purelib.Riemann.Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide
+open Purelib.Integration.Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide
 
-open Purelib.Riemann.Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide
+open Purelib.Integration.Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide
 
 @[expose] public section
 
@@ -64,14 +64,14 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.MatchedSides
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy (Preflights)
-open Purelib.Riemann.Readings.RectangularMatchedObservationSides.ObservationMesh (MatchedHorizontalSide
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy (Preflights)
+open Purelib.Integration.Readings.RectangularMatchedObservationSides.ObservationMesh (MatchedHorizontalSide
   MatchedVerticalSide)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
-open Purelib.Riemann.RootContinuation.NewtonProtectedObservations (ProtectedObservations)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations (ProtectedObservations)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
-open Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy (SurfacePartitions SurfaceRequest)
+open Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy (SurfacePartitions SurfaceRequest)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.MeshCompatibility (SurfaceCuts surfaceMeshes)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
@@ -82,7 +82,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     radius : Rational} {grid :
     NewtonGrid preparation target radius}
   {observations : ProtectedObservations original} {frames :
-    RootIsolation.SquareRoot.Grid.RootFrames grid.shrunk.prepared.grid}
+    Roots.SquareRoot.Grid.RootFrames grid.shrunk.prepared.grid}
   {domains : FaceDomainBank frames
     grid.faces.regulars} {sheet : Fin 2}
   {partitions : SurfacePartitions observations grid}
@@ -91,7 +91,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {fixed : Preflights domains sheet} {error :
     Rational}
 
-variable (request : Riemann.Topology.NewtonRequestedSurfaceEnergy.SurfaceRequest partitions
+variable (request : Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy.SurfaceRequest partitions
   (MeshCompatibility.surfaceMeshes partitions domains surfaceCuts
   sheet depth) fixed error)
 

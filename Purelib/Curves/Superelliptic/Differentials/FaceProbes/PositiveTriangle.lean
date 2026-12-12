@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Differentials.FaceProbes.Protected
 public import Purelib.Curves.Superelliptic.Differentials.FacePrimitives.Energy.Leaf
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary
-public import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint
 import Purelib.Algebra.FiniteSum.Fin
 
 /-! # Paid triangles on the protected ordinary probe footprints -/
@@ -21,8 +21,8 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Dense.Gaussian.Primitive.Certificate (DensePrimitive)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy (preparePositiveTriangle)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy (preparePositiveTriangle)
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
 open Mesh.Coordinates (ProbeQueries QueryAt firstRow)

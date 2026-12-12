@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.SuffixTraversal.FirstChordMove
-import Purelib.RootIsolation.Progressive.Power.LiftEdges.FinalMove
+import Purelib.Roots.Progressive.Power.LiftEdges.FinalMove
 import Purelib.Tactic.QuotientFreeOmega
 
 /-! # Original move ownership of the first three reversed suffix occurrences -/
@@ -15,7 +15,7 @@ open Purelib.Geometry.Rational
 open BoundaryGrid.SourcePayments.Radial (lowerSuffixEdges)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Unit.Chain.Basic.UnitChain (EdgeEntries)
+open Purelib.Roots.Power.Unit.Chain.Basic.UnitChain (EdgeEntries)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 open BoundaryPreparation.FrameSources

@@ -24,6 +24,9 @@ import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Approximation.Matrix.Operational.Named
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Admitted sources on an actual closed triangle coframe word
@@ -78,7 +81,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Coherent.Additive
 open Purelib.Approximation.Gaussian.Arithmetic
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
-open Purelib.Riemann.Periods
 open Purelib.RationalFunctions.Curve.RationalCurve.Turning.Prepared (CoverSources)
 open Purelib.RationalFunctions.Curve.RationalCurve.Turning.Prepared.CoverSources (Chords)
 
@@ -407,10 +409,10 @@ variable
   (initials : ∀ index, Endpoint.Observation canonical periodView (scans index).traversal.initial.direction)
   (terminals : ∀ index, Endpoint.Observation canonical periodView (scans index).traversal.terminal.direction)
   (initialCompared : ∀ index, NamedEquivalent (initials index).fold.1.name
-    (PeriodMatrix.geometricNamed (initials index).fold.2).name)
+    (geometricNamed (initials index).fold.2).name)
   (terminalCompared : ∀ index, NamedEquivalent (terminals index).fold.1.name
-    (PeriodMatrix.geometricNamed (terminals index).fold.2).name)
-  (periodCompared : NamedEquivalent periodView.1.name (PeriodMatrix.geometricNamed periodView.2).name)
+    (geometricNamed (terminals index).fold.2).name)
+  (periodCompared : NamedEquivalent periodView.1.name (geometricNamed periodView.2).name)
   (whole : Sum.ObservedFold (fun index => (observations index).output)
     (fun index => (observations index).geometric) JacobianTriangle.word)
 
@@ -889,7 +891,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Coherent.Additive
 open Purelib.Approximation.Gaussian.Arithmetic
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
-open Purelib.Riemann.Periods
 open Purelib.RationalFunctions.Curve.RationalCurve.Turning.Prepared (CoverSources)
 open Purelib.RationalFunctions.Curve.RationalCurve.Turning.Prepared.CoverSources (Chords)
 
@@ -1847,9 +1848,9 @@ structure RayEndpoints {parameter : Rational} {curve : RationalCurve} {target : 
   /-- The original complete terminal endpoint observation. -/
   terminal : Endpoint.Observation canonical periodView scan.traversal.terminal.direction
   /-- The paid original initial endpoint-to-geometric comparison. -/
-  initialCompared : NamedEquivalent initial.fold.1.name (PeriodMatrix.geometricNamed initial.fold.2).name
+  initialCompared : NamedEquivalent initial.fold.1.name (geometricNamed initial.fold.2).name
   /-- The paid original terminal endpoint-to-geometric comparison. -/
-  terminalCompared : NamedEquivalent terminal.fold.1.name (PeriodMatrix.geometricNamed terminal.fold.2).name
+  terminalCompared : NamedEquivalent terminal.fold.1.name (geometricNamed terminal.fold.2).name
 
 /-- Retained canonical period source, programme, view and unit-interval reciprocal for the six-ray word. -/
 structure WordPeriod (parameter : Rational) where
@@ -1870,7 +1871,7 @@ structure WordPeriod (parameter : Rational) where
   /-- The retained original period geometric readback. -/
   periodGeometric : periodView.2 = RefinementProgram.geometricSum canonical.word
   /-- The paid original period-to-geometric comparison. -/
-  periodCompared : NamedEquivalent periodView.1.name (PeriodMatrix.geometricNamed periodView.2).name
+  periodCompared : NamedEquivalent periodView.1.name (geometricNamed periodView.2).name
 
 /-- Complete per-ray cover, readback, leaf, normalization, radial-cell and endpoint caches for one slot. -/
 structure RaySource {parameter : Rational} (curves : RayCurves parameter) (period : WordPeriod parameter) where
@@ -2430,7 +2431,6 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Periods
 
 variable {parameter : Rational}
 
@@ -2460,9 +2460,9 @@ scanned cut count are unchanged, and no programme Reading is supplied.
           (input.geometry.curves (exterior position)).scan.traversal.initial.direction)
         (input.geometry.curves (exterior position)).scan.traversal.turn)
       comparison outputs period denominator)
-    (firstCompared : NamedEquivalent first.endpoint.1.name (PeriodMatrix.geometricNamed first.endpoint.2).name)
+    (firstCompared : NamedEquivalent first.endpoint.1.name (geometricNamed first.endpoint.2).name)
     (productCompared : NamedEquivalent product.endpoint.1.name
-      (PeriodMatrix.geometricNamed product.endpoint.2).name) :
+      (geometricNamed product.endpoint.2).name) :
     Endpoint.Reading (input.word.sources (exterior position)).readback.observation.output
       first.endpoint.1 product.endpoint.1 period.1
       (input.geometry.curves (exterior position)).scan.traversal.crossings := by
@@ -2478,13 +2478,13 @@ scanned cut count are unchanged, and no programme Reading is supplied.
   let terminal := product.endpointObservation
   have initialFold := (TurnObservation.endpointObservation_readback first).2.2.2
   have terminalFold := (TurnObservation.endpointObservation_readback product).2.2.2
-  have initialGeometry : NamedEquivalent initial.fold.1.name (PeriodMatrix.geometricNamed initial.fold.2).name :=
+  have initialGeometry : NamedEquivalent initial.fold.1.name (geometricNamed initial.fold.2).name :=
     Eq.mpr (congrArg (fun retained : CoherentNamed × GeometricApproximation =>
-      NamedEquivalent retained.1.name (PeriodMatrix.geometricNamed retained.2).name) initialFold) firstCompared
+      NamedEquivalent retained.1.name (geometricNamed retained.2).name) initialFold) firstCompared
   have terminalGeometry : NamedEquivalent terminal.fold.1.name
-      (PeriodMatrix.geometricNamed terminal.fold.2).name :=
+      (geometricNamed terminal.fold.2).name :=
     Eq.mpr (congrArg (fun retained : CoherentNamed × GeometricApproximation =>
-      NamedEquivalent retained.1.name (PeriodMatrix.geometricNamed retained.2).name) terminalFold) productCompared
+      NamedEquivalent retained.1.name (geometricNamed retained.2).name) terminalFold) productCompared
   have endpoint : (Lifted.compose
       (Lifted.positiveTurn per.canonical.positive extScan.traversal.initial.direction)
       extScan.traversal.turn).direction = extScan.traversal.terminal.direction := by

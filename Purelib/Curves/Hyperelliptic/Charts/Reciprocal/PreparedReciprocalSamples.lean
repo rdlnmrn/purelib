@@ -33,14 +33,14 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedExteriorReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootOwners
-import Purelib.Riemann.Paths.PreparedBoundarySegments
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedSegmentBoundaryGeometry
+import Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedSegmentBoundaryGeometry
 import Init.Data.List.Lemmas
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
@@ -62,13 +62,14 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Meshes.UniformPrimitiveMesh
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Roots.SquareRoot.UniformPrimitiveMesh
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
@@ -106,13 +107,11 @@ open Purelib.Integration.Polynomial.Gaussian.Path.Basic
 open Purelib.Polynomial.Geometry.ClearPath
 open _root_.Purelib.Polynomial.Geometry renaming ClearPath -> ClearPath
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Paths.PreparedPathParentCaches
-
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
 
 @[expose] public section
 
@@ -132,8 +131,8 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalSampl
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Paths.PreparedBoundarySegments (ParentOnBoundary)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments (ParentOnBoundary)
 open Purelib.Curves.Hyperelliptic.Branches.Cuts (Ambient)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
@@ -622,14 +621,14 @@ def Bank.build (parents : List (CenteredEdge curve differential))
 
 namespace Segment
 
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Paths.PreparedPathDecomposition (CoveredSegment)
-open Purelib.Riemann.Paths.PreparedBoundarySegments (SameSide)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition (CoveredSegment)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments (SameSide)
 
 variable {start finish : Basic.Canonical} {segment :
   ClearSegment curve.polynomial
   (Ambient curve) start finish}
-  {owner : Riemann.Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {piece :
+  {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {piece :
     CoveredSegment segment owner} {sheet : Fin 2}
 
 /-- Attach the original scaled root once and retain its requested coefficient observation. -/

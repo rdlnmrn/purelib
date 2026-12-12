@@ -7,7 +7,7 @@ public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Vector.Basic
 
-public import Purelib.Integration.Path.BoundaryRibbon
+public import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic

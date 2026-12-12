@@ -8,7 +8,7 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchFaceCorrections
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BranchArea
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.Vertex
+import Purelib.Roots.SquareRoot.Grid.Walk.Vertex
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -21,22 +21,22 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.RowCircuitOrder
 import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 
 open Purelib.Curves
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 @[expose] public section
 
 /-! Replay the same ordered partition and branch pairing on another starting sheet. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}

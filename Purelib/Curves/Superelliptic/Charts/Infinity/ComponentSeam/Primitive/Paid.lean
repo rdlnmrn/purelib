@@ -11,6 +11,11 @@ import Purelib.Tactic.Ring
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Finite ordinary and cached disk rim primitive estimate -/
 
 namespace Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts.ComponentCoordinates.ReciprocalPreparation
@@ -38,8 +43,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (Disk)

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Projection.Trace
-public import Purelib.RootIsolation.Owner.Family.Transport
+public import Purelib.Roots.Owner.Family.Transport
 import Purelib.Geometry.Rational.Box.Refinement
 
 /-! # Root and fibre handoff at a shared vertex of original affine legs -/
@@ -16,7 +16,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Bivariate.Basic (DenseBivariate)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Owner.Family.Basic (OwnerFamily)
 open Owner.Family.Transport (castOwnerFamily castOwnerFamily_owner_box)
 

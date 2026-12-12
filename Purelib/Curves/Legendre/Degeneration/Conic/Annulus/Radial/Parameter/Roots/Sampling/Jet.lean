@@ -2,9 +2,11 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Parameter.Roots.Sampling.Clearance
 public import Purelib.Curves.Legendre.Periods.Jets.Variation.Sampling
-public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Transport
+public import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Transport
 import Purelib.Approximation.Gaussian.Name.Coherent.Transport
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Actual fixed-point parameter jets on the original parallel observations
 
@@ -29,9 +31,8 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Basic (UnitVertex)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling (ResidualObservation)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling (ResidualObservation)
 
 variable {site : Fin 2} {parameter : Canonical} {original : UnitVertex}
 variable {unit : Owner ((unitPolynomial site).eval (sourcePoint site parameter original).base)}

@@ -5,6 +5,8 @@ public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation.Ca
 public import Purelib.Data.Vector.Dependent
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # New spatially paid arithmetic banks on the same retained scalar roots
 
 All ten new observations request the minimum of their independent spatial
@@ -30,7 +32,6 @@ open Purelib.Data
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
-open Purelib.Riemann.RootContinuation
 
 variable {parameter increment point : Canonical}
     {source : CertifiedSquareRoot.Certificate (Polynomials.curveValue parameter point)}

@@ -11,7 +11,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Mesh.IndexedQuadrilaterals (innerIndex retainVertex)
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing

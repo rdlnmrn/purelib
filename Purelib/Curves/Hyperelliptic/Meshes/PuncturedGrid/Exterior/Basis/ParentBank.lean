@@ -16,12 +16,12 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rectangle.SourceIntervals
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentBlocks
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceGeometry
 import Init.GetElem
@@ -43,7 +43,9 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+
+open Purelib.Integration.InverseModel
 
 open Purelib
 
@@ -67,9 +69,10 @@ open Purelib.Geometry
 
 open Purelib.Geometry.Rectangle
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Paths
+open Purelib.Geometry.Rectangle.Partition
+open Purelib.Curves.Hyperelliptic.Paths
 
 @[expose] public section
 
@@ -77,8 +80,8 @@ open Purelib.Riemann.Paths
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentBank
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes (RegularMeshes)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes.RegularMeshes (CommonCuts Preflights)
@@ -90,13 +93,11 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockParam
   blockMidpoint)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.FragmentFamilies (signedMeshSpan
   blockMidpoint_mesh_bounds)
-open
-  PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfaceOccurrence
-  (sourceVertical sourceForward source_span_endpoints)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry)
-open Purelib.Riemann.Paths.RectangularSegmentSplitting (GridCuts)
-open Purelib.Riemann.Integration.RectangularAxisParameterRange (AxisParameterRange)
+open SurfaceOccurrence (sourceVertical sourceForward source_span_endpoints)
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Integration.InverseModel.RectangularInverseModels (Geometry)
+open Purelib.Integration.Rectangular.RectangularSegmentSplitting (GridCuts)
+open Purelib.Integration.Rectangular.RectangularAxisParameterRange (AxisParameterRange)
 open Purelib.Geometry.Rectangle.SourceIntervals (axisCoordinate)
 open Purelib.Data.Rat.Fraction.Compatibility
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :

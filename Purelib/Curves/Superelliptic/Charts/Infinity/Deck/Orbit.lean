@@ -2,19 +2,21 @@ module
 
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Deck
 public import Purelib.Data.Vector.Dependent
-public import Purelib.RootIsolation.Power.Localization
+public import Purelib.Roots.Power.Localization
 public import Purelib.Data.Fin.Bijection.Search
 import Purelib.Data.Fin.Cyclic.Bijection
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 
+open Purelib.Roots.Coherent
+
 open Purelib.Data.Rat.Fraction
-open Purelib.RootIsolation.Power
-open Purelib.RootIsolation.Power.Track.Neighborhood
-open Purelib.RootIsolation.Residual
+open Purelib.Roots.Power
+open Purelib.Roots.Power.Track.Neighborhood
+open Purelib.Roots.Residual
 
 /-!
 # Actual parameter programs for retained finite phase orbits
@@ -34,13 +36,13 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 
 variable {sheets : Nat} {curve : CoprimeCurve sheets}
 
@@ -188,7 +190,7 @@ namespace PhaseOwners
 /-- The actual prepared phase name agrees operationally with its fixed original owner's complete root-name program. -/
 def equivalent {selected : Phase curve} (bank : PhaseOwners selected) (index : Fin sheets) :
     NamedEquivalent (phaseValue selected index.val).name
-      (Riemann.RootContinuation.CoherentRoot.named (bank.ownerTrack index)).name :=
+      (CoherentRoot.named (bank.ownerTrack index)).name :=
   (GeometricApproximation.ofNamed_equivalent (phaseValue selected index.val).name).symm.trans
     (Sequence.Name.Equivalence.approximationEquivalent_toNamed (bank.2 index).2)
 
@@ -201,8 +203,8 @@ theorem indices_distinct {selected : Phase curve} (bank : PhaseOwners selected) 
   have tracks : bank.ownerTrack first = bank.ownerTrack second :=
     congrArg (fun index => bank.1.output.tracks.get index) same
   have rootNames : NamedEquivalent
-      (Riemann.RootContinuation.CoherentRoot.named (bank.ownerTrack first)).name
-      (Riemann.RootContinuation.CoherentRoot.named (bank.ownerTrack second)).name :=
+      (CoherentRoot.named (bank.ownerTrack first)).name
+      (CoherentRoot.named (bank.ownerTrack second)).name :=
     tracks ▸ NamedEquivalent.refl _
   have names := (bank.equivalent first).trans (rootNames.trans (bank.equivalent second).symm)
   let retained := phaseDifferenceTail selected cubic first second different
@@ -444,7 +446,7 @@ theorem index_eq_ownerIndex {selected : Phase curve} (bank : PhaseOwners selecte
 theorem index_of_isolation_equivalent {selected : Phase curve} (bank : PhaseOwners selected)
     (phaseIndex ownerIndex : Fin sheets)
     (same : NamedEquivalent (phaseValue selected phaseIndex.val).name
-      (Riemann.RootContinuation.CoherentRoot.named
+      (CoherentRoot.named
         (Power.Isolation.Track.isolatedTrack (by decide : (1 : Gaussian.Basic.Canonical) ≠ 0)
           curve.rootDegree curve.sheetsAtLeastTwo ownerIndex)).name) : bank.index phaseIndex = ownerIndex :=
   (bank.index_eq_ownerIndex phaseIndex).trans
@@ -858,7 +860,6 @@ def ofSamples (selected : Phase curve) (sheet : Fin sheets) (input : GeometricAp
       coordinates originalBank bankSame stream (moveInside read) read saved
   exact ⟨⟨moveCache originalInside original, moveCache successorInside successor⟩,
     fun index => moveCache (phaseInside index) (bank.get index)⟩
-
 
 /-- Read the actual affine y program from the same original inverse-cache bank entry and prepared rotated parameter. -/
 @[expose] def value (coordinates : Coordinates selected sheet input inside)

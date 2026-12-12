@@ -24,19 +24,17 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisBounds
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisRequest
 import Purelib.Integration.Path.Dyadic.RadialTriangles
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.AffineBasisEnergy
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.RootContinuation.RootRadialBasisEnergy
-public import Purelib.Riemann.RootContinuation.RootRadialBasisRequest
-public import Purelib.Riemann.RootContinuation.RootRadialBoundary
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
-import Purelib.Riemann.RootContinuation.RootRadialRefinement
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Readings.AffineBasisEnergy
+import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialBasisEnergy
+public import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialBasisRequest
+public import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialBoundary
+import Purelib.Integration.Rectangular.RootRadialGeometry
+import Purelib.Integration.Rectangular.RootRadialRefinement
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.VertexPaths
-import Purelib.Riemann.RootContinuation.RootRadialBasisBoundary
+import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialBasisBoundary
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -51,17 +49,24 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
-import Purelib.Riemann.Topology.PreparedSurfacePartitions
-import Purelib.Riemann.Topology.PrimitiveSurfaceBudget
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Integration.Surface.PreparedSurfaceCoercivity
+import Purelib.Curves.Hyperelliptic.Topology.PreparedSurfacePartitions
+import Purelib.Curves.Hyperelliptic.Topology.PrimitiveSurfaceBudget
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Algebra.FiniteSum.Rational
 
@@ -81,7 +86,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -91,8 +96,8 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisEnergy
 
 open Purelib.Data.Gaussian.Basic.Canonical
 
-open Purelib.Riemann.RootContinuation.RootRadialGeometry
-open Purelib.Riemann.RootContinuation
+open Purelib.Integration.Rectangular.RootRadialGeometry
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
   Differentials.Basic.Differential genus}
@@ -101,12 +106,12 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
   {parent : Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : Branches.UniformPrimitiveSheetCompatibility.PreparedPatch parent} {data :
     UniformReciprocalModels.Data patch count}
-  {edge : Branches.ClearSheetContinuation.Subdivision.ParameterEdge} {cell :
+  {edge : ClearSheetContinuation.Subdivision.ParameterEdge} {cell :
     UniformReciprocalCover.Cell data edge}
   {regular : RegularBounds.Data cap} {model :
     UniformReciprocalRootChannels.RootModel cell}
   {comparison : ArcSamples.Data regular cell} {target :
-    Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+    InverseRootPolynomial.Coordinate} {floor : Nat}
   {index stage : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
   {sample : ArcSamples.Sample comparison capSample}
@@ -126,7 +131,7 @@ variable {path : List (VertexPaths.Segment regular model sample target floor
   {polynomials : CapBasisEnergy.RegularBasisPolynomials cap index box}
   {bounds : CapBasisBounds.RegularBasisBounds polynomials
     domain}
-  {number energyFloor : Nat} {energyTarget : Normalization.InverseRootPolynomial.Coordinate}
+  {number energyFloor : Nat} {energyTarget : InverseRootPolynomial.Coordinate}
   {basisRequest : CapBasisRequest.RegularBasisRequest bounds number
     energyTarget energyFloor}
   {parameters : Path.Dyadic.RadialTriangles.Parameters basisRequest.depth}
@@ -229,7 +234,7 @@ theorem budget_sum (entries : List
   (ArcBasisEnergy (basisRequest :=
   basisRequest) path parameters)) :
     Squares.coordinateSum (entries.map (fun entry => entry.budget.total)) =
-      (entries.length : Normalization.InverseRootPolynomial.Coordinate) * (128 * (2 * bounds.coefficient + 3) *
+      (entries.length : InverseRootPolynomial.Coordinate) * (128 * (2 * bounds.coefficient + 3) *
         basisRequest.tolerance.epsilon) := by
   induction entries with
   | nil => change 0 = 0 * _; ring1
@@ -271,7 +276,7 @@ theorem boundary_sum (entries : List
   (ArcBasisEnergy (basisRequest :=
   basisRequest) path parameters))
     (coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus) {first last :
-      Normalization.InverseRootPolynomial.Gaussian}
+      InverseRootPolynomial.Gaussian}
     (chain : VertexPaths.Segment.From first (entries.map
       ArcBasisEnergy.segment) last) :
     Gaussian.Norm.Sum.Basic.gaussianSum (entries.map (fun entry => (entry.budget.sample

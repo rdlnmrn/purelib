@@ -15,13 +15,13 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Readings.RectangularPointReadings
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.FixedDomainContacts
 import Mathlib.Data.Nat.Basic
@@ -34,13 +34,19 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Roots.Continuation.RootOwnerFrames
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.SquareRoot.Continuation
 
 section
 
@@ -54,9 +60,9 @@ open Purelib.Geometry
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 public section
 
@@ -72,7 +78,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     bank}
   {firstModels : Face.InverseModels.BranchCellBank.FaceModels frames firstFace}
     {lastModels : Face.InverseModels.BranchCellBank.FaceModels frames lastFace}
-  {start : Gaussian.Basic.Canonical} {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
+  {start : Gaussian.Basic.Canonical} {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
   {leftEntry : Face.Entries.FaceModels.Entry firstModels start owner} {rightEntry :
     Face.Entries.FaceModels.Entry lastModels start owner}
   {leftDomain : Face.Periods.PeriodDomain firstModels leftEntry.sheet} {rightDomain :
@@ -138,7 +144,7 @@ caches. -/
 structure Request
     (contacts : TraceContactBank leftEntry rightEntry leftDomain
       rightDomain points differential parentSheet)
-    (target : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) where
+    (target : InverseRootPolynomial.Coordinate) (floor : Nat) where
   /-- The actual dependent comparison budgets for all original retained prefix contacts. -/ budgets :
     Vector.DependentVector (fun vertex => Face.ContactRequests.ContactBudget
     (contacts.contacts.get vertex).left (contacts.contacts.get vertex).right target)
@@ -152,12 +158,12 @@ constructive_injectivity Request
 namespace Request
 variable {contacts : TraceContactBank leftEntry
   rightEntry leftDomain rightDomain points differential parentSheet}
-  {target : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+  {target : InverseRootPolynomial.Coordinate} {floor : Nat}
 
 /-- Prepare every original prefix-contact comparison before taking the maximum with the supplied reading floor. -/
 @[expose] def build (contacts : TraceContactBank leftEntry
   rightEntry leftDomain rightDomain points differential parentSheet)
-    (target : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < target) (floor : Nat) :
+    (target : InverseRootPolynomial.Coordinate) (positive : 0 < target) (floor : Nat) :
       Request contacts target floor :=
   let budgets := Vector.DependentVector.ofFn fun vertex =>
     Face.ContactRequests.ContactBudget.build (contacts.contacts.get vertex).left

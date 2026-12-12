@@ -1,8 +1,13 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision.Coordinates.Primitive.Subinterval
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord.Increment.Payment
+public import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord.Increment.Payment
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Signed primitive increments along the retained mixed seam word -/
 
@@ -15,9 +20,8 @@ open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Branches.ClearSheetContinuation
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation
+open Purelib.Roots
 open Framed (ChartDomains)
 open PuncturedFaces
 

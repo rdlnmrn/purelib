@@ -10,6 +10,8 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Conjugation
 import Purelib.Approximation.Gaussian.Acquisition.Expression.Checked.Acquisition
 import Purelib.Data.Gaussian.Field
 
+open Purelib.Roots.Coherent
+
 /-! # Operational identities from original general-root, reciprocal and conjugate certificates -/
 
 namespace TestPurelib.Approximation.Gaussian.OperationalEquivalence.Algebraic
@@ -25,8 +27,7 @@ open Purelib.Polynomial.Approximation.Gaussian (Residual)
 open Purelib.Polynomial.Approximation.Gaussian.Localization (Preparation)
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.RootContinuation
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Approximation.Gaussian.Acquisition (Annotated)
 open Purelib.Approximation.Gaussian.Acquisition.Expression

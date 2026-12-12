@@ -8,10 +8,10 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.Excision
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.PrimitiveComparison
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.RootContinuation.RequestedNewtonPrimitiveSide
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.RequestedNewtonPrimitiveSide
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.PairedComparison
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.PairedPrimitiveRequest
 import Init.Core
@@ -33,22 +33,22 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Integration.Path.PairedIncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.RootContinuation.NewtonBandDifferentials
-import Purelib.Riemann.RootContinuation.NewtonPathBudget
-import Purelib.Riemann.RootContinuation.PreparedNewtonBandFamilies
-import Purelib.Riemann.RootContinuation.PreparedNewtonPrimitiveAreaReadback
-import Purelib.Riemann.RootContinuation.RequestedNewtonPrimitiveParents
-import Purelib.Riemann.Topology.NewtonPairedSewnAreaRequests
-import Purelib.RootIsolation.State.Raw
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.State.WindingOne.Raw
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Roots.Newton.NewtonBandDifferentials
+import Purelib.Roots.Newton.NewtonPathBudget
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandFamilies
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonPrimitiveAreaReadback
+import Purelib.Curves.Hyperelliptic.RootContinuation.RequestedNewtonPrimitiveParents
+import Purelib.Curves.Hyperelliptic.Topology.NewtonPairedSewnAreaRequests
+import Purelib.Roots.State.Raw
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.State.WindingOne.Raw
 import Purelib.Topology.Polygon.Stokes
 
 public section
@@ -63,22 +63,22 @@ open Purelib
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.PairedComparison.NewtonPreparation
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.PairedPrimitiveRequest.Lifted.OuterPreparation
 open Purelib.Data.Rat
-open Purelib.Riemann.Periods
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.Periods
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Rat.Fraction (Rational)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation)
+open Purelib.Curves.Hyperelliptic.Meshes (LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.Excision (AllHoleExcision)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.PrimitiveComparison.NewtonPreparation (FamilyAreaRequest)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.PairedComparison.NewtonPreparation.FamilyAreaRequest
   (PairedAnnulus)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles (PairedComparison)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
-open Purelib.Riemann.Periods.PeriodMatrix (standardDifferential)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (standardDifferential)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}

@@ -55,7 +55,6 @@ public def rowsIn (inspection : Inspection face) (same : face.index = index)
   change Coordinates (rightFaceCorners right face.index) (saved.corner slot) at row
   exact same ▸ row
 
-
 /-- Changing the exact original face index leaves every retained coordinate unchanged. -/
 public theorem rowsIn_weight (inspection : Inspection face) (same : face.index = index)
     (located : ∀ slot, CoordinateInspection.Located (inspection.corners.get slot))

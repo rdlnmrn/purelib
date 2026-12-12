@@ -6,8 +6,8 @@ public import Purelib.Polynomial.Geometry.Grid.Walks.Refinement
 import Purelib.Polynomial.Geometry.Grid.AxisNeighbors
 import Purelib.Data.List.Pairwise
 public import Purelib.Data.Fin.Bijection.Path
-public import Purelib.RootIsolation.Power.Grid.EdgeBank.Frame
-import Purelib.RootIsolation.Power.Grid.EdgeBank.Walk.Iteration
+public import Purelib.Roots.Power.Grid.EdgeBank.Frame
+import Purelib.Roots.Power.Grid.EdgeBank.Walk.Iteration
 import Purelib.Data.List.Map
 import Purelib.Data.List.Flatten
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -29,8 +29,8 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
 open ClearGrid (Interval Cell VerticalLine HorizontalLine)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
-open Purelib.RootIsolation.Power.Grid (FrameBank EdgeBank)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Roots.Power.Grid (FrameBank EdgeBank)
 
 variable {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Box}
   {grid : ClearGrid polynomial ambient}

@@ -1,17 +1,17 @@
 module
 
 public import scripts.checkpoint.RawSubdivision
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Reconditioning
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Accelerated
-public import Purelib.RootIsolation.Progressive.Power.Unit.Owner.Preparation
-public import Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Matching.Preparation
+public import Purelib.Roots.Coherent.CoherentRoot.Reconditioning
+public import Purelib.Roots.Coherent.CoherentRoot.Accelerated
+public import Purelib.Roots.Progressive.Power.Unit.Owner.Preparation
+public import Purelib.Roots.Progressive.Power.Unit.Rebase.Matching.Preparation
 import scripts.checkpoint.RawRefinement
-import Purelib.RootIsolation.Power.Isolation
-import Purelib.RootIsolation.Power.Isolation.Track
-import Purelib.RootIsolation.Power.Unit.Source.Preparation
+import Purelib.Roots.Power.Isolation
+import Purelib.Roots.Power.Isolation.Track
+import Purelib.Roots.Power.Unit.Source.Preparation
 public import Purelib.Polynomial.Power.Gaussian.Reference
 import Purelib.Data.Gaussian.Norm.Nonzero
-import Purelib.RootIsolation.FTA.Squarefree.Prepare
+import Purelib.Roots.FTA.Squarefree.Prepare
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Bounds.AccuracyRadius
@@ -20,6 +20,8 @@ import Purelib.Data.String.Basic
 import Purelib.Data.Json.Codec
 import Purelib.System.IO
 
+open Purelib.Roots.Coherent
+
 /-! # Checked incremental replay of original coherent-root payments -/
 
 public section
@@ -27,10 +29,9 @@ public section
 namespace CoherentRootCheckpoint
 
 open Purelib
-open Purelib.RootIsolation
-open Purelib.RootIsolation.FTA.Squarefree (Input)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.CoherentRoot
+open Purelib.Roots
+open Purelib.Roots.FTA.Squarefree (Input)
+open Purelib.Roots.Coherent.CoherentRoot
 open Purelib.Data (Json)
 open Purelib.Data.Json (toJson)
 open Purelib.Data.Rat.Bounds.AccuracyRadius
@@ -245,7 +246,7 @@ no identity with the old Newton program is asserted.
   let saved ← RawSubdivisionCheckpoint.dyadicResult input elimination.certificate loader winding requireSavedHeader
     (join directory s!"state-{index + 1}") current.val epsilon positive
   return ⟨saved.val.state, by
-    have restored := congrArg (fun result : Purelib.RootIsolation.Refinement current.val.raw epsilon => result.state)
+    have restored := congrArg (fun result : Purelib.Roots.Refinement current.val.raw epsilon => result.state)
       saved.property
     have step : saved.val.state = CoherentRoot.state track (index + 1) :=
       restored.trans ((policy current.val epsilon positive).symm.trans
@@ -287,7 +288,7 @@ the supplied checkpoint controls. There is no fixed state-index capacity.
       let entry : Track.Observation.CachedRefinement track :=
         ⟨current.val, epsilon, positive, saved.val, saved.property⟩
       have nextEq : saved.val.state = CoherentRoot.state track (index + 1) :=
-        (congrArg (fun result : Purelib.RootIsolation.Refinement current.val.raw epsilon => result.state)
+        (congrArg (fun result : Purelib.Roots.Refinement current.val.raw epsilon => result.state)
           saved.property).trans
           (congrArg (fun value => track.refine value epsilon positive) current.property)
       let rest ← dyadicRefinements input elimination initial columns winding requireSavedHeader directory
@@ -373,11 +374,11 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Gaussian.Norm.Nonzero (nonzero_of_normSq_eq_one)
 open Purelib.Data.Nat.Positive (RootDegree)
-open Purelib.RootIsolation.Power
-open Purelib.RootIsolation.Power.Unit
-open Purelib.RootIsolation.Power.Unit.Move.Budget (UnitMoveSmall)
-open Purelib.RootIsolation.Progressive.Power
-open Purelib.RootIsolation.Progressive.Power.Unit.Rebase
+open Purelib.Roots.Power
+open Purelib.Roots.Power.Unit
+open Purelib.Roots.Power.Unit.Move.Budget (UnitMoveSmall)
+open Purelib.Roots.Progressive.Power
+open Purelib.Roots.Progressive.Power.Unit.Rebase
 open Purelib.Polynomial.Power
 open Purelib.Polynomial.Power.Gaussian (reference)
 open Purelib.Polynomial.Dense.Gaussian.Bounds

@@ -1,5 +1,6 @@
 module
 
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Data.Rat.Fraction.Field
 
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -21,6 +22,8 @@ import Purelib.Integration.Partition.Affine.Normalization
 import Purelib.RationalFunctions.Ascending.Rational.Evaluation
 
 public import Purelib.RationalFunctions.Curve.Logarithm.Angular.Primitive
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Retained angular source covers and canonical output comparisons
@@ -47,7 +50,6 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Geometry.Rational.Plane
-open Purelib.Riemann.Periods
 
 variable {curve : RationalCurve} {start stop : Rational} {first : BranchAt curve}
   {targets : List (BranchAt curve)}
@@ -83,7 +85,7 @@ variable {prepared : Turning.Prepared curve start stop}
     {sourceGeometric referenceGeometric projected : GeometricApproximation}
     {sourceOriginal : sourceGeometric = RefinementProgram.geometricSum path.programs}
     {sourceComparison : Equivalence.NamedEquivalent integral.output.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name}
+      (geometricNamed sourceGeometric).name}
     {comparisonOriginal : sourceComparison = integral.geometricComparison sourceGeometric sourceOriginal}
     {projectionOriginal : projected = (GeometricApproximation.exact Gaussian.Constants.inverseTwoI).mul
       (sourceGeometric.sub sourceGeometric.conj)}
@@ -94,8 +96,8 @@ variable {prepared : Turning.Prepared curve start stop}
     {bank : Turning.Prepared.CoverSources prepared interval cover leaves physical raw floor upper numeratorFactor}
     {referenceGeometricOriginal : referenceGeometric = bank.whole.program.geometric}
     {sourceMeaning :
-  Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name bank.output.name}
+  Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+    Equivalence.NamedEquivalent (geometricNamed projected).name bank.output.name}
     (sourceMeaningOriginal : sourceMeaning = imaginary_whole_outputs_ofObservations prepared word
   positions positionsOriginal partials partialsOriginal raw rawOriginal
   floor upper ((stop - start) ^ 2 * numeratorFactor) bank.whole defined singletons
@@ -130,13 +132,13 @@ controllers; only those completed values are composed, in their original
 order, without preparing a source, head, fold, scan or comparison again.
 -/
 def imaginary_cover_outputs_ofObservations :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name leafOutput.name := by
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed projected).name leafOutput.name := by
   let retainedSource := Eq.ndrec (motive := fun _ :
-      Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-        Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name bank.output.name =>
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name bank.output.name)
+      Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+        Equivalence.NamedEquivalent (geometricNamed projected).name bank.output.name =>
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed projected).name bank.output.name)
     sourceMeaning sourceMeaningOriginal
   let retainedCover := Eq.ndrec (motive := fun _ :
       Equivalence.NamedEquivalent bank.output.name leafOutput.name =>
@@ -605,12 +607,12 @@ variable {stageCount : Nat}
           canonicalController, canonicalControllerOriginal⟩))
 
     {coveredPair :
-  Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name leafOutput.name}
+  Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+    Equivalence.NamedEquivalent (geometricNamed projected).name leafOutput.name}
     (coveredPairOriginal : coveredPair =
   imaginary_cover_outputs_ofObservations sourceMeaningOriginal coverComparisonOriginal)
     {wholeProjected : Equivalence.NamedEquivalent
-  (PeriodMatrix.geometricNamed projected).name stageRadialOutput.name}
+  (geometricNamed projected).name stageRadialOutput.name}
     (wholeProjectedOriginal : wholeProjected =
   (coveredPair.2.trans stageSourceController).trans stageRadialController)
 
@@ -626,32 +628,32 @@ controllers remain native operands, preserving the original comparison
 order and every retained head, whole geometry, Prefix and period cache.
 -/
 def imaginary_canonical_output_ofObservations :
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name canonicalReading.name := by
+    Equivalence.NamedEquivalent (geometricNamed projected).name canonicalReading.name := by
   let retained := Eq.ndrec (motive := fun _ : Equivalence.NamedEquivalent
-      (PeriodMatrix.geometricNamed projected).name stageRadialOutput.name =>
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name stageRadialOutput.name)
+      (geometricNamed projected).name stageRadialOutput.name =>
+    Equivalence.NamedEquivalent (geometricNamed projected).name stageRadialOutput.name)
     wholeProjected wholeProjectedOriginal
   let retained := Eq.ndrec (motive := fun _ : RefinementProgram.OutputSumComparison
       (stageWord.map (fun index => stagePrograms index 0)) (stageWord.map (fun index => stagePrograms index 1)) =>
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name stageRadialOutput.name)
+    Equivalence.NamedEquivalent (geometricNamed projected).name stageRadialOutput.name)
     retained stageSourceComparisonOriginal
   let retained := Eq.ndrec (motive := fun _ : RefinementProgram.OutputSumComparison
       (stageWord.map stageChordPrograms)
       (stageRadialOccurrences.map (fun occurrence => (stageRadialPrograms.get occurrence.1) occurrence.2)) =>
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name stageRadialOutput.name)
+    Equivalence.NamedEquivalent (geometricNamed projected).name stageRadialOutput.name)
     retained stageRadialComparisonOriginal
   let retained := Eq.ndrec (motive := fun _ :
-      Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-        Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name leafOutput.name =>
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name stageRadialOutput.name)
+      Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+        Equivalence.NamedEquivalent (geometricNamed projected).name leafOutput.name =>
+    Equivalence.NamedEquivalent (geometricNamed projected).name stageRadialOutput.name)
     retained coveredPairOriginal
   let retained := Eq.ndrec (motive := fun _ : Equivalence.NamedEquivalent
       leafOutput.name stageChordOutput.name =>
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name stageRadialOutput.name)
+    Equivalence.NamedEquivalent (geometricNamed projected).name stageRadialOutput.name)
     retained stageSourceControllerOriginal
   let retained := Eq.ndrec (motive := fun _ : Equivalence.NamedEquivalent
       stageChordOutput.name stageRadialOutput.name =>
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name stageRadialOutput.name)
+    Equivalence.NamedEquivalent (geometricNamed projected).name stageRadialOutput.name)
     retained stageRadialControllerOriginal
   let canonical := Eq.ndrec (motive := fun _ :
       Equivalence.NamedEquivalent stageRadialOutput.name canonicalReading.name =>
@@ -698,7 +700,7 @@ theorem imaginary_canonical_output_ofObservations_original :
       (coveredPairOriginal := coveredPairOriginal) (wholeProjectedOriginal := wholeProjectedOriginal) =
         wholeProjected.trans canonicalScanner := by
   exact congrArg₂
-    (fun (left : Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name stageRadialOutput.name)
+    (fun (left : Equivalence.NamedEquivalent (geometricNamed projected).name stageRadialOutput.name)
       (right : Equivalence.NamedEquivalent stageRadialOutput.name canonicalReading.name) => left.trans right)
     ((comparison_transport _ stageRadialControllerOriginal).trans
       ((comparison_transport _ stageSourceControllerOriginal).trans

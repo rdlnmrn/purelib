@@ -22,7 +22,7 @@ open BranchGrid.Framed (ChartDomains)
 open BranchGrid.LiftedMeshes.VertexPreparation (Collars)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars (Caps)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps (FrameAttachment)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Fin.Cyclic.Successor (cyclicSuccessor)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps.FrameAttachment.Perimeter
@@ -104,7 +104,6 @@ public def prepareCappedRimAngularMovement :
     exact ⟨movement.property.2 stage later, fun component position =>
       (angular.property.2 component position stage (movement.property.1.trans later)).le⟩
 
-
 set_option cleanup.letToHave false in
 /-- Prepare the original rim's common angular observation and movement floor.
 
@@ -143,7 +142,6 @@ chords, cyclic joins and angular observation errors of those same programs.
         ∀ (component : Fin perimeter.decomposition.components.length)
           (position : Fin (perimeter.componentWordAt component).length),
           quarterRadius (scale component position) stage ≤ (quarterRadius 1 fine.1) ^ 2}
-
 
 set_option cleanup.letToHave false in
 /-- Select one stage covering the original installed rim and the requested floor. -/

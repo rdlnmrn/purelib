@@ -21,9 +21,9 @@ open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece)
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic (CoefficientCache)
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic (ResultIndex)
 open Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table (CoefficientTable)
-open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
+open Purelib.Roots.Coherent.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-- A geometric reading together with an algebraic cache for that same channel. -/
 abbrev AlgebraicReading := (reading : Reading) ×' Algebraic.Sidecar reading.channel

@@ -15,16 +15,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.TracePreparation
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.TraceRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TraceContactBanks
-import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Integration.RectangularPairedPointBanks
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.RectangularPairedSegments
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-public import Purelib.Riemann.Readings.RectangularSeamBounds
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+import Purelib.Curves.Hyperelliptic.Integration.RectangularPairedPointBanks
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Geometry.Rectangle.Partition.RectangularPairedSegments
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+public import Purelib.Integration.Readings.RectangularSeamBounds
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.TraceGeometryBound
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -43,14 +43,22 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Readings.RectangularPointReadings
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
+import Purelib.Roots.Continuation.RootOwnerFrames
 import Purelib.Topology.Polygon.Stokes
+
+open Purelib.Integration.Periods
+open Purelib.Integration.Readings
+
+open Purelib.Approximation
+
+open Purelib.Geometry.Rectangle.Partition
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib
 
@@ -68,15 +76,15 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.TraceRequest
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Comparison
+open Purelib.Curves.Hyperelliptic.Comparison
 
-open Purelib.Riemann.Comparison.PrimitiveEdgeComparison
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
 @[expose] public section
 
@@ -84,19 +92,19 @@ open Purelib.Riemann.Readings
 Bounds and both differential contact banks are retained before numerical evaluation. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.TracePreparation
 
-open Purelib.Riemann.Readings.RectangularSeamBounds (boundarySlope)
+open Purelib.Integration.Readings.RectangularSeamBounds (boundarySlope)
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open _root_.Purelib.Polynomial.Geometry (ClearPath)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank (FaceModels)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.FaceModels (Entry)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods (PeriodDomain)
@@ -105,10 +113,10 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.TraceRequest (Pair
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData (DomainPrimitives)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
-  Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
+  Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {firstFace lastFace :
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {firstFace lastFace :
     RegularFace bank}
   {firstModels : FaceModels frames
     firstFace} {lastModels :
@@ -124,21 +132,21 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {count : Nat} {firstDifferential secondDifferential : Differential
     genus} {firstSheet secondSheet : Fin 2}
 
-open Purelib.Riemann.Periods.CenteredBilinearPath (Sample)
-open Purelib.Riemann.Readings.RectangularPointReadings (PointReadings)
-open Purelib.Riemann.Readings.RectangularSeamBounds (boundarySlope)
-open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator)
+open Purelib.Integration.Periods.CenteredBilinearPath (Sample)
+open Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings (PointReadings)
+open Purelib.Integration.Readings.RectangularSeamBounds (boundarySlope)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples (differentialNumerator)
 
-variable {piece : Purelib.Riemann.Paths.RectangularPairedSegments.PairedSegmentPiece leftDomain.geometry
+variable {piece : RectangularPairedSegments.PairedSegmentPiece leftDomain.geometry
   rightDomain.geometry}
-  {trace : Purelib.Riemann.Integration.RectangularPairedPointBanks.Trace piece count}
+  {trace : Hyperelliptic.Integration.RectangularPairedPointBanks.Trace piece count}
 
 namespace PairedTracePreparation
 
 /-- Overlap bounds and cached trace-contact bank for one differential of `AreaRequest`. -/
 structure AreaRequestSide
     (preparation :
-      _root_.Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.TracePreparation.PairedTracePreparation
+      Paired.TracePreparation.PairedTracePreparation
         (leftEntry := leftEntry) (rightEntry := rightEntry) trace)
     (differential : Differential genus) (sheet : Fin 2) where
   /-- The cached primitive-overlap bounds for the original differential and terminal face. -/
@@ -154,7 +162,7 @@ structure AreaRequestSide
 Both differential bounds and exact contact banks are cached before selecting the common reading stage. -/
 structure AreaRequest
     (preparation :
-      _root_.Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.TracePreparation.PairedTracePreparation (leftEntry
+      Paired.TracePreparation.PairedTracePreparation (leftEntry
       := leftEntry) (rightEntry := rightEntry) trace)
     (firstDifferential secondDifferential : Differentials.Basic.Differential genus) (firstSheet secondSheet : Fin 2)
     (target : InverseRootPolynomial.Coordinate) (floor : Nat) where
@@ -171,7 +179,7 @@ constructive_injectivity AreaRequest
 namespace AreaRequest
 
 variable {preparation :
-  _root_.Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.TracePreparation.PairedTracePreparation (leftEntry :=
+  Paired.TracePreparation.PairedTracePreparation (leftEntry :=
   leftEntry) (rightEntry := rightEntry) trace}
   {target : Coordinate} {floor : Nat}
 
@@ -215,11 +223,11 @@ theorem secondBank_eq (assembled : AreaRequest preparation firstDifferential sec
 
 /-- Cache both original differential bounds and contact banks, then prepare their shared paid trace-area request. -/
 def build (preparation :
-  _root_.Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.TracePreparation.PairedTracePreparation (leftEntry :=
+  Paired.TracePreparation.PairedTracePreparation (leftEntry :=
   leftEntry) (rightEntry := rightEntry) trace)
     (firstDifferential secondDifferential : Differentials.Basic.Differential genus) (firstSheet secondSheet : Fin 2)
     (target : InverseRootPolynomial.Coordinate) (positive : 0 < target) (floor : Nat) :
-    Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.TracePreparation.PairedTracePreparation.AreaRequest
+    Paired.TracePreparation.PairedTracePreparation.AreaRequest
       preparation firstDifferential secondDifferential firstSheet secondSheet target floor := by
   let firstBounds := PrimitiveOverlapBounds.build lastFace.clearance (PreparedPrimitiveSamples.differentialNumerator
     firstDifferential)
@@ -240,7 +248,7 @@ def build (preparation :
 /-- At every stage meeting the retained request, the actual endpoint-corrected paired trace-area discrepancy satisfies
 the original target. -/
 theorem accurate (assembled :
-  Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.TracePreparation.PairedTracePreparation.AreaRequest
+  Paired.TracePreparation.PairedTracePreparation.AreaRequest
     preparation firstDifferential secondDifferential firstSheet secondSheet target floor)
     {stage : Nat} (later : assembled.request.index ≤ stage)
     (firstLeft : PrimitiveData.DomainPrimitives leftDomain firstDifferential stage)

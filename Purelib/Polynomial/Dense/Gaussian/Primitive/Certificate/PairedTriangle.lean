@@ -2,7 +2,7 @@ module
 
 public import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 public import Purelib.Topology.Polygon.Stokes
-import Purelib.Riemann.Periods.PrimitiveTriangleBilinear.Determinant
+import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate.Determinant
 public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
@@ -11,12 +11,13 @@ import Purelib.Tactic.Ring
 
 namespace Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate.DensePrimitive
 
+open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate.Determinant
+
 open Purelib.Data
 open Gaussian.Basic (Canonical)
 open Gaussian.Basic.Canonical
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Periods.PrimitiveTriangleBilinear (bilinearDeterminant_bound)
 open Purelib.Topology.Polygon.Stokes (triangleWedgeArea)
 open Rat.Fraction (Rational)
 open Rat.Fraction.Order

@@ -1,13 +1,13 @@
 module
 
 public import Purelib.Curves.Superelliptic.Sheets.Construction
-public import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates
+public import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates
 public import Purelib.Data.Vector.Dependent
 
-open Purelib.RootIsolation.Power.Track.Neighborhood
+open Purelib.Roots.Power.Track.Neighborhood
 
-open Purelib.RootIsolation.Power
+open Purelib.Roots.Power
 
 /-!
 # Unramified neighborhoods of the original power-curve sheets
@@ -25,12 +25,12 @@ namespace Purelib.Curves.Superelliptic
 open Purelib
 open Purelib.Data
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 
 namespace Sheets
 

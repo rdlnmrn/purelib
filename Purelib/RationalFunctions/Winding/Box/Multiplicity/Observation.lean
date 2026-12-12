@@ -37,11 +37,11 @@ import Purelib.Polynomial.Winding.Box.Constant
 import Purelib.Polynomial.Winding.Box.Power
 import Purelib.Polynomial.Winding.Box.Product
 import Purelib.Polynomial.Winding.Box.Residual
-import Purelib.RootIsolation.Multiplicity.Site.Winding
-public import Purelib.RootIsolation.Multiplicity.Observation.Track
+import Purelib.Roots.Multiplicity.Site.Winding
+public import Purelib.Roots.Multiplicity.Observation.Track
 public import Purelib.RationalFunctions.Winding.Box.Basic
 import Purelib.RationalFunctions.Winding.Box.Quotient
-import Purelib.RootIsolation.FTA.Squarefree.Basic
+import Purelib.Roots.FTA.Squarefree.Basic
 
 import Purelib.Tactic.Ring
 import Purelib.RationalFunctions.Winding.Box.Multiplicity
@@ -62,7 +62,7 @@ namespace Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side
 namespace PositiveSideInput
 
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.RationalFunctions
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)

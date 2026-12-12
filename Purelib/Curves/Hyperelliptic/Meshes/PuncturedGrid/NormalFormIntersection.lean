@@ -10,8 +10,8 @@ import Purelib.LinearAlgebra.Bilinear.Integral
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.ChainPeriods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.CyclePrograms
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.IntegralPairing
@@ -30,8 +30,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
@@ -55,9 +55,9 @@ open Purelib.LinearAlgebra.Alternating
 
 open Purelib.LinearAlgebra.Bilinear
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
 open Purelib.Topology.Surface.Cut.IntegralPairing
 
@@ -95,13 +95,13 @@ open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.CyclePrograms (CutChordPrograms)
 open _root_.Purelib.Topology.Surface.Cut.IntegralPairing renaming CutBoundaryWord -> IntegralPairing
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.ChainPeriods (ComponentSamples)
 open _root_.Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid (NormalFormPeriods)
 open Purelib.Topology.Surface.Word.NormalForm (WordNormalForm)
-open Purelib.Riemann.Meshes.LiftedPuncturedGrid (cutWord_handle_count)
+open Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid (cutWord_handle_count)
 open Purelib.LinearAlgebra.Alternating.Handle.Basic (PivotIndices)
 open _root_.Purelib.LinearAlgebra.Alternating (NormalForm)
 open Purelib.Data.Vector.Basic (vectorOfFn)

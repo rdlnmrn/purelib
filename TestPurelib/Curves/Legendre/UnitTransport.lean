@@ -1,8 +1,8 @@
 module
 
 import Purelib.Curves.Legendre.Degeneration.UnitRoot.Transport
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Owner.Transport
 
 /-! # Actual cofactor advancement and retained endpoint agreement -/
 
@@ -13,8 +13,8 @@ open Purelib.Curves.Legendre.Degeneration
 open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Curves.Legendre
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
-open Purelib.Riemann.Topology.SquareRootContinuationChain
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 
 /-- Intrinsic whole-patch admission constructs actual reference advancement and independent-reading agreement. -/
 example (site : Fin 2) (point : Canonical) (inside : (Degeneration.spatialBox site).Contains point) :
@@ -49,8 +49,8 @@ example (site : Fin 2) (first last : Canonical)
     (endpoint : chain.endpoint.parameter = (Degeneration.unitPolynomial site).eval last) :
     Approximation.Gaussian.Equivalence.NamedEquivalent
       (ownerRootName
-        (RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter endpoint chain.endpoint.owner).parameterNonzero
-        (RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter endpoint chain.endpoint.owner))
+        (Roots.SquareRoot.Owner.Transport.castOwnerParameter endpoint chain.endpoint.owner).parameterNonzero
+        (Roots.SquareRoot.Owner.Transport.castOwnerParameter endpoint chain.endpoint.owner))
       (ownerRootName (Degeneration.UnitRoot.owner site last lastInside).parameterNonzero
         (Degeneration.UnitRoot.owner site last lastInside)) :=
   UnitRoot.Transport.chain_agrees site first last firstInside lastInside chain endpoint

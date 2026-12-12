@@ -5,19 +5,19 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
 
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.PreparedCoveredParentLists
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Paths.PreparedSegmentParentBanks
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-public import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathDifferentialRecasting
-public import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.Integration.PreparedCoveredParentLists
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Curves.Hyperelliptic.Paths.PreparedSegmentParentBanks
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDifferentialRecasting
+public import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
@@ -25,37 +25,39 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedSwitchedRefinements
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.Riemann.Topology.PreparedBankRootChains
-import Purelib.Riemann.Topology.PreparedRootSafeCycleStates
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSwitchedRefinements
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Curves.Hyperelliptic.Topology.PreparedBankRootChains
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRootSafeCycleStates
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib
 
 open Purelib.Curves.Hyperelliptic
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Integration.PreparedCoveredParentLists
+open Purelib.Curves.Hyperelliptic.Integration.PreparedCoveredParentLists
 
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Paths.PreparedPathDecomposition
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
 
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels.PreparedPath
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels.PreparedPath
 
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels.PreparedPath.CoveredSegments
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels.PreparedPath.CoveredSegments
 
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
 
-open Purelib.Riemann.Paths.PreparedSegmentParentBanks.PreparedPath
+open Purelib.Curves.Hyperelliptic.Paths.PreparedSegmentParentBanks.PreparedPath
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.RootContinuation.PreparedGridRootClosure.Grid
+open Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure.Grid
 
 public section
 
@@ -73,19 +75,19 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Geometry.Rational (Box)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.PreparedPathDecomposition.PreparedPath (CoveredSegments)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Integration.PreparedEdgeRecasting (recastCenteredEdge)
-open Purelib.Riemann.Periods.PreparedGridPeriodPrograms (PeriodWalk)
-open Purelib.Riemann.RootContinuation.PreparedGridRootClosure.Grid (RootClosedWalk)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition.PreparedPath (CoveredSegments)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting (recastCenteredEdge)
+open Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms (PeriodWalk)
+open Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure.Grid (RootClosedWalk)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {ambient :
   Geometry.Rational.Box} {grid : Grid
   curve.polynomial ambient}
-  {base : Data.Gaussian.Basic.Canonical} {owner : Riemann.Topology.SquareRootContinuationChain.Owner
+  {base : Data.Gaussian.Basic.Canonical} {owner : SquareRootContinuationChain.Owner
     (curve.polynomial.eval base)} {source : Differential genus}
 
 /-- A cached segment decomposition of the original prepared period walk.

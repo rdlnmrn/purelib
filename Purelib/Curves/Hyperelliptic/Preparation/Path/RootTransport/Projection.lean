@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Leg
-public import Purelib.RootIsolation.Track.Projection
+public import Purelib.Roots.Track.Projection
 
 /-! # Separating projections of the retained affine root frames
 
@@ -17,7 +17,7 @@ open Purelib.Data.Rat
 open Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Bivariate
-open Purelib.RootIsolation.Track
+open Purelib.Roots.Track
 
 variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical}
   {interval : Interval.Bounds} {data : Prepared family origin direction interval} {bounds : data.RootBounds}

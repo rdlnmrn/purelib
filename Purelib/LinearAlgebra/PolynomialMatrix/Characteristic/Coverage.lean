@@ -4,9 +4,9 @@ public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Selection
 public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.BoxSpectrum
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 import Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
-import Purelib.Riemann.RootContinuation.CoherentRoot.Comparison
-import Purelib.Riemann.RootContinuation.CoherentRoot.PairSeparation
-import Purelib.Riemann.RootContinuation.CoherentRoot.PointSeparation
+import Purelib.Roots.Coherent.CoherentRoot.Comparison
+import Purelib.Roots.Coherent.CoherentRoot.PairSeparation
+import Purelib.Roots.Coherent.CoherentRoot.PointSeparation
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Data.List.Pairwise
 import Purelib.Geometry.Rational.Box.Separation.Certificate
@@ -28,12 +28,12 @@ open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian.Squarefree
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Polynomial.Approximation.Gaussian.Localization (Preparation)
-open Purelib.Riemann.RootContinuation.CoherentRoot (PairSeparation PointSeparation CertifiedName)
+open Purelib.Roots.Coherent.CoherentRoot (PairSeparation PointSeparation CertifiedName)
 
 namespace FactorRoot
 

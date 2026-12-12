@@ -22,11 +22,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.BilinearCombination
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Topology.Surface.Sewing.BilinearCombination
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ConjugateArcFamily
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisForwardEnergy
 import Init.Prelude
@@ -41,7 +40,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -68,9 +67,10 @@ open Purelib.LinearAlgebra.Gaussian.Energy
 
 open Purelib.Polynomial.Geometry.Grid
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.Readings
+open Purelib.Topology.Surface.Sewing
+open Purelib.Curves.Hyperelliptic.Readings
 
 public section
 
@@ -81,7 +81,7 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram
   (AllSurfacePreparation)
@@ -89,8 +89,8 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Caps.AllSurfaceP
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy (RegularBasisPolynomials)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedArcFamily (PairedArcRequest)
 open Purelib.Polynomial.Geometry.Grid.CellBoundary (sumValues)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Periods.PeriodMatrix (standardDifferential)
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (standardDifferential)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
@@ -106,7 +106,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_sub)
 open _root_.Purelib.Data.Gaussian.Basic (conj)
 open Purelib.Data.Gaussian.Norm.Basic (normSq_conj)
-open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity (coefficientNormSq)
 
 variable {index depth minimum : Nat} {box : Purelib.Geometry.Rational.Box} {target :
   Rational}
@@ -214,7 +214,8 @@ theorem accurate (samples : BasisArcSamples (regular
       FiniteSum.Fin.sumFin (fun first => FiniteSum.Fin.sumFin (fun second => Data.Gaussian.Basic.conj
         (coefficients first) * coefficients second *
         polynomials.forwardBoundary attached depth first second))) ≤
-      (genus : Fraction.Rational)^2 * (Purelib.Riemann.Readings.PreparedObservationCoercivity.coefficientNormSq
+      (genus : Fraction.Rational)^2 *
+        (Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity.coefficientNormSq
         coefficients)^2 * target := by
   unfold sourceEnergy
   rw [← FiniteSum.Fin.sumFin_sub]

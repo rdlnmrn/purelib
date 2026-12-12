@@ -30,11 +30,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularParentTra
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularPolynomialArcs
 import Purelib.Data.Vector.Dependent
 public import Purelib.Integration.Path.Dyadic.DyadicSteps
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.Riemann.Topology.PreparedRefinementRootChains
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularParentFans
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularParentTotal
@@ -58,7 +58,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Path.JoinedTrace
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
 import Purelib.Tactic.Ring
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularParentReadings
 
@@ -90,15 +90,15 @@ open Purelib.Data.Vector
 open Purelib.Geometry.Path.Gaussian
 open Purelib.Integration.Path
 open Purelib.Integration.Path.Dyadic
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+open Purelib.Curves.Hyperelliptic.Topology
 open Purelib.Topology.Polygon
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
 open Purelib.Data.Rat.Fraction.Compatibility
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_add sumFin_sub)

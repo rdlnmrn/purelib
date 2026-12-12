@@ -1,9 +1,11 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Vertices
-public import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Comparison
+public import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.Primitive.Comparison
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Gaussian.Norm.Basic
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Original source endpoint plans and bank comparisons
@@ -22,12 +24,12 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point
 open Purelib.Algebra.Quadratic.Pair.Gaussian (ReadingPrecision)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint)
 
-attribute [local irreducible] Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
+attribute [local irreducible] CertifiedSquareRoot.rawRoot
 
 variable {parameter : Canonical} {count : Nat}
     {patch : ContinuedNeighborhood (Paths.polynomial parameter) count} {point : Canonical}

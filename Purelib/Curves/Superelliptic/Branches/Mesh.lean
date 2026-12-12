@@ -3,21 +3,21 @@ module
 public import Purelib.Geometry.Rectangle.Partition.Mesh
 public import Purelib.Curves.Superelliptic.Branches.Punctures.Boundary
 public import Purelib.Curves.Superelliptic.Branches.Grid.Frame
-public import Purelib.RootIsolation.Power.Grid.EdgeBank.Cell
+public import Purelib.Roots.Power.Grid.EdgeBank.Cell
 public import Purelib.Data.Vector.Dependent
-public import Purelib.RootIsolation.Power.Mesh.Sewing
-import Purelib.RootIsolation.Power.Frame.Preparation.Region
-import Purelib.RootIsolation.Power.Mesh
-import Purelib.RootIsolation.Power.Grid.FrameBank
-import Purelib.RootIsolation.Power.Grid.EdgeBank
-import Purelib.RootIsolation.Power.Grid.LiftedVertices
+public import Purelib.Roots.Power.Mesh.Sewing
+import Purelib.Roots.Power.Frame.Preparation.Region
+import Purelib.Roots.Power.Mesh
+import Purelib.Roots.Power.Grid.FrameBank
+import Purelib.Roots.Power.Grid.EdgeBank
+import Purelib.Roots.Power.Grid.LiftedVertices
 import Purelib.Topology.Chain.PathBoundary
 import Purelib.Data.Nat.Positive
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-import Purelib.RootIsolation.Power.Mesh.Edges
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
-import Purelib.RootIsolation.Power.Mesh.Transport
-import Purelib.RootIsolation.Power.Mesh.Refinement
+import Purelib.Roots.Power.Mesh.Edges
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Mesh.Transport
+import Purelib.Roots.Power.Mesh.Refinement
 import Purelib.Data.Nat.Subtraction
 import Purelib.Data.List.Pairwise
 import Purelib.Data.Fin.Bijection.Basic
@@ -49,9 +49,9 @@ open Purelib.Geometry
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Purelib.Data.Vector (DependentVector)
 
 variable {sheets : Nat}

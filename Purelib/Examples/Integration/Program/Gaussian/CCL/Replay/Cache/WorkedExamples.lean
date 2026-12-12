@@ -3,7 +3,7 @@ import Purelib.Integration.CertifiedProgram
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Record
 public import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Replay
 
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 public import Purelib.Examples.Integration.Program.Gaussian.Cached.Policy.WorkedExamples
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -21,9 +21,8 @@ namespace Purelib.Examples.Integration.Program.Gaussian.CCL.Replay.Cache.WorkedE
 open Purelib.Examples.Integration.Program.Gaussian.Cached
 open Purelib.Integration.Program.Gaussian.CCL.Replay.Observation
 
-open Purelib.CCL
-open Purelib.Examples
 open Purelib.Integration
+open Purelib.Integration.CCL
 
 /-- The zero-start integration request with positive target one. -/
 def request :
@@ -38,7 +37,7 @@ def observed :=
 
 /-- Replaying the complete recorded cache trace returns its original ten-bit observation. -/
 theorem replay :
-    Transcript.replay (Progressive.IntegrationReplay.control
+    Transcript.replay (Queries.control
       (Policy.WorkedExamples.right.program
       Policy.WorkedExamples.source))
       request 10

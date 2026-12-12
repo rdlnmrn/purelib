@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Readings
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
+import Purelib.Roots.Power.Frame.Preparation.Budget
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
@@ -21,8 +21,7 @@ import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Polynomial.Power.Gaussian
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 import Purelib.Tactic.Ring
 
 /-!
@@ -50,11 +49,11 @@ open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseLipschitzBound denseLips
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.RootIsolation.Power (Frame)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Roots.Power (Frame)
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 /-- The combined affine-value cost of q displacement and the five independent finite reading payments. -/

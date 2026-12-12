@@ -24,11 +24,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularExteriorRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingCornerBudget
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SewnBilinearRequest
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Topology.Surface.Cut.IntegralPairing
 import Purelib.Topology.Surface.Cut.WordArea
 import Purelib.Topology.Surface.Sewing.Bilinear.Samples
@@ -57,9 +57,9 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.Patch
@@ -96,10 +96,10 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SewnBilinearRequest
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 open Purelib.Data.Rat
 open Purelib.Data.Vector
-open Purelib.Riemann
-open Purelib.Riemann.Meshes.PuncturedGridFaces
-open Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Topology.Surface.Cut.IntegralPairing
 open Purelib.Topology.Surface.Cut.WordArea
 open Purelib.Topology.Surface.Sewing
@@ -111,7 +111,7 @@ open Purelib.Topology.Surface.Word
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes (RegularMeshes)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes.RegularMeshes (CommonCuts Preflights
@@ -120,13 +120,13 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularExteriorRequest (E
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.CrossingTotal.CrossingRequests (TotalRequest)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingCornerBudget (CornerRequest)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings (TriangleReadings)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SewnBilinearRequest (BilinearPreparation)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples (CachedSample)
 open _root_.Purelib.Topology.Surface.Sewing.Bilinear renaming Samples -> Bilinear
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.CrossingSamples.CrossingRequests (Samples)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData (FacePrimitiveBank)
-open Purelib.Riemann.Periods.PeriodMatrix (standardDifferential)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (standardDifferential)
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)

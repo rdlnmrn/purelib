@@ -6,7 +6,7 @@ import Purelib.Curves.Legendre.Paths
 public import Purelib.Curves.Legendre.PeriodMonodromy
 import Purelib.LinearAlgebra.Gaussian.QuadraticForm
 import Purelib.LinearAlgebra.Matrix.Basic
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Init.Data.Fin.Lemmas
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Name.Basic
@@ -31,7 +31,7 @@ open Purelib.Curves.Legendre
 
 open Purelib.LinearAlgebra.Gaussian
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 section
 @[expose] public section

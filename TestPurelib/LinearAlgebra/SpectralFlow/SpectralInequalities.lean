@@ -17,7 +17,7 @@ open Purelib.LinearAlgebra.Matrix (matrixOfFn)
 open Purelib.LinearAlgebra.Matrix.Arithmetic (add)
 open Purelib.LinearAlgebra.Matrix.Hermitian (IsHermitian leadingPrincipal leadingPrincipal_hermitian)
 open Purelib.LinearAlgebra.SpectralFlow.Branches
-open Purelib.RootIsolation.Sturm
+open Purelib.Roots.Sturm
 
 local instance (priority := high) : BEq Ordering :=
   ⟨fun a b => match a, b with | .lt, .lt | .eq, .eq | .gt, .gt => true | _, _ => false⟩

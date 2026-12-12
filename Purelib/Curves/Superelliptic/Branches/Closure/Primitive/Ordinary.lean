@@ -4,6 +4,11 @@ public import Purelib.Curves.Superelliptic.Branches.Closure
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.CutPayment
 public import Purelib.Topology.Surface.BoundaryCaps.AttachmentFamily.Primitive
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Ordinary primitive increments through both retained cap attachments -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -14,13 +19,12 @@ open Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Topology.Surface.Boundary
 open BoundaryCaps.Attachment (FamilyPreparation)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle Triangulation)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.Topology.Surface.Sewing
 open PrimitiveSewing (PrimitiveValues)
 open SewnPrimitiveContacts

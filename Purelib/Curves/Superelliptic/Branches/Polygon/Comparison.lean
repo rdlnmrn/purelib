@@ -42,7 +42,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Power.Coordinate
   (coordinatePositivePower coordinatePositivePower_eval)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)

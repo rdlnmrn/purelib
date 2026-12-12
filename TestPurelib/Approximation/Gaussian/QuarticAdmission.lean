@@ -1,7 +1,7 @@
 module
 
 public import scripts.checkpoint.RootRefinement
-import Purelib.RootIsolation.FTA.Squarefree.Prepare
+import Purelib.Roots.FTA.Squarefree.Prepare
 
 import scripts.checkpoint.CoherentRootSamples
 import Purelib.System.FilePath
@@ -14,27 +14,29 @@ import Purelib.Polynomial.Approximation.Gaussian.Residual.EvenQuartic
 public import Purelib.Polynomial.Approximation.Gaussian.Residual.QuadraticSum
 import Purelib.Polynomial.Approximation.Gaussian.Residual.Conjugation
 public import Purelib.Approximation.Gaussian.Acquisition.Expression.Checked.Acquisition
-import Purelib.Riemann.RootContinuation.CoherentRoot.Reality
-import Purelib.RootIsolation.Track.Newton.Build
+import Purelib.Roots.Coherent.CoherentRoot.Reality
+import Purelib.Roots.Track.Newton.Build
 import Purelib.Polynomial.Elimination.Axis.Separated
 import Purelib.Polynomial.Clearance.Box.Line.Bezout
 import Purelib.Polynomial.Dense.Rational.Bezout.GCD
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Decision
 import Purelib.Polynomial.Clearance.Box.Boundary.Lines
 import Purelib.Polynomial.Power.Gaussian.Squarefree
-import Purelib.RootIsolation.FTA.Squarefree.Input
+import Purelib.Roots.FTA.Squarefree.Input
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.System.IO
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Approximation.Gaussian.Localization.Selection
-import Purelib.Riemann.RootContinuation.CoherentRoot.Multiplicity.Index
-import Purelib.Riemann.RootContinuation.CoherentRoot.PointComparison
+import Purelib.Roots.Coherent.CoherentRoot.Multiplicity.Index
+import Purelib.Roots.Coherent.CoherentRoot.PointComparison
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Provenance.Algebraic.Comparison
 import Purelib.Approximation.Gaussian.Provenance.PolynomialRoot
-import Purelib.Riemann.RootContinuation.CoherentRoot.CommonSource
+import Purelib.Roots.Coherent.CoherentRoot.CommonSource
+
+open Purelib.Roots.Coherent
 
 /-! # The original positive sqrt-two plus sqrt-three channel and an independent local quartic owner -/
 
@@ -42,9 +44,8 @@ namespace TestPurelib.Approximation.Gaussian.QuarticAdmission
 
 open Purelib
 open Purelib.Polynomial
-open Purelib.RootIsolation
-open Purelib.RootIsolation.FTA.Squarefree (Input)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
+open Purelib.Roots.FTA.Squarefree (Input)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Acquisition (Annotated)

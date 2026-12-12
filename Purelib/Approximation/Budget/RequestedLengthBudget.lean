@@ -3,7 +3,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Riemann.Periods.CenteredBilinearPath
+import Purelib.Integration.Periods.CenteredBilinearPath
 public import Purelib.Integration.Path.NoisyPathArea
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -23,7 +23,6 @@ open Purelib.Integration.Path
 
 open Purelib.Integration.Path.NoisyPathArea
 
-open Purelib.Riemann.Periods
 
 public section
 
@@ -31,10 +30,9 @@ public section
 changing the trace count or increasing its total length allowance. -/
 namespace Purelib.Approximation.Budget.RequestedLengthBudget
 
-open Purelib.Riemann.Periods.CenteredBilinearPath (Coordinate)
+open Purelib.Integration.Periods.CenteredBilinearPath (Coordinate)
 open Purelib.Integration.Path.NoisyPathArea (LengthErrorBudget)
 open Purelib.Integration.Path.NoisyPathArea.LengthErrorBudget (build)
-
 
 /-- A finite length-error budget whose tolerance is at most the displayed request target.
 

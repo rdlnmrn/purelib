@@ -4,7 +4,7 @@ public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Family
 import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Geometry.Rational.Affine
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.RootIsolation.Exact.LargeSquare
+import Purelib.Roots.Exact.LargeSquare
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-! # A finite ordered transport of an original root owner across an affine leg
@@ -24,7 +24,7 @@ open Purelib.Geometry.Rational
 open Purelib.Integration
 open Purelib.Polynomial.Dense.Bivariate
 open Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box (largeSquareBox)
-open Purelib.RootIsolation
+open Purelib.Roots
 
 variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical}
   {interval : Interval.Bounds} {data : Prepared family origin direction interval} {bounds : data.RootBounds}

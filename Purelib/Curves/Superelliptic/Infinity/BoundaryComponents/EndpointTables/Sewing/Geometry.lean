@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryComponents.EndpointTables
-public import Purelib.RootIsolation.Power.Mesh.Transport
+public import Purelib.Roots.Power.Mesh.Transport
 
 /-!
 # Point maps of sewn boundary endpoints
@@ -16,7 +16,7 @@ namespace BoundaryGrid
 open Purelib
 open Purelib.Data
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}

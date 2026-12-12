@@ -20,11 +20,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Preparation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Riemann.Integration.PreparedWeightedCoefficientBudget
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PreparedWeightedTraceAllocation
+import Purelib.Curves.Hyperelliptic.Integration.PreparedWeightedCoefficientBudget
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.Continuation.PreparedWeightedTraceAllocation
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SurfaceRequest
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -39,11 +39,13 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.Riemann.Topology.PreparedBankRootChains
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Curves.Hyperelliptic.Topology.PreparedBankRootChains
+
+open Purelib.Roots.Continuation
 
 open Purelib.Approximation.Rational.Budget
 
@@ -57,16 +59,16 @@ open Purelib.Curves
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
 /-! Shared trace tolerances selected from the retained component covers. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SurfaceTraceRequest
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Data.Rat.Fraction.Compatibility
 
@@ -120,7 +122,7 @@ structure Allocated where
     TraceComponent (regular := regular) (domains
     := domains) (differential := differential)
   /-- The retained trace allocation for the original source bound, origin bound and resampling scale. -/ allocation :
-    Paths.PreparedWeightedTraceAllocation.WeightedTraceAllocation errorTarget
+    PreparedWeightedTraceAllocation.WeightedTraceAllocation errorTarget
     (Samples.traceSourceBound owner.retained.sources)
     (2 + 8 * basis.coefficient)
     (Samples.traceResamplingScale

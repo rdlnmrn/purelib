@@ -2,9 +2,9 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.ShiftedGeometry
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Stage
-import Purelib.Riemann.Topology.PreparedBankRootChains
+import Purelib.Curves.Hyperelliptic.Topology.PreparedBankRootChains
 import Purelib.Curves.Legendre.Periods.Jets.Source.Observations
-public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements.CenteredPathChain
 
 /-! # One global source-stage request on the actual joined shifted parents
 
@@ -26,10 +26,10 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (RootChain Named)
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (RootChain Named)
+open Purelib.Curves.Hyperelliptic.Topology
 
 namespace StageAttempt
 

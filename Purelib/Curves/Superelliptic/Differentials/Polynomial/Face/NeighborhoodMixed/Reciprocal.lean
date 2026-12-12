@@ -31,7 +31,7 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector NonzeroGaussianVector)

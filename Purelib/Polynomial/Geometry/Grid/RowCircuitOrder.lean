@@ -7,24 +7,23 @@ import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.List.Map
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-public import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+public import Purelib.Roots.SquareRoot.Grid.Walk.ChainComparison
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Geometry.Rational.Box.Sample
 public import Purelib.Polynomial.Geometry.Grid.WindowAxes
 -- Exposed row constructors retain the original public grid-cell certificate.
 public import Purelib.Polynomial.Geometry.Grid.EdgeSides
 
 open Purelib.Data.Gaussian.Components
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid
 
 public section
 
@@ -124,7 +123,7 @@ theorem based_product {frames : RootFrames grid} {vertices :
   LiftedVertices.VertexBank grid} {edges :
   RootEdgeBank frames}
     (reference : ∀ point, FromStates.ContainsVertex grid point →
-      Riemann.Paths.OwnerLoopMonodromy.WindingOneLoop polynomial point)
+      Curves.Hyperelliptic.Paths.OwnerLoopMonodromy.WindingOneLoop polynomial point)
     {first last : Gaussian.Basic.Canonical} (stem : Walks.Walk grid first last) (tree :
       CellCircuits grid last) :
     RootEdgeBank.ChainComparison edges vertices (tree.based
@@ -234,7 +233,7 @@ private theorem cell_with_left {frames : RootFrames grid} {vertices :
   LiftedVertices.VertexBank grid} {edges :
   RootEdgeBank frames}
     (reference : ∀ point, FromStates.ContainsVertex grid point →
-      Riemann.Paths.OwnerLoopMonodromy.WindingOneLoop polynomial point)
+      Curves.Hyperelliptic.Paths.OwnerLoopMonodromy.WindingOneLoop polynomial point)
     (interval : ClearGrid.Interval (ClearGrid.VerticalLine.coordinate (polynomial :=
       polynomial) (ambient := ambient)))
     (adjacent : interval ∈ grid.xIntervals)
@@ -265,7 +264,7 @@ theorem comparison {frames : RootFrames grid} {vertices :
   LiftedVertices.VertexBank grid} {edges :
   RootEdgeBank frames}
     (reference : ∀ point, FromStates.ContainsVertex grid point →
-      Riemann.Paths.OwnerLoopMonodromy.WindingOneLoop polynomial point) :
+      Curves.Hyperelliptic.Paths.OwnerLoopMonodromy.WindingOneLoop polynomial point) :
     {start finish : Fraction.Rational} → (walk : AxisWalks.IncreasingWalk grid.xIntervals start finish) →
     (left : Walks.Edge grid (Basic.point start band.lower.coordinate)
       (Basic.point start band.upper.coordinate)) →
@@ -465,7 +464,7 @@ vertex bank. -/
   RootEdgeBank frames) (vertices :
   LiftedVertices.VertexBank grid)
     (reference : ∀ point, FromStates.ContainsVertex grid point →
-      Riemann.Paths.OwnerLoopMonodromy.WindingOneLoop polynomial point)
+      Curves.Hyperelliptic.Paths.OwnerLoopMonodromy.WindingOneLoop polynomial point)
     {start finish : Fraction.Rational} (walk : AxisWalks.IncreasingWalk grid.xIntervals start finish)
     (left : Walks.Edge grid (Basic.point start band.lower.coordinate)
       (Basic.point start band.upper.coordinate))

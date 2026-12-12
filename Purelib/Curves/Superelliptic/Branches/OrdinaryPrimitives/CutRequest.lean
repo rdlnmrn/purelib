@@ -9,6 +9,11 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # A single reciprocal request paying the complete ordinary contact banks -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -25,9 +30,8 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 
 variable {chosenDepth : Nat} {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve degree.value DegreeShape} {neighborhoods : Neighborhoods curve}

@@ -24,8 +24,8 @@ open Purelib.Data
 open Purelib.Data.List
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.RootIsolation
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Roots
+open Purelib.Polynomial.ClearSheetContinuation
 open Purelib.Topology.Polygon
 open Purelib.Topology.Mesh
 open Purelib.Topology.Mesh.IndexedQuadrilaterals

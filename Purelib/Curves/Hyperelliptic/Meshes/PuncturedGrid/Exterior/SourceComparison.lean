@@ -18,15 +18,15 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PreparedExteriorPathGeometry
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.PreparedExteriorPathGeometry
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapJoins
-public import Purelib.Riemann.Integration.PreparedParentCacheRecasting
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedParentCacheRecasting
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -46,22 +46,28 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.InverseRootPrimitive
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.Paths.PreparedBoundarySegments
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+import Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+import Purelib.Integration.Readings.PreparedPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
 import Purelib.Topology.Polygon.Stokes
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Topology.Surface.Boundary
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -73,14 +79,14 @@ open Purelib
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
 /-! Parity-independent source data consumed by the exterior comparisons. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Data.Rat.Fraction.Compatibility
 
@@ -201,7 +207,7 @@ structure
   /-- The cached source-path area meets the requested tolerance. -/ source_bounded : Gaussian.Norm.Basic.normSq
     path.areaValue < requested
   /-- Both cached source-path totals meet the requested component bound. -/ source_total_bounded :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded path.totalValue requested
+    PrimitiveAreaBounds.PrimitivePoint.Bounded path.totalValue requested
 
 constructive_injectivity
   SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation.ClosedBoundaryComparison

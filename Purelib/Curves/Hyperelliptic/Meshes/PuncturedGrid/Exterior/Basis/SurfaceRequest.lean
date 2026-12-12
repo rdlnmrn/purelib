@@ -14,9 +14,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Preparation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Basic
@@ -25,13 +25,15 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Approximation
 
 open Purelib.Curves
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -39,7 +41,7 @@ public section
 exterior components, in their original surface order. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SurfaceRequest
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Data.Rat.Fraction.Compatibility
 

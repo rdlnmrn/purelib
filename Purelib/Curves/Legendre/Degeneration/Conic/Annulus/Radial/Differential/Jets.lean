@@ -25,7 +25,7 @@ open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter} {time : Fraction.Rational}
 variable {positive : (0 : Fraction.Rational) < 2}

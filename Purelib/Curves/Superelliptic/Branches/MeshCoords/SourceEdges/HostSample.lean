@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.SourceEdges
 import Purelib.Geometry.Rational.Affine
-import Purelib.RootIsolation.Power.Mesh.Exterior.Hosts
+import Purelib.Roots.Power.Mesh.Exterior.Hosts
 
 /-! The signed sample of an ordinary query at the original host occurrence. -/
 
@@ -14,7 +14,7 @@ open Purelib
 open Purelib.Data.Rat
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Polynomial
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (SourceEdge)
 open Purelib.Geometry.Rational
@@ -24,8 +24,8 @@ variable {chosenDepth sheets : Nat}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchGrid neighborhoods higher}
   {faces : PuncturedFaces bank} {degree : RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
 
 namespace PuncturedFaces.CellMeshes.Refinement
 

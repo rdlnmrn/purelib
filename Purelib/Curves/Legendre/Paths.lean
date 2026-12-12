@@ -5,7 +5,7 @@ import Purelib.Data.List.Append
 import Purelib.Data.Fin.Two
 import Purelib.Data.Fin.Cases
 public import Purelib.Data.Gaussian.Coordinates.Rotation
-import Purelib.RootIsolation.Owner.Local.Basic
+import Purelib.Roots.Owner.Local.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Topology.Knot.Braid.Word.Basic
 import Purelib.Data.Fin.Bijection.Basic
@@ -18,10 +18,10 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.RootIsolation.Progressive.Braid.Projected.Frame
-public import Purelib.RootIsolation.Progressive.Braid.Projected.Overlap
-import Purelib.RootIsolation.Progressive.Chamber.Frame
-import Purelib.RootIsolation.Progressive.Chamber.Overlap
+import Purelib.Roots.Progressive.Braid.Projected.Frame
+public import Purelib.Roots.Progressive.Braid.Projected.Overlap
+import Purelib.Roots.Progressive.Chamber.Frame
+import Purelib.Roots.Progressive.Chamber.Overlap
 
 import Purelib.Data.Rat.Fraction.Compatibility
 meta import Purelib.Elab.Deriving.Repr
@@ -38,7 +38,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
-import Purelib.RootIsolation.Owner.Bridge.Basic
+import Purelib.Roots.Owner.Bridge.Basic
 import Purelib.Topology.Knot.Braid.Basic
 import Purelib.Topology.Knot.Braid.Event
 import Purelib.Tactic.Ring
@@ -58,13 +58,13 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Basic
 open _root_.Purelib.Polynomial.Dense.Basic renaming CoefficientPolynomial -> Dense
 
-open Purelib.RootIsolation.Owner
+open Purelib.Roots.Owner
 
-open Purelib.RootIsolation.Progressive.Braid.Projected
+open Purelib.Roots.Progressive.Braid.Projected
 
-open Purelib.RootIsolation.Progressive.Braid.Projected.Overlap
+open Purelib.Roots.Progressive.Braid.Projected.Overlap
 
-open Purelib.RootIsolation.Progressive.Chamber
+open Purelib.Roots.Progressive.Chamber
 
 open Purelib.Topology.Knot
 

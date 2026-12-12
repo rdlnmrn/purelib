@@ -9,6 +9,11 @@ import Purelib.Data.Nat.Subtraction
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-!
 # Same retained collar geometry at the paid whole-leaf Model depth
 
@@ -29,9 +34,8 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation
-open Purelib.Riemann.Normalization
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation
 open Framed (ChartDomains)
 open PuncturedFaces
 open CellMeshes.Refinement

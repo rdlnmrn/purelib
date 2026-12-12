@@ -1,11 +1,10 @@
 module
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
+import Purelib.Roots.SquareRoot.Grid.Walk
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
@@ -13,22 +12,22 @@ import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Polynomial.Geometry.Grid.WindowAxes
 import Purelib.Polynomial.Geometry.Grid.WindowBoundary
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.Walk.ChainComparison
 import Purelib.Topology.Mesh.RetracingWords
 public import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder
 import Mathlib.Order.Defs.LinearOrder
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.Reversal
+import Purelib.Roots.SquareRoot.Grid.Walk.Reversal
 
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid
 
 open Purelib.Polynomial.Geometry.Grid.AxisWalks (Lookup)
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (HorizontalLine Interval VerticalLine)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
 
 open Purelib
 

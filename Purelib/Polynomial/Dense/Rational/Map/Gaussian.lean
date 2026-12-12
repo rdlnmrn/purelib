@@ -48,7 +48,7 @@ end Purelib.Polynomial.Dense.Rational.Map.Gaussian
 section
 namespace Purelib.Polynomial.Dense.Rational.Map.Gaussian
 
-open _root_.Purelib.RootIsolation.Sturm.CoordinateTaylor
+open _root_.Purelib.Roots.Sturm.CoordinateTaylor
 /-- Real-axis inclusion commutes with a Horner evaluation fold.
 
 Both the evaluation point and initial accumulator are included coefficientwise into the Gaussian field. -/
@@ -84,7 +84,7 @@ end Purelib.Polynomial.Dense.Rational.Map.Gaussian
 section
 namespace Purelib.Polynomial.Dense.Rational.Map.Gaussian
 
-open _root_.Purelib.RootIsolation.Sturm.CoordinateTaylor
+open _root_.Purelib.Roots.Sturm.CoordinateTaylor
 /-- Real-axis inclusion commutes with the paired value and derivative fold.
 
 The identity retains both accumulators, so either component can be projected after evaluation. -/

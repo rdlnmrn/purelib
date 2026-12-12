@@ -7,6 +7,8 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Clearance.Envelope
 
+open Purelib.Roots.Continuation
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Fixed positive work requests before genuinely finer chart geometry
 
@@ -25,7 +27,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
-open Purelib.Riemann.RootContinuation
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors
 open Segment.Reading
 

@@ -11,23 +11,23 @@ import Purelib.Integration.Energy.Polygon
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
-import Purelib.Riemann.Integration.RectangularOwnedTriangulation
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Readings.AffineBasisEnergy
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Curves.Hyperelliptic.Readings.AffineBasisEnergy
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBilinearBoundary
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBasisEnergy
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Geometry.Rectangle.Partition.PreparedPartitionBoundary
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
+import Purelib.Integration.Surface.PreparedSurfaceCoercivity
 import Purelib.Topology.Mesh.CoordinateTriangulation
 
 open Purelib.Geometry.Rectangle.Partition
@@ -42,9 +42,9 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 public section
 
@@ -68,8 +68,8 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {domain : Face.Periods.PeriodDomain models sheet} {stage : Nat}
   {cached : (row : Fin genus) → Face.PrimitiveData.DomainPrimitives domain
     (Periods.PeriodMatrix.standardDifferential row) stage}
-  {triangles : List (Integration.RectangularOwnedTriangulation.ModelTriangle domain.geometry)} {surface :
-    Integration.RectangularOwnedTriangulation.OwnedTriangulation triangles}
+  {triangles : List (RectangularOwnedTriangulation.ModelTriangle domain.geometry)} {surface :
+    RectangularOwnedTriangulation.OwnedTriangulation triangles}
 
 /-- The retained energy-sample boundary area equals the sum of its original coordinate-triangle wedges. -/
 theorem energy_boundary_eq_wedges (readings : DomainBasisEnergy.BasisReadings cached
@@ -79,7 +79,7 @@ theorem energy_boundary_eq_wedges (readings : DomainBasisEnergy.BasisReadings ca
     (budget.sample coefficients).boundaryArea =
       PreparedBoxBoundary.sumCoordinateWedges (fun point => Energy.Polygon.energyPrimitivePoint
         (readings.atPoint coefficients point))
-        (triangles.map Integration.RectangularOwnedTriangulation.ModelTriangle.triangle) := open Algebra in by
+        (triangles.map RectangularOwnedTriangulation.ModelTriangle.triangle) := open Algebra in by
   rw [(budget.sample coefficients).boundaryArea_eq]
   change Topology.Polygon.Stokes.edgeListArea
     (fun vertex => Energy.Polygon.energyPrimitivePoint ((budget.sample coefficients).primitiveValue vertex))
@@ -102,7 +102,7 @@ theorem energy_boundary_eq_wedges (readings : DomainBasisEnergy.BasisReadings ca
 
 /-- The retained energy boundary equals the sum of the complete original rectangle boundaries. -/
 theorem energy_boundary_eq_boxes {box : Rational.Box} {mesh :
-  Meshes.RectangularObservationMesh.ObservationMesh domain.cuts box}
+  RectangularObservationMesh.ObservationMesh domain.cuts box}
     (readings : DomainBasisEnergy.BasisReadings cached mesh.surface) (budget :
       Readings.AffineBasisEnergy.AffineBasis.SurfaceBudget readings.affine)
     (coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus) :
@@ -127,7 +127,7 @@ private theorem refined_boundaries (primitive : Gaussian.Basic.Canonical →
 
 /-- The original energy-sample boundary equals the complete retained exterior partition trace at its actual depth. -/
 theorem energy_boundary_eq_exterior {box : Rational.Box} {mesh :
-  Meshes.RectangularObservationMesh.ObservationMesh domain.cuts box}
+  RectangularObservationMesh.ObservationMesh domain.cuts box}
     (readings : DomainBasisEnergy.BasisReadings cached mesh.surface) (budget :
       Readings.AffineBasisEnergy.AffineBasis.SurfaceBudget readings.affine)
     (coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus) :

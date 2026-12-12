@@ -6,7 +6,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Tactic.Ring
 
 /-! # Primitive increments from a signed source through its named exterior rim -/
@@ -21,7 +20,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Integration
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   {charts : ComponentCoordinates prepared} {coefficients : GaussianVector curve.differentialDimension}

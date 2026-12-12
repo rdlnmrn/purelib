@@ -20,9 +20,9 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleSourceUniqueness
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Mesh.TriangleSourceUniqueness
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleSourceChords
@@ -47,23 +47,22 @@ import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.RectangularStitchedPerimeter
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
-import Purelib.Riemann.Meshes.GridLiftedFaceLocations
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Riemann.RootContinuation.RootPathTransport
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdges
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Integration.Rectangular.RectangularStitchedPerimeter
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaceLocations
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Integration.Readings.RectangularObservationAssembly
+import Purelib.Roots.Continuation.RootPathTransport
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootEdges
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
@@ -93,7 +92,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleSourceUniqueness
 
 open Purelib.Data.List
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
 open Purelib.Topology.Mesh.TriangleSourceUniqueness
 
@@ -108,8 +107,8 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleRootedCorrection (Hol
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes (RegularMeshes)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes.RegularMeshes (CommonCuts Preflights

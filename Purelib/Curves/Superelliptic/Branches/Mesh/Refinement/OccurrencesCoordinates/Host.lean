@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Refinement.Occurrences.Coordinates
 import Purelib.Curves.Superelliptic.Branches.MeshCoords.SourceEdges.Exterior
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.SourceEdges
-public import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
+public import Purelib.Roots.Power.Mesh.Edges.Coordinates
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Geometry.Rational.Affine
@@ -19,9 +19,9 @@ open Purelib.Approximation.Gaussian.Sequence.Name.Equivalence (approximationEqui
 open Purelib.Geometry.Rational.Affine (line)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Mesh.EdgeBank (Entry)
 open Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)

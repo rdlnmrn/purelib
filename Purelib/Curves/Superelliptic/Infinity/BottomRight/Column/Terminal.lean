@@ -7,9 +7,9 @@ import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
 import Purelib.Geometry.Rational.Affine
 import Purelib.Geometry.Rational.Polygon.Chain.Edges
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Interpolation
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Interpolation
+import Purelib.Roots.Power.Frame.Preparation.Budget
 
 /-! # The prepared root name at the first reflected column's terminal clock -/
 
@@ -28,10 +28,10 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Gaussian.UnitCircle
 open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Roots.Progressive.Power.Unit.Circuit
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 open BoundaryPreparation.FrameSources
 open SourceOccurrences (ReciprocalReflection)

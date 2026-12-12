@@ -21,7 +21,7 @@ open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian
 open Primitive.Certificate (DensePrimitive)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Framed (ChartDomains)
 

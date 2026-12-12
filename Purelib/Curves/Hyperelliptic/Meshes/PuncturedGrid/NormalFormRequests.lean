@@ -20,11 +20,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PeriodPrimitiveComp
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormPeriods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Surface.Boundary.NormalFormArea
 import Purelib.Topology.Surface.Boundary.NormalFormErrorBounds
 import Purelib.Topology.Surface.Cut.BoundaryWord
@@ -40,7 +40,7 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormSample
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.WordAreaRequests
 public import Purelib.Topology.Surface.Word.NormalFormBudgets
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Riemann.Readings.WeightedRowBudgets
+import Purelib.Topology.Surface.Boundary.WeightedRowBudgets
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -55,9 +55,9 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.LinearAlgebra.Alternating.Reduction.CycleRows
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Periods.WeightedPeriods
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Approximation.Budget.WeightedPeriods
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.CutCycleChains
@@ -67,6 +67,12 @@ import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 import Purelib.Topology.Surface.Sewing.VertexSewing
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Topology.Surface.Boundary
+
 open Purelib.Curves
 
 open Purelib.Data
@@ -75,7 +81,7 @@ open Purelib
 
 open Purelib.LinearAlgebra.Alternating
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -126,9 +132,9 @@ namespace NormalFormRequest
 
 variable {periods : NormalFormPeriods
   components normal} {profile : NormalFormSamples.Profile periods}
-  {rowTarget areaTarget : Normalization.InverseRootPolynomial.Coordinate} {floors : Data.Vector Nat
+  {rowTarget areaTarget : InverseRootPolynomial.Coordinate} {floors : Data.Vector Nat
     wordData.alphabet.count}
-  {surfaceFloor : Nat} {targets : Data.Vector Normalization.InverseRootPolynomial.Coordinate
+  {surfaceFloor : Nat} {targets : Data.Vector InverseRootPolynomial.Coordinate
     wordData.alphabet.count}
   (allocation : Topology.Surface.Word.NormalFormBudgets.RowAllocation profile.rows
     (Topology.Surface.Cut.WordAreaBounds.CutWordArea.areaWeight reference.bound boundary.count) rowTarget areaTarget)
@@ -208,14 +214,14 @@ variable {readings : ChordSample
 /-- Both coordinates of one actual chord error satisfy the supplied magnitude allowance. -/
 @[expose] def ChordErrorsBounded (readings :
   ChordSample routes integral word)
-    (index : Fin wordData.alphabet.count) (amount : Normalization.InverseRootPolynomial.Coordinate) : Prop :=
-  Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded (readings.errors index) amount
+    (index : Fin wordData.alphabet.count) (amount : InverseRootPolynomial.Coordinate) : Prop :=
+  PrimitiveAreaBounds.PrimitivePoint.Bounded (readings.errors index) amount
 
 /-- Both coordinates of one actual transformed row error satisfy the supplied allowance. -/
 @[expose] def RowErrorsBounded (cycles :
   CycleSample normal readings)
-    (row : Fin wordData.alphabet.count) (amount : Normalization.InverseRootPolynomial.Coordinate) : Prop :=
-  Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded (cycles.errors row) amount
+    (row : Fin wordData.alphabet.count) (amount : InverseRootPolynomial.Coordinate) : Prop :=
+  PrimitiveAreaBounds.PrimitivePoint.Bounded (cycles.errors row) amount
 
 /-- The actual surface boundary area is within the target of twice the retained handle area plus the original remaining
 pairing contraction. -/
@@ -224,7 +230,7 @@ pairing contraction. -/
     (centered : CenteredSample surface) (word :
       WordSample wordData centered)
     (evaluated : EvaluatedArea normal word)
-      (target : Normalization.InverseRootPolynomial.Coordinate) : Prop :=
+      (target : InverseRootPolynomial.Coordinate) : Prop :=
   Gaussian.Norm.Basic.normSq (surface.surface.boundaryArea - (2 * evaluated.area +
     Topology.Surface.Word.Pairing.contract (fun row column => integral.remaining row column) word.values)) < target
 
@@ -252,7 +258,7 @@ theorem chord_errors_bounded (word_eq : wordData = Topology.Surface.Cut.Boundary
   dsimp only [ChordErrorsBounded]
   cases word_eq
   have estimate := area.word.chords_accurate surface centered word readings index
-  simpa only [Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded,
+  simpa only [PrimitiveAreaBounds.PrimitivePoint.Bounded,
     Gaussian.Norm.Basic.normSq_eq_canonical] using
     (show _ ∧ _ from ⟨estimate.1.le.trans
       (NormalFormRequest.word_le allocation area),

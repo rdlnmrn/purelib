@@ -9,9 +9,9 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.FaceBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PeriodPrimitiveComparison
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.TriangleComparison
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveChargeBounds
 import Purelib.Topology.Mesh.TriangleSourceUniqueness
 import Purelib.Topology.Surface.Sewing.ChordCycleBank
 import Purelib.Topology.Surface.Sewing.CutCycleChains
@@ -44,15 +44,15 @@ import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedRefinementProgramCore
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.Periods.PreparedPeriodPrimitiveRequests
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.Riemann.Topology.PreparedBankRootChains
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementProgramCore
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.Periods.PreparedPeriodPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Curves.Hyperelliptic.Topology.PreparedBankRootChains
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.JumpPaths
@@ -80,7 +80,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.SourceComparison
 
 open Purelib.Curves
 open Purelib.Data
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib
 
 open Purelib.Topology.Polygon.Stokes

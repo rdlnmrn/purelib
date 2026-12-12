@@ -32,9 +32,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedPhysicalCompone
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.Dyadic.RadialTriangles
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalMeshReindex
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalMeshComparison
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalBasisEnergy
@@ -50,9 +49,8 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
 
@@ -71,11 +69,11 @@ open Purelib.Data.Rat
 open Purelib
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}

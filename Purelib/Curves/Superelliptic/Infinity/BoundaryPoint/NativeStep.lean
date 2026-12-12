@@ -11,7 +11,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!
@@ -36,7 +35,7 @@ open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 namespace ComponentPoint

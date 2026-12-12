@@ -19,11 +19,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Rectangular.RootRadialGeometry
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentEnergyRequests
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
@@ -31,6 +30,13 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib
 
@@ -40,7 +46,7 @@ open Purelib.Data.Rat
 
 open Purelib.Geometry
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -68,27 +74,27 @@ variable {genus count index depth readingIndex floor minimum : Nat} {curve : Bas
     UniformReciprocalPrimitives.SourcePrimitive data index}
   {box : Rational.Box} {capSample : Cap.Primitives.Sample cap
     differential index box}
-  {target energyTarget joinTarget : Normalization.InverseRootPolynomial.Coordinate} {energyFloor energyDepth joinFloor :
+  {target energyTarget joinTarget : InverseRootPolynomial.Coordinate} {energyFloor energyDepth joinFloor :
     Nat}
 
 /-- Accuracy searches and bounds retained before any fan generation. -/
-structure EnergyPreparation {edges : List Branches.ClearSheetContinuation.Subdivision.ParameterEdge} {bank :
+structure EnergyPreparation {edges : List ClearSheetContinuation.Subdivision.ParameterEdge} {bank :
   ParentBank.Bank regular data edges} {owners :
   ParentOwners.Owners bank}
     {requests : ParentChartRequests.ChartRequests target floor owners} (plans :
       ParentChartRequests.ChartPlans capSample minimum requests)
     (cells : ParentPaths.ComparedCells source capSample depth bank) (evaluated :
       ParentChartRequests.ChartPlans.EvaluationData readingIndex plans cells)
-    (energyTarget : Normalization.InverseRootPolynomial.Coordinate) (energyFloor : Nat) where
+    (energyTarget : InverseRootPolynomial.Coordinate) (energyFloor : Nat) where
   /-- The retained energy allowance for one original parent cell. -/ allowance :
-    Normalization.InverseRootPolynomial.Coordinate
+    InverseRootPolynomial.Coordinate
   /-- The allowance equals the original target divided by the actual cell count plus one. -/ allowance_eq : allowance =
-    energyTarget / ((edges.length : Normalization.InverseRootPolynomial.Coordinate) + 1)
+    energyTarget / ((edges.length : InverseRootPolynomial.Coordinate) + 1)
   /-- The retained per-cell energy allowance is positive. -/ allowance_positive : 0 < allowance
   /-- The actual original cell count times the retained allowance is strictly below the target. -/ allowance_paid :
-    (edges.length : Normalization.InverseRootPolynomial.Coordinate) * allowance < energyTarget
+    (edges.length : InverseRootPolynomial.Coordinate) * allowance < energyTarget
   /-- The shared polynomial energy bounds on the original radial domain. -/ bounds :
-    Cap.EnergyBounds capSample RootContinuation.RootRadialGeometry.domain
+    Cap.EnergyBounds capSample RootRadialGeometry.domain
   /-- The actual original cell-energy requests using the retained common bounds and allowance. -/ requests :
     ParentEnergyRequests.EnergyRequests bounds allowance energyFloor plans cells
     evaluated
@@ -97,7 +103,7 @@ constructive_injectivity EnergyPreparation
 
 namespace EnergyPreparation
 
-variable {edges : List Branches.ClearSheetContinuation.Subdivision.ParameterEdge} {bank :
+variable {edges : List ClearSheetContinuation.Subdivision.ParameterEdge} {bank :
   ParentBank.Bank regular data edges} {owners :
   ParentOwners.Owners bank}
   {requests : ParentChartRequests.ChartRequests target floor owners} {plans :
@@ -111,23 +117,23 @@ radial depth after all their cheap accuracy searches are complete. -/
   requests) (cells : ParentPaths.ComparedCells source capSample depth bank)
     (evaluated : ParentChartRequests.ChartPlans.EvaluationData readingIndex plans
       cells) (bounds : Cap.EnergyBounds capSample
-      RootContinuation.RootRadialGeometry.domain)
-    (energyTarget : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < energyTarget) (energyFloor : Nat) :
+      RootRadialGeometry.domain)
+    (energyTarget : InverseRootPolynomial.Coordinate) (positive : 0 < energyTarget) (energyFloor : Nat) :
     EnergyPreparation plans cells evaluated energyTarget energyFloor
       := by
-  have countNonnegative : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ (edges.length :
-    Normalization.InverseRootPolynomial.Coordinate) := Fraction.Cast.Order.natCast_le_direct (Nat.zero_le _)
-  have denominatorPositive : 0 < (edges.length : Normalization.InverseRootPolynomial.Coordinate) + 1 :=
+  have countNonnegative : (0 : InverseRootPolynomial.Coordinate) ≤ (edges.length :
+    InverseRootPolynomial.Coordinate) := Fraction.Cast.Order.natCast_le_direct (Nat.zero_le _)
+  have denominatorPositive : 0 < (edges.length : InverseRootPolynomial.Coordinate) + 1 :=
     Fraction.Order.Arithmetic.add_pos_of_nonneg_of_pos_direct countNonnegative (by decide)
-  let allowance := energyTarget / ((edges.length : Normalization.InverseRootPolynomial.Coordinate) + 1)
+  let allowance := energyTarget / ((edges.length : InverseRootPolynomial.Coordinate) + 1)
   have allowancePositive : 0 < allowance := Fraction.Order.Field.div_pos_direct positive denominatorPositive
-  have allowancePaid : (edges.length : Normalization.InverseRootPolynomial.Coordinate) * allowance < energyTarget := by
-    have countLt : (edges.length : Normalization.InverseRootPolynomial.Coordinate) < (edges.length :
-      Normalization.InverseRootPolynomial.Coordinate) + 1 := by
-      exact (show (edges.length : Normalization.InverseRootPolynomial.Coordinate) = (edges.length :
-        Normalization.InverseRootPolynomial.Coordinate) + 0 by ring1).trans_lt
+  have allowancePaid : (edges.length : InverseRootPolynomial.Coordinate) * allowance < energyTarget := by
+    have countLt : (edges.length : InverseRootPolynomial.Coordinate) < (edges.length :
+      InverseRootPolynomial.Coordinate) + 1 := by
+      exact (show (edges.length : InverseRootPolynomial.Coordinate) = (edges.length :
+        InverseRootPolynomial.Coordinate) + 0 by ring1).trans_lt
         (Fraction.Order.Arithmetic.add_lt_add_left_direct (by
-            decide : (0 : Normalization.InverseRootPolynomial.Coordinate) < 1) _)
+            decide : (0 : InverseRootPolynomial.Coordinate) < 1) _)
     have bound := Fraction.Order.Arithmetic.mul_lt_mul_of_pos_right_direct countLt allowancePositive
     exact bound.trans_eq (by
         rw [Fraction.Field.mul_comm];

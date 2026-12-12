@@ -11,6 +11,7 @@ import Purelib.Data.Rat.Geometric.Contraction
 import Purelib.Approximation.Gaussian.Equivalence.Zero
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Tactic.Ring
+import Purelib.Approximation.Matrix.Operational.Named
 
 /-!
 # The admitted original circle-kernel program
@@ -37,7 +38,7 @@ open Purelib.Polynomial.Ascending
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Riemann.Periods
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-- The original kernel has denominator in [1,2] and squared numerator at most four on the unit interval. -/
 theorem rationalBounds : RefinementProgram.RationalBounds kernel 1 2 4 := by
@@ -119,7 +120,7 @@ theorem output_not_isZero_ofOutput (output : CoherentNamed) (output_eq : output 
   intro ⟨zero⟩
   have reading := Comparison.output_equivalent_geometric_ofOutput program output output_eq
   rewrite [← source_eq] at reading
-  have geometricZero : Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed source).name
+  have geometricZero : Equivalence.NamedEquivalent (geometricNamed source).name
       (CoherentNamed.Coherence.exact 0).name := reading.symm.trans zero
   have direct := (Equivalence.Equivalent.toNamed_sampling source.toApproximation).symm.trans geometricZero
   let comparison := direct.compare 0 0 1 (by decide)

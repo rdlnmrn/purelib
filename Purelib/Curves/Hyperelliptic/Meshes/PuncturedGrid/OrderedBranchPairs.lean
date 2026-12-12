@@ -13,11 +13,11 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchRelations
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBasedBranchTours
-import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedFaceLookup
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.Vertex
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedFaceLookup
+import Purelib.Roots.SquareRoot.Grid.Walk.Vertex
 import Purelib.Topology.Mesh.RetracingWords
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewingRetraction
@@ -37,11 +37,11 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.Walk.ChainComparison
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -69,9 +69,9 @@ open Purelib.Data.List
 
 open Purelib.Integration.Path
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.RootIsolation.SquareRoot.Grid.Walk.Vertex
+open Purelib.Roots.SquareRoot.Grid.Walk.Vertex
 
 open Purelib.Topology.Mesh
 
@@ -97,7 +97,7 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Topology.Mesh.RetracingWords (wordArea wordArea_append AreaTerm)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid (BasedBranchBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank (Pair anchor
   Ordered)
@@ -170,7 +170,7 @@ end LabelPairs
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {base : FramedPuncturedGrid curve branches higher}
-  {lifted : Riemann.Meshes.LiftedPuncturedGrid base} {bank :
+  {lifted : Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid base} {bank :
     BasedBranchBank lifted}
     {sheet : Fin 2}
 

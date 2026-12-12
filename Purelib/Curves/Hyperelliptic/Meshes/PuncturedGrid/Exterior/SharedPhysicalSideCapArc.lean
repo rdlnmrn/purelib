@@ -1,11 +1,11 @@
 module
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Readings.RectangularMatchedObservationSides
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Integration.Readings.RectangularMatchedObservationSides
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -55,14 +55,14 @@ import Purelib.Integration.Path.ConjugateIncrementComparison
 import Purelib.Integration.Path.JoinedTrace
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.UniformPrimitiveMesh
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.RectangularObservationAssembly
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.UniformPrimitiveMesh
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Integration.Readings.RectangularObservationAssembly
 import Purelib.Topology.Polygon.Stokes
 
 public section
@@ -80,20 +80,20 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SharedPhysicalSi
 open Purelib.Data.Rat
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData (FacePrimitiveBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedSourceReferences (PairedSourcePlan)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentValues (FirstData SecondData)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram
   (SurfaceOccurrence)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Periods.CenteredBilinearPath (Sample)
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Integration.Periods.CenteredBilinearPath (Sample)
 open Purelib.Integration.Path.NoisyPathArea (LengthErrorBudget)
-open Purelib.Riemann.Paths.RectangularSegmentSplitting (GridCuts)
-open Purelib.Riemann.Meshes.RectangularObservationMesh (ObservationMesh)
-open Purelib.Riemann.Readings.RectangularMatchedObservationSides.ObservationMesh (MatchedHorizontalSide
+open Purelib.Integration.Rectangular.RectangularSegmentSplitting (GridCuts)
+open Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh (ObservationMesh)
+open Purelib.Integration.Readings.RectangularMatchedObservationSides.ObservationMesh (MatchedHorizontalSide
   MatchedVerticalSide)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Gaussian.Norm.Basic (normSq_nonneg)
@@ -111,7 +111,7 @@ open
   Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SharedPhysicalSideSamples.SharedPhysicalHorizontalReadings
   (Data firstValue secondValue)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalArcAggregation (physicalArcError)
-open Purelib.Riemann.Paths.RectangularDyadicPairedTrace (dyadicCount)
+open Purelib.Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace (dyadicCount)
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {base : FramedPuncturedGrid curve branches higher}
@@ -133,7 +133,7 @@ variable {data : FirstData occurrence index}
   {otherData : SecondData occurrence other
   index}
 
-open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry)
+open Purelib.Integration.InverseModel.RectangularInverseModels (Geometry)
 open Purelib.Integration.Path.ConjugateIncrementComparison (conjugateFirst)
 variable {cuts : GridCuts ((domains.get occurrence.sideOccurrence.position).domain
   occurrence.sideOccurrence.sheet).geometry} {meshBox : Geometry.Rational.Box}

@@ -5,7 +5,7 @@ public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Stage
 import Purelib.Curves.Legendre.Periods.Jets.Basic
 public import Purelib.Curves.Legendre.Periods.Jets.Connection
 public import Purelib.Curves.Legendre.Periods.Jets.PicardFuchs
-import Purelib.Riemann.Topology.PreparedRefinementRootChains
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Path
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
@@ -44,9 +44,9 @@ open Purelib.Curves.Legendre.Periods.Jets.Basic (SynchronizedPeriodJet)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (RootChain Named)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (RootChain Named)
 
 section
 

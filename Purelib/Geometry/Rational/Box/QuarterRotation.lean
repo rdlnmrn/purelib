@@ -166,7 +166,6 @@ theorem content (q : Quadrant) (box : Box) :
   · change box.widthY * box.widthX = box.widthX * box.widthY
     ring1
 
-
 /-- Two original closed boxes have a common point exactly when their rotated boxes do.
 
 The forward witness uses the existing plane rotation of the same original

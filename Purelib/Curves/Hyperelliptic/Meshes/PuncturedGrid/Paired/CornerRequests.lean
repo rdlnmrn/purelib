@@ -22,19 +22,19 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedRefinementMovement
-import Purelib.Riemann.Integration.PreparedRefinementProgramCore
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.Periods.PreparedPeriodPrimitiveRequests
-import Purelib.Riemann.Periods.PreparedRootSafePeriodPrograms
-import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
-import Purelib.Riemann.Readings.PreparedPrimitiveRequestBatches
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementMovement
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementProgramCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.Periods.PreparedPeriodPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Periods.PreparedRootSafePeriodPrograms
+import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveChargeBounds
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveRequestBatches
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.CornerRequests
 import Mathlib.Algebra.Ring.Defs
@@ -53,15 +53,15 @@ import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedSwitchedRefinements
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.Riemann.Topology.PreparedBankRootChains
-import Purelib.Riemann.Topology.PreparedRootSafeCycleStates
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSwitchedRefinements
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Integration.Readings.PreparedPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Curves.Hyperelliptic.Topology.PreparedBankRootChains
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRootSafeCycleStates
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Tactic.Ring
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
@@ -74,7 +74,7 @@ open Purelib.Data
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -89,9 +89,9 @@ their entire certified tails; no equality to the former raw tours is used.
 
 section
 
-open Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
+open Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveChargeBounds
 
-open Purelib.Riemann.Readings.PreparedPrimitiveRequestBatches
+open Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveRequestBatches
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut
 

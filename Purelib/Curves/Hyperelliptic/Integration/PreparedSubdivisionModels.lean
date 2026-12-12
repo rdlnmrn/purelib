@@ -1,0 +1,4 @@
+module
+
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionParentModels
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionAutomaticModels

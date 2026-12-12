@@ -1,7 +1,12 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Uniform
-import Purelib.RootIsolation.Power.MeshCoords.AffineReference
+import Purelib.Roots.Power.MeshCoords.AffineReference
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # The actual mixed primitive's native two-face affine reference -/
 
@@ -16,9 +21,9 @@ open Purelib.Polynomial
 open Purelib.Geometry.Rational
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 

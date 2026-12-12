@@ -7,6 +7,11 @@ import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary
 public import Purelib.Topology.Surface.DiskClosure.NativePaths.Refinement.Sources
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Paid period stages of the original ordinary source faces -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -20,9 +25,8 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (SourceEdge)
 
 variable {chosenDepth : Nat} {degree : Nat.Positive.RootDegree}

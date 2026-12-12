@@ -6,9 +6,9 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.List.Map
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-public import Purelib.Polynomial.Geometry.Grid.FromStates
+public import Purelib.Polynomial.Geometry.Grid.Vertices
 
-import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
+import Purelib.Polynomial.Geometry.ClearPath.Reverse
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 public import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -287,6 +287,22 @@ The result preserves the original adjacent intervals and uses the same fixed-lin
         (Basic.point line.coordinate finish)
   | .forward increasing => verticalIncreasing line member increasing
   | .backward increasing => (verticalIncreasing line member increasing).reverse
+
+/-- Appending an empty grid walk leaves the original walk unchanged. -/
+theorem append_nil {start finish : Gaussian.Basic.Canonical} (walk : Walk grid start finish) :
+  walk.append (.nil _) = walk := by
+  induction walk with
+  | nil => rfl
+  | cons edge tail ih => exact congrArg (cons edge) ih
+
+/-- Grid-walk append is associative with the original endpoints. -/
+theorem append_assoc {first second third last : Gaussian.Basic.Canonical}
+    (a : Walk grid first second) (b : Walk grid second third) (c :
+      Walk grid third last) :
+    (a.append b).append c = a.append (b.append c) := by
+  induction a with
+  | nil => rfl
+  | cons edge tail ih => exact congrArg (cons edge) (ih b)
 
 end Walk
 

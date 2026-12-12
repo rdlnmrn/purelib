@@ -23,7 +23,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.Riemann.Paths.PreparedPathWinding.ClearPath (rawWinding)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath (rawWinding)
 
 variable {sheets : Nat}
   {DegreeShape : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial → Type}

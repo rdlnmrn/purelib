@@ -12,11 +12,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Integration.Path.IncrementAreaClosure
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapComparison
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConnectedCharts
 import Init.Prelude
@@ -46,16 +46,16 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedRefinementMovement
-import Purelib.Riemann.Integration.PreparedRefinementProgramCore
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.Periods.PreparedPeriodPrimitiveRequests
-import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.Riemann.Topology.PreparedBankRootChains
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementMovement
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementProgramCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.Periods.PreparedPeriodPrimitiveRequests
+import Purelib.Integration.Readings.PreparedPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Curves.Hyperelliptic.Topology.PreparedBankRootChains
 
 public section
 
@@ -82,11 +82,11 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ChartClosur
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapComparison (Entry SampledEntry)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}

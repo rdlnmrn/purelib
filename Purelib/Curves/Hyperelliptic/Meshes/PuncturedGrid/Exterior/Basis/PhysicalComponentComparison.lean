@@ -24,11 +24,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Integration.Path.ConjugateBlockComparison
 public import Purelib.Integration.Path.ConjugatePathReadback
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.OccurrenceSourcePaths
 import Mathlib.Algebra.Ring.Defs
@@ -46,18 +46,17 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Integration.Budget.Trace.Family
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.OccurrenceTotals
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentIndices
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentPrepared
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
 public import Purelib.Integration.Budget.Path.Aggregation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonArcRequest
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonDepthRequest
@@ -72,9 +71,9 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentBl
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentInputs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.HierarchicalTargets
 import Purelib.Tactic.Ring
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PreparedPhysicalRuns
@@ -84,10 +83,14 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Prepared
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PhysicalRunEntries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PhysicalRunBank
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
 open Purelib.Curves
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentPrepared.CommonBasisRequest.Sampled
   (parentPrepared)
-open Purelib.Riemann.Readings.PrimitiveAreaBounds.PrimitivePoint (Bounded)
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds.PrimitivePoint (Bounded)
 open Purelib.Data.Rat.Fraction.Order.Arithmetic (mul_nonneg_direct mul_le_mul_of_nonneg_right_direct)
 
 open Purelib.Data
@@ -96,7 +99,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -107,7 +110,7 @@ open Purelib
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -206,7 +209,7 @@ open Purelib.Data.Gaussian
 
 open Purelib.Algebra.FiniteSum.Rational
 
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Curves
 
@@ -216,7 +219,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -227,7 +230,7 @@ open Purelib
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -399,7 +402,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -410,9 +413,9 @@ open Purelib
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -564,7 +567,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -575,7 +578,7 @@ open Purelib
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}

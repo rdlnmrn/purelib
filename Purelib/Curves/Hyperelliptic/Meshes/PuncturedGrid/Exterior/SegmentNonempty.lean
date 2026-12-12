@@ -1,7 +1,7 @@
 module
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.List.Flatten
@@ -24,10 +24,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
 import Purelib.Tactic.Ring
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Orientation
 import Purelib.Geometry.Triangles.SignedArea
@@ -50,13 +50,13 @@ section
 
 open Purelib
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram
   (AllSurfacePreparation SurfacePreparation SurfaceOccurrence)
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
   Hyperelliptic.Branches.BranchIsolation.Data curve}
@@ -67,7 +67,7 @@ variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {b
   {regular : Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds.Data cap} {domains :
     Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars}
 
-namespace Purelib.Riemann
+namespace Purelib.Curves.Hyperelliptic
 
 /-- The coordinate triangle with repeated nonzero endpoint has zero oriented area. -/
 private theorem self_area (value : Gaussian) :
@@ -79,13 +79,13 @@ private theorem self_area (value : Gaussian) :
 /-- An empty retained centered parent chain has equal endpoint coordinates. -/
 private theorem empty_chain
     {first last : Purelib.Geometry.Path.Gaussian.Lifted.Basic.LiftedPoint 2}
-    (chain : Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain (curve := curve)
+    (chain : Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements.CenteredPathChain (curve := curve)
       (differential := differential) [] (start := first) (finish := last)) :
     first.coordinate = last.coordinate := by
   cases chain
   rfl
 
-end Purelib.Riemann
+end Purelib.Curves.Hyperelliptic
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 namespace LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation
@@ -114,8 +114,8 @@ theorem
   rw [empty] at chain
   have same : occurrence.start = occurrence.finish := by
     obtain ⟨chain⟩ := chain
-    exact Purelib.Riemann.empty_chain chain
-  rw [same, Purelib.Riemann.self_area] at positive
+    exact Purelib.Curves.Hyperelliptic.empty_chain chain
+  rw [same, Purelib.Curves.Hyperelliptic.self_area] at positive
   exact (lt_irrefl (0 : Coordinate)) positive
 
 end LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation

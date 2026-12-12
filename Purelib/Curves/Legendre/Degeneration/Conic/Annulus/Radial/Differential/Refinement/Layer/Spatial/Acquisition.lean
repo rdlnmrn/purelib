@@ -1,19 +1,21 @@
 module
 
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Owner.Transport
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial.Block
-public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Blocks
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.Blocks
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition
 import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Riemann.Paths.ClearBoxPathWinding
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Roots.OwnerTracePath
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+import Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
 import Purelib.Polynomial.Winding.Polygon.Basic
 import Purelib.Polynomial.Clearance.Box.Region
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Actual paid Blocks following the SAME original numerical pieces
@@ -43,16 +45,16 @@ open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Integration.Partition
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
-open Purelib.Riemann.Paths.ClearBoxPathWinding.ClearBoxPaths (windingPotential)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding.ClearBoxPaths (windingPotential)
 open Purelib.Polynomial.Winding.Polygon.Basic (chainRaw)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.RootIsolation.SquareRoot
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Roots.SquareRoot
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
   (ownerRootName ownerRootName_castOwnerParameter)
 open Transport.Spatial
 open Transport.Spatial.Parallel.Steps.Acquisition renaming Block → StepBlock
@@ -65,7 +67,7 @@ variable {actual : Transport.Quarter site parameter 2 quarter positive} {accurac
 
 attribute [local irreducible] Transport.Spatial.coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 /-- A paid ordered realization of the SAME old numerical piece list with one supplied final target cache.
 
@@ -1037,7 +1039,7 @@ the moved-coordinate view derives from this original retained Owner.
       paid lines onGrid cached supplied) →
     let source := Lines.Bank.head
       (elimination := elimination) (clearances := clearances) (regular := regular) lines
-    Riemann.Topology.SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval source.point)
+    SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval source.point)
   | [] => fun _first _queried _sourceOwner _agreement _paid _lines _onGrid _cached _supplied prepared =>
       StepBlock.DetourCache.entryOwner prepared
   | _next :: _remaining => fun _first _queried _sourceOwner _agreement _paid _lines _onGrid
@@ -1064,13 +1066,13 @@ actual entry finish; no numerical piece, query or Owner is reconstructed.
     (cached : DetourWalkCache elimination clearances grid paid lines onGrid) →
     (supplied : Option (StepBlock.Start sourceOwner)) →
     (prepared : DetourSpine elimination clearances grid reference remaining first queried sourceOwner agreement
-      paid lines onGrid cached supplied) → Riemann.Topology.SquareRootContinuationChain.Owner
+      paid lines onGrid cached supplied) → SquareRootContinuationChain.Owner
       ((Paths.polynomial parameter).eval (Parallel.Geometry.move elimination regular
         (Transport.Spatial.coordinate site parameter 2 quarter positive first.span.lower))) :=
   fun remaining first queried sourceOwner agreement paid lines onGrid cached supplied prepared =>
     let source := Lines.Bank.head
       (elimination := elimination) (clearances := clearances) (regular := regular) lines
-    RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter
+    Roots.SquareRoot.Owner.Transport.castOwnerParameter
       (congrArg (Paths.polynomial parameter).eval source.point_eq)
       (entryOwner elimination clearances grid reference remaining first queried sourceOwner agreement
         paid lines onGrid cached supplied prepared)

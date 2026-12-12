@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Triangle
@@ -38,7 +39,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
 import Purelib.Geometry.Space.Sphere.Stereographic.Cells
 import Purelib.Geometry.Plane.Point.Vector
@@ -88,6 +88,8 @@ import Purelib.Integration.CertifiedProgram.Comparison
 import Purelib.RationalFunctions.Ascending.Rational.Evaluation
 
 public import Purelib.Examples.Geometry.Sphere.Reference.Seams.Links.Rows
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -330,7 +332,6 @@ open Purelib.Integration.Program
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.Periods
 open QuotientTrace
 
 /-- The saved real circle-program list retains the original twelve occurrence positions. -/
@@ -492,7 +493,7 @@ public theorem rowOutputs_original (quarter : Quadrant) : rowOutputs.get quarter
 /-- Original dissection cancellation reads the saved paired output through its same retained paired geometry. -/
 public def pairedMeanings := DependentVector.ofFn fun quarter : Quadrant =>
   show Equivalence.NamedEquivalent (pairedOutputs.get quarter).name
-      (PeriodMatrix.geometricNamed (pairedGeometries.get quarter)).name from by
+      (geometricNamed (pairedGeometries.get quarter)).name from by
     rewrite [pairedOutputs_original]
     exact Dissection.Boundary.programOfFamily_output_equivalent
       (preparations.get quarter) (triangle_original quarter) (cap_original quarter)
@@ -535,7 +536,6 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Coherent.Additive
-open Purelib.Riemann.Periods
 open QuotientTrace
 
 /-- The original four source quarters are read in their increasing chronological order. -/
@@ -589,7 +589,7 @@ private def paired_reading := Sum.equivalent_geometric_ofHeadComparisons
 
 /-- Original sample identity compares the ordered row geometry to the same old whole-circle geometry. -/
 private def circle_geometry : Equivalence.NamedEquivalent
-    (PeriodMatrix.geometricNamed rowWhole).name (PeriodMatrix.geometricNamed circleView).name :=
+    (geometricNamed rowWhole).name (geometricNamed circleView).name :=
   Sequence.Name.Equivalence.approximationEquivalent_toNamed
     (Sequence.Equivalence.approximationEquivalentOfSamplesEq
       rowWhole.toApproximation circleView.toApproximation whole_samples)
@@ -778,7 +778,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Coherent.Additive
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
-open Purelib.Riemann.Periods
 open Purelib.Topology.Surface.Triangulation
 open Sewing
 
@@ -861,8 +860,8 @@ private theorem face_samples (stage : Nat) : geometric.sample stage = bothHemisp
   ring1
 
 /-- Exact actual chart-face model samples compare both retained geometric whole owners. -/
-private def face_geometry : NamedEquivalent (PeriodMatrix.geometricNamed geometric).name
-    (PeriodMatrix.geometricNamed bothHemispheres).name :=
+private def face_geometry : NamedEquivalent (geometricNamed geometric).name
+    (geometricNamed bothHemispheres).name :=
   Sequence.Name.Equivalence.approximationEquivalent_toNamed
     (Sequence.Equivalence.approximationEquivalentOfSamplesEq geometric.toApproximation
       bothHemispheres.toApproximation face_samples)

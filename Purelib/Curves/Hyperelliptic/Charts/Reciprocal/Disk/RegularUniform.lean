@@ -26,11 +26,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon
 import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Integration.Path.IncrementAreaComparison
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularPathRequest
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RefinementArea
 import Mathlib.Algebra.Ring.Defs
@@ -44,8 +44,8 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedRefinementMovement
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementMovement
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
@@ -62,7 +62,7 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 /-!
 # One requested subdivision depth for the retained regular cap path
@@ -74,7 +74,7 @@ remove cross-term error, and the aggregate bound pays the full parent count.
 
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularUniform
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate Polynomial)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate Polynomial)
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentComparison (Preparation)
 

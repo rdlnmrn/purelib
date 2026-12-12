@@ -1,8 +1,8 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Riemann.Meshes.UniformPrimitiveMesh
-import Purelib.Riemann.Paths.PreparedSegmentParentBanks
+import Purelib.Roots.SquareRoot.UniformPrimitiveMesh
+import Purelib.Curves.Hyperelliptic.Paths.PreparedSegmentParentBanks
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
@@ -11,7 +11,7 @@ import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Paths.PreparedClearPathModels
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels.Integration
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentJoins
@@ -22,17 +22,17 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBoundary
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon
 import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularUniform
-import Purelib.Riemann.Paths.PreparedSegmentBoundaryGeometry
+import Purelib.Curves.Hyperelliptic.Paths.PreparedSegmentBoundaryGeometry
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
@@ -45,11 +45,14 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedRefinementMovement
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementMovement
 import Purelib.Tactic.Ring
 import Purelib.Geometry.Rational.Affine.ReciprocalRadial
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 public section
 
@@ -66,9 +69,9 @@ open Purelib.Integration.Path
 open Purelib.Integration.Path.Dyadic
 open Purelib.Polynomial.Geometry.ClearPath
 open _root_.Purelib.Polynomial.Geometry renaming ClearPath -> ClearPath
-open Purelib.Riemann
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Meshes.UniformPrimitiveMesh
+open Purelib.Curves.Hyperelliptic
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Roots.SquareRoot.UniformPrimitiveMesh
 
 /-!
 # The retained parent path is the actual source inverse arc
@@ -117,14 +120,14 @@ theorem dyadicIncrements_affine (values : Rational → Basic.Canonical) (origin 
 
 end Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
 
-namespace Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels.ParentCache
+namespace Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels.ParentCache
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Paths.PreparedPathDecomposition (CoveredSegment)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition (CoveredSegment)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths (dyadicIncrements)
 
@@ -208,18 +211,18 @@ theorem segment_uniform_increments (cache : ParentCache piece.path differential 
       rw [parameters, Mesh.edges, DyadicPrimitivePaths.dyadicEdges_flatten_increments]
       rfl
 
-end Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels.ParentCache
+end Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels.ParentCache
 
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularUniform.SideBank
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Paths.PreparedPathDecomposition (CoveredSegment)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Polynomial)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition (CoveredSegment)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Approximation.InverseRootPolynomial (Polynomial)
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentJoins (SideBank)
 open Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths (dyadicIncrements)
 
@@ -265,10 +268,10 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularUniform.Pat
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Paths.PreparedPathDecomposition (CoveredSegment)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition (CoveredSegment)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentJoins.Path (Preparation)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularPathRequest (RegularRequest)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularUniform.Path (UniformAreaRequest)

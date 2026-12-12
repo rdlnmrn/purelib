@@ -50,35 +50,35 @@ end Purelib.Polynomial.Dense.Rational.Basic.RootCandidates
 namespace Purelib.Polynomial.Geometry.BoxClearance
 end Purelib.Polynomial.Geometry.BoxClearance
 
-namespace Purelib.RootIsolation.Cauchy.Cells
-end Purelib.RootIsolation.Cauchy.Cells
+namespace Purelib.Roots.Cauchy.Cells
+end Purelib.Roots.Cauchy.Cells
 
-namespace Purelib.RootIsolation.Sturm.CoordinateTaylor
-end Purelib.RootIsolation.Sturm.CoordinateTaylor
+namespace Purelib.Roots.Sturm.CoordinateTaylor
+end Purelib.Roots.Sturm.CoordinateTaylor
 
-namespace Purelib.RootIsolation.Cauchy.Degenerate
-end Purelib.RootIsolation.Cauchy.Degenerate
+namespace Purelib.Roots.Cauchy.Degenerate
+end Purelib.Roots.Cauchy.Degenerate
 
-namespace Purelib.RootIsolation.Sturm.EventPartition
-end Purelib.RootIsolation.Sturm.EventPartition
+namespace Purelib.Roots.Sturm.EventPartition
+end Purelib.Roots.Sturm.EventPartition
 
 namespace Purelib.Polynomial.Geometry.HalfPlane
 end Purelib.Polynomial.Geometry.HalfPlane
 
-namespace Purelib.RootIsolation.Isolation.AxisSafeCuts
-end Purelib.RootIsolation.Isolation.AxisSafeCuts
+namespace Purelib.Roots.Isolation.AxisSafeCuts
+end Purelib.Roots.Isolation.AxisSafeCuts
 
-namespace Purelib.RootIsolation.Isolation.CalculationSize
-end Purelib.RootIsolation.Isolation.CalculationSize
+namespace Purelib.Roots.Isolation.CalculationSize
+end Purelib.Roots.Isolation.CalculationSize
 
-namespace Purelib.RootIsolation.Sturm.NonzeroEvent
-end Purelib.RootIsolation.Sturm.NonzeroEvent
+namespace Purelib.Roots.Sturm.NonzeroEvent
+end Purelib.Roots.Sturm.NonzeroEvent
 
-namespace Purelib.RootIsolation.Sturm.OneDimensional
-end Purelib.RootIsolation.Sturm.OneDimensional
+namespace Purelib.Roots.Sturm.OneDimensional
+end Purelib.Roots.Sturm.OneDimensional
 
-namespace Purelib.RootIsolation.Cauchy.Partition
-end Purelib.RootIsolation.Cauchy.Partition
+namespace Purelib.Roots.Cauchy.Partition
+end Purelib.Roots.Cauchy.Partition
 
 namespace Purelib.Polynomial.Path
 end Purelib.Polynomial.Path
@@ -101,26 +101,26 @@ end Purelib.Polynomial.Geometry.PolynomialQuadraticBounds
 namespace Purelib.Polynomial.Geometry.PolynomialSampleBounds
 end Purelib.Polynomial.Geometry.PolynomialSampleBounds
 
-namespace Purelib.RootIsolation.Cauchy.Product
-end Purelib.RootIsolation.Cauchy.Product
+namespace Purelib.Roots.Cauchy.Product
+end Purelib.Roots.Cauchy.Product
 
-namespace Purelib.RootIsolation.Cauchy.ProductCells
-end Purelib.RootIsolation.Cauchy.ProductCells
+namespace Purelib.Roots.Cauchy.ProductCells
+end Purelib.Roots.Cauchy.ProductCells
 
 namespace Purelib.RationalFunctions.Winding
 end Purelib.RationalFunctions.Winding
 
-namespace Purelib.RootIsolation.Cauchy.Resolution
-end Purelib.RootIsolation.Cauchy.Resolution
+namespace Purelib.Roots.Cauchy.Resolution
+end Purelib.Roots.Cauchy.Resolution
 
-namespace Purelib.RootIsolation.Sturm.RootCount
-end Purelib.RootIsolation.Sturm.RootCount
+namespace Purelib.Roots.Sturm.RootCount
+end Purelib.Roots.Sturm.RootCount
 
-namespace Purelib.RootIsolation.Isolation.SafeCandidates
-end Purelib.RootIsolation.Isolation.SafeCandidates
+namespace Purelib.Roots.Isolation.SafeCandidates
+end Purelib.Roots.Isolation.SafeCandidates
 
-namespace Purelib.RootIsolation.Sturm
-end Purelib.RootIsolation.Sturm
+namespace Purelib.Roots.Sturm
+end Purelib.Roots.Sturm
 
 namespace Purelib.Polynomial.Elimination.SylvesterBezout
 end Purelib.Polynomial.Elimination.SylvesterBezout
@@ -134,23 +134,23 @@ namespace Purelib.CCL.Transcendental.RootPowers
 
 end Purelib.CCL.Transcendental.RootPowers
 
-namespace Purelib.RootIsolation.Winding
-end Purelib.RootIsolation.Winding
+namespace Purelib.Roots.Winding
+end Purelib.Roots.Winding
 
-namespace Purelib.RootIsolation.Winding.Affine
-end Purelib.RootIsolation.Winding.Affine
+namespace Purelib.Roots.Winding.Affine
+end Purelib.Roots.Winding.Affine
 
-namespace Purelib.RootIsolation.Winding.Global
-end Purelib.RootIsolation.Winding.Global
+namespace Purelib.Roots.Winding.Global
+end Purelib.Roots.Winding.Global
 
-namespace Purelib.RootIsolation.Winding.Homotopy
-end Purelib.RootIsolation.Winding.Homotopy
+namespace Purelib.Roots.Winding.Homotopy
+end Purelib.Roots.Winding.Homotopy
 
-namespace Purelib.RootIsolation.Winding.Polygon
-end Purelib.RootIsolation.Winding.Polygon
+namespace Purelib.Roots.Winding.Polygon
+end Purelib.Roots.Winding.Polygon
 
-namespace Purelib.RootIsolation.Winding.Product
-end Purelib.RootIsolation.Winding.Product
+namespace Purelib.Roots.Winding.Product
+end Purelib.Roots.Winding.Product
 
 namespace Purelib.Polynomial.NormalizedEliminant
 
@@ -162,14 +162,14 @@ namespace Purelib.Polynomial.NormalizedEliminant
 
 end Purelib.Polynomial.NormalizedEliminant
 
-namespace Purelib.RootIsolation.CalculationSize
-end Purelib.RootIsolation.CalculationSize
+namespace Purelib.Roots.CalculationSize
+end Purelib.Roots.CalculationSize
 
-namespace Purelib.RootIsolation.Sturm.IntervalSign
-end Purelib.RootIsolation.Sturm.IntervalSign
+namespace Purelib.Roots.Sturm.IntervalSign
+end Purelib.Roots.Sturm.IntervalSign
 
-namespace Purelib.RootIsolation.Sturm.Normalized
-end Purelib.RootIsolation.Sturm.Normalized
+namespace Purelib.Roots.Sturm.Normalized
+end Purelib.Roots.Sturm.Normalized
 
 namespace Purelib.Polynomial.Dense.Rational
 /-- Descending dense polynomials with canonical reduced-fraction coefficients.

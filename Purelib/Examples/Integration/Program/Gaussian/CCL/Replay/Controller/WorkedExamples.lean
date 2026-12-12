@@ -6,7 +6,7 @@ import Purelib.Data.CCL.Transducer.Replay.Failure
 import Purelib.Data.CCL.Transducer.Replay.Machine.Basic
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Machine
 
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Computation.Query.Basic
 public import Purelib.Examples.Integration.Program.Gaussian.Cached.Constant.WorkedExamples
 public import Purelib.Integration.Program.Gaussian.CCL.Replay.MachineProjection
@@ -34,18 +34,18 @@ open Purelib.Integration.Program.Gaussian.CCL
 open Purelib.Data.CCL
 open Purelib.Data.CCL.Transducer
 
-open Purelib.CCL
 open Purelib
 open Purelib.Data
 open Purelib.Examples
 open Purelib.Integration
+open Purelib.Integration.CCL
 
 /-- Run the replay controller for a constant Gaussian integration program.
 
 The finite run retains its ordered source exchanges and the resulting machine state or checked failure. -/
 def run (value :
   Gaussian.Basic.Canonical) (count : Nat) :=
-  (Replay.Machine.advance (Progressive.IntegrationReplay.control
+  (Replay.Machine.advance (Queries.control
     (Constant.WorkedExamples.program value))
     (Replay.Machine.initial 0) count).run
     (Constant.WorkedExamples.program value).stage
@@ -72,7 +72,7 @@ theorem generated_projects
 /-- Replaying the generated ordered trace reproduces the complete finite run result. -/
 theorem generated_replays
   (value : Gaussian.Basic.Canonical) (count : Nat) :
-    (Replay.Machine.advance (Progressive.IntegrationReplay.control
+    (Replay.Machine.advance (Queries.control
       (Constant.WorkedExamples.program value))
       (Replay.Machine.initial 0) count).replayExact
       (run value count).trace = .ok

@@ -14,10 +14,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RetainedDetourValues
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleSourceUniqueness
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveAccounting
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 import Purelib.Topology.Surface.Sewing.SewnPrimitivePaths
@@ -41,12 +41,12 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.JumpPaths
 import Purelib.Topology.Surface.Cut.Patch
@@ -57,11 +57,15 @@ import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Sewing.VertexSewing
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
 open Purelib.Curves
 
 open Purelib.Data
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib
 
@@ -81,7 +85,6 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveReferen
 
 open Purelib.Topology.Polygon.Stokes
 
-open Purelib.Topology.Polygon.Stokes
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -114,7 +117,7 @@ structure JumpReference (comparison : PeriodPrimitiveComparison.PrimitiveBank
   /-- The actual contact request paying the path tolerance and original reference floor. -/ contactRequest :
     ContactBanks.ContactPreparations.Request covered path.tolerance
     locals.profile.index
-  /-- The cached uniform bound for the original sewn jump. -/ bound : Normalization.InverseRootPolynomial.Coordinate
+  /-- The cached uniform bound for the original sewn jump. -/ bound : InverseRootPolynomial.Coordinate
   /-- The bound is exactly twice one plus the original local-source bound. -/ bound_eq : bound = 2 * (1 + locals.bound)
 
 constructive_injectivity JumpReference
@@ -141,7 +144,7 @@ def ofReferences (covered : ContactBanks.ContactPreparations contacts
   let path := Topology.Surface.Sewing.SewnPathRequests.PathRequest.ofProfile profile profileEq lengthBound 1 (by decide)
   let contactRequest := ContactBanks.ContactPreparations.Request.build covered
     path.tolerance path.tolerance_positive locals.profile.index
-  ⟨coverage, locals, path, contactRequest, (2 : Normalization.InverseRootPolynomial.Coordinate) * (1 + locals.bound),
+  ⟨coverage, locals, path, contactRequest, (2 : InverseRootPolynomial.Coordinate) * (1 + locals.bound),
     rfl⟩
 
 /-- Every stage meeting the retained contact request also meets the original local reference floor. -/

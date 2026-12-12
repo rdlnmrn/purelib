@@ -28,7 +28,6 @@ open Purelib.Approximation.Gaussian.Exponential.Progressive.Local
 
 open Purelib.Approximation.Gaussian.Sequence
 
-
 open Purelib.Data.Rat
 
 section

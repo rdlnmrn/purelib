@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision
-import Purelib.Riemann.Branches.ClearSheetContinuation
 public import Purelib.Geometry.Rational.Polygon.Collar.Strip.Parameters.Refinement
 import Purelib.Geometry.Rational.Affine.Triangle
 import Purelib.Data.Rat.Geometric.QuarterRadius
@@ -41,8 +40,8 @@ open Purelib.Geometry.Rational.Affine
 open Purelib.Geometry.Rational.Polygon.Collar
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Roots
+open Purelib.Polynomial.ClearSheetContinuation
 open Framed (ChartDomains)
 
 variable {sheets : Nat}

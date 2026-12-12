@@ -1,7 +1,6 @@
 module
 
 import TestPurelib.Curves.Superelliptic.Infinity.ClosedCubic.Rim.Parameters
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import TestPurelib.Curves.Superelliptic.Infinity.ClosedCubic.Fixture
@@ -18,7 +17,7 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open LiftedMeshes.VertexPreparation.Collars.Caps.FrameAttachment.Perimeter
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 /-- Both original signed clock readings lie in their one retained primitive Model at the requested stage. -/
 private def cubicDiskRimStage (component : Fin perimeter.decomposition.components.length)

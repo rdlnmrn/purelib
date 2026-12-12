@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RationalFunctions.ArgumentPrinciple.General
-public import Purelib.RootIsolation.Multiplicity.Side.CCL.Basic
+public import Purelib.Roots.Multiplicity.Side.CCL.Basic
 
 section
 public section
@@ -18,7 +18,7 @@ existing results without duplicating any RFAP isolation or winding proof.
 namespace Purelib.RationalFunctions.ArgumentPrinciple.CCL.Basic
 
 open Purelib.Polynomial in
-open Purelib.RootIsolation in
+open Purelib.Roots in
 open Purelib.RationalFunctions in
 /-- A retained rational-function argument-principle result with CCL observations for both site families.
 

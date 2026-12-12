@@ -19,7 +19,7 @@ open Purelib.Data.Fin.Product
 open Purelib.Data.Rat
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Geometry.Rational.Polygon.Collar
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 open PuncturedFaces
 

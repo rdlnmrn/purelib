@@ -7,6 +7,11 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Paid coefficient defect of the same original ordinary host and infinity Point -/
 
 namespace Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts.ComponentCoordinates.ReciprocalPreparation
@@ -23,9 +28,8 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Gaussian.Norm.Bounds (normSq_sub_le_via normSq_sub_symm)
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation)
+open Purelib.Roots
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Coordinates (LeafModels LeafRefinements LeafPrimitives)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Coordinates.LeafPrimitives (hostReciprocalVariation)
 open Purelib.Geometry.Rational
@@ -34,8 +38,8 @@ open BranchGrid.PuncturedFaces.CellMeshes.Refinement (VertexBank Coordinates)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes (Incidence)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 namespace BoundaryGrid.ComponentPoint

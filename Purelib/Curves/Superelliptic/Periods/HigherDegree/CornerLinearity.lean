@@ -10,6 +10,11 @@ import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Host
 import Purelib.Data.Fin.Cyclic.Successor
 import Purelib.Tactic.Ring
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Chart-level corner-increment linearity over the holomorphic basis
 
 Proves that primitive corner increments in ordinary leaf tables, fixed-slope
@@ -83,16 +88,16 @@ public theorem ordinaryCorner_increment_linear {chosenDepth : Nat} {degree : Nat
     {curve : Curve degree.value} {neighborhoods : Neighborhoods curve}
     {higher : 1 < curve.polynomial.natDegree} {bank : BranchGrid neighborhoods higher}
     {faces : PuncturedFaces bank}
-    {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-    {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+    {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+    {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
     {refined : Refinement cells chosenDepth}
     {exteriors : Refinement.Exteriors refined} {sewing : exteriors.Sewing}
     {vertices : Refinement.VertexBank refined} {identified : sewing.Vertices vertices}
     {meshes : identified.Meshes} {coordinates : Refinement.Coordinates refined}
     {savedPolynomial : CoefficientPolynomial}
-    {constants : Riemann.Normalization.InverseRootComparison.Power.MismatchConstants degree}
+    {constants : InverseRootComparison.Power.MismatchConstants degree}
     {ceiling : {value : Rational //
-      value = Riemann.Normalization.InverseRootPolynomial.Power.threshold degree ∧ 0 < value}}
+      value = InverseRootPolynomial.Power.threshold degree ∧ 0 < value}}
     {sources : InverseSources cells savedPolynomial constants ceiling}
     {current start stage : Nat}
     {coefficients : GaussianVector curve.differentialDimension}
@@ -108,7 +113,7 @@ public theorem ordinaryCorner_increment_linear {chosenDepth : Nat} {degree : Nat
           ((basisPrimitives j).cornerValues assembly face last -
             (basisPrimitives j).cornerValues assembly face first)) := by
   let cell := (assembly.decode face).1
-  let pos := RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.decode
+  let pos := Roots.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.decode
     (refined.mesh cell) (coordinates.get cell) (assembly.localIndex face)
   let prim := (((primitives.get cell).get pos.1).get pos.2.1)
   let bPrim (j : Fin curve.differentialDimension) := (((basisPrimitives j).get cell).get pos.1).get pos.2.1

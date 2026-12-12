@@ -22,19 +22,19 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapRefinement
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Caps
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
+import Purelib.Curves.Hyperelliptic.Topology.TriangulatedPartition.Boundary
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Integration.Path.Dyadic.RadialTriangles
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.ReciprocalCapBilinearBounds
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.ReciprocalCapBilinearBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.BoundaryCaps
 import Purelib.Topology.Surface.Sewing.SewingProjection
 import Purelib.Topology.Surface.Sewing.VertexSewing
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedCapFamily
-public import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
+public import Purelib.Integration.Periods.DyadicBilinearBoundaryRibbon
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -43,10 +43,12 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Tactic.Ring
 import Purelib.Geometry.Rational.Affine.ReciprocalRadial
+
+open Purelib.Integration.Periods
 
 open Purelib.Geometry.Rectangle.Partition
 
@@ -66,7 +68,7 @@ open Purelib.Integration
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib
 
@@ -87,13 +89,13 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry
 /-- The dyadic paired area along the radius from zero to the original inverse source point. -/
 def radialArea (values : Gaussian.Basic.Canonical → Topology.Polygon.Stokes.PrimitivePoint) (depth : Nat) (source :
   Gaussian.Basic.Canonical) : Gaussian :=
-  Periods.DyadicBilinearBoundaryRibbon.dyadicArea (fun parameter => values (Gaussian.Scale.scale parameter source⁻¹))
+  DyadicBilinearBoundaryRibbon.dyadicArea (fun parameter => values (Gaussian.Scale.scale parameter source⁻¹))
     depth 0 1
 
 /-- The dyadic paired area along the inverse of the original source segment. -/
 def arcArea (values : Gaussian.Basic.Canonical → Topology.Polygon.Stokes.PrimitivePoint) (depth : Nat) (first last :
   Gaussian.Basic.Canonical) : Gaussian :=
-  Periods.DyadicBilinearBoundaryRibbon.dyadicArea
+  DyadicBilinearBoundaryRibbon.dyadicArea
     (fun parameter => values (ReciprocalRadial.source first last parameter)⁻¹) depth 0 1
 
 end
@@ -101,8 +103,8 @@ end
 /-- Reversing the parameter endpoints negates the complete finite dyadic paired area. -/
 private theorem dyadic_reverse (values : Fraction.Rational → Topology.Polygon.Stokes.PrimitivePoint) (depth : Nat)
   (first last : Fraction.Rational) :
-    Periods.DyadicBilinearBoundaryRibbon.dyadicArea values depth last first =
-      -Periods.DyadicBilinearBoundaryRibbon.dyadicArea values depth first last := by
+    DyadicBilinearBoundaryRibbon.dyadicArea values depth last first =
+      -DyadicBilinearBoundaryRibbon.dyadicArea values depth first last := by
   induction depth generalizing first last with
   | zero => exact Topology.Polygon.Stokes.edgeArea_reverse _ _
   | succ depth ih =>
@@ -116,10 +118,10 @@ private theorem dyadic_reverse (values : Fraction.Rational → Topology.Polygon.
         apply Fraction.Field.mul_right_cancel_of_ne (c := 2) (by decide)
         rw [doubled, doubled]
         ring1
-      rw [Periods.DyadicBilinearBoundaryRibbon.dyadicArea_succ, middle, ih
+      rw [DyadicBilinearBoundaryRibbon.dyadicArea_succ, middle, ih
         (PreparedBoxPartitions.midpoint first last) last, ih first
         (PreparedBoxPartitions.midpoint first last),
-        Periods.DyadicBilinearBoundaryRibbon.dyadicArea_succ]
+        DyadicBilinearBoundaryRibbon.dyadicArea_succ]
       ring1
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry in
@@ -137,9 +139,9 @@ theorem arcArea_reverse (values : Gaussian.Basic.Canonical → Topology.Polygon.
       Gaussian.Basic.sub_im,
       Gaussian.Scale.scale_re, Gaussian.Scale.scale_im] <;> ring1
   unfold Bilinear.arcArea
-  rw [Periods.DyadicBilinearBoundaryRibbon.dyadicArea_congr
+  rw [DyadicBilinearBoundaryRibbon.dyadicArea_congr
     (fun parameter => congrArg (fun point : Gaussian.Basic.Canonical => values point⁻¹) (reversed parameter)),
-    Periods.DyadicBilinearBoundaryRibbon.dyadicArea_affine
+    DyadicBilinearBoundaryRibbon.dyadicArea_affine
       (fun parameter => values (ReciprocalRadial.source first last parameter)⁻¹) 1 (-1)]
   have firstEndpoint : (1 + (-1) * 0 : Fraction.Rational) = 1 := by ring1
   have lastEndpoint : (1 + (-1) * 1 : Fraction.Rational) = 0 := by ring1
@@ -149,10 +151,10 @@ theorem arcArea_reverse (values : Gaussian.Basic.Canonical → Topology.Polygon.
 /-- A constant paired primitive value has zero dyadic area at every finite depth. -/
 private theorem constant_area (value : Topology.Polygon.Stokes.PrimitivePoint) (depth : Nat) (first last :
   Fraction.Rational) :
-    Periods.DyadicBilinearBoundaryRibbon.dyadicArea (fun _ => value) depth first last = 0 := by
+    DyadicBilinearBoundaryRibbon.dyadicArea (fun _ => value) depth first last = 0 := by
   induction depth generalizing first last with
-  | zero => rw [Periods.DyadicBilinearBoundaryRibbon.dyadicArea_zero]; unfold Topology.Polygon.Stokes.edgeArea; ring1
-  | succ depth ih => rw [Periods.DyadicBilinearBoundaryRibbon.dyadicArea_succ, ih, ih]; ring1
+  | zero => rw [DyadicBilinearBoundaryRibbon.dyadicArea_zero]; unfold Topology.Polygon.Stokes.edgeArea; ring1
+  | succ depth ih => rw [DyadicBilinearBoundaryRibbon.dyadicArea_succ, ih, ih]; ring1
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry in
 /-- The paired radial rectangle boundary is the first radial area plus the actual inverse arc minus the last radial
@@ -191,15 +193,15 @@ theorem rectangle_boundary (values : Gaussian.Basic.Canonical → Topology.Polyg
     PreparedBoxBoundary.verticalBoundary _ depth 0 1 1 -
     PreparedBoxBoundary.horizontalBoundary _ depth 0 1 1 -
       PreparedBoxBoundary.verticalBoundary _ depth 0 1 0 = _
-  rw [Periods.DyadicBilinearBoundaryRibbon.horizontalBoundary_eq_dyadicArea,
-    Periods.DyadicBilinearBoundaryRibbon.verticalBoundary_eq_dyadicArea,
-    Periods.DyadicBilinearBoundaryRibbon.horizontalBoundary_eq_dyadicArea,
-      Periods.DyadicBilinearBoundaryRibbon.verticalBoundary_eq_dyadicArea]
-  rw [Periods.DyadicBilinearBoundaryRibbon.dyadicArea_congr (fun parameter => congrArg values (bottom parameter)),
-    Periods.DyadicBilinearBoundaryRibbon.dyadicArea_congr (fun parameter => congrArg values
+  rw [DyadicBilinearBoundaryRibbon.horizontalBoundary_eq_dyadicArea,
+    DyadicBilinearBoundaryRibbon.verticalBoundary_eq_dyadicArea,
+    DyadicBilinearBoundaryRibbon.horizontalBoundary_eq_dyadicArea,
+      DyadicBilinearBoundaryRibbon.verticalBoundary_eq_dyadicArea]
+  rw [DyadicBilinearBoundaryRibbon.dyadicArea_congr (fun parameter => congrArg values (bottom parameter)),
+    DyadicBilinearBoundaryRibbon.dyadicArea_congr (fun parameter => congrArg values
       (ReciprocalRadial.outer first last parameter)),
-    Periods.DyadicBilinearBoundaryRibbon.dyadicArea_congr (fun parameter => congrArg values (top parameter)),
-    Periods.DyadicBilinearBoundaryRibbon.dyadicArea_congr (fun parameter => congrArg values (apex parameter)),
+    DyadicBilinearBoundaryRibbon.dyadicArea_congr (fun parameter => congrArg values (top parameter)),
+    DyadicBilinearBoundaryRibbon.dyadicArea_congr (fun parameter => congrArg values (apex parameter)),
       Bilinear.constant_area]
   change Bilinear.radialArea values depth first +
     Bilinear.arcArea values depth first last -
@@ -213,7 +215,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedCapBo
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Caps.AllSurfacePreparation.CapAttachment
   (ReciprocalGeometry vertex apex)
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Topology.Polygon.Stokes
 
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian

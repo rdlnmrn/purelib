@@ -12,8 +12,8 @@ namespace Purelib.LinearAlgebra.SpectralFlow.Clusters
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
-open Purelib.RootIsolation
-open Purelib.RootIsolation.FTA.Positive
+open Purelib.Roots
+open Purelib.Roots.FTA.Positive
 open Purelib.Polynomial.Dense.Gaussian.Roots.Certificate (ExactRoot)
 
 variable {n : Nat} {piece : RawPiece n} {tail : List (RawPiece n)}

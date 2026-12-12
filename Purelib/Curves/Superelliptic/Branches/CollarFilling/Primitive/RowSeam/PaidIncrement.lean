@@ -20,7 +20,7 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Primitive.Certificate (DensePrimitive)
 open Bounds.Box (denseLipschitzBound denseLipschitzBound_pos normSq_eval_sub_eval_le_denseLipschitzBound)

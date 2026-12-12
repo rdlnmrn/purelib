@@ -44,7 +44,6 @@ open Purelib.Dynamics.Interval.EndpointCover
 open Purelib.Dynamics.Interval.Itinerary
 open Purelib.Dynamics.Interval.Markov
 
-
 /-- Single-cycle transitivity of `sc.perm`. -/
 private theorem sortedCycle_perm_transitive {m : Nat} {hm : 2 ≤ m} {input : CycleInput m}
     (sc : SortedCycle hm input) (r1 r2 : Fin ((m - 1) + 1)) :
@@ -82,7 +81,6 @@ private theorem sortedCycle_perm_transitive {m : Nat} {hm : 2 ≤ m} {input : Cy
     · exact ((sc.partition.orderOfLt hLt).replaceSecond hSame.symm).2.val.false_of_self
     · exact ((sc.partition.orderOfLt (by omega0 : r2.val < (iterateMap sc.perm t r1).val)).replaceSecond
         hSame).2.val.false_of_self
-
 
 /-! ### Realizing cycles in `sc.graph` from `ShortestReturnCycle` -/
 

@@ -10,6 +10,9 @@ import Purelib.Geometry.Rational.Box.Square.Centered.Separation.Sum
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # Ordinary coefficient variation on an actual retained physical factor query
 
 The old curved source observation and both actual affine-query factor
@@ -38,7 +41,6 @@ open Purelib.Polynomial
 
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.RootContinuation
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}

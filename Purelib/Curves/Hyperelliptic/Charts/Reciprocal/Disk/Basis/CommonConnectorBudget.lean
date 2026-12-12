@@ -30,11 +30,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Integration.Path.IncrementAreaJoins
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonConnectedPaths
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartArea
 import Mathlib.Algebra.Ring.Defs
@@ -42,7 +40,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Approximation.Rational.Budget.Weighted
@@ -51,6 +49,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonAdjacency
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonJunctions
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
+
+open Purelib.Approximation
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -68,7 +71,7 @@ open Purelib.Geometry
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -83,11 +86,11 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
   {parent : Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : Branches.UniformPrimitiveSheetCompatibility.PreparedPatch parent} {data :
     UniformReciprocalModels.Data patch count}
-  {edge : Branches.ClearSheetContinuation.Subdivision.ParameterEdge} {cell :
+  {edge : ClearSheetContinuation.Subdivision.ParameterEdge} {cell :
     UniformReciprocalCover.Cell data edge}
   {regular : RegularBounds.Data cap} {model :
     UniformReciprocalRootChannels.RootModel cell}
-  {parameter target sourceTarget : Normalization.InverseRootPolynomial.Coordinate} {floor sourceFloor : Nat}
+  {parameter target sourceTarget : InverseRootPolynomial.Coordinate} {floor sourceFloor : Nat}
   {covers : SourceLocations.BasisSourceCovers parent}
 
 variable {cover : UniformReciprocalCover.Cover data}
@@ -95,7 +98,7 @@ variable {cover : UniformReciprocalCover.Cover data}
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Basic.Canonical
 
-variable {depth : Nat} {allowance : Normalization.InverseRootPolynomial.Coordinate}
+variable {depth : Nat} {allowance : InverseRootPolynomial.Coordinate}
 
 variable {index minimum stage : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
@@ -111,11 +114,11 @@ variable {anchorBank : UniformReciprocalPrimitives.PrimitiveCells data index
 
 namespace Paths
 
-variable {joinTarget : Normalization.InverseRootPolynomial.Coordinate} {radialDepth : Nat}
+variable {joinTarget : InverseRootPolynomial.Coordinate} {radialDepth : Nat}
 
 /-- Every actual inserted connector satisfies the retained homogeneous joining bound, including the supplied incoming
 connector. -/
-private theorem joinedBlocks_small (incoming : Normalization.InverseRootPolynomial.Gaussian) :
+private theorem joinedBlocks_small (incoming : InverseRootPolynomial.Gaussian) :
     {intervals : List (CommonCover.BasisCommonInterval cover covers)} →
     {requests : CommonChartSchedule.BasisCommonChartRequests regular depth
       target allowance floor sourceFloor intervals} →
@@ -145,7 +148,7 @@ private theorem joinedBlocks_small (incoming : Normalization.InverseRootPolynomi
           connectors.1.increment paths.2 connectors.2 connectors.1.increment_bound block member
 
 /-- The original chart block-total bounds also bound the corresponding blocks after connector insertion. -/
-private theorem joinedBlocks_bounded (incoming : Normalization.InverseRootPolynomial.Gaussian)
+private theorem joinedBlocks_bounded (incoming : InverseRootPolynomial.Gaussian)
     {intervals : List (CommonCover.BasisCommonInterval cover covers)}
     {requests : CommonChartSchedule.BasisCommonChartRequests regular depth
       target allowance floor sourceFloor intervals}
@@ -157,7 +160,7 @@ private theorem joinedBlocks_bounded (incoming : Normalization.InverseRootPolyno
       coefficients requests plans readings)
     (connectors : CommonConnectorBank.Connectors coefficients radialDepth
       joinTarget requests plans readings)
-    {bound : Normalization.InverseRootPolynomial.Coordinate} (bounded : ∀ pair ∈ paths.pairs,
+    {bound : InverseRootPolynomial.Coordinate} (bounded : ∀ pair ∈ paths.pairs,
       Gaussian.Norm.Basic.normSq (Gaussian.Norm.Sum.Basic.gaussianSum pair.2) ≤ bound) :
     ∀ block ∈
       Paths.joinedBlocks
@@ -179,7 +182,7 @@ private theorem joinedBlocks_bounded (incoming : Normalization.InverseRootPolyno
 private theorem norm_nonnegative : 0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients := open
   Purelib.Algebra in FiniteSum.Fin.sumFin_zero.symm.trans_le
   (FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ : Fin genus => (0 :
-    Normalization.InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg (coefficients
+    InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg (coefficients
     row)))
 
 /-- Every inserted connector is paid, including its interaction with all
@@ -196,20 +199,20 @@ theorem joined_area_bound
       coefficients requests plans readings)
     (connectors : CommonConnectorBank.Connectors coefficients radialDepth
       joinTarget requests plans readings)
-    (positive : 0 ≤ joinTarget) {bound : Normalization.InverseRootPolynomial.Coordinate} (nonnegative : 0 ≤ bound)
+    (positive : 0 ≤ joinTarget) {bound : InverseRootPolynomial.Coordinate} (nonnegative : 0 ≤ bound)
     (bounded : ∀ pair ∈ paths.pairs, Gaussian.Norm.Basic.normSq (Gaussian.Norm.Sum.Basic.gaussianSum
       pair.2) ≤ bound * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients) :
     Gaussian.Norm.Basic.normSq
       ((Paths.joinedSummary
       0 paths connectors).area - paths.chartSummary.area) ≤
-      (8 * (intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2 * joinTarget * bound +
-        64 * (intervals.length : Normalization.InverseRootPolynomial.Coordinate)^4 * joinTarget * (joinTarget + bound))
+      (8 * (intervals.length : InverseRootPolynomial.Coordinate)^2 * joinTarget * bound +
+        64 * (intervals.length : InverseRootPolynomial.Coordinate)^4 * joinTarget * (joinTarget + bound))
           * (Readings.PreparedObservationCoercivity.coefficientNormSq coefficients)^2 := open Purelib.Data.Rat in open
           Purelib.Integration in by
   have errorNonnegative := Fraction.Order.Arithmetic.mul_nonneg_direct positive
     (norm_nonnegative
     (coefficients := coefficients))
-  have zeroSmall : Gaussian.Norm.Basic.normSq (0 : Normalization.InverseRootPolynomial.Gaussian) ≤ joinTarget *
+  have zeroSmall : Gaussian.Norm.Basic.normSq (0 : InverseRootPolynomial.Gaussian) ≤ joinTarget *
     Readings.PreparedObservationCoercivity.coefficientNormSq coefficients := by
     rw [Gaussian.Norm.Basic.normSq_zero]; exact errorNonnegative
   have estimate := Path.IncrementAreaJoins.joined_blocks_area_bound
@@ -249,10 +252,10 @@ theorem joined_total_bound
     Gaussian.Norm.Basic.normSq
       ((Paths.joinedSummary
       0 paths connectors).total - paths.chartSummary.total) ≤
-      (intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2 * joinTarget *
+      (intervals.length : InverseRootPolynomial.Coordinate)^2 * joinTarget *
         Readings.PreparedObservationCoercivity.coefficientNormSq coefficients := open Purelib.Data.Rat in open
         Purelib.Integration in by
-  have zeroSmall : Gaussian.Norm.Basic.normSq (0 : Normalization.InverseRootPolynomial.Gaussian) ≤ joinTarget *
+  have zeroSmall : Gaussian.Norm.Basic.normSq (0 : InverseRootPolynomial.Gaussian) ≤ joinTarget *
     Readings.PreparedObservationCoercivity.coefficientNormSq coefficients := by
     rw [Gaussian.Norm.Basic.normSq_zero]; exact Fraction.Order.Arithmetic.mul_nonneg_direct positive
       norm_nonnegative
@@ -286,7 +289,7 @@ theorem joined_parent_area_bound
       coefficients requests plans readings)
     (connectors : CommonConnectorBank.Connectors coefficients radialDepth
       joinTarget requests plans readings)
-    {primitiveTarget : Normalization.InverseRootPolynomial.Coordinate} {primitiveFloor : Nat}
+    {primitiveTarget : InverseRootPolynomial.Coordinate} {primitiveFloor : Nat}
     {primitivePlans : CommonPrimitiveAcquisition.CommonPrimitivePlans regular
       primitiveTarget primitiveFloor intervals}
     (blocks : CommonPrimitiveAcquisition.CommonPrimitivePlans.Blocks regular
@@ -298,8 +301,8 @@ theorem joined_parent_area_bound
     Gaussian.Norm.Basic.normSq
       ((Paths.joinedSummary
       0 paths connectors).area - paths.chartSummary.area) ≤
-      (8 * (intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2 * joinTarget * bound +
-        64 * (intervals.length : Normalization.InverseRootPolynomial.Coordinate)^4 * joinTarget * (joinTarget + bound))
+      (8 * (intervals.length : InverseRootPolynomial.Coordinate)^2 * joinTarget * bound +
+        64 * (intervals.length : InverseRootPolynomial.Coordinate)^4 * joinTarget * (joinTarget + bound))
           * (Readings.PreparedObservationCoercivity.coefficientNormSq coefficients)^2 := by
   dsimp only
   apply
@@ -330,7 +333,7 @@ open Purelib.Geometry
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -351,7 +354,7 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
     SourceLocations.BasisSourceCovers parent}
   {regular : RegularBounds.Data cap} {bounds :
     ReciprocalPaddedInverse.UniformBounds regular.padded}
-  {depth floor sourceFloor : Nat} {target allowance : Normalization.InverseRootPolynomial.Coordinate}
+  {depth floor sourceFloor : Nat} {target allowance : InverseRootPolynomial.Coordinate}
 
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Basic.Canonical
@@ -366,29 +369,29 @@ structure BasisCommonConnectorBudget (basis : ReciprocalPaddedBasisBounds.BasisB
   bounds)
     (requests : CommonChartSchedule.BasisCommonChartRequests regular depth
       target allowance floor sourceFloor intervals)
-    (parentAllowance : Normalization.InverseRootPolynomial.Coordinate) (joinFloor : Nat) where
+    (parentAllowance : InverseRootPolynomial.Coordinate) (joinFloor : Nat) where
   /-- The retained common ceiling for the actual chart block totals. -/ bound :
-    Normalization.InverseRootPolynomial.Coordinate
+    InverseRootPolynomial.Coordinate
   /-- The ceiling uses the original primitive slope and chart allowance. -/ bound_eq : bound = 2 * (2 *
     (CommonPrimitiveBounds.BasisSourceCovers.primitiveSlope covers + 1) +
     allowance^2)
-  /-- The cached whole-parent connector error weight. -/ weight : Normalization.InverseRootPolynomial.Coordinate
+  /-- The cached whole-parent connector error weight. -/ weight : InverseRootPolynomial.Coordinate
   /-- The weight pays the actual interval count and every connector interaction with retained block totals. -/ weight_eq
-    : weight = (intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2 + 8 * (intervals.length :
-    Normalization.InverseRootPolynomial.Coordinate)^2 * bound +
-    64 * (intervals.length : Normalization.InverseRootPolynomial.Coordinate)^4 * (1 + bound)
-  /-- The common local connector tolerance. -/ tolerance : Normalization.InverseRootPolynomial.Coordinate
+    : weight = (intervals.length : InverseRootPolynomial.Coordinate)^2 + 8 * (intervals.length :
+    InverseRootPolynomial.Coordinate)^2 * bound +
+    64 * (intervals.length : InverseRootPolynomial.Coordinate)^4 * (1 + bound)
+  /-- The common local connector tolerance. -/ tolerance : InverseRootPolynomial.Coordinate
   /-- The tolerance is the minimum of one and the weighted allowance for the squared parent target. -/ tolerance_eq :
     tolerance = min 1 (Rational.Budget.Weighted.allowance (parentAllowance^2) weight)
   /-- The retained connector tolerance is positive. -/ positive : 0 < tolerance
   /-- The original physical junction requests at that same local tolerance and supplied floor. -/ junctions :
     CommonJunctions.Junctions basis tolerance joinFloor requests
   /-- The complete connector insertion area error is paid by the squared parent allowance. -/ area_paid : 8 *
-    (intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2 * tolerance * bound +
-    64 * (intervals.length : Normalization.InverseRootPolynomial.Coordinate)^4 * tolerance * (tolerance + bound) ≤
+    (intervals.length : InverseRootPolynomial.Coordinate)^2 * tolerance * bound +
+    64 * (intervals.length : InverseRootPolynomial.Coordinate)^4 * tolerance * (tolerance + bound) ≤
       parentAllowance^2
   /-- The complete connector total-increment error is paid by the squared parent allowance. -/ total_paid :
-    (intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2 * tolerance ≤ parentAllowance^2
+    (intervals.length : InverseRootPolynomial.Coordinate)^2 * tolerance ≤ parentAllowance^2
 
 constructive_injectivity BasisCommonConnectorBudget
 
@@ -399,7 +402,7 @@ namespace BasisCommonConnectorBudget
     (requests : CommonChartSchedule.BasisCommonChartRequests regular depth
       target allowance floor sourceFloor intervals)
     (links : CommonAdjacency.BasisCommonInterval.Links intervals)
-      (parentAllowance : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < parentAllowance)
+      (parentAllowance : InverseRootPolynomial.Coordinate) (positive : 0 < parentAllowance)
     (joinFloor : Nat) : BasisCommonConnectorBudget
       basis requests parentAllowance joinFloor := open Purelib.Data.Rat in by
   let bound := 2 * (2 *
@@ -410,9 +413,9 @@ namespace BasisCommonConnectorBudget
       (CommonPrimitiveBounds.BasisSourceCovers.primitiveSlope_nonnegative
       covers) (by decide)))
     (Arithmetic.sq_nonneg_direct allowance))
-  let count := (intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2
-  let first := 8 * (intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2 * bound
-  let last := 64 * (intervals.length : Normalization.InverseRootPolynomial.Coordinate)^4
+  let count := (intervals.length : InverseRootPolynomial.Coordinate)^2
+  let first := 8 * (intervals.length : InverseRootPolynomial.Coordinate)^2 * bound
+  let last := 64 * (intervals.length : InverseRootPolynomial.Coordinate)^4
   have countNonnegative : 0 ≤ count := Arithmetic.sq_nonneg_direct _
   have firstNonnegative : 0 ≤ first := Arithmetic.mul_nonneg_direct
     (Arithmetic.mul_nonneg_direct (by decide +kernel) (Arithmetic.sq_nonneg_direct _))
@@ -444,8 +447,8 @@ namespace BasisCommonConnectorBudget
   let junctions := CommonJunctions.Junctions.build basis tolerance
     tolerancePositive joinFloor requests links
   refine ⟨bound, rfl, weight, rfl, tolerance, rfl, tolerancePositive, junctions, ?_, ?_⟩
-  · exact (show 8 * (intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2 * tolerance * bound +
-        64 * (intervals.length : Normalization.InverseRootPolynomial.Coordinate)^4 * tolerance * (tolerance + bound) =
+  · exact (show 8 * (intervals.length : InverseRootPolynomial.Coordinate)^2 * tolerance * bound +
+        64 * (intervals.length : InverseRootPolynomial.Coordinate)^4 * tolerance * (tolerance + bound) =
         first * tolerance + last * tolerance * (tolerance + bound) by ring1).trans_le
       (area.trans ((show first * tolerance + last * tolerance * (1 + bound) =
         (first + last * (1 + bound)) * tolerance by ring1).trans_le
@@ -456,7 +459,7 @@ namespace BasisCommonConnectorBudget
 variable {basis : ReciprocalPaddedBasisBounds.BasisBounds bounds}
   {requests : CommonChartSchedule.BasisCommonChartRequests regular depth
     target allowance floor sourceFloor intervals}
-  {parentAllowance : Normalization.InverseRootPolynomial.Coordinate} {joinFloor : Nat}
+  {parentAllowance : InverseRootPolynomial.Coordinate} {joinFloor : Nat}
   {index minimum stage : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box} {polynomials :
     Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
@@ -478,7 +481,7 @@ theorem area_bounded (budget :
       coefficients requests plans readings)
     (connectors : CommonConnectorBank.Connectors coefficients radialDepth
       budget.tolerance requests plans readings)
-    {primitiveTarget : Normalization.InverseRootPolynomial.Coordinate} {primitiveFloor : Nat}
+    {primitiveTarget : InverseRootPolynomial.Coordinate} {primitiveFloor : Nat}
     {primitivePlans : CommonPrimitiveAcquisition.CommonPrimitivePlans regular
       primitiveTarget primitiveFloor intervals}
     (blocks : CommonPrimitiveAcquisition.CommonPrimitivePlans.Blocks regular
@@ -513,7 +516,7 @@ theorem total_bounded (budget :
   have nonnegative : 0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
     FiniteSum.Fin.sumFin_zero.symm.trans_le
     (FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ : Fin genus => (0 :
-      Normalization.InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg
+      InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg
       (coefficients row)))
   exact
     (CommonConnectedArea.BasisCommonChartRequests.Plans.Paths.joined_total_bound

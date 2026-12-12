@@ -25,12 +25,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitive
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalRootChannels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.AffineBasisEnergy
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Readings.AffineBasisEnergy
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceRequests
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcComparison
 import Mathlib.Algebra.Ring.Defs
@@ -46,11 +44,14 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius_antitone)
 
@@ -66,7 +67,7 @@ open Purelib
 
 open Purelib.Geometry
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -76,7 +77,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PrimitiveCom
 
 open Purelib.Data.Rat.Fraction.Order
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Data.Gaussian.Basic.Canonical
 
@@ -87,7 +88,7 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
   {parent : Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : Branches.UniformPrimitiveSheetCompatibility.PreparedPatch parent} {data :
     UniformReciprocalModels.Data patch count}
-  {edge : Branches.ClearSheetContinuation.Subdivision.ParameterEdge} {cell :
+  {edge : ClearSheetContinuation.Subdivision.ParameterEdge} {cell :
     UniformReciprocalCover.Cell data edge}
   {model : UniformReciprocalRootChannels.RootModel cell} {parameter :
     InverseRootPolynomial.Coordinate} {anchor : ArcOwners.Point cap

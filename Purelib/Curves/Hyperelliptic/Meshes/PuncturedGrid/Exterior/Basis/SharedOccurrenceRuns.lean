@@ -19,13 +19,13 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Integration.Path.NoisyPathArea
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
-import Purelib.Riemann.Paths.RectangularPerimeterTraces
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularPerimeterTraces
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.HorizontalOccurrence
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.VerticalOccurrence
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PerimeterSamples
@@ -50,12 +50,15 @@ import Purelib.Integration.Path.ConjugatePathReadback
 import Purelib.Integration.Path.JoinedTrace
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.RectangularObservationAssembly
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Integration.Readings.RectangularObservationAssembly
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Geometry.Rectangle.Partition
 
 public section
 
@@ -67,11 +70,11 @@ open Purelib.Curves
 open Purelib.Geometry
 open Purelib.Integration
 open Purelib
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PerimeterSamples
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SharedHorizontalRuns
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SharedRunBudgets.SharedHorizontalRuns
@@ -88,20 +91,20 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation
     regular domains program}
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
 
-open Purelib.Riemann.Normalization.RectangularInverseModels
+open Purelib.Integration.InverseModel.RectangularInverseModels
 
 section SharedOccurrenceRuns
 variable (retained : Preparation.CommonBasisPreparation prepared)
   {index : Nat} (inputs : retained.Inputs index)
   (outer : Fin prepared.occurrences.length) {stage : Nat}
-  {cuts : Paths.RectangularSegmentSplitting.GridCuts ((domains.get
+  {cuts : RectangularSegmentSplitting.GridCuts ((domains.get
     (ParentIndices.occurrenceAt prepared.occurrences
     outer).sideOccurrence.position).domain
     (ParentIndices.occurrenceAt prepared.occurrences
       outer).sideOccurrence.sheet).geometry}
-  {meshBox : Rational.Box} {mesh : Meshes.RectangularObservationMesh.ObservationMesh cuts meshBox}
+  {meshBox : Rational.Box} {mesh : RectangularObservationMesh.ObservationMesh cuts meshBox}
   (traces : Paths.RectangularPerimeterTraces.PerimeterTraces mesh) (cache :
     RegularDomainMeshes.RegularMeshes.Numerics domains stage)
   (banks : SharedPerimeter.Banks (occurrence :=

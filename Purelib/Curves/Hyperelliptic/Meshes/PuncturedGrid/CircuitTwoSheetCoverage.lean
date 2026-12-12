@@ -1,11 +1,10 @@
 module
 import Purelib.Data.Gaussian.Norm.Sum.Basic
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
+import Purelib.Roots.SquareRoot.Grid.Walk
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -15,15 +14,15 @@ import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.RowCircuitOrder
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CircuitRegularIndices
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedFaceLookup
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedFaceLookup
 import Purelib.Tactic.Ring
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WindowRootTransport
 
@@ -35,9 +34,9 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits.BranchCellBank
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FromStates
-open Purelib.Riemann.Paths
-open Purelib.RootIsolation.SquareRoot.Grid
-open Purelib.RootIsolation.SquareRoot.Grid.EdgeBank
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Roots.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid.EdgeBank
 
 /-! Both starting sheets enumerate both actual local sheets of every retained regular face. -/
 
@@ -48,7 +47,7 @@ open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits.BranchCellBank (CircuitPartition)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits.BranchCellBank.CircuitPartition
   (regularIndices)
@@ -57,14 +56,14 @@ open Purelib.Polynomial.Geometry.Grid.CellBoundary (sumValues sumValues_append)
 variable {polynomial : Purelib.Polynomial.Geometry.ClearPath.GaussianPolynomial} {ambient :
   Purelib.Geometry.Rational.Box} {grid : Polynomial.Geometry.Grid.ClearGrid polynomial
   ambient}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames grid}
+  {frames : Roots.SquareRoot.Grid.RootFrames grid}
 
 variable {polynomial : Purelib.Polynomial.Geometry.ClearPath.GaussianPolynomial} {ambient :
   Purelib.Geometry.Rational.Box} {grid : Polynomial.Geometry.Grid.ClearGrid polynomial
   ambient}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames grid}
+  {frames : Roots.SquareRoot.Grid.RootFrames grid}
 
-namespace Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+namespace Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 -- Preserve the original nominal RootEdgeBank.RootEdgeBank theorem path.
 -- The original module suppressed this same legacy duplicate name globally.
@@ -81,7 +80,7 @@ theorem target_sum_two (edges :
     value (RootEdgeBank.target edges walk 0) + value (RootEdgeBank.target edges walk 1) = value 0 + value 1 :=
   Data.Gaussian.Norm.Sum.Basic.sum_two_reindex _ (edges.target_injective reference walk) value
 
-end Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+end Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 section
 
@@ -90,9 +89,9 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
   {faces : PuncturedFaces bank} {base : Purelib.Data.Gaussian.Basic.Canonical}
-    {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid}
-  (edges : Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames) (vertices :
-    Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid)
+    {frames : Roots.SquareRoot.Grid.RootFrames bank.grid}
+  (edges : Purelib.Roots.SquareRoot.Grid.RootEdgeBank frames) (vertices :
+    Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid)
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CircuitTwoSheetCoverage.BranchCellBank.CircuitPartition
 

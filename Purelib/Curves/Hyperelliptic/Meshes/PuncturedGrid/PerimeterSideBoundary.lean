@@ -5,14 +5,14 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
-import Purelib.Riemann.Integration.RectangularCenteredPerimeter
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Paths.RectangularHorizontalTraceLengths
-public import Purelib.Riemann.Paths.RectangularPerimeterTraces
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Paths.RectangularVerticalTraceLengths
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Integration.RectangularCenteredPerimeter
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Curves.Hyperelliptic.Paths.RectangularHorizontalTraceLengths
+public import Purelib.Curves.Hyperelliptic.Paths.RectangularPerimeterTraces
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Curves.Hyperelliptic.Paths.RectangularVerticalTraceLengths
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideBoundaryGeometry
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
@@ -22,16 +22,19 @@ import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Readings.RectangularObservationAssembly
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Integration.Readings.RectangularObservationAssembly
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Geometry.Rectangle.Partition
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
 @[expose] public section
 
@@ -39,26 +42,26 @@ open Purelib.Riemann.Paths
 certified rectangle side of the retained source occurrence. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PerimeterSideBoundary
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
-open Purelib.Riemann.Paths.RectangularPerimeterTraces (PerimeterTraces)
+open Purelib.Curves.Hyperelliptic.Paths.RectangularPerimeterTraces (PerimeterTraces)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank (FaceModels)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods (PeriodDomain)
-open Purelib.Riemann.Paths.RectangularSegmentSplitting (GridCuts)
+open Purelib.Integration.Rectangular.RectangularSegmentSplitting (GridCuts)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideBoundaryGeometry (OnSide)
-open Purelib.Riemann.Integration.RectangularCenteredPerimeter (bottom_first_point top_first_point left_first_point
+open Integration.RectangularCenteredPerimeter (bottom_first_point top_first_point left_first_point
   right_first_point)
 
-variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
-  Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
-  {higher : 1 < curve.polynomial.natDegree} {bank : Purelib.Curves.Hyperelliptic.Branches.BranchCellBank curve branches
+variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
+  Hyperelliptic.Branches.BranchIsolation.Data curve}
+  {higher : 1 < curve.polynomial.natDegree} {bank : Hyperelliptic.Branches.BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {face :
-    Purelib.Riemann.Meshes.PuncturedGridFaces.RegularFace bank} {models :
-    Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank.FaceModels frames face}
-  {sheet : Fin 2} (domain : Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods.PeriodDomain models sheet)
-  {cuts : Purelib.Riemann.Paths.RectangularSegmentSplitting.GridCuts domain.geometry}
-  {mesh : Purelib.Riemann.Meshes.RectangularObservationMesh.ObservationMesh cuts face.cell.box}
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {face :
+    Hyperelliptic.Meshes.PuncturedGridFaces.RegularFace bank} {models :
+    Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank.FaceModels frames face}
+  {sheet : Fin 2} (domain : Hyperelliptic.Meshes.PuncturedGrid.Face.Periods.PeriodDomain models sheet)
+  {cuts : RectangularSegmentSplitting.GridCuts domain.geometry}
+  {mesh : RectangularObservationMesh.ObservationMesh cuts face.cell.box}
 
 /-- Every owned bottom perimeter vertex lies on the original regular face's bottom side. -/
 theorem bottom_onSide (traces : RectangularPerimeterTraces.PerimeterTraces mesh) (vertex :

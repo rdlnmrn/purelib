@@ -25,14 +25,14 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.NoisyPathArea
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Readings.RectangularMatchedObservationSides
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Integration.Readings.RectangularMatchedObservationSides
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentHandoffs
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -62,23 +62,34 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Riemann.Readings.RectangularPointReadings
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Integration.Readings.RectangularObservationAssembly
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Topology.Polygon.Stokes
+
+open Purelib.Integration.InverseModel
+open Purelib.Integration.Readings
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Geometry.Rectangle.Partition
 
 open Purelib.Data.Vector (DependentVector)
 
@@ -87,14 +98,15 @@ public section
 /-! Join cached owner junctions to the next canonical physical piece. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.NextPieceJoins
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentBlocks.ParentBlock
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
-  {higher : 1 < curve.polynomial.natDegree} {base : Riemann.Meshes.FramedPuncturedGrid curve branches higher}
-  {lifted : Riemann.Meshes.LiftedPuncturedGrid base} {differential :
+  {higher : 1 < curve.polynomial.natDegree} {base : Curves.Hyperelliptic.Meshes.FramedPuncturedGrid curve branches
+    higher}
+  {lifted : Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid base} {differential :
     Differentials.Basic.Differential genus}
   {collar : Charts.Reciprocal.ReciprocalExteriorCollar.Data curve} {cap :
     Charts.Reciprocal.ReciprocalInnerInverse.Data curve collar}
@@ -110,11 +122,11 @@ variable (retained : Preparation.CommonBasisPreparation
   (outer : Fin prepared.occurrences.length)
   {lc lr rc rr depth faceIndex : Nat} {lg : RectangularInverseModels.Geometry lc lr} {rg :
     RectangularInverseModels.Geometry rc rr}
-  {leftCuts : Riemann.Paths.RectangularSegmentSplitting.GridCuts lg} {rightCuts :
-    Riemann.Paths.RectangularSegmentSplitting.GridCuts rg} {leftBox rightBox :
+  {leftCuts : RectangularSegmentSplitting.GridCuts lg} {rightCuts :
+    RectangularSegmentSplitting.GridCuts rg} {leftBox rightBox :
     Geometry.Rational.Box}
-  {left : Riemann.Meshes.RectangularObservationMesh.ObservationMesh leftCuts leftBox} {right :
-    Riemann.Meshes.RectangularObservationMesh.ObservationMesh rightCuts rightBox}
+  {left : RectangularObservationMesh.ObservationMesh leftCuts leftBox} {right :
+    RectangularObservationMesh.ObservationMesh rightCuts rightBox}
   {data : FragmentQueries.RowData
     (ParentIndices.occurrenceAt prepared.occurrences
     outer) faceIndex}
@@ -123,7 +135,7 @@ variable (retained : Preparation.CommonBasisPreparation
 section Horizontal
 variable {leftRow : Fin left.partition.y.intervals.length} {rightRow : Fin right.partition.y.intervals.length} {height :
   InverseRootPolynomial.Coordinate}
-  {side : Riemann.Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide left right
+  {side : RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide left right
     leftRow rightRow height}
   (trace : side.Trace depth)
   (blocks : ParentBank.ParentBlockBank
@@ -136,7 +148,7 @@ variable {leftRow : Fin left.partition.y.intervals.length} {rightRow : Fin right
 
 variable {allowance : InverseRootPolynomial.Coordinate} (budget :
   Integration.Path.NoisyPathArea.LengthErrorBudget
-  (Riemann.Paths.RectangularDyadicPairedTrace.dyadicCount depth) allowance)
+  (Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace.dyadicCount depth) allowance)
     (owners : OwnerRequest
       (ParentIndices.occurrenceAt prepared.occurrences
       outer) budget.tolerance)
@@ -175,7 +187,7 @@ open Purelib.Curves in
 open Purelib.Geometry in
 open Purelib.Integration in
 open Purelib in
-open Purelib.Riemann in
+open Purelib.Curves.Hyperelliptic in
 /-- Actual interval adjacency supplies both the parent-index step and the
 source-parameter handoff, including transitions between different parents. -/
 theorem horizontalJunctions_handoff
@@ -225,7 +237,7 @@ end Horizontal
 section Vertical
 variable {leftColumn : Fin left.partition.x.intervals.length} {rightColumn : Fin right.partition.x.intervals.length}
   {width : InverseRootPolynomial.Coordinate}
-  {side : Riemann.Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide left right
+  {side : RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide left right
     leftColumn rightColumn width}
   (trace : side.Trace depth)
   (blocks : ParentBank.ParentBlockBank
@@ -238,7 +250,7 @@ variable {leftColumn : Fin left.partition.x.intervals.length} {rightColumn : Fin
 
 variable {allowance : InverseRootPolynomial.Coordinate} (budget :
   Integration.Path.NoisyPathArea.LengthErrorBudget
-  (Riemann.Paths.RectangularDyadicPairedTrace.dyadicCount depth) allowance)
+  (Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace.dyadicCount depth) allowance)
     (owners : OwnerRequest
       (ParentIndices.occurrenceAt prepared.occurrences
       outer) budget.tolerance)
@@ -277,7 +289,7 @@ open Purelib.Curves in
 open Purelib.Geometry in
 open Purelib.Integration in
 open Purelib in
-open Purelib.Riemann in
+open Purelib.Curves.Hyperelliptic in
 /-- Actual interval adjacency supplies both the parent-index step and the
 source-parameter handoff, including transitions between different parents. -/
 theorem verticalJunctions_handoff

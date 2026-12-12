@@ -14,7 +14,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid.ClearGrid
 open Purelib.Polynomial.Geometry.Grid.CellBoundary.Cell (intervals_mem)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 
 /-- A property shared by consecutive intervals holds throughout their original ordered interval bank. -/
 private theorem interval_connected {Line : Type} {key : Line → Rational}

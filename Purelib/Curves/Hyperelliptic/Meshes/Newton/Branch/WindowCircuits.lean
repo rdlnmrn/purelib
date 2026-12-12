@@ -9,14 +9,14 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.Circui
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.Extension
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
 import Purelib.Topology.Mesh.RetracingWords
 import Purelib.Topology.Polygon.Stokes
-public import Purelib.Riemann.RootContinuation.NewtonOriginalAnnularFaces
+public import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonOriginalAnnularFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
-import Purelib.RootIsolation.SquareRoot.Grid.Inclusion.CellPolygon
-import Purelib.RootIsolation.SquareRoot.Grid.Subdivision.Self
+import Purelib.Roots.SquareRoot.Grid.Inclusion.CellPolygon
+import Purelib.Roots.SquareRoot.Grid.Subdivision.Self
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Components.Basic
@@ -24,12 +24,11 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.Walk.ChainComparison
 
 open Purelib.Curves
 
@@ -39,7 +38,7 @@ open Purelib.Data.Rat
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib
 
@@ -49,7 +48,7 @@ public section
 hole circuit. Its polygon remains explicit in the fine compiler identity. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.Newton.Branch.WindowCircuits
 
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank
   (NewtonPreparation NewtonGrid)
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits.BranchCellBank.CircuitPartition

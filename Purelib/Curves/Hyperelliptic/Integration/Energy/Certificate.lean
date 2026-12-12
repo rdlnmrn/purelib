@@ -1,6 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.FiniteSum.Fin
@@ -14,7 +14,7 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Quadratic.Bounds
 public import Purelib.Integration.Energy.Cell
 public import Purelib.LinearAlgebra.Gaussian.Energy
-public import Purelib.Riemann.Periods.NormalizedCoefficients
+public import Purelib.Curves.Hyperelliptic.Periods.NormalizedCoefficients
 import Purelib.LinearAlgebra.Gaussian.QuadraticForm
 import Purelib.LinearAlgebra.Gaussian.QuadraticForm.Perturbation
 import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Basic
@@ -64,7 +64,7 @@ open Purelib.LinearAlgebra.Gaussian.QuadraticForm
 open Purelib.LinearAlgebra.Matrix
 open Purelib.LinearAlgebra.Matrix.Inverse
 open Purelib.LinearAlgebra.Matrix.Rational
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 namespace Certificate
 

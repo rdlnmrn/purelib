@@ -8,8 +8,8 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.RowCircuitOrder
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.Walk.ChainComparison
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
 import Init.Core
 import Init.Data.List.Basic
@@ -18,7 +18,7 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.PuncturedFaceLookup
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedFaceLookup
 
 open Purelib
 
@@ -30,7 +30,7 @@ open Purelib.Polynomial.Geometry.Grid
 
 open Purelib.Polynomial.Geometry.Grid.Walks
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
 @[expose] public section
 
@@ -41,14 +41,14 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SingleHoleCircuit
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces BranchHole)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces BranchHole)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits.BranchCellBank (CircuitPartition)
 
-variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
-  Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
-  {higher : 1 < curve.polynomial.natDegree} {bank : Purelib.Curves.Hyperelliptic.Branches.BranchCellBank curve branches
+variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
+  Hyperelliptic.Branches.BranchIsolation.Data curve}
+  {higher : 1 < curve.polynomial.natDegree} {bank : Hyperelliptic.Branches.BranchCellBank curve branches
     higher}
-  {faces : Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces bank} {start :
+  {faces : Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces bank} {start :
     Purelib.Data.Gaussian.Basic.Canonical}
 
 /-- If a finite-list concatenation is empty, both original lists are empty. -/
@@ -69,7 +69,7 @@ public theorem kept_nil_of_labels_nil {tree : RowCircuitOrder.CellCircuits bank.
       change [location.hole.index] = [] at empty
       cases empty
   | append first last ihFirst ihLast =>
-      have parts := Curves.Hyperelliptic.Meshes.PuncturedGrid.SingleHoleCircuit.append_empty first.labels last.labels
+      have parts := PuncturedGrid.SingleHoleCircuit.append_empty first.labels last.labels
         empty
       change first.kept.product.append last.kept.product = _
       rw [ihFirst parts.1, ihLast parts.2]
@@ -94,7 +94,7 @@ constructive_injectivity SingleHole
 its unique hole leaf. -/
 def singleHole (index : BranchIsolation.Data.Index branches) :
     {tree : RowCircuitOrder.CellCircuits bank.grid start} → (partition : BranchCellBank.CircuitPartition faces tree) →
-      partition.labels = [index] → Curves.Hyperelliptic.Meshes.PuncturedGrid.SingleHoleCircuit.SingleHole partition
+      partition.labels = [index] → PuncturedGrid.SingleHoleCircuit.SingleHole partition
         index
   | _, .nil, equal => by
       change [] = [index] at equal
@@ -113,24 +113,24 @@ def singleHole (index : BranchIsolation.Data.Index branches) :
             change first.labels ++ last.labels = [index] at equal
             rw [firstEq, List.nil_append] at equal
             exact equal
-          let found := Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SingleHoleCircuit.singleHole index last lastEq
+          let found := PuncturedGrid.SingleHoleCircuit.singleHole index last lastEq
           refine ⟨found.hole, found.hole_index, found.stem, ?_⟩
           change first.kept.product.append last.kept.product = _
-          rw [Curves.Hyperelliptic.Meshes.PuncturedGrid.SingleHoleCircuit.kept_nil_of_labels_nil first firstEq]
+          rw [PuncturedGrid.SingleHoleCircuit.kept_nil_of_labels_nil first firstEq]
           exact found.product_eq
       | head :: tail => by
           have parts : head = index ∧ tail ++ last.labels = [] := by
             change first.labels ++ last.labels = [index] at equal
             rw [firstEq, List.cons_append] at equal
             exact List.cons.inj equal
-          have empty := Curves.Hyperelliptic.Meshes.PuncturedGrid.SingleHoleCircuit.append_empty tail last.labels
+          have empty := PuncturedGrid.SingleHoleCircuit.append_empty tail last.labels
             parts.2
           have firstOnly : first.labels = [index] := by rw [firstEq, parts.1, empty.1]
-          let found := Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SingleHoleCircuit.singleHole index first
+          let found := PuncturedGrid.SingleHoleCircuit.singleHole index first
             firstOnly
           refine ⟨found.hole, found.hole_index, found.stem, ?_⟩
           change first.kept.product.append last.kept.product = _
-          rw [Curves.Hyperelliptic.Meshes.PuncturedGrid.SingleHoleCircuit.kept_nil_of_labels_nil last empty.2,
+          rw [PuncturedGrid.SingleHoleCircuit.kept_nil_of_labels_nil last empty.2,
             Walk.append_nil]
           exact found.product_eq
 termination_by structural _ partition => partition

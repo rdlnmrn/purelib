@@ -14,8 +14,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.HandleCoordinate
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.HandleWords
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodCoordinates
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.HandleLoopReduction
@@ -26,9 +26,9 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.HandleWordReduction
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
 
@@ -38,7 +38,7 @@ open Purelib.Curves
 
 open Purelib.Data
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib
 

@@ -4,6 +4,7 @@ public import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate.Transla
 import Purelib.Data.List.Map
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
+import Purelib.Approximation.Gaussian.Division.Prepared.Factor
 import Purelib.Tactic.QuotientFreeOmega
 
 /-! Synthetic division retaining algebraic owners for every intermediate coefficient. -/
@@ -19,7 +20,7 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece)
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic (CoefficientCache)
 open Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table (CoefficientTable)
-open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
+open Purelib.Roots.Coherent.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
 
 /-- Compute the synthetic quotient and remainder with their original algebraic sidecars.
 

@@ -5,6 +5,8 @@ import Purelib.Data.Gaussian.Norm.Reciprocal.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
+open Purelib.Roots.Continuation
+
 /-! # Fixed finite cost ceilings from actual numerator and radius bounds
 
 The actual fine Bound cache, original differential exponent and normalized
@@ -28,7 +30,6 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
-open Purelib.Riemann.RootContinuation
 
 /-- The old-source coefficient expression with independently paid fixed numerator/radius ceilings. -/
 private def sourceCeiling (value floor : Fraction.Rational) (exponent : Nat) : Fraction.Rational :=

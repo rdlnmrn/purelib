@@ -5,7 +5,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.RootIsolation.State.Raw
+import Purelib.Roots.State.Raw
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
@@ -14,16 +14,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveReferences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-public import Purelib.Riemann.Paths.PreparedBoundarySegments
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.RootContinuation.NewtonBandBounds
-import Purelib.Riemann.RootContinuation.NewtonBandDifferentials
-public import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Roots.Newton.NewtonBandBounds
+import Purelib.Roots.Newton.NewtonBandDifferentials
+public import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandSamples
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NewtonTraceReferences
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RequestedHoleCentering
 import Mathlib.Algebra.Ring.Defs
@@ -48,20 +48,22 @@ import Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Integration.RectangularCenteredPerimeter
-import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Paths.RectangularPerimeterTraces
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.RootIsolation.Newton.Band.Basic
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
+import Purelib.Curves.Hyperelliptic.Integration.RectangularCenteredPerimeter
+import Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularPerimeterTraces
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Integration.Readings.RectangularObservationAssembly
+import Purelib.Roots.Newton.Band.Basic
 import Purelib.Topology.Polygon.Stokes
+
+open Purelib.Roots.Newton
 
 open Purelib.Data.Gaussian.Norm
 
@@ -78,13 +80,13 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 open Purelib.Polynomial.Geometry.ClearPath
 open _root_.Purelib.Polynomial.Geometry renaming ClearPath -> ClearPath
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Paths.PreparedPathParentCaches
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 @[expose] public section
 
@@ -98,11 +100,11 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open _root_.Purelib.Polynomial.Geometry (ClearPath)
 open _root_.Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Paths.PreparedPathDecomposition (CoveredSegment)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition (CoveredSegment)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes (RegularMeshes)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes.RegularMeshes (CommonCuts Preflights
@@ -110,14 +112,14 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes.Regul
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest (TwoSheetRequest)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RequestedHoleCentering (CenteredPerimeters)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveReferences (Reference)
-open Purelib.Riemann.Periods.PeriodMatrix (standardDifferential)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (standardDifferential)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NewtonTraceReferences (newton_bottom_centered_density_bound
   newton_top_centered_density_bound newton_left_centered_density_bound newton_right_centered_density_bound)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths (EnteredPath)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.FaceModels (Entry)
-open Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples (PreparedBandRequest)
-open Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples.Sample (preparedDensity)
-open Purelib.Riemann.Paths.PreparedBoundarySegments (SameSide)
+open Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandSamples (PreparedBandRequest)
+open Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandSamples.Sample (preparedDensity)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments (SameSide)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
@@ -155,7 +157,7 @@ variable {entry : Entry (domains.get
   {parents : ParentCache piece.path
     (PeriodMatrix.standardDifferential j) parentSheet}
   {bandAmbient : Geometry.Rational.Box} {current :
-    RootIsolation.State.Raw.RawWindingState curve.polynomial bandAmbient}
+    Roots.State.Raw.RawWindingState curve.polynomial bandAmbient}
   {profile : NewtonBandBounds.Profile curve.squarefree current.box}
   {differentialProfile : NewtonBandDifferentials.DifferentialProfile profile
     (PeriodMatrix.standardDifferential j).exponent}

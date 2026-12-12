@@ -28,8 +28,8 @@ open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
   (CoefficientCache ResultIndex RootIndex resultFactors resultIndices)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece FactorRootCaches)
 open Purelib.Polynomial.Dense
-open Purelib.RootIsolation
-open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
+open Purelib.Roots
+open Purelib.Roots.Coherent.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
 open Purelib.Algebra.FiniteSum.Fin
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply vector_ext)
 

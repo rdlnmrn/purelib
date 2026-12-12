@@ -19,12 +19,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedExteriorReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInverseModelOverlap
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
-public import Purelib.Riemann.Normalization.InverseModelRootChannels
+public import Purelib.Integration.InverseModel.InverseModelRootChannels
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -41,13 +40,13 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order
@@ -86,20 +85,20 @@ open Purelib.Data.Rat
 
 open Purelib.Geometry
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Normalization.InverseModelRootChannels
+open Purelib.Integration.InverseModel.InverseModelRootChannels
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial
+open Purelib.Approximation.InverseRootPolynomial
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseModelRootChannels (RootChannel)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Model Gaussian Coordinate)
+open Purelib.Integration.InverseModel.InverseModelRootChannels (RootChannel)
+open Purelib.Approximation.InverseRootPolynomial (Model Gaussian Coordinate)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels (Data)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover (Cell)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (ParameterEdge)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (ParameterEdge)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Approximation.Gaussian.Equivalence (Equivalent NamedEquivalent)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)
@@ -107,7 +106,7 @@ open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}
-  {parent : Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
+  {parent : Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : PreparedPatch parent} {data :
     Data patch count}
   {edge : ParameterEdge}

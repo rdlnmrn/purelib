@@ -14,15 +14,15 @@ import Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
-import Purelib.Riemann.Integration.PreparedQueryNegation
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Integration.PreparedQueryNegation
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.ReverseJunctions
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RootedWords
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -36,12 +36,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.EdgeSides
-import Purelib.Riemann.Meshes.PuncturedEdgeFaces
-import Purelib.Riemann.Meshes.PuncturedFaceLookup
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Readings.UniformPreparedRequests
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedEdgeFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedFaceLookup
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
 import Purelib.Topology.Polygon.Stokes
+
+open Purelib.Roots
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! Actual query roots at complete-edge endpoints agree with the retained
 vertex owners. The proof consumes finite reachability, not coordinate equality alone. -/
@@ -56,18 +60,18 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 open Purelib.Geometry
 open Purelib.Polynomial.Geometry
 open Purelib.Polynomial.Winding
-open Purelib.Riemann.Integration.PreparedQueryNegation
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.OwnerLoopMonodromy
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Integration.PreparedQueryNegation
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+open Purelib.Curves.Hyperelliptic.Topology
 open Purelib.Data.Int
 
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Polynomial.Geometry.ClearPath (GaussianPolynomial)
 open Purelib.Geometry.Rational (Box)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes (Reached)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
@@ -102,10 +106,10 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 open Purelib.Geometry
 open Purelib.Polynomial.Geometry
 open Purelib.Polynomial.Winding
-open Purelib.Riemann.Integration.PreparedQueryNegation
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.OwnerLoopMonodromy
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Integration.PreparedQueryNegation
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+open Purelib.Curves.Hyperelliptic.Topology
 open Purelib.Data.Int
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
@@ -113,24 +117,26 @@ open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits (PrimitiveAxes)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RootedWords (LiftedFragment)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
-variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
-  Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
-  {higher : 1 < curve.polynomial.natDegree} {base : Purelib.Riemann.Meshes.FramedPuncturedGrid curve branches higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames base.bank.grid} {vertices :
-    Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank base.bank.grid} {edges :
-    Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
-  {source : Purelib.Curves.Hyperelliptic.Differentials.Basic.Differential genus} {axes :
-    Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits.PrimitiveAxes base.bank.grid}
-  {domains : Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks.FaceDomainBank frames
-    base.faces.regulars} {mesh : Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh vertices edges base.faces}
+variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
+  Hyperelliptic.Branches.BranchIsolation.Data curve}
+  {higher : 1 < curve.polynomial.natDegree} {base : Hyperelliptic.Meshes.FramedPuncturedGrid curve
+    branches higher}
+  {frames : Roots.SquareRoot.Grid.RootFrames base.bank.grid} {vertices :
+    Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank base.bank.grid} {edges :
+    Purelib.Roots.SquareRoot.Grid.RootEdgeBank frames}
+  {source : Hyperelliptic.Differentials.Basic.Differential genus} {axes :
+    PuncturedGrid.PreparedPrimitiveSplits.PrimitiveAxes base.bank.grid}
+  {domains : PuncturedGrid.Face.DomainBanks.FaceDomainBank frames
+    base.faces.regulars} {mesh : Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh vertices edges
+      base.faces}
   {count : Nat} {target : Purelib.Data.Rat.Fraction.Rational}
 
 /-- The lower query owner is the actual selected vertex owner whenever its retained coordinate is a full-edge endpoint.
@@ -145,14 +151,14 @@ theorem first_vertex_owner (piece : RootedWords.LiftedFragment axes domains mesh
   have query := piece.occurrence.first_reached
   cases atStart with
   | false =>
-      obtain ⟨same⟩ := Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.VertexOwners.Reached.equivalent_at_same_point
+      obtain ⟨same⟩ := PuncturedGrid.Fragment.VertexOwners.Reached.equivalent_at_same_point
         (piece.occurrence.from_finish query) equal
         (BranchCellBank.referenceAt base.bank.toBranchCellBank _ (vertices.coordinate_onGrid
           piece.occurrence.side.edge.finish)).toLoop
       rw [PreparedEdge.ownerAtPoint_name] at same
       exact ⟨same⟩
   | true =>
-      obtain ⟨same⟩ := Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.VertexOwners.Reached.equivalent_at_same_point
+      obtain ⟨same⟩ := PuncturedGrid.Fragment.VertexOwners.Reached.equivalent_at_same_point
         query equal
         (BranchCellBank.referenceAt base.bank.toBranchCellBank _ (vertices.coordinate_onGrid
           piece.occurrence.side.edge.start)).toLoop
@@ -170,14 +176,14 @@ theorem last_vertex_owner (piece : RootedWords.LiftedFragment axes domains mesh 
   have query := piece.occurrence.finish_reached
   cases atStart with
   | false =>
-      obtain ⟨same⟩ := Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.VertexOwners.Reached.equivalent_at_same_point
+      obtain ⟨same⟩ := PuncturedGrid.Fragment.VertexOwners.Reached.equivalent_at_same_point
         (piece.occurrence.from_finish query) equal
         (BranchCellBank.referenceAt base.bank.toBranchCellBank _ (vertices.coordinate_onGrid
           piece.occurrence.side.edge.finish)).toLoop
       rw [PreparedEdge.ownerAtPoint_name] at same
       exact ⟨same⟩
   | true =>
-      obtain ⟨same⟩ := Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.VertexOwners.Reached.equivalent_at_same_point
+      obtain ⟨same⟩ := PuncturedGrid.Fragment.VertexOwners.Reached.equivalent_at_same_point
         query equal
         (BranchCellBank.referenceAt base.bank.toBranchCellBank _ (vertices.coordinate_onGrid
           piece.occurrence.side.edge.start)).toLoop

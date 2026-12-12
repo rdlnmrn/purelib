@@ -27,7 +27,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary (Edge horizontalEdges verticalEdges reverseEdges)
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 
 universe u
 

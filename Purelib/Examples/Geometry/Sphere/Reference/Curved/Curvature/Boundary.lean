@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 
 public import Purelib.Data.Rat.Fraction
 import Purelib.Examples.Geometry.Sphere.FrameSources.ChordPrograms
@@ -55,7 +56,6 @@ import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Geometry.Space.Sphere.Stereographic.Cells
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -86,6 +86,8 @@ import Purelib.Geometry.Space.Sphere.Stereographic.Transition
 import Purelib.Integration.Program.Gaussian.Arithmetic
 
 import Purelib.Examples.Geometry.Sphere.Reference.Seams.CutMaps
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Reference Curved Curvature Boundary on the original stereographic sphere
@@ -716,7 +718,6 @@ private theorem gaugeWestAnchor_fold : gaugeWestAnchor.fold = (Realized.Canonica
 open Purelib.Approximation.Gaussian.Coherent.Additive
 open Purelib.Approximation.Gaussian.Arithmetic
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
-open Purelib.Riemann.Periods
 open QuotientTrace.Sources.ChordPrograms.Weighted.Readings
 open Reference.Seams.Links.Rows
 open Corners.Scans.Radial.Readings.ReferenceHalves.Sources
@@ -751,9 +752,9 @@ The saved endpoint factor is transported through its complete fold equality;
 its prefix, source, views and controller are not reconstructed.
 -/
 private def gaugeEastCompared : NamedEquivalent Links.anchor.fold.1.name
-    (PeriodMatrix.geometricNamed Links.anchor.fold.2).name :=
+    (geometricNamed Links.anchor.fold.2).name :=
   Eq.mpr (congrArg (fun fold : CoherentNamed × _ => NamedEquivalent fold.1.name
-    (PeriodMatrix.geometricNamed fold.2).name) Links.anchor_fold)
+    (geometricNamed fold.2).name) Links.anchor_fold)
       (Closed.initialCompared.get 1).2
 
 /-- The old East anchor has zero canonical primitive value through its actual saved comparison.
@@ -1315,7 +1316,6 @@ open QuotientTrace.Sources.Radial
 open QuotientTrace.Sources.ChordPrograms.Weighted.Readings
 open Reference.Seams
 open Corners.Scans.Radial.Readings.ReferenceHalves.Sources
-open Purelib.Riemann.Periods
 
 /-- The saved first source Reading is adopted at its exact original old endpoint folds and integer zero. -/
 private def gaugeForwardReading (start : GaugeStart) : Endpoint.Reading gaugeObservation.output Links.anchor.fold.1
@@ -1332,9 +1332,9 @@ private def gaugeForwardReading (start : GaugeStart) : Endpoint.Reading gaugeObs
 
 /-- The same complete old West endpoint retains its saved output-to-geometric comparison. -/
 private def gaugeWestCompared : NamedEquivalent gaugeWestAnchor.fold.1.name
-    (PeriodMatrix.geometricNamed gaugeWestAnchor.fold.2).name :=
+    (geometricNamed gaugeWestAnchor.fold.2).name :=
   Eq.mpr (congrArg (fun fold : CoherentNamed × GeometricApproximation => NamedEquivalent fold.1.name
-    (PeriodMatrix.geometricNamed fold.2).name) gaugeWestAnchor_fold) (Closed.initialCompared.get 0).2
+    (geometricNamed fold.2).name) gaugeWestAnchor_fold) (Closed.initialCompared.get 0).2
 
 /-- Twice the same old correction head reads its actual old canonical period through the retained calibration. -/
 private def gauge_double_period : NamedEquivalent

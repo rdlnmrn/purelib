@@ -6,6 +6,8 @@ public import Purelib.Curves.Legendre.Periods.Jets.Variation.Arithmetic.Weighted
 public import Purelib.Curves.Legendre.Periods.Jets.Variation.Arithmetic.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # Parameter remainders on the original parallel quadrature weights
 
 The original dyadic layer supplies its retained physical nodes, oriented
@@ -35,7 +37,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
 open Purelib.Approximation
 
 open Purelib.Algebra.Quadratic (Pair)

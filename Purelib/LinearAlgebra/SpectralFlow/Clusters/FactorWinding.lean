@@ -163,7 +163,7 @@ theorem spectrumPositiveEntries {n : Nat} {piece : Matrix.Hermitian.Path.RawPiec
     (spectrum : PolynomialMatrix.Characteristic.BoxSpectrum piece t)
     (preprocessing : Compute.PositivePreprocessing
       (PolynomialMatrix.Characteristic.atParameter piece.entries ⟨t, 0⟩))
-    (factors : List RootIsolation.FTA.Multiplicity.Basic.BoxFactor)
+    (factors : List Roots.FTA.Multiplicity.Basic.BoxFactor)
     (nonempty : factors ≠ []) (pairwise : factors.Pairwise fun left right =>
       Dense.Gaussian.Multiplicity.CoprimeRelation left.entry.part right.entry.part)
     (observed : spectrum.result = .positive preprocessing factors nonempty pairwise) :
@@ -172,12 +172,12 @@ theorem spectrumPositiveEntries {n : Nat} {piece : Matrix.Hermitian.Path.RawPiec
   rw [← spectrum.result_eq, observed] at factorEquation
   rw [factorEquation]
   let entries := preprocessing.decomposition.positiveMultiplicityEntries
-  change ((entries.map RootIsolation.FTA.Multiplicity.Build.isolateBoxFactor).map
+  change ((entries.map Roots.FTA.Multiplicity.Build.isolateBoxFactor).map
     fun factor => factor.entry) = entries
   induction entries with
   | nil => rfl
   | cons head tail ih =>
-      change head :: ((tail.map RootIsolation.FTA.Multiplicity.Build.isolateBoxFactor).map
+      change head :: ((tail.map Roots.FTA.Multiplicity.Build.isolateBoxFactor).map
         fun factor => factor.entry) = head :: tail
       rw [ih]
 
@@ -190,7 +190,7 @@ theorem spectrumPositiveWinding {n : Nat} {piece : Matrix.Hermitian.Path.RawPiec
     (spectrum : PolynomialMatrix.Characteristic.BoxSpectrum piece t)
     (preprocessing : Compute.PositivePreprocessing
       (PolynomialMatrix.Characteristic.atParameter piece.entries ⟨t, 0⟩))
-    (factors : List RootIsolation.FTA.Multiplicity.Basic.BoxFactor)
+    (factors : List Roots.FTA.Multiplicity.Basic.BoxFactor)
     (nonempty : factors ≠ []) (pairwise : factors.Pairwise fun left right =>
       Dense.Gaussian.Multiplicity.CoprimeRelation left.entry.part right.entry.part)
     (observed : spectrum.result = .positive preprocessing factors nonempty pairwise)
@@ -215,7 +215,7 @@ def spectrumFactorClearance {n : Nat} {piece : Matrix.Hermitian.Path.RawPiece n}
     (spectrum : PolynomialMatrix.Characteristic.BoxSpectrum piece t)
     (preprocessing : Compute.PositivePreprocessing
       (PolynomialMatrix.Characteristic.atParameter piece.entries ⟨t, 0⟩))
-    (factors : List RootIsolation.FTA.Multiplicity.Basic.BoxFactor)
+    (factors : List Roots.FTA.Multiplicity.Basic.BoxFactor)
     (nonempty : factors ≠ []) (pairwise : factors.Pairwise fun left right =>
       Dense.Gaussian.Multiplicity.CoprimeRelation left.entry.part right.entry.part)
     (observed : spectrum.result = .positive preprocessing factors nonempty pairwise)

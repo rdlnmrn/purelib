@@ -12,7 +12,7 @@ namespace SourcePayments.Radial.OrbitFrameAnchor.ClockedSelection
 open Purelib.Data
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)

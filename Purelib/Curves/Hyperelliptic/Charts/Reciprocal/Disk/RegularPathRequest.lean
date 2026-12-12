@@ -18,9 +18,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularSides
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularSideEstimates
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularSidePrimitive
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideComparison
@@ -36,11 +36,15 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Integration.PreparedRefinementMovement
-import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.Readings.UniformPreparedRequests
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementMovement
+import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+import Purelib.Integration.Readings.PreparedPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 public section
 
@@ -49,7 +53,7 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 /-!
 # Automatic shared regular-cap comparison of the complete exterior path
@@ -72,7 +76,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
 
 /-- A shared-stage regular-cap comparison request retaining the original controlled exterior-path integrator. -/
 structure RegularRequest (prepared : ParentJoins.Path.Preparation regular parents)
-  (totalTarget areaTarget : Normalization.InverseRootPolynomial.Coordinate) (minimum : Nat) where
+  (totalTarget areaTarget : InverseRootPolynomial.Coordinate) (minimum : Nat) where
   /-- The original total-and-area comparison request for the retained parent path. -/ original :
     SideComparison.Request prepared totalTarget areaTarget minimum
   /-- The retained regular-cap plans for the original per-parent requests. -/ plans :
@@ -88,7 +92,7 @@ namespace RegularRequest
 /-- Prepare the original path request and all regular-cap parent plans at one sufficient shared stage. -/
 @[expose] def build (prepared : ParentJoins.Path.Preparation regular parents)
   (regularChart : HyperellipticReciprocal.originOrder curve = 0)
-    (totalTarget areaTarget : Normalization.InverseRootPolynomial.Coordinate) (totalPositive : 0 < totalTarget)
+    (totalTarget areaTarget : InverseRootPolynomial.Coordinate) (totalPositive : 0 < totalTarget)
       (areaPositive : 0 < areaTarget)
     (minimum : Nat) : RegularRequest prepared totalTarget
       areaTarget minimum :=
@@ -102,7 +106,7 @@ namespace RegularRequest
 zero. -/
 @[expose] def ofEvenDegree (prepared : ParentJoins.Path.Preparation regular
   parents) (degree : curve.polynomial.natDegree = 2 * genus + 2)
-    (totalTarget areaTarget : Normalization.InverseRootPolynomial.Coordinate) (totalPositive : 0 < totalTarget)
+    (totalTarget areaTarget : InverseRootPolynomial.Coordinate) (totalPositive : 0 < totalTarget)
       (areaPositive : 0 < areaTarget)
     (minimum : Nat) : RegularRequest prepared totalTarget
       areaTarget minimum := by
@@ -115,7 +119,7 @@ zero. -/
     areaTarget totalPositive areaPositive minimum
 
 variable {prepared : ParentJoins.Path.Preparation regular parents} {totalTarget
-  areaTarget : Normalization.InverseRootPolynomial.Coordinate} {minimum index depth readingIndex : Nat}
+  areaTarget : InverseRootPolynomial.Coordinate} {minimum index depth readingIndex : Nat}
   {box : Rational.Box} {sample : Cap.Primitives.Sample cap differential
     index box}
 
@@ -188,7 +192,7 @@ constructive_injectivity Evaluation
   exact (Gaussian.Norm.Bounds.normSq_sub_le_via original.compared.source.integralSample original.left.total
     parents.capSummary.total).trans_lt
     ((Fraction.Order.Arithmetic.mul_lt_mul_of_pos_left_direct (by
-        decide : (0 : Normalization.InverseRootPolynomial.Coordinate) < 2)
+        decide : (0 : InverseRootPolynomial.Coordinate) < 2)
       (Fraction.Order.Arithmetic.add_lt_add_direct sourceClose totalClose)).trans_eq (by
       rw [show 2 * (totalTarget / 4 + totalTarget / 4) = totalTarget / 4 * 4 by ring1]
       exact Fraction.Field.div_mul_cancel_of_ne _ _ (by decide)))

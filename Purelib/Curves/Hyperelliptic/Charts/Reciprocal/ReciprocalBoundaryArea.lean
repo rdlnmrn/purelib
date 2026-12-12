@@ -16,12 +16,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.UniformPrimitiveMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Roots.SquareRoot.UniformPrimitiveMesh
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPrimitiveRibbon
 import Purelib.Integration.Path.IncrementAreaComparison
 public import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
@@ -36,10 +35,15 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
 import Purelib.Tactic.Ring
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Dyadic
+
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (dyadicEdges_width)
+
+open Purelib.Roots.SquareRoot
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -56,9 +60,8 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 open Purelib.Data.Rat
 open Purelib.Integration.Path
 open Purelib.Integration.Path.Dyadic
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Branches
 
 /-!
 # Complete reciprocal primitive paths with all area cross-terms
@@ -76,12 +79,12 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives 
   PrimitiveCells)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Meshes.UniformPrimitiveMesh (firstEndpoint)
-open Purelib.Riemann.Meshes.UniformPrimitiveMesh (lastEndpoint)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (ParameterEdge)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Roots.SquareRoot.UniformPrimitiveMesh (firstEndpoint)
+open Purelib.Roots.SquareRoot.UniformPrimitiveMesh (lastEndpoint)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (ParameterEdge)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Integration.Path.IncrementArea (Summary pathArea)
@@ -353,7 +356,7 @@ private theorem bounds (mesh : Mesh data) {edges : List
       intro pair member
       rcases Data.List.Membership.mem_cons.mp member with same | member
       · subst pair
-        have width := UniformPrimitiveMesh.dyadicEdges_width mesh.depth firstEndpoint
+        have width := dyadicEdges_width mesh.depth firstEndpoint
           lastEndpoint edge
           (mesh.edges_eq ▸ members edge (List.mem_cons_self ..))
         have unit : (UniformPrimitiveMesh.lastEndpoint.parameter - UniformPrimitiveMesh.firstEndpoint.parameter) ^ 2 =

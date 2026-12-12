@@ -13,6 +13,11 @@ public import Purelib.Curves.Superelliptic.Periods.HigherDegree.RimVal
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Geometric.QuarterRadius
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Infinity-rim mixed contact wedge validity at `selectWedgeStage` -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -27,9 +32,9 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Integration.InverseModel
+open Purelib.Roots
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces (corner)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
@@ -176,9 +181,9 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Integration.InverseModel
+open Purelib.Roots
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces (corner)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods

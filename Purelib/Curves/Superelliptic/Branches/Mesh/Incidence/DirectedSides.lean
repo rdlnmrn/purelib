@@ -1,10 +1,10 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.Faces
-public import Purelib.RootIsolation.Power.MeshCoords.Sides
+public import Purelib.Roots.Power.MeshCoords.Sides
 import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.Hosts
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation.DirectedSides
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Faces.DirectedSides
+import Purelib.Roots.Power.Frame.Preparation.Region.Faces.DirectedSides
 import Purelib.Curves.Superelliptic.Branches.MeshCoords.SourceEdges
 import Purelib.Data.Fin.Cyclic.Successor
 import Purelib.Data.List.Map
@@ -25,8 +25,8 @@ open Purelib.Data.List
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 open SewnPrimitiveContacts (SourceEdge)

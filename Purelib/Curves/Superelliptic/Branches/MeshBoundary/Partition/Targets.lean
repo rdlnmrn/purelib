@@ -15,7 +15,7 @@ namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary
 open Purelib.Data
 open Purelib.Data.List
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank (signedMatching)
 open Purelib.Topology.Polygon
 

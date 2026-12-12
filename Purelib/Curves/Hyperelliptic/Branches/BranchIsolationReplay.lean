@@ -1,29 +1,31 @@
 module
-import Purelib.RootIsolation.FTA.Squarefree.Build
+import Purelib.Roots.FTA.Squarefree.Build
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Superelliptic.Branches
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.RootIsolation.Exact.Basic
-import Purelib.RootIsolation.FTA.Positive.Build
-import Purelib.RootIsolation.FTA.Positive.CCL.Basic
-import Purelib.RootIsolation.FTA.Positive.CCL.Build
-import Purelib.RootIsolation.FTA.Squarefree.Basic
-import Purelib.RootIsolation.FTA.Squarefree.Input
-import Purelib.RootIsolation.Roots.CCL.Terminal.Basic
+import Purelib.Roots.Exact.Basic
+import Purelib.Roots.FTA.Positive.Build
+import Purelib.Roots.FTA.Positive.CCL.Basic
+import Purelib.Roots.FTA.Positive.CCL.Build
+import Purelib.Roots.FTA.Squarefree.Basic
+import Purelib.Roots.FTA.Squarefree.Input
+import Purelib.Roots.CCL.Terminal.Basic
 
-import Purelib.Riemann.RootContinuation.CoherentRoot
+import Purelib.Roots.Coherent.CoherentRoot
 public import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Basic
-import Purelib.RootIsolation.FTA.Positive.Basic
-import Purelib.RootIsolation.FTA.Squarefree.Approximation
-import Purelib.RootIsolation.FTA.Squarefree.Prepare
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.FTA.Positive.Basic
+import Purelib.Roots.FTA.Squarefree.Approximation
+import Purelib.Roots.FTA.Squarefree.Prepare
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.Track.Basic
+
+open Purelib.Roots.Coherent
 
 open Purelib
 
@@ -33,21 +35,19 @@ open Purelib.Polynomial
 
 open Purelib.Polynomial.Dense.Gaussian.Bounds
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
 
-open Purelib.RootIsolation
+open Purelib.Roots.Exact.Ownership
 
-open Purelib.RootIsolation.Exact.Ownership
+open Purelib.Roots.FTA
 
-open Purelib.RootIsolation.FTA
+open Purelib.Roots.FTA.Positive
 
-open Purelib.RootIsolation.FTA.Positive
+open Purelib.Roots.FTA.Positive.CCL.Basic
 
-open Purelib.RootIsolation.FTA.Positive.CCL.Basic
+open Purelib.Roots.FTA.Squarefree
 
-open Purelib.RootIsolation.FTA.Squarefree
-
-open Purelib.RootIsolation.Roots.CCL
+open Purelib.Roots.CCL
 
 public section
 

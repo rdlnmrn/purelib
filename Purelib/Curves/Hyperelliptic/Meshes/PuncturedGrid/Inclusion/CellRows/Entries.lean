@@ -2,12 +2,12 @@ module
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CellRows
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.Transport
-public import Purelib.Riemann.Normalization.ContinuedInverseRoot
+public import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.Comparison
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.Continuation.RootOwnerFrames
 
 /-! # Actual Point entries in the retained local framed bank
 
@@ -30,16 +30,16 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.Branch
 open Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes (Reached)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices (VertexBank)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices (VertexBank)
 open Purelib.Geometry.Rectangle (CutPartition)
 open Purelib.Polynomial.Geometry.ClearPath (InBox)
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.RootContinuation.RootOwnerFrames (OwnerFrame OwnerSelection)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Roots.Continuation.RootOwnerFrames (OwnerFrame OwnerSelection)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Grid
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches : BranchIsolation.Data curve}
 variable {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches higher}

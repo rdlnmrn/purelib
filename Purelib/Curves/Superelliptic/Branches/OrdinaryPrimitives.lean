@@ -5,6 +5,11 @@ public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Leaves
 import Purelib.Curves.Superelliptic.Branches.Mesh
 import Purelib.Data.Vector.Dependent
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! The original complete mixed primitives on the saved ordinary Models at a fixed refinement stage. -/
 
 public section
@@ -18,8 +23,7 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 
 variable {chosenDepth : Nat} {degree : Nat.Positive.RootDegree}
   {DegreeShape : CoefficientPolynomial → Type}

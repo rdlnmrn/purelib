@@ -4,7 +4,6 @@ public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Matching
 import Purelib.Curves.Superelliptic.Branches.MeshCoords
 import Purelib.Curves.Superelliptic.Infinity.Coordinates
 import Purelib.Curves.Superelliptic.Basic
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Fin.Bijection.Decomposition.Positions
@@ -20,7 +19,7 @@ public import Purelib.Curves.Superelliptic.Infinity.BoundaryComponents.Normaliza
 import Purelib.Curves.Superelliptic.Infinity.BoundaryComponents.Normalization.Reciprocal
 import Purelib.Data.Nat.Positive
 import Purelib.Data.Gaussian.Field
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.Geometric
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.Geometric
 
 /-!
 # Retained signed observations of boundary points
@@ -45,7 +44,7 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq normSq_nonneg)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
@@ -179,10 +178,10 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Data.Fin.Bijection.CompleteDecomposition (Position)
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 
 section PointSetup

@@ -10,8 +10,8 @@ import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-public import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+public import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -28,7 +28,7 @@ Zero-length steps are retained and contribute zero area. No limiting path,
 new primitive owner, or final-vertex-count estimate is used. -/
 namespace Purelib.Integration.Path.Dyadic.SourceResampling
 
-open Purelib.Riemann.Periods.CenteredBilinearPath (Coordinate Sample area)
+open Purelib.Integration.Periods.CenteredBilinearPath (Coordinate Sample area)
 
 open Purelib.Data.Rat in
 /-- The rational carrier for original source parameters and resampling bounds. -/
@@ -239,7 +239,7 @@ section
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Integration.Path
-open Purelib.Riemann.Readings
+open Purelib.Topology.Surface.Boundary
 open Purelib.Topology.Polygon
 /-- An ordered retained refinement changes source area by at most four times density squared, width squared and endpoint
 width squared.
@@ -388,7 +388,6 @@ end
 open Purelib.Algebra in
 open Purelib.Data.List in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Periods in
 open Purelib.Topology.Polygon in
 /-- The list area of the exact indexed parameter family equals its original finite primitive path area. -/
 theorem rawArea_ofFn (values : Coordinate → Stokes.PrimitivePoint) {count : Nat}

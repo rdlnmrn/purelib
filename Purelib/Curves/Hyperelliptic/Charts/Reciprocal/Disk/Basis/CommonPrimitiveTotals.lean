@@ -27,11 +27,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PreparedIntegralReadback
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPrimitiveRequest
@@ -40,6 +39,10 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves
 
@@ -51,7 +54,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -75,20 +78,20 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
 open Purelib.Data.Rat.Fraction.Compatibility
 
 variable {cover : UniformReciprocalCover.Cover data} {target :
-  Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+  InverseRootPolynomial.Coordinate} {floor : Nat}
 
 variable {minimum : Nat} {common : CommonCover.BasisCommonCover cover covers
   minimum}
 
 /-- The finite sum of original block-total differences equals the difference of the complete flattened path totals. -/
-private theorem sum_differences (paths : List (List Normalization.InverseRootPolynomial.Gaussian × List
-  Normalization.InverseRootPolynomial.Gaussian)) :
+private theorem sum_differences (paths : List (List InverseRootPolynomial.Gaussian × List
+  InverseRootPolynomial.Gaussian)) :
     Gaussian.Norm.Sum.Basic.gaussianSum (paths.map (fun pair => Gaussian.Norm.Sum.Basic.gaussianSum pair.1 -
       Gaussian.Norm.Sum.Basic.gaussianSum pair.2)) =
       Gaussian.Norm.Sum.Basic.gaussianSum (paths.map Prod.fst).flatten - Gaussian.Norm.Sum.Basic.gaussianSum
         (paths.map Prod.snd).flatten := by
   induction paths with
-  | nil => change (0 : Normalization.InverseRootPolynomial.Gaussian) = 0 - 0; ring1
+  | nil => change (0 : InverseRootPolynomial.Gaussian) = 0 - 0; ring1
   | cons pair paths ih =>
       change (Gaussian.Norm.Sum.Basic.gaussianSum pair.1 - Gaussian.Norm.Sum.Basic.gaussianSum pair.2) +
         Gaussian.Norm.Sum.Basic.gaussianSum (paths.map (fun pair => Gaussian.Norm.Sum.Basic.gaussianSum pair.1
@@ -116,7 +119,7 @@ theorem total_error {intervals : List (CommonCover.BasisCommonInterval cover
       polynomials originals cells coefficients depth plans) :
     Gaussian.Norm.Basic.normSq (Gaussian.Norm.Sum.Basic.gaussianSum (blocks.paths.map Prod.fst).flatten -
       Gaussian.Norm.Sum.Basic.gaussianSum (blocks.paths.map Prod.snd).flatten) ≤
-      (intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2 * target *
+      (intervals.length : InverseRootPolynomial.Coordinate)^2 * target *
         Readings.PreparedObservationCoercivity.coefficientNormSq coefficients := by
   have bound := Gaussian.Norm.Sum.Bounds.normSq_sum_le
     (blocks.paths.map (fun pair => Gaussian.Norm.Sum.Basic.gaussianSum pair.1 -
@@ -135,7 +138,7 @@ end CommonPrimitivePlans.Blocks
 
 namespace BasisPreparedCommonRequest.Acquisition.ChildPairs
 
-variable {areaAllowance sourceTarget coefficientTarget : Normalization.InverseRootPolynomial.Coordinate}
+variable {areaAllowance sourceTarget coefficientTarget : InverseRootPolynomial.Coordinate}
   {request : PreparedCommonRequest.BasisPreparedCommonRequest regular common
     areaAllowance sourceTarget coefficientTarget floor}
   {polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
@@ -153,7 +156,7 @@ theorem Weighted.integral_pullback_total_bound {pairs :
   PreparedWeightedPairs.BasisPreparedCommonRequest.Acquisition.ChildPairs.Weighted
   pairs) :
     Gaussian.Norm.Basic.normSq (weighted.integral.total - acquired.area.pullback.total) ≤
-      2 * (sourceTarget + (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2 *
+      2 * (sourceTarget + (common.intervals.length : InverseRootPolynomial.Coordinate)^2 *
         request.comparison.tolerance) *
         Readings.PreparedObservationCoercivity.coefficientNormSq coefficients := open Purelib.Data.Rat in by
   have source :=

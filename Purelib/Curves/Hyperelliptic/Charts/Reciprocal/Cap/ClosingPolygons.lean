@@ -16,7 +16,7 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PreparedPrimitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.ClosingReadings
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FineEndpoints
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.JoinedSidePolygons
@@ -25,14 +25,17 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.TerminalComparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocalCurve
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 public section
 
@@ -49,7 +52,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FineCharts.Vertex
 open Purelib.Curves
 open Purelib.Data
 open Purelib.Geometry
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus}
   {collar : ReciprocalExteriorCollar.Data curve} {cap :
@@ -57,7 +60,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus}
   {differential : Differentials.Basic.Differential genus} {index : Nat} {box :
     Rational.Box}
   {capSample : Primitives.Sample cap differential index box} {target :
-    Normalization.InverseRootPolynomial.Coordinate}
+    InverseRootPolynomial.Coordinate}
 
 /-- The recursive finish of a nonempty retained vertex list is its actual last entry. -/
 private theorem last_value : ∀ (first : Vertex capSample target) (rest :
@@ -88,7 +91,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FineCharts.AreaRequ
 open Purelib.Curves
 open Purelib.Data
 open Purelib.Geometry
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathCover (Parent ParentData)
 
@@ -97,9 +100,9 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {collar :
   {cap : ReciprocalInnerInverse.Data curve collar} {differential :
     Differentials.Basic.Differential genus} {count : Nat}
   {parent : Parent curve differential} {data : ParentData cap differential count parent}
-  {integrationTarget : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat} {base :
+  {integrationTarget : InverseRootPolynomial.Coordinate} {floor : Nat} {base :
     PreparedPrimitives.Request data integrationTarget floor}
-  {totalTarget areaTarget : Normalization.InverseRootPolynomial.Coordinate} {request :
+  {totalTarget areaTarget : InverseRootPolynomial.Coordinate} {request :
     AreaRequest base totalTarget areaTarget}
   {index : Nat} {box : Rational.Box} {capSample : Primitives.Sample
     cap differential index box}
@@ -120,7 +123,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathCover.Bank.Fine
 open Purelib.Curves
 open Purelib.Data
 open Purelib.Geometry
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Data.Gaussian.Basic.Canonical
 
@@ -137,12 +140,12 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {collar :
 reading. -/
 private theorem connected_total : ∀ {parents : List (Parent curve
   differential)} {bank : Bank cap differential count parents}
-    {target slope : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat} {requests :
+    {target slope : InverseRootPolynomial.Coordinate} {floor : Nat} {requests :
       PathRequests.Bank.Requests bank target floor}
     {samples : PathRequests.Bank.Samples requests capSample} {fine :
       FineRequests requests slope}
     (charts : FineSamples samples fine) (entry :
-      Normalization.InverseRootPolynomial.Gaussian), parents ≠ [] →
+      InverseRootPolynomial.Gaussian), parents ≠ [] →
     (charts.connectedSummary entry).total = entry + charts.lastValue - charts.firstValue
   | [], .nil, _, _, _, _, _, _, _, _, nonempty => (nonempty rfl).elim
   | [_], .cons _ .nil, _, _, _, _, _, _, charts, entry, _ => by
@@ -164,13 +167,13 @@ private theorem connected_total : ∀ {parents : List (Parent curve
 external readings, including all parent and lap handoffs. -/
 theorem connected_total_endpoints : ∀ {parents : List (Parent curve
   differential)} {bank : Bank cap differential count parents}
-    {target slope : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat} {requests :
+    {target slope : InverseRootPolynomial.Coordinate} {floor : Nat} {requests :
       PathRequests.Bank.Requests bank target floor}
     {samples : PathRequests.Bank.Samples requests capSample} {fine :
       FineRequests requests slope}
     (charts : FineSamples samples fine), (charts.connectedSummary
       0).total = charts.lastValue - charts.firstValue
-  | [], .nil, _, _, _, _, _, _, _ => by change (0 : Normalization.InverseRootPolynomial.Gaussian) = 0 - 0; ring1
+  | [], .nil, _, _, _, _, _, _, _ => by change (0 : InverseRootPolynomial.Gaussian) = 0 - 0; ring1
   | _ :: _, .cons _ _, _, _, _, _, _, _, charts => by
       simpa only [Gaussian.Basic.zero_add] using
         connected_total charts 0 (by

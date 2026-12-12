@@ -40,7 +40,7 @@ def AdmissibleSigns
 
 end Purelib.Data.Sign.ComplexProduct.Center.Basic.ProductCenterSigns
 
-namespace Purelib.RootIsolation.Cauchy.ProductCells.ProductCenterSigns
+namespace Purelib.Roots.Cauchy.ProductCells.ProductCenterSigns
 
 /-- Decide simultaneous admissibility of the two factor centers and their computed
 product. -/
@@ -52,7 +52,7 @@ instance
   unfold ProductCenterSigns.AdmissibleSigns
   infer_instance
 
-end Purelib.RootIsolation.Cauchy.ProductCells.ProductCenterSigns
+end Purelib.Roots.Cauchy.ProductCells.ProductCenterSigns
 
 end
 end

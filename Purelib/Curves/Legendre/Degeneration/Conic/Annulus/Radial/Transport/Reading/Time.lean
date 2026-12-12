@@ -1,7 +1,10 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport
-public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling
+public import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Exact time-index transports of retained radial readings
@@ -20,7 +23,6 @@ open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
 open Purelib.Approximation
 
 variable {site : Fin 2} {parameter : Canonical} {scale : Fraction.Rational} {quarter : UnitCircuitQuarter}

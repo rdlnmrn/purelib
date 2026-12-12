@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Rectangle.Partition.RectangularCommonMesh
 import Purelib.Geometry.Rectangle.Partition.RectangularMeshRefinement
-import Purelib.Riemann.Integration.RectangularOwnedTriangulation
+import Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
 import Purelib.Data.List.Membership
 
 /-! # Actual coarse owners of a once-built single-cell common mesh -/
@@ -14,8 +14,8 @@ namespace Purelib.Geometry.Rectangle.Partition.RectangularCommonMesh.Rectangular
 open Purelib
 open Purelib.Data.List
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry)
-open Purelib.Riemann.Integration.RectangularOwnedTriangulation (ModelTriangle OwnedTriangulation)
+open Purelib.Integration.InverseModel.RectangularInverseModels (Geometry)
+open Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation (ModelTriangle OwnedTriangulation)
 
 variable {columns rows : Nat} {geometry : Geometry columns rows}
 variable {column : Fin (columns + 1)} {row : Fin (rows + 1)} {points : List Canonical}

@@ -1,4 +1,5 @@
 module
+public import Purelib.Approximation.Matrix.Operational.Named
 
 public import Purelib.Integration.Path.Primitive
 import Purelib.Integration.Polynomial.Gaussian.Path.Primitive
@@ -31,7 +32,7 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic
 open Purelib.Integration.Polynomial.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Periods
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 open Purelib.Integration.Program
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 
@@ -62,7 +63,7 @@ def ofSampleComparison (startSource finishSource : GeometricApproximation)
     (samples : ∀ index, Norm.Basic.normSq
       ((program.model index).integralSample - (finishSource.sample index - startSource.sample index)) ≤
         quarterRadius scale index) :
-    PrimitiveEdge (PeriodMatrix.geometricNamed startSource) (PeriodMatrix.geometricNamed finishSource) := by
+    PrimitiveEdge (geometricNamed startSource) (geometricNamed finishSource) := by
   let difference := GeometricApproximation.add (GeometricApproximation.neg startSource) finishSource
   let carrier := Comparison.geometricRefinementProgram difference
   have sampleComparison : Equivalence.NamedEquivalent program.output.name carrier.output.name :=
@@ -76,11 +77,11 @@ def ofSampleComparison (startSource finishSource : GeometricApproximation)
           finishSource.sample index - startSource.sample index by ring1]
         exact samples index)
   have differenceComparison : Equivalence.NamedEquivalent
-      (primitiveDifference (PeriodMatrix.geometricNamed startSource) (PeriodMatrix.geometricNamed finishSource)).name
-      (PeriodMatrix.geometricNamed difference).name :=
+      (primitiveDifference (geometricNamed startSource) (geometricNamed finishSource)).name
+      (geometricNamed difference).name :=
     Geometric.Coherent.Comparison.coherentAdd_equivalent_geometricAdd
-      (Name.Coherent.CoherentNamed.neg (PeriodMatrix.geometricNamed startSource))
-      (PeriodMatrix.geometricNamed finishSource)
+      (Name.Coherent.CoherentNamed.neg (geometricNamed startSource))
+      (geometricNamed finishSource)
       (GeometricApproximation.neg startSource) finishSource
       (Geometric.Coherent.Comparison.coherentNeg_equivalent_geometricNeg _ _ (Equivalence.NamedEquivalent.refl _))
       (Equivalence.NamedEquivalent.refl _)
@@ -283,7 +284,7 @@ def edge {sheets : Nat} {start finish : LiftedPoint sheets}
     {startSource finishSource : GeometricApproximation}
     {program : Comparison.RefinementProgram}
     (models : PolynomialModels start finish startSource finishSource program) :
-    PrimitiveEdge (PeriodMatrix.geometricNamed startSource) (PeriodMatrix.geometricNamed finishSource) := by
+    PrimitiveEdge (geometricNamed startSource) (geometricNamed finishSource) := by
   exact ofSampleComparison startSource finishSource program models.scale models.scale_nonnegative
     models.sample_error_le
 
@@ -308,7 +309,7 @@ open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
-open Purelib.Riemann.Periods
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 open Purelib.Integration.Program
 
 /-- Retain an original whole-cycle program as one closed primitive edge.

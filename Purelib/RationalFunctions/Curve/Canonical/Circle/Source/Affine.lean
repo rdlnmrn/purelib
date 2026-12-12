@@ -8,7 +8,7 @@ import Purelib.Integration.Program.Gaussian.Admission.Conjugate
 import Purelib.Integration.Program.Comparison
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.RationalFunctions.Curve.Turning.Expression
 import Purelib.Integration.Program.Gaussian.Scale
 import Purelib.Integration.Partition.Affine
@@ -30,6 +30,8 @@ for the zero-width segment, before any integral comparison is made.
 public section
 
 namespace Purelib.RationalFunctions.Curve.Canonical.Circle.Source
+
+open Purelib.Approximation.Matrix.Operational
 
 open Purelib.Data
 open Purelib.Data.Rat
@@ -284,7 +286,6 @@ section ImaginaryIntervals
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.Periods
 
 /-- Original complex-source observations compare directly to a genuine retained signed circle-kernel interval.
 
@@ -316,10 +317,10 @@ def interval_imaginary_outputs_ofObservations {source reference : RefinementProg
     (projectionOriginal : projected = (GeometricApproximation.exact Constants.inverseTwoI).mul
       (sourceGeometric.sub sourceGeometric.conj)) (targetOutputOriginal : targetOutput = target.program.output)
     (targetComparison : Equivalence.NamedEquivalent targetOutput.name
-      (PeriodMatrix.geometricNamed targetGeometric).name)
+      (Named.geometricNamed targetGeometric).name)
     (targetComparisonOriginal : targetComparison = Program.Comparison.output_equivalent_geometric_ofObservations
       target.program targetOutput targetGeometric targetOutputOriginal targetOriginal) :
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name targetOutput.name := by
+    Equivalence.NamedEquivalent (Named.geometricNamed projected).name targetOutput.name := by
   let linear (time : Rational) := first + (last - first) * time
   have firstInside := inside 0 (by decide) (by decide)
   have lastInside := inside 1 (by decide) (by decide)

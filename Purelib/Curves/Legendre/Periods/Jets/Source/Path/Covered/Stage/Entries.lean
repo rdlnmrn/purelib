@@ -23,9 +23,9 @@ open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (C
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1} {count floor : Nat}
     {baseStart baseFinish : LiftedPoint 2} {original : LiftedPath 2 baseStart baseFinish} {stage : Nat}

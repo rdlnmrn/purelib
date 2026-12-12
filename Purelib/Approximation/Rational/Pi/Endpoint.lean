@@ -46,7 +46,7 @@ public theorem range_valid (partition : Unit.Normalized) (interval : Partition.I
 
 /-- The original normalized partition for a positive number `extra + 1` of uniform cells. -/
 @[expose] public def partition (extra : Nat) : Unit.Normalized :=
-  Unit.Normalized.ofRequest (Purelib.CCL.Progressive.IntegrationPrograms.uniformCuts extra)
+  Unit.Normalized.ofRequest (Purelib.Integration.CCL.Programs.uniformCuts extra)
 
 /-- The source-linked endpoint frontier on the original uniform partition.
 
@@ -120,7 +120,7 @@ public theorem frontier_domains (extra : Nat) :
         (⟨Grid.Uniform.point (extra + 1) index, Grid.Uniform.point (extra + 1) (index + 1)⟩ :
           Partition.Interval)) := by
   rw [(frontier extra).domains_eq, frontier_partition]
-  change (Unit.Normalized.ofRequest (Purelib.CCL.Progressive.IntegrationPrograms.uniformCuts extra)).intervals = _
+  change (Unit.Normalized.ofRequest (Purelib.Integration.CCL.Programs.uniformCuts extra)).intervals = _
   rw [Uniform.Grid.uniform_intervals, grid_intervals]
   apply Purelib.Data.List.Map.map_congr_left
   intro index _

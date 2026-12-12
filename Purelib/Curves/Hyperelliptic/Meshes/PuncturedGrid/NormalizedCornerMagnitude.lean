@@ -7,17 +7,17 @@ import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedPrimitives
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedNumerics
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank
-public import Purelib.Riemann.Readings.PrimitiveAreaBounds
+public import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Surface.Boundary.HandleAreaBounds
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
@@ -34,17 +34,19 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularPointReadings
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
+
+open Purelib.Topology.Surface.Boundary
 
 open Purelib.Curves
 
@@ -52,9 +54,9 @@ open Purelib.Data
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 open Purelib
 
@@ -111,7 +113,7 @@ theorem normalized_corner_pair_bound
     (firstLater : first.index ≤ stage) (secondLater : second.index ≤ stage)
     (cached : RegularDomainMeshes.RegularMeshes.Numerics domains stage) (position :
       Fin faces.length) (sheet : Fin 2) (corner : Fin 4) :
-    (Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    (PrimitiveAreaBounds.PrimitivePoint.Bounded
       (Numerics.cornerPair cached.normalize i
       j position sheet corner)) (first.bound + second.bound) := by
   unfold Numerics.cornerPair
@@ -136,7 +138,7 @@ theorem normalized_corner_difference_bound
     (firstLater : first.index ≤ stage) (secondLater : second.index ≤ stage)
     (cached : RegularDomainMeshes.RegularMeshes.Numerics domains stage)
     (leftPosition rightPosition : Fin faces.length) (leftSheet rightSheet : Fin 2) (leftCorner rightCorner : Fin 4) :
-    (Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    (PrimitiveAreaBounds.PrimitivePoint.Bounded
       ((Numerics.cornerPair cached.normalize
       i j leftPosition leftSheet leftCorner).sub
       (Numerics.cornerPair cached.normalize i
@@ -195,7 +197,7 @@ theorem normalized_corner_jump_bound
       j leftPosition rightPosition leftSheet rightSheet origin terminal) ≤
       64 * (first.bound + second.bound)^2 := by
   rw [Gaussian.Norm.Basic.normSq_eq_canonical]
-  exact (Readings.PrimitiveAreaBounds.PrimitivePoint.area_bound
+  exact (PrimitiveAreaBounds.PrimitivePoint.area_bound
 
       (normalized_corner_difference_bound
       first second firstLater secondLater cached leftPosition rightPosition leftSheet rightSheet origin 0)
@@ -216,12 +218,12 @@ theorem normalized_corner_jump_perturbation
     (leftPosition rightPosition : Fin faces.length) (leftSheet rightSheet : Fin 2) (origin terminal : Fin 4)
     (jump increment : PrimitivePoint) {error : Fraction.Rational} (errorNonnegative : 0 ≤ error)
       (small : error ≤ 1)
-    (jumpError : Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded (jump.sub
+    (jumpError : PrimitiveAreaBounds.PrimitivePoint.Bounded (jump.sub
       ((Numerics.cornerPair cached.normalize
       i j leftPosition leftSheet origin).sub
       (Numerics.cornerPair cached.normalize i
         j rightPosition rightSheet 0))) error)
-    (incrementError : Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded (increment.sub
+    (incrementError : PrimitiveAreaBounds.PrimitivePoint.Bounded (increment.sub
       ((Numerics.cornerPair cached.normalize
       i j leftPosition leftSheet terminal).sub
       (Numerics.cornerPair cached.normalize i

@@ -13,7 +13,7 @@ namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.
 
 open Purelib.Data
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Mesh.DualWalks
 open Purelib.Topology.Mesh.QuadrilateralDual (QuadOccurrence)

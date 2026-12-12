@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
-import Purelib.Riemann.RootContinuation.RootPathTransport.RoundTrip
+import Purelib.Roots.Continuation.RootPathTransport.RoundTrip
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -9,14 +9,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Int.Arithmetic
 import Purelib.Polynomial.Winding.Polygon.Basic
-import Purelib.Riemann.Paths.ClearBoxPaths
-import Purelib.Riemann.Paths.ClearBoxPathWinding
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.RootContinuation.RootPathTransport
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Roots.Continuation.ClearBoxPaths
+import Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
+import Purelib.Roots.OwnerTracePath
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.Continuation.RootPathTransport
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Roots.Coherent
 
 /-! # Signed entry of an actual owner at any point of a regular face
 
@@ -30,7 +32,7 @@ public section
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.FaceModels.Entry
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
 open Purelib
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
@@ -41,18 +43,18 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.Branch
 open Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes (Reached)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Winding.Polygon.Basic (chainRaw)
-open Purelib.Riemann
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Paths.ClearBoxPaths (Route)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.RootContinuation.RootOwnerFrames (OwnerFrame OwnerSelection)
-open Purelib.Riemann.RootContinuation.RootPathTransport
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Roots.Continuation.ClearBoxPaths (Route)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Roots.Continuation.RootOwnerFrames (OwnerFrame OwnerSelection)
+open Purelib.Roots.Continuation.RootPathTransport
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches : BranchIsolation.Data curve}
 variable {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches higher}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {face : RegularFace bank}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {face : RegularFace bank}
 variable {base : Canonical}
 
 /-- Derive the original face entry from actual retained two-way transports and classification of this same old owner.
@@ -95,8 +97,8 @@ def ofRoundTrip {owner : Owner (curve.polynomial.eval base)} (models : FaceModel
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
 
 /-- Defining factory equalities linking the retained interior-entry acquisition caches to their builders. -/
 structure AcquisitionLaws (models : FaceModels frames face) (inside : face.cell.box.Contains base)

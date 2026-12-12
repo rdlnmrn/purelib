@@ -21,6 +21,8 @@ import Purelib.Data.List.Reverse
 import Purelib.Tactic.Ring
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.MonicShape
 
+open Purelib.Roots.Coherent
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! Operational spectral-coordinate factors from a certified coefficient prefix. -/
 
@@ -35,21 +37,20 @@ open Purelib.LinearAlgebra.Matrix.Determinant.Coherent (Reading)
 open Purelib.Polynomial.Approximation
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 open Purelib.Polynomial.Approximation.CoherentEvaluation
-open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
+open Purelib.Roots.Coherent.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece)
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic (CoefficientCache SpectralSlice)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian.Squarefree
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table (CoefficientTable)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Rational.Geometric
-open Purelib.Riemann.RootContinuation
 open Purelib.Polynomial.Ascending.Gaussian.Progressive.Basic (TaylorJet)
 
 /-- Evaluate one original polynomial coefficient at its retained algebraic parameter. -/

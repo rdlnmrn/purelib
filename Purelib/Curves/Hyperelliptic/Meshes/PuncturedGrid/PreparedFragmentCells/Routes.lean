@@ -2,11 +2,11 @@ module
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Occurrence
 public import Purelib.Polynomial.Geometry.Grid.CellContacts.Routes
-public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements.CenteredPathChain
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
-import Purelib.Riemann.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
 import Purelib.Data.Gaussian.Basic
 
 /-! # Actual grid-anchor walks through the retained fragment cells
@@ -31,8 +31,8 @@ open Purelib.Geometry.Rectangle (AxisPartition)
 open Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions (Interval)
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
 open PreparedPrimitiveSplits (PrimitiveAxes PrimitiveSplits)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {differential : Differential genus}

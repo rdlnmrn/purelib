@@ -10,7 +10,9 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Division.Prepared.Quotient
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Polynomial.Ascending.Gaussian.Antiderivative
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Bounds
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Bounds
+
+open Purelib.Integration.InverseModel
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Actual normalized cap programmes on their retained shrinking circuits -/
@@ -33,8 +35,8 @@ open Purelib.Integration
 open Purelib.Polynomial
 open Purelib.Polynomial.Ascending.Gaussian
 open Purelib.RationalFunctions.Curve.Canonical.Circle
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
-open Purelib.Riemann.Normalization
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : HyperellipticCurve genus}
     {collar : ReciprocalExteriorCollar.Data curve} {cap : ReciprocalInnerInverse.Data curve collar}

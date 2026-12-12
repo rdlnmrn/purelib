@@ -29,7 +29,7 @@ open Purelib.Integration.Program.Gaussian.CCL
 open Purelib.Integration.Program.Gaussian.CCL.Replay
 open Purelib.Integration.Program.Gaussian.CCL.Replay.Observation
 open Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Basic (computationUsing)
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 open Purelib.Data.List
 
 /-- A successful cursor replay returns the direct observation and its ordered model occurrence.
@@ -1011,7 +1011,6 @@ theorem recorded_trace {Item : Type} {program : CachedProgram}
     (observation : Replay.Observation) (success : execution.val.value = .ok observation) :
     (recorded retained request count execution observation success).trace = execution.val.trace := rfl
 
-
 /-- A cursor observation cannot fail its outer read when its supplied reader always returns a model. -/
 private theorem cursorObserveUsing_run_total {Question Reply State Error : Type} (control : Control)
     (reader : Nat → State → Protocol Question Reply (Except Error (Cached.Basic.CachedModel × State)))
@@ -1148,7 +1147,6 @@ theorem observationUsing_run_total {Question Reply State Error : Type} (control 
       simp only [computationUsing, requestReadingUsing, readUsing, Protocol.bind_run_value, Protocol.map_run_value,
         returned, Except.map, checked, after, -eq_self, -iff_self]
       rfl
-
 
 end Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Receipt.Cache
 

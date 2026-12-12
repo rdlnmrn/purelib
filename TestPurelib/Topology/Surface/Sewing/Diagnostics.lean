@@ -3504,7 +3504,6 @@ private theorem concave_filling_face_intersections
     have impossible := congrArg (fun value : Bool × Nat × Nat => value.1) summary
     cases impossible
 
-
 end
 
 end

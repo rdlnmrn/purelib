@@ -20,12 +20,12 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes (Refinement)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement (Exteriors Retains)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement (VertexBank Coordinates)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes (Incidence)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)

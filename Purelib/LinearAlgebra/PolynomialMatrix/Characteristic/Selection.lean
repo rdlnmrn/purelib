@@ -19,13 +19,13 @@ open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece)
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian.Squarefree
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Polynomial.Approximation.Gaussian.Localization (Preparation)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.RootContinuation.CoherentRoot (CertifiedName)
-open Purelib.Riemann.RootContinuation.CoherentRoot.Multiplicity (Realization count)
+open Purelib.Roots.Coherent.CoherentRoot (CertifiedName)
+open Purelib.Roots.Coherent.CoherentRoot.Multiplicity (Realization count)
 
 /-- Prepare source-channel localization with the actual characteristic decomposition.
 

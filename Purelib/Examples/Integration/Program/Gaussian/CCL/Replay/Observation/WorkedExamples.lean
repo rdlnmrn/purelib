@@ -6,7 +6,7 @@ import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Basic
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Record
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Resume
 
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 public import Purelib.Computation.Query.Boundary
 public import Purelib.Examples.Integration.Exponential.CCL.Replay.WorkedExamples
 import Purelib.Examples.Integration.Exponential.Program.WorkedExamples
@@ -15,7 +15,7 @@ public import Purelib.Integration.Exponential.CCL.Observation
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Contract
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Noninterference
 public import Purelib.Integration.Program.Gaussian.Polynomial.CCL.Observation
-import Purelib.CCL.Progressive.IntegrationPrograms
+import Purelib.Integration.CCL.Programs
 import Purelib.Computation.Query.Basic
 import Purelib.Computation.Query.Computation
 import Purelib.Data.CCL.Transducer.Replay.Failure
@@ -43,7 +43,7 @@ open Purelib.Examples.Integration.Polynomial.Gaussian
 open Purelib.Examples.Integration.Program.Gaussian
 open Purelib.Integration.Program.Gaussian.CCL.Replay.Observation
 
-open Purelib.CCL
+open Purelib.Integration.CCL
 open Purelib
 open Purelib.Examples
 open Purelib.Integration
@@ -106,8 +106,8 @@ theorem
 /-- The recorded resume trace replays to the exact resumed polynomial observation. -/
 theorem
   polynomial_resume_replay :
-    Resume.IntegrationReplay.replayResume
-        (Progressive.IntegrationReplay.control WorkedExamples.polynomial)
+    Resume.Queries.replayResume
+        (Queries.control WorkedExamples.polynomial)
         WorkedExamples.recorded.observation 7
           resumedPolynomial.trace =
       .ok resumedPolynomial.observation :=
@@ -136,7 +136,7 @@ theorem
   {Payload : Type u} (payload : Payload)
     (outside : Payload → Nat → Program.Gaussian.Cached.Basic.CachedModel) (count : Nat) :
     (Basic.computation
-        (Progressive.IntegrationReplay.control WorkedExamples.polynomial)
+        (Queries.control WorkedExamples.polynomial)
         WorkedExamples.request count).run
       (Computation.Query.Boundary.Trace.overlay
         (Record.record
@@ -159,7 +159,7 @@ theorem
   {Payload : Type u} (payload : Payload)
     (outside : Payload → Nat → Program.Gaussian.Cached.Basic.CachedModel) (count : Nat) :
     (Basic.computation
-        (Progressive.IntegrationReplay.control Program.WorkedExamples.fixedProgram)
+        (Queries.control Program.WorkedExamples.fixedProgram)
         request count).run
       (Computation.Query.Boundary.Trace.overlay
         (Record.record

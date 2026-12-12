@@ -15,14 +15,14 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Riemann.Normalization.InverseModelDerivativeBounds
-import Purelib.Riemann.Normalization.InverseModelPrimitiveBounds
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Integration.InverseModel.InverseModelDerivativeBounds
+import Purelib.Integration.InverseModel.InverseModelPrimitiveBounds
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.SegmentComparison
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.TerminalModels
-import Purelib.Riemann.Normalization.InverseRootPrimitive
-import Purelib.Riemann.Readings.SeededPrimitiveBounds
+import Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive
+import Purelib.Curves.Hyperelliptic.Readings.SeededPrimitiveBounds
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -30,11 +30,13 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.TracedPrimitiveNeighborhood
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.TracedPrimitiveNeighborhood
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
+
+open Purelib.Roots.SquareRoot.Continuation
 
 public section
 
@@ -57,17 +59,17 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.SegmentComparison
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.SegmentComparison.Segment
 open Purelib.Polynomial.Dense.Basic
 open _root_.Purelib.Polynomial.Dense.Basic renaming CoefficientPolynomial -> Dense
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Normalization.InverseModelPrimitiveBounds
-open Purelib.Riemann.Normalization.InverseRootPrimitive
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Integration.InverseModel.InverseModelPrimitiveBounds
+open Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive
+open Purelib.Curves.Hyperelliptic.Readings
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseModelDerivativeBounds (DerivativeBounds)
-open Purelib.Riemann.Normalization.InverseModelPrimitiveBounds (PrimitiveDerivativeBounds)
-open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate Polynomial)
+open Purelib.Integration.InverseModel.InverseModelDerivativeBounds (DerivativeBounds)
+open Purelib.Integration.InverseModel.InverseModelPrimitiveBounds (PrimitiveDerivativeBounds)
+open Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive (PrimitiveModel)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate Polynomial)
 open Purelib.Polynomial.Dense.Basic.DensePolynomial
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.TerminalModels (Terminal)
@@ -78,7 +80,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   ReciprocalExteriorCollar.Data curve}
   {cap : ReciprocalInnerInverse.Data curve collar} {point :
     Gaussian}
-  {owner : Riemann.Topology.SquareRootContinuationChain.Owner
+  {owner : SquareRootContinuationChain.Owner
     ((HyperellipticReciprocal.polynomial curve).eval point)} {count :
     Nat}
 

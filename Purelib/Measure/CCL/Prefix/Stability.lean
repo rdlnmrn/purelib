@@ -12,7 +12,7 @@ import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Event.RationalDistance
 
 import Purelib.Approximation.CCL.Prefix.Sensitivity
-import Purelib.CCL.Measure.Basic
+import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Measure.Distribution.Lp.Natural

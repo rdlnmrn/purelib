@@ -5,6 +5,11 @@ public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Payment
 import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.Restaging
 import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Host
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Restaging an original assembled ordinary source on its retained sheet -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -18,9 +23,8 @@ open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (SourceEdge)
 open Curve.RowPolynomials.BoundaryPrimitive (restaged_increment_le)
 

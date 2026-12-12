@@ -19,7 +19,7 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Rational
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)
 open Framed (ChartDomains)
 

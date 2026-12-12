@@ -28,13 +28,12 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Integration.Path.IncrementAreaComparison
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.AffineBasisEnergy
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Readings.AffineBasisEnergy
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PreparedChildPairs
 import Init.Data.List.OfFn
 import Init.Prelude
@@ -75,11 +74,11 @@ open Purelib.Data.Rat
 
 open Purelib.Integration.Path
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
-open Purelib.Riemann.Readings.AffineBasisEnergy
+open Purelib.Curves.Hyperelliptic.Readings.AffineBasisEnergy
 
 public section
 
@@ -89,15 +88,15 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PreparedWeig
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover (Cover Cell)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalRootChannels (RootModel)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (ParameterEdge)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (ParameterEdge)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_sub sumFin_congr)
-open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity (coefficientNormSq)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy (RegularBasisPolynomials)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceLocations (BasisSourceCovers BasisSourceLocations)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonCover (BasisCommonCover)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPrimitiveSamples.BasisSourceLocations
@@ -107,11 +106,11 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PreparedCommonReq
   (Acquisition)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PreparedChildPairs.BasisPreparedCommonRequest.Acquisition
   (ChildPairs)
-open Purelib.Riemann.Readings.AffineBasisEnergy (WeightedNormBudget)
+open Purelib.Curves.Hyperelliptic.Readings.AffineBasisEnergy (WeightedNormBudget)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}
-  {parent : Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
+  {parent : Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : PreparedPatch parent} {data :
     UniformReciprocalModels.Data patch count}
   {collar : ReciprocalExteriorCollar.Data curve} {cap :
@@ -133,8 +132,8 @@ variable {cover : Cover data} {target :
 variable {minimum : Nat} {common :
   BasisCommonCover cover covers minimum}
 
-open Purelib.Riemann.Integration.PreparedEdgeRecasting (recastCenteredEdge)
-open Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests (ControlledLocalRequest)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting (recastCenteredEdge)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests (ControlledLocalRequest)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalControlledRequests (CoupledLocalPlan)
 
 open _root_.Purelib.Data (Vector)

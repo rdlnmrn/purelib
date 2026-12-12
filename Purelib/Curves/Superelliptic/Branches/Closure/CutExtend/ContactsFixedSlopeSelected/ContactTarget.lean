@@ -16,6 +16,11 @@ public import Purelib.Curves.Superelliptic.Branches.Closure.CutExtend
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts.Totals
 import Purelib.Curves.Superelliptic.Branches.Closure.CutExtend.ContactsRimPayment.Assembly
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Pay one shared target on the original selected closed cut -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -23,8 +28,7 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open Purelib.Data
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational (Box)
 open Gaussian.Basic (Canonical)
 open Gaussian.Norm.Basic (normSq)
@@ -139,8 +143,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
@@ -240,8 +243,7 @@ open Purelib.Data
 open Gaussian.Norm.Basic (normSq)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)

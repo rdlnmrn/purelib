@@ -4,6 +4,11 @@ public import Purelib.Curves.Superelliptic.Periods.HigherDegree.OuterFanCapContr
 import Purelib.Curves.Superelliptic.Periods.HigherDegree.OuterFanCapData
 import Purelib.Curves.Superelliptic.Periods.HigherDegree.OuterFanCapDataValid
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Certified single-cap outer-fan observation stage on free `(G, cap, models)` -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -16,8 +21,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid

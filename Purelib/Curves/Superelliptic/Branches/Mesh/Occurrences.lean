@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
 import Purelib.Curves.Superelliptic.Branches.Mesh
 import Purelib.Curves.Superelliptic.Branches.Mesh.Sewing
-import Purelib.RootIsolation.Power.Mesh.Exterior
+import Purelib.Roots.Power.Mesh.Exterior
 import Purelib.Polynomial.Geometry.Grid.CellBoundary.Sides
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary.Walk
 import Purelib.Data.List.Map
@@ -22,9 +22,9 @@ open Purelib.Data
 open Purelib.Data.List
 open Purelib.Polynomial
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Topology.Polygon
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 
 variable {chosenDepth : Nat} {sheets : Nat}
   {DegreeShape : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial → Type}
@@ -34,8 +34,8 @@ variable {chosenDepth : Nat} {sheets : Nat}
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : Refinement cells chosenDepth} {exteriors : Exteriors refined}
 
 namespace Occurrence

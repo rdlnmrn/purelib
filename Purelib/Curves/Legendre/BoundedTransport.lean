@@ -43,8 +43,6 @@ open Purelib.Curves.Legendre.Acquisition
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Integration
-
 open Purelib.Topology.Knot
 
 @[expose] public section

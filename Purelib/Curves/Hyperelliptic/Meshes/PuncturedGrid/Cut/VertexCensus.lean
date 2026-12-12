@@ -10,8 +10,8 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ActiveVertices
 import Purelib.Data.List.Permutation
 import Purelib.Polynomial.Geometry.Grid.WindowSize
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Surface.Cut.BoundaryPairs
 import Purelib.Topology.Surface.Cut.VertexGluing
 import Purelib.Topology.Surface.Sewing.VertexSewing
@@ -29,8 +29,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SurfaceEdges
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
@@ -56,7 +56,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ActiveVertices.BranchCell
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut
 open Purelib.Data.List
 open Purelib.Polynomial.Geometry.Grid.WindowSize
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib.Topology.Surface.Cut
 open Purelib.Topology.Surface.Cut.BoundaryPairs
 open Purelib.Topology.Surface.Cut.BoundaryPairs.SewingForest
@@ -71,7 +71,7 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Topology.Surface.Word.ProjectedEdgePairs (ProjectedEdgePair)
 open Purelib.Topology.Surface.Cut.VertexGluing (PairVertexJoin)
 
@@ -108,7 +108,7 @@ constructive_injectivity CutVertexCensus
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.VertexCensus
 
-namespace Purelib.Riemann.Meshes.LiftedPuncturedGrid
+namespace Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 /-- Cache the actual original cut vertices and exact surface-label fibers of the retained paired-cut identifications. -/
 @[expose] def cutVertexCensus (lifted : Meshes.LiftedPuncturedGrid
@@ -130,7 +130,7 @@ namespace Purelib.Riemann.Meshes.LiftedPuncturedGrid
       ((Assembly.active_iff_boundary
         lifted.cutPolygon.patch.assembly last).mpr lastMember)
 
-end Purelib.Riemann.Meshes.LiftedPuncturedGrid
+end Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.VertexCensus.CutVertexCensus
 
@@ -155,7 +155,7 @@ private theorem paired_occurrences_length {source target : Nat} {labels : Fin so
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.VertexCensus
 
-namespace Purelib.Riemann.Meshes.LiftedPuncturedGrid
+namespace Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 /-- The original unpaired cut-edge count equals the exact total length of retained physical boundary components. -/
 theorem cutBoundaryPairs_physical_length (lifted :
@@ -223,7 +223,7 @@ theorem cut_pairs_euler_balance (lifted : Meshes.LiftedPuncturedGrid
   have euler := lifted.euler_add_boundaryComponents
   omega
 
-end Purelib.Riemann.Meshes.LiftedPuncturedGrid
+end Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 end
 

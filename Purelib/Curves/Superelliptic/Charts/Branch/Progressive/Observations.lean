@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Superelliptic.Charts.Branch.Progressive
 public import Purelib.Curves.Superelliptic.Charts.Branch.Samples
-import Purelib.RootIsolation.Track.Inverse.CoordinateSamples
+import Purelib.Roots.Track.Inverse.CoordinateSamples
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order
 import Purelib.Tactic.Ring
@@ -25,7 +25,7 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonneg)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Track.Inverse.Neighborhood (Sample sample_inverse_bound)
+open Purelib.Roots.Track.Inverse.Neighborhood (Sample sample_inverse_bound)
 
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}

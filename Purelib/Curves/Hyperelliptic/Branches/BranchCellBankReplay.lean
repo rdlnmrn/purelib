@@ -3,16 +3,16 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Elimination.Axis.Certificate
-import Purelib.RootIsolation.Exact.Basic
-import Purelib.RootIsolation.Exact.LargeSquare
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Roots.Exact.Basic
+import Purelib.Roots.Exact.LargeSquare
+import Purelib.Roots.State.WindingOne.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchGrid
 import Purelib.Polynomial.Geometry.Grid.FromStates
-import Purelib.RootIsolation.Exact.Canonical
-public import Purelib.RootIsolation.Track.Newton.Canonical
+import Purelib.Roots.Exact.Canonical
+public import Purelib.Roots.Track.Newton.Canonical
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.RootIsolation.Grid.Branch.Location
+import Purelib.Roots.Grid.Branch.Location
 public import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 public import Purelib.Curves.Hyperelliptic.Branches.BranchIsolationReplay
 import Mathlib.Algebra.Ring.Defs
@@ -27,7 +27,7 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Extension
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.Track.Basic
 
 open Purelib
 
@@ -43,15 +43,15 @@ open Purelib.Polynomial.Elimination.Axis.Certificate
 
 open Purelib.Polynomial.Geometry.Grid.FromStates
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
-open Purelib.RootIsolation.Exact
+open Purelib.Roots.Exact
 
-open Purelib.RootIsolation.Grid.Branch.Location
+open Purelib.Roots.Grid.Branch.Location
 
-open Purelib.RootIsolation.State
+open Purelib.Roots.State
 
-open Purelib.RootIsolation.Track
+open Purelib.Roots.Track
 
 @[expose] public section
 
@@ -66,7 +66,7 @@ open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply vector_ext)
 open Purelib.Curves.Hyperelliptic.Branches.BranchCellBank (BranchCellRow)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchGrid (branchGrid refinedState_mem_branchStates)
 open _root_.Purelib.Polynomial.Geometry.Grid.FromStates (ofStates_x_bounds ofStates_y_bounds)
-open Purelib.RootIsolation.Grid.Branch.Location (BranchBudget BranchLocation)
+open Purelib.Roots.Grid.Branch.Location (BranchBudget BranchLocation)
 
 variable {genus : Nat} (curve : HyperellipticCurve genus)
   (branches : Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve) (higher : 1 <
@@ -179,7 +179,7 @@ theorem restored_track {degreeBound : Nat}
     (output : Exact.Basic.Output curve.polynomial (Cuts.Ambient curve) curve.polynomial.natDegree)
     (same : output = LargeSquare.isolateLargeSquare higher curve.squarefree elimination)
     (index : Fin curve.polynomial.natDegree) :
-    RootIsolation.Track.Newton.Canonical higher curve.squarefree elimination
+    Roots.Track.Newton.Canonical higher curve.squarefree elimination
       ((BranchIsolationReplay.data curve higher output).track higher index) := by
   have known : Newton.Canonical.All higher curve.squarefree elimination output.tracks := by
     rw [same]

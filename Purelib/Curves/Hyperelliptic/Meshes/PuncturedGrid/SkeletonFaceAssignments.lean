@@ -8,16 +8,16 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.List.Permutation
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PuncturedVertexStars
-public import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedEdgeFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Integration.PuncturedVertexStars
+public import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedEdgeFaces
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Riemann.Meshes.GridLiftedEdgeConnections
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedEdgeConnections
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WalkFaceAssignments
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Topology.Surface.Cut.JumpPaths
@@ -26,9 +26,9 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
 import Purelib.Tactic.QuotientFreeOmega
-import Purelib.RootIsolation.SquareRoot.Grid.EdgeCoherence
+import Purelib.Roots.SquareRoot.Grid.EdgeCoherence
 
 public section
 
@@ -54,15 +54,15 @@ open Purelib.Data.List
 
 open Purelib.Polynomial.Geometry.Grid
 
-open Purelib.Riemann.Integration.PuncturedVertexStars
+open Purelib.Curves.Hyperelliptic.Integration.PuncturedVertexStars
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Meshes.GridLiftedMesh
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
 
-open Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh
 
-open Purelib.Riemann.Meshes.PuncturedEdgeFaces
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedEdgeFaces
 
 open Purelib.Topology.Polygon
 
@@ -72,16 +72,17 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Topology.Polygon.Stokes
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
-open Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh (PathFaces)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh (PathFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 
 variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
-  {higher : 1 < curve.polynomial.natDegree} {base : Purelib.Riemann.Meshes.FramedPuncturedGrid curve branches higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames base.bank.grid} {vertices :
-    Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank base.bank.grid}
-  {edges : Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames} {mesh :
-    Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh vertices edges base.faces}
+  {higher : 1 < curve.polynomial.natDegree} {base : Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid curve
+    branches higher}
+  {frames : Roots.SquareRoot.Grid.RootFrames base.bank.grid} {vertices :
+    Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank base.bank.grid}
+  {edges : Purelib.Roots.SquareRoot.Grid.RootEdgeBank frames} {mesh :
+    Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh vertices edges base.faces}
 
 /-- Endpoint equality identifies the two retained lifted edge occurrences through their actual root transport.
 

@@ -2,11 +2,16 @@ module
 
 import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Uniform.AffineReference.Footprint
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Uniform
-public import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Sheets
-public import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.OrdinaryLoss
-import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Indices
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Sheets
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.OrdinaryLoss
+import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Indices
 import Purelib.Algebra.FiniteSum.Rational.Order.Embedding
 import Purelib.Algebra.FiniteSum.Fin
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # The saved footprint inside the full ordinary affine reference sum -/
 
@@ -22,9 +27,9 @@ open Purelib.Polynomial
 open Purelib.Geometry.Rational
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 
@@ -58,10 +63,10 @@ open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_succ)
 open Purelib.Algebra.FiniteSum.Rational.Order (entry_le_sumFin sumFin_product_embedding_le weight_sum_nonnegative)
 open Purelib.Data.Rat
 open Fraction.Order
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy (PreparedTriangle)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy (PreparedTriangle)
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint
   (targetRow targetMove targetRow_injective)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region (Budget)
+open Purelib.Roots.Power.Frame.Preparation.Region (Budget)
 open Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 
 variable {paidPolynomial : CoefficientPolynomial} {paidBox : Box}

@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Superelliptic.Differentials.FaceProbes
 import Purelib.Curves.Superelliptic.Differentials.Polynomial.Probes.Matrix
-import Purelib.RootIsolation.Power.MeshCoords.Evaluation.Probes.Bounds
+import Purelib.Roots.Power.MeshCoords.Evaluation.Probes.Bounds
 public import Purelib.LinearAlgebra.Gaussian.Norm
 import Purelib.LinearAlgebra.Gaussian.Norm.NormalForm
 import Purelib.LinearAlgebra.Gaussian.Norm.Perturbation
@@ -37,7 +37,7 @@ open Purelib.LinearAlgebra.Matrix (NormalForm Rectangular)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
 open Region.Budget.Mesh.Coordinates (ProbeQueries)

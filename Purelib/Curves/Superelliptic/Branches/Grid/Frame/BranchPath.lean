@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Branches.Grid.Frame
 public import Purelib.Polynomial.Geometry.Grid.Walks
 public import Purelib.Geometry.Rational.Box.Sample
-public import Purelib.RootIsolation.Power.Grid.EdgeBank
+public import Purelib.Roots.Power.Grid.EdgeBank
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 
 /-! # The retained grid path from the lower-right frame corner to an original branch -/
@@ -13,7 +13,7 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid.Framed
 open Purelib.Data.Gaussian.Components.Basic (point)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.RootIsolation.Power.Grid
+open Purelib.Roots.Power.Grid
 
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}

@@ -20,16 +20,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.VerticalConjugateEnergy
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Integration.RectangularEndpointPieceOrigins
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Paths.RectangularOwnedPerimeterTraces
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
-import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
-import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Integration.RectangularEndpointPieceOrigins
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularOwnedPerimeterTraces
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonSynchronizedSurfaceRequests
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PieceRequests
 import Init.Prelude
 import Mathlib.Data.Nat.Basic
@@ -50,16 +50,18 @@ import Purelib.Integration.Path.PairedEndpointPolygon
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.RectangularOwnedTriangulation
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.RectangularPerimeterTraces
-import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Riemann.Readings.RectangularPairedEndpointReadings
-import Purelib.Riemann.Topology.NewtonObservationSurfaceEnergy
-import Purelib.Riemann.Topology.NewtonObservationSurfacePartition
+import Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.RectangularPerimeterTraces
+import Purelib.Integration.Readings.RectangularObservationAssembly
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPairedEndpointReadings
+import Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfaceEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfacePartition
+
+open Purelib.Roots.SquareRoot.Continuation
 
 public section
 
@@ -76,22 +78,22 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.EndpointTraceHandoffs
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.VerticalConjugateEnergy
 open Purelib.Data.Rat
 open Purelib.Data.Vector
-open Purelib.Riemann.Integration.RectangularEndpointPieceOrigins
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide
+open Purelib.Curves.Hyperelliptic.Integration.RectangularEndpointPieceOrigins
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Integration.Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
-open Purelib.Riemann.RootContinuation.NewtonProtectedObservations (ProtectedObservations)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations (ProtectedObservations)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
-open Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy (Preflights)
-open Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy (SurfacePartitions)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy (Preflights)
+open Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy (SurfacePartitions)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.MeshCompatibility (SurfaceCuts surfaceMeshes)
-open Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests (SynchronizedSurfaceRequests)
-open Purelib.Riemann.Topology.NewtonObservationSurfacePartition (SurfacePartition)
+open Purelib.Curves.Hyperelliptic.Topology.NewtonSynchronizedSurfaceRequests (SynchronizedSurfaceRequests)
+open Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfacePartition (SurfacePartition)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.BoundaryPieces (VerticalPieces)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.EndpointGeometry
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PerimeterTraces (PiecePerimeterTraces)
@@ -109,12 +111,12 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     : Rational} {grid : NewtonGrid
     preparation target radius}
   {observations : ProtectedObservations original} {frames :
-    RootIsolation.SquareRoot.Grid.RootFrames grid.shrunk.prepared.grid}
+    Roots.SquareRoot.Grid.RootFrames grid.shrunk.prepared.grid}
   {domains : FaceDomainBank frames grid.faces.regulars}
     {partitions : SurfacePartitions observations grid}
   {surfaceCuts : SurfaceCuts partitions domains}
   {first last : Fin grid.faces.regulars.length}
-  {start : Gaussian} {owner : Riemann.Topology.SquareRootContinuationChain.Owner
+  {start : Gaussian} {owner : SquareRootContinuationChain.Owner
     (curve.polynomial.eval start)}
   (firstEntry : Entry (domains.get first).models start
     owner)

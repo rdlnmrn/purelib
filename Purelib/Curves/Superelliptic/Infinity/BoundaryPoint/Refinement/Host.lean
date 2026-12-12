@@ -25,9 +25,9 @@ open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.M
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 namespace BoundaryGrid.ComponentPoint

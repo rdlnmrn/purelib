@@ -138,7 +138,7 @@ open Purelib.Approximation.Gaussian.Logarithm
 open Purelib.Approximation.Gaussian.Logarithm.Local
 open Purelib.Approximation.Gaussian.Logarithm.Real.Progressive
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 /-- Retain the original logarithm-of-two source's genuine reduced endpoint. -/
 @[expose] def reduced : Canonical := coordinate (1 / 3)
@@ -530,7 +530,7 @@ theorem whole_sample_le (stage : Nat) (cache : ReferenceStage stage) :
     (referenceStage_original stage cache) (referenceStage_paid stage cache) cache.primitive cache.primitive_original
   exact original
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Coherent.Additive
 

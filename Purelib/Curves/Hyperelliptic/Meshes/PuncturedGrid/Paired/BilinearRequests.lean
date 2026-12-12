@@ -15,7 +15,7 @@ import Purelib.Data.Gaussian.Norm.Sum.Indexed
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.CCL.Calculus.WeightedAggregateBudget
+import Purelib.Approximation.Rational.Budget.WeightedAggregate
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
@@ -23,9 +23,9 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Topology.Surface.Boundary.HandleAreaBounds
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity
@@ -47,7 +47,7 @@ import Purelib.Geometry.Path.Gaussian.Lifted.Family
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
@@ -59,7 +59,6 @@ open Purelib.Approximation.Rational
 
 open Purelib.Approximation.Rational.Budget
 
-open Purelib.CCL.Calculus
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face
 
@@ -75,7 +74,7 @@ open Purelib.Data.Gaussian.Norm.Sum
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 open Purelib.Topology.Polygon.Stokes
 
@@ -100,7 +99,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearReque
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid (BasedBranchBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank (Ordered)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs.Ordered (Paired)
@@ -349,7 +348,7 @@ theorem accurate (request : BilinearRequest prepared
     (by decide +kernel) (add_nonneg request.budget.magnitude_nonnegative (by decide))
   have paid := (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct request.budget.row_paid
     weightNonnegative).trans
-    (WeightedAggregateBudget.weighted_perTerm_le request.budget.handle_positive weightNonnegative genus)
+    (WeightedAggregate.weighted_perTerm_le request.budget.handle_positive weightNonnegative genus)
   have estimate := Indexed.normSq_sumFin_le _ _ (fun index => (rowBound index).trans paid)
   have total := Aggregate.count_mul_perTerm_lt request.budget.handle_positive genus
   have expanded : (genus : Rational)^2 * Aggregate.perTerm request.budget.handleTarget genus =

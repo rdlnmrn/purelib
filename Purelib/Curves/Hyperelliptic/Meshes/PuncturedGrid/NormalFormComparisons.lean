@@ -23,10 +23,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SynchronizedPeriodSamples
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleSourceUniqueness
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.NormalFormErrorBounds
 import Purelib.Topology.Surface.Cut.BoundaryWord
@@ -46,7 +46,7 @@ import Purelib.Topology.Surface.Word.NormalFormBudgets
 import Purelib.Topology.Surface.Word.ProjectedEdgePairs
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormRequests
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Riemann.Readings.WeightedRowBudgets
+import Purelib.Topology.Surface.Boundary.WeightedRowBudgets
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -65,15 +65,17 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.LinearAlgebra.Alternating.Reduction.CycleRows
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Periods.WeightedPeriods
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Approximation.Budget.WeightedPeriods
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Boundary.NormalFormArea
 import Purelib.Topology.Surface.Cut.JumpPaths
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Cut.WordArea
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Topology.Surface
 
@@ -87,7 +89,7 @@ open Purelib
 
 open Purelib.LinearAlgebra.Alternating
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -109,11 +111,11 @@ open Purelib.Topology.Polygon.Stokes
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormRequests.NormalFormRequest
 
 /-- The combined component comparison charges simplify to ten times the original component allowance. -/
-private theorem component_cost (component : Normalization.InverseRootPolynomial.Coordinate) :
+private theorem component_cost (component : InverseRootPolynomial.Coordinate) :
     2 * (2 * (component + component) + component) = 10 * component := by ring1
 
 /-- The combined weighted row charges simplify to twenty-two times mass times the original component allowance. -/
-private theorem row_cost (mass component : Normalization.InverseRootPolynomial.Coordinate) :
+private theorem row_cost (mass component : InverseRootPolynomial.Coordinate) :
     2 * (mass * (10 * component) + mass * component) = 22 * mass * component := by ring1
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
@@ -148,12 +150,12 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     comparison.domains differential}
   {periods : NormalFormPeriods components
     normal} {profile : NormalFormSamples.Profile periods}
-  {rowTarget areaTarget : Normalization.InverseRootPolynomial.Coordinate}
+  {rowTarget areaTarget : InverseRootPolynomial.Coordinate}
   {floors : Data.Vector Nat wordData.alphabet.count} {surfaceFloor : Nat}
 
 /-- A uniform error bound on the actual component readings gives the retained coefficient-mass bound on each original
 normal-form row. -/
-private theorem sampled_rows_bounded {stage : Nat} {bound : Normalization.InverseRootPolynomial.Coordinate}
+private theorem sampled_rows_bounded {stage : Nat} {bound : InverseRootPolynomial.Coordinate}
     {primitive : Fin lifted.cutPolygon.patch.cut.count → PrimitivePoint}
     {values : Data.Vector PrimitivePoint wordData.alphabet.count}
     {readings : routes.Sample integral primitive values}
@@ -208,7 +210,7 @@ variable {segments :
   ∀ index, family.banks.get index = Cut.FaceBanks.FaceBank.ofSegments
     (programBank.programs index) (segments.get index)
 
-variable {targets : Data.Vector Normalization.InverseRootPolynomial.Coordinate wordData.alphabet.count}
+variable {targets : Data.Vector InverseRootPolynomial.Coordinate wordData.alphabet.count}
   (allocation : Word.NormalFormBudgets.RowAllocation profile.rows
     (Cut.WordAreaBounds.CutWordArea.areaWeight reference.bound boundary.count) rowTarget areaTarget)
   (area : Cut.WordAreaRequests.WordAreaBudget family contacts reference
@@ -333,9 +335,9 @@ theorem component_accurate
     comparison.domains differential}
   {periods : NormalFormPeriods components
     normal} {profile : NormalFormSamples.Profile periods}
-  {rowTarget areaTarget : Normalization.InverseRootPolynomial.Coordinate}
+  {rowTarget areaTarget : InverseRootPolynomial.Coordinate}
   {floors : Data.Vector Nat wordData.alphabet.count} {surfaceFloor : Nat}
-  {targets : Data.Vector Normalization.InverseRootPolynomial.Coordinate wordData.alphabet.count}
+  {targets : Data.Vector InverseRootPolynomial.Coordinate wordData.alphabet.count}
   (allocation : Word.NormalFormBudgets.RowAllocation profile.rows
     (Cut.WordAreaBounds.CutWordArea.areaWeight reference.bound boundary.count) rowTarget areaTarget)
   (area : Cut.WordAreaRequests.WordAreaBudget family contacts reference
@@ -364,7 +366,7 @@ theorem component_accurate
     exact Cut.ChordErrors.ChordCycleBank.cycle_length_le routes next
   have estimate := common.path_accurate segments (contact := area.word.request) (movement := movement)
     banks_eq surface sources positive routedPositive lengths index
-  have cost := (congrArg (fun target : Normalization.InverseRootPolynomial.Coordinate => 2 * (2 * (allocation.component
+  have cost := (congrArg (fun target : InverseRootPolynomial.Coordinate => 2 * (2 * (allocation.component
     + target) + allocation.component))
     (targets_eq index)).trans (NormalFormComparisons.component_cost
       allocation.component)
@@ -408,9 +410,9 @@ theorem rows_bounded
     comparison.domains differential}
   {periods : NormalFormPeriods components
     normal} {profile : NormalFormSamples.Profile periods}
-  {rowTarget areaTarget : Normalization.InverseRootPolynomial.Coordinate}
+  {rowTarget areaTarget : InverseRootPolynomial.Coordinate}
   {floors : Data.Vector Nat wordData.alphabet.count} {surfaceFloor : Nat}
-  {targets : Data.Vector Normalization.InverseRootPolynomial.Coordinate wordData.alphabet.count}
+  {targets : Data.Vector InverseRootPolynomial.Coordinate wordData.alphabet.count}
   (allocation : Word.NormalFormBudgets.RowAllocation profile.rows
     (Cut.WordAreaBounds.CutWordArea.areaWeight reference.bound boundary.count) rowTarget areaTarget)
   (area : Cut.WordAreaRequests.WordAreaBudget family contacts reference
@@ -478,9 +480,9 @@ theorem first_accurate
     comparison.domains differential}
   {periods : NormalFormPeriods components
     normal} {profile : NormalFormSamples.Profile periods}
-  {rowTarget areaTarget : Normalization.InverseRootPolynomial.Coordinate}
+  {rowTarget areaTarget : InverseRootPolynomial.Coordinate}
   {floors : Data.Vector Nat wordData.alphabet.count} {surfaceFloor : Nat}
-  {targets : Data.Vector Normalization.InverseRootPolynomial.Coordinate wordData.alphabet.count}
+  {targets : Data.Vector InverseRootPolynomial.Coordinate wordData.alphabet.count}
   (allocation : Word.NormalFormBudgets.RowAllocation profile.rows
     (Cut.WordAreaBounds.CutWordArea.areaWeight reference.bound boundary.count) rowTarget areaTarget)
   (area : Cut.WordAreaRequests.WordAreaBudget family contacts reference
@@ -557,9 +559,9 @@ theorem last_accurate
     comparison.domains differential}
   {periods : NormalFormPeriods components
     normal} {profile : NormalFormSamples.Profile periods}
-  {rowTarget areaTarget : Normalization.InverseRootPolynomial.Coordinate}
+  {rowTarget areaTarget : InverseRootPolynomial.Coordinate}
   {floors : Data.Vector Nat wordData.alphabet.count} {surfaceFloor : Nat}
-  {targets : Data.Vector Normalization.InverseRootPolynomial.Coordinate wordData.alphabet.count}
+  {targets : Data.Vector InverseRootPolynomial.Coordinate wordData.alphabet.count}
   (allocation : Word.NormalFormBudgets.RowAllocation profile.rows
     (Cut.WordAreaBounds.CutWordArea.areaWeight reference.bound boundary.count) rowTarget areaTarget)
   (area : Cut.WordAreaRequests.WordAreaBudget family contacts reference

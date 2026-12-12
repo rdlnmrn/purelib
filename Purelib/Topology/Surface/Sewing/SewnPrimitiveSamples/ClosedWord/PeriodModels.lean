@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples.ClosedWord.Periods
-public import Purelib.Riemann.Periods.WeightedPeriods
+public import Purelib.Approximation.Budget.WeightedPeriods
 public import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Topology.Surface.Sewing.CutCycleChains
@@ -16,7 +16,7 @@ namespace Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples.CachedSample
 open Purelib.Data.Gaussian.Norm.Basic (normSq normSq_eq_canonical normSq_neg)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
-open Purelib.Riemann.Periods.WeightedPeriods (Coefficients)
+open Purelib.Approximation.Budget.WeightedPeriods (Coefficients)
 open Purelib.Topology.Polygon.Stokes (OrientedTriangle)
 open Purelib.Topology.Surface.Cut.BoundaryWord (ClosedCutWord)
 open Purelib.Topology.Surface.Sewing.CutCycleChains (CutCycleChain)

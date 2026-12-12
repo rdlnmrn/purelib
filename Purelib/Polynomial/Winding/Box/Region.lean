@@ -1,11 +1,11 @@
 module
 
 public import Purelib.Polynomial.Clearance.Box.Region.Basic
-public import Purelib.RootIsolation.State.WindingOne.Basic
-public import Purelib.RootIsolation.FTA.Squarefree.Input
-import Purelib.RootIsolation.FTA.Squarefree.Prepare
-import Purelib.RootIsolation.Exact.Extraction
-import Purelib.RootIsolation.State.WindingOne.Count
+public import Purelib.Roots.State.WindingOne.Basic
+public import Purelib.Roots.FTA.Squarefree.Input
+import Purelib.Roots.FTA.Squarefree.Prepare
+import Purelib.Roots.Exact.Extraction
+import Purelib.Roots.State.WindingOne.Count
 
 /-! # Finite winding counts for positive clear regions -/
 
@@ -14,11 +14,11 @@ public section
 namespace Purelib.Polynomial.Winding.Box.Region
 
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Clearance.Box.Region (ClearRegion)
-open Purelib.RootIsolation.State.WindingOne.Basic (WindingOneState)
+open Purelib.Roots.State.WindingOne.Basic (WindingOneState)
 
 /-- A clear region containing a positive-winding clear subregion has winding at least one.
 

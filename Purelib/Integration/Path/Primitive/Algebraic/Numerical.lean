@@ -1,13 +1,17 @@
 module
 
+import Purelib.Approximation.Matrix.Operational.Named
 public import Purelib.Integration.Path.Primitive.Algebraic
 public import Purelib.Integration.Path.Primitive.Polynomial
 public import Purelib.Approximation.Gaussian.Geometric
-import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Approximation.Matrix
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Numerical primitive edges at original algebraic endpoints
@@ -25,7 +29,6 @@ namespace Purelib.Integration.Path.Primitive.Algebraic
 open Purelib
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Periods
 open Purelib.Integration.Program.Comparison (RefinementProgram)
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Coefficients Expression)
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -48,7 +51,7 @@ structure Sampling {Chart : Type} {sheets : Nat}
   /-- The computed and cached geometric sampler of the original endpoint channel. -/
   source : GeometricApproximation
   /-- The original cached numerical denotation realizes this same retained sampler. -/
-  realizes : NamedEquivalent original.channel.name (PeriodMatrix.geometricNamed source).name
+  realizes : NamedEquivalent original.channel.name (geometricNamed source).name
 
 constructive_injectivity Sampling
 
@@ -57,7 +60,7 @@ constructive_injectivity Sampling
     {polynomialAt : Chart → Coefficients} {rootAt : Chart → LiftedPoint sheets → RootReading}
     (original : Endpoint Chart sheets polynomialAt rootAt) : Sampling original :=
   ⟨original, rfl, GeometricApproximation.ofNamed original.channel.name,
-    PeriodMatrix.ScaledInverseCertificate.named_equivalent_geometricOfNamed original.channel⟩
+    Operational.Named.ScaledInverseCertificate.named_equivalent_geometricOfNamed original.channel⟩
 
 /-- The canonical endpoint sampler uses the same original cached denotation. -/
 theorem sample_source {Chart : Type} {sheets : Nat}
@@ -69,7 +72,7 @@ theorem sample_source {Chart : Type} {sheets : Nat}
 @[noinline, nospecialize] def Sampling.equivalent {Chart : Type} {sheets : Nat}
     {polynomialAt : Chart → Coefficients} {rootAt : Chart → LiftedPoint sheets → RootReading}
     {original : Endpoint Chart sheets polynomialAt rootAt} (retained : Sampling original) :
-    NamedEquivalent original.channel.name (PeriodMatrix.geometricNamed retained.source).name := retained.realizes
+    NamedEquivalent original.channel.name (geometricNamed retained.source).name := retained.realizes
 
 /-- Cache the exact sampler of a scalar polynomial primitive at its original selected-root endpoint.
 

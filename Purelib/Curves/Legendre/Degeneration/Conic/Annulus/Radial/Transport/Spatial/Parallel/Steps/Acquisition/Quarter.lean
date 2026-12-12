@@ -1,9 +1,13 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
+
+open Purelib.Roots.SquareRoot
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # One actual paid quarter on its identical retained original step chain
 
@@ -27,10 +31,9 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint finalTarget)
-open Purelib.Riemann.Meshes
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint finalTarget)
+open Purelib.Curves.Hyperelliptic.Meshes
 
 variable {site : Fin 2} {parameter : Canonical} {unitQuarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}
@@ -45,7 +48,7 @@ variable (agreement : InitialAgreement current reading sourceOwner)
 section Retained
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 /-- One whole new paid-quarter realization and its exact factory on the unchanged original Quarter's cached Steps.
 
@@ -145,7 +148,7 @@ theorem finalEndpoint_eq (initial : current = UniformPrimitiveMesh.firstEndpoint
 @[expose] def finishOwnerAt (endpoint : Endpoint)
     (endpoint_eq : finalTarget current quarter.originalQuarter.cache.val = endpoint) :
     OwnerAt site parameter unitQuarter positive endpoint :=
-  RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter
+  Roots.SquareRoot.Owner.Transport.castOwnerParameter
     (congrArg (fun endpoint : Endpoint => (Paths.polynomial parameter).eval
       (coordinate site parameter 2 unitQuarter positive endpoint.parameter)) endpoint_eq) quarter.finishOwner
 
@@ -153,7 +156,7 @@ theorem finalEndpoint_eq (initial : current = UniformPrimitiveMesh.firstEndpoint
 theorem finishOwnerAt_heq (endpoint : Endpoint)
     (endpoint_eq : finalTarget current quarter.originalQuarter.cache.val = endpoint) :
     HEq (quarter.finishOwnerAt endpoint endpoint_eq) quarter.finishOwner :=
-  RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter_heq _ _
+  Roots.SquareRoot.Owner.Transport.castOwnerParameter_heq _ _
 
 /-- Exact endpoint-index transport preserves the root name of that same original actual paid finishOwner. -/
 theorem finishName_eq (endpoint : Endpoint)

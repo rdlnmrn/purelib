@@ -15,25 +15,28 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedDyadicRefinements
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedDyadicRefinements
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.StageChartReplacement
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Basic
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentChartRequests
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Integration.PreparedConstantModels
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 public section
 
 open Purelib.Curves
 open Purelib.Geometry
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 /-!
 # Common chart stages for the existing side request spine
@@ -52,10 +55,10 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
     ReciprocalInnerInverse.Data curve collar}
   {regular : RegularBounds.Data cap}
   {sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget :
-    Normalization.InverseRootPolynomial.Coordinate} {minimum : Nat}
+    InverseRootPolynomial.Coordinate} {minimum : Nat}
 
 /-- Chart replacement requests indexed by the exact original side-request spine. -/
-inductive ChartRequests (target : Normalization.InverseRootPolynomial.Coordinate) :
+inductive ChartRequests (target : InverseRootPolynomial.Coordinate) :
     {parents : List (Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)} → {covers :
       UniformReciprocalCover.ParentCovers parents} →
     {prepared : ParentJoins.SideBank regular covers} →
@@ -87,7 +90,7 @@ constructive_injectivity ChartRequests
 namespace ChartRequests
 
 /-- Prepare one original chart replacement request for each retained side request. -/
-@[expose] def build (target : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < target) :
+@[expose] def build (target : InverseRootPolynomial.Coordinate) (positive : 0 < target) :
     {parents : List (Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)} → {covers :
       UniformReciprocalCover.ParentCovers parents} →
     {prepared : ParentJoins.SideBank regular covers} → (requests :
@@ -100,7 +103,7 @@ namespace ChartRequests
     minimum) (ChartRequests.build target positive
     rest)
 
-variable {target : Normalization.InverseRootPolynomial.Coordinate}
+variable {target : InverseRootPolynomial.Coordinate}
 
 /-- Take the maximum model stage of the original requests and the supplied floor. -/
 @[expose] def maximum : {parents : List (Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)} →
@@ -124,7 +127,7 @@ variable {target : Normalization.InverseRootPolynomial.Coordinate}
 
 end ChartRequests
 
-variable {target : Normalization.InverseRootPolynomial.Coordinate} {index depth readingIndex : Nat} {box :
+variable {target : InverseRootPolynomial.Coordinate} {index depth readingIndex : Nat} {box :
   Rational.Box}
   {sample : Cap.Primitives.Sample cap differential index box}
 
@@ -161,7 +164,7 @@ inductive ChartPlans (sample : Cap.Primitives.Sample cap differential index box)
 constructive_injectivity ChartPlans
 
 /-- Actual chart replacements indexed by the original side evaluations at the common stage. -/
-inductive ChartReplacements (target : Normalization.InverseRootPolynomial.Coordinate) :
+inductive ChartReplacements (target : InverseRootPolynomial.Coordinate) :
     {parents : List (Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)} → {covers :
       UniformReciprocalCover.ParentCovers parents} →
     {prepared : ParentJoins.SideBank regular covers} → {requests :

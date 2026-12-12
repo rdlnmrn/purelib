@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Sewing
-public import Purelib.RootIsolation.Power.Mesh.Exterior.Hosts
+public import Purelib.Roots.Power.Mesh.Exterior.Hosts
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveBoundary
 
 /-! # Triangle ownership of the original lifted exterior occurrence -/
@@ -10,8 +10,8 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid.Punctur
 
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Power.Grid (EdgeBank FrameBank)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior
+open Purelib.Roots.Power.Grid (EdgeBank FrameBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveBoundary (TriangleEdgeOwner)
 
 variable {chosenDepth sheets : Nat} {DegreeShape : CoefficientPolynomial → Type} {curve : Curve sheets DegreeShape}

@@ -16,11 +16,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Integration.Path.CenteredPathIncrements
 import Purelib.Integration.Path.JoinedTrace
-import Purelib.Integration.Path.PairedIncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Integration.Polynomial.Rectangle.JoinedSampleBlocks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.CenteredBilinearPath
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PhysicalBanks
 import Init.Prelude
@@ -32,7 +32,9 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.JoinedFr
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.OwnedFragments
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+
+open Purelib.Integration.Periods
 
 open Purelib
 
@@ -46,7 +48,7 @@ open Purelib.Integration.Path.JoinedTrace
 
 open Purelib.Integration.Polynomial.Rectangle
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 open Purelib.Topology.Polygon
 
@@ -56,20 +58,20 @@ open Purelib.Topology.Polygon
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PhysicalPathReadback
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram
   (SurfacePreparation SurfaceOccurrence)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms (ExteriorProgram)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Preparation (CommonBasisPreparation)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentIndices (blockIndex blockIndex_read
   occurrenceAt)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentBlocks (ParentBlock cacheParent)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.NumericalSelection (SelectedInput)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentPlans (NumericalBank)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
-open Purelib.Riemann.Readings.RectangularMatchedObservationSides.ObservationMesh (MatchedHorizontalSide
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Integration.Readings.RectangularMatchedObservationSides.ObservationMesh (MatchedHorizontalSide
   MatchedVerticalSide)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.BlockInputs (blockInput)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentBank (ParentBlockBank)
@@ -77,9 +79,9 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.JoinedFrag
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.FragmentQueries (RowData)
 open _root_.Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.OwnerRequest (OwnedReadings)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentBlocks.ParentBlock
-open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry)
-open Purelib.Riemann.Paths.RectangularSegmentSplitting (GridCuts)
-open Purelib.Riemann.Meshes.RectangularObservationMesh (ObservationMesh)
+open Purelib.Integration.InverseModel.RectangularInverseModels (Geometry)
+open Purelib.Integration.Rectangular.RectangularSegmentSplitting (GridCuts)
+open Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh (ObservationMesh)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PhysicalBanks (BlockSample)
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
@@ -95,14 +97,14 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation
     regular domains program}
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 
 open Purelib.Integration.Path.NoisyPathArea (LengthErrorBudget)
 open Purelib.Integration.Path.ConjugateIncrementComparison (conjugateFirst)
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
 
-open Purelib.Riemann.Paths.RectangularDyadicPairedTrace (dyadicCount)
+open Purelib.Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace (dyadicCount)
 
 /-- Keep physical and source increments paired in the original side order. -/
 def pairedSideBlocks : {count : Nat} →

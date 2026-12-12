@@ -8,11 +8,11 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
-import Purelib.Riemann.Integration.PreparedConstantModels.Query
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels.Query
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 
 /-! # The actual selected paid physical crop on a regular leaf's two original Points
 
@@ -43,10 +43,10 @@ open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Geometry.Rectangle (AxisPartition)
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Integration.PreparedConstantModels (PreparedEdge)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels (PreparedEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {count floor : Nat} {sheet : Fin 2}
@@ -59,7 +59,7 @@ variable (occurrence : ParentOccurrence (frame := frame) (basis := basis) (count
 variable {branches : BranchIsolation.Data (Fibre.frameCurve frame)}
 variable {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
 variable {bank : BranchCellBank (Fibre.frameCurve frame) branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {localCount : Nat} {requestTarget : Rational} {request : LocalRequest parent localCount requestTarget}
 variable {cuts : List Rational} {partition : AxisPartition 0 1 cuts}
 variable {interval : PreparedAxisPartitions.Interval} {domains : FaceDomainBank frames faces.regulars}

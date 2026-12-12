@@ -1,8 +1,10 @@
 module
 
 import TestPurelib.Curves.Legendre.PeriodVariation.Sampling
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Stages
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling.Stages
 import Purelib.Data.Rat.AccuracyRequest.Scaling
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Two residual payments on one actual later nonsquare-root observation
@@ -21,7 +23,6 @@ open Purelib.Curves.Legendre.Periods.Jets
 open Purelib.Curves.Legendre.PicardFuchs
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.RootContinuation
 open TestPurelib.Curves.Legendre.PeriodVariation
 
 /-- The original nonzero-increment fourth-order residual request. -/

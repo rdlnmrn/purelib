@@ -17,10 +17,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SkeletonFaceAssignments
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleSourceUniqueness
 import Purelib.Data.List.Permutation
-public import Purelib.Riemann.Branches.NewtonCutPrimitiveSources
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.Topology.NewtonSewnExcision
+public import Purelib.Curves.Hyperelliptic.Branches.NewtonCutPrimitiveSources
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Topology.NewtonSewnExcision
 import Purelib.Topology.Mesh.TriangleSourceUniqueness
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.PrimitiveJumps
@@ -30,7 +30,7 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 import Purelib.Topology.Surface.Sewing.VertexSewing
 public import Purelib.Topology.Polygon.WitnessReadbacks
 
-public import Purelib.Riemann.Branches.NewtonCutAnnulusProjection
+public import Purelib.Curves.Hyperelliptic.Branches.NewtonCutAnnulusProjection
 public import Purelib.Topology.Surface.Boundary.ProjectedAreaCancellation
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -41,18 +41,18 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Integration.Surface.Sewn.Selection.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Cut.JumpPaths
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Tactic.Ring
 
-open Purelib.Riemann.Branches.NewtonCutPrimitiveSources
+open Purelib.Curves.Hyperelliptic.Branches.NewtonCutPrimitiveSources
 
 open Purelib.Topology.Polygon
 
@@ -74,7 +74,7 @@ open Purelib.Curves
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib
 open Purelib.Data.List

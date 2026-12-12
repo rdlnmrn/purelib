@@ -22,7 +22,7 @@ open Purelib.Integration.Energy.AffineTriangle
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Affine.Segment.ForwardDirection (coordinateLength)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (Disk)
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)

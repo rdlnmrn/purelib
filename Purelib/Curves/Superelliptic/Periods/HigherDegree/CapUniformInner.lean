@@ -26,7 +26,7 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
-open Purelib.RootIsolation.Power.Grid (FrameBank EdgeBank)
+open Purelib.Roots.Power.Grid (FrameBank EdgeBank)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open BranchGrid.Framed (ChartDomains)
 open BranchGrid.PuncturedFaces.CellMeshes

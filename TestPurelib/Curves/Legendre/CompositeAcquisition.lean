@@ -2,11 +2,13 @@ module
 
 import Purelib.Curves.Legendre.Acquisition.Words
 import Purelib.Approximation.Gaussian.Acquisition.Expression.Compile
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 meta import Purelib.Curves.Legendre.Acquisition.Words
 meta import Purelib.Approximation.Gaussian.Acquisition.Expression.Compile
-meta import Purelib.Riemann.RootContinuation.SquareRootSidecar
+meta import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 meta import Purelib.Topology.Knot.Braid.Basic
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Composite expression evidence reaches cached word acquisition
@@ -22,7 +24,6 @@ namespace TestPurelib.Curves.Legendre.CompositeAcquisition
 open Purelib.Curves.Legendre.Acquisition
 open Purelib.Approximation.Gaussian.Acquisition (Annotated)
 open Purelib.Approximation.Gaussian.Acquisition.Expression.Basic
-open Purelib.Riemann.RootContinuation
 open Purelib.Topology.Knot
 
 /-- Composite source coordinates select word preparation and retain its provider for the next request. -/

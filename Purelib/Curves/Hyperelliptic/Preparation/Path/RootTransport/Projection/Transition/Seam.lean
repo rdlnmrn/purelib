@@ -1,9 +1,9 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Projection.Transition.Order
-public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Phase.Seam
-public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Collar.Split
-import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Phase.WindowSchedule.Order
+public import Purelib.Roots.Progressive.Braid.Projected.DirectionChange.Phase.Seam
+public import Purelib.Roots.Progressive.Braid.Projected.DirectionChange.Collar.Split
+import Purelib.Roots.Progressive.Braid.Projected.DirectionChange.Phase.WindowScheduleOrder
 
 /-! # Paid separation of adjacent classes of original crossing occurrences -/
 
@@ -14,8 +14,8 @@ open Purelib.Data.Rat
 open Fraction (Rational)
 open Fraction.Order
 open Purelib.Polynomial.Dense.Bivariate
-open Purelib.RootIsolation.Track
-open Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange
+open Purelib.Roots.Track
+open Purelib.Roots.Progressive.Braid.Projected.DirectionChange
 
 variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical}
   {interval : Interval.Bounds} {data : Prepared family origin direction interval}

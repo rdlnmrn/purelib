@@ -8,8 +8,10 @@ public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Primitiv
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
-public import Purelib.Riemann.Readings.UniformPreparedRequests.Covered
+public import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests.Covered
 import Purelib.Integration.Polynomial.Gaussian.Cell.Primitive.Restriction
+
+open Purelib.Roots.Coherent
 
 /-! # Shared numerical readings on a retained physical crop
 
@@ -45,12 +47,12 @@ open Purelib.Geometry.Rectangle (AxisPartition)
 open Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions (Interval)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Integration.Polynomial.Gaussian.Cell
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {count floor : Nat} {sheet : Fin 2}
@@ -63,7 +65,7 @@ variable {occurrence : ParentOccurrence (frame := frame) (basis := basis) (count
 variable {branches : BranchIsolation.Data (Fibre.frameCurve frame)}
 variable {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
 variable {bank : BranchCellBank (Fibre.frameCurve frame) branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {localCount : Nat} {target : Rational} {request : LocalRequest parent localCount target}
 variable {cuts : List Rational} {partition : AxisPartition 0 1 cuts} {interval : Interval}
 variable {domains : FaceDomainBank frames faces.regulars}
@@ -77,12 +79,12 @@ variable (budgets : FaceScalarBudgets basis fragments scalarTarget domains)
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Coherent.CoherentRoot.StateCache (Entry)
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 attribute [local irreducible]
   Purelib.Curves.Legendre.Paths.polynomial
-  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
   Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
@@ -211,8 +213,9 @@ theorem face_valueZero_of_patch {tolerance : Rational} {positive : 0 < tolerance
     (same : request.patch = patch) (zero : basis.exponent = 0) (row : Row)
     (models : PreparedParent.CroppedModels source row interval.lower interval.upper) :
     let primitive := Eq.mp (congrArg (fun patch =>
-      Purelib.Riemann.Normalization.InverseRootPrimitive.PrimitiveModel (patch.neighborhood localCount)
-        request.request.index (Purelib.Riemann.Readings.PreparedPrimitiveSamples.differentialNumerator basis)) same)
+      Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive.PrimitiveModel (patch.neighborhood localCount)
+        request.request.index (Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples.differentialNumerator
+          basis)) same)
       request.patchPrimitive
     Norm.Basic.normSq ((face.requested.lowerRequest.integralSample + face.requested.upperRequest.integralSample) -
       (models.cell 0).integralSample) ≤

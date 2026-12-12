@@ -6,6 +6,8 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Polynomial.Quadratic.Split
 
+open Purelib.Roots.Continuation
+
 /-! # A fixed positive geometric cap below every finer Anchor's actual spatial request
 
 The original finer radii stay within fixed half-gap-dependent bounds. Their
@@ -28,7 +30,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
 
 /-- The original finer normalized radius-square floor depends only on the fixed original half-gap. -/
 @[expose] def radiusFloor (site : Fin 2) (parameter : Canonical) : Fraction.Rational :=

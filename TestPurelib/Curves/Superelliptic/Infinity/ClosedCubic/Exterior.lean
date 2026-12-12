@@ -5,7 +5,6 @@ import Purelib.Curves.Superelliptic.Branches.Perimeter.Components.Selection.Exte
 import Purelib.Curves.Superelliptic.Branches.Perimeter.Components.Selection.Edges
 import Purelib.Curves.Superelliptic.Branches.Closure.Child
 import Purelib.Data.Fin.Bijection.Decomposition.Positions
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Topology.Surface.Sewing.VertexSewing
@@ -24,7 +23,7 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open LiftedMeshes.VertexPreparation.Collars.Caps.FrameAttachment.Perimeter
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Data.List
 open Purelib.Topology.Surface.Sewing
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)

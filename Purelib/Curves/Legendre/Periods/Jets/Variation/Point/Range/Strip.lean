@@ -1,12 +1,14 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Variation.Point.Range.Shifted
-public import Purelib.Riemann.RootContinuation.FixedRootBoxBudget
+public import Purelib.Roots.Continuation.FixedRootBoxBudget
 import Purelib.Data.Gaussian.Norm.Weighted
 import Purelib.Data.Gaussian.RationalEmbedding.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Continuation
 
 /-! # One original seed box over a whole parameter strip
 
@@ -31,10 +33,9 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
 
 variable {parameter point : Canonical} {count : Nat}
     {patch : ContinuedNeighborhood (Paths.polynomial parameter) count} (range : Range patch)

@@ -1,13 +1,13 @@
 module
 
 public import Purelib.Dynamics.Interval.EndpointCover
-import Purelib.RootIsolation.Real.Bank
+import Purelib.Roots.Real.Bank
 import Purelib.Polynomial.Dense.Gaussian.Conjugation.NormPolynomial
 import Purelib.Polynomial.Dense.Rational.Composition
 import Purelib.Polynomial.Dense.Rational.Map.Gaussian
 import Purelib.Data.Rat.Fraction.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.RootIsolation.Real.SlopeHorner
+import Purelib.Roots.Real.SlopeHorner
 import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealComparisonOrder
 
 /-!
@@ -36,8 +36,8 @@ open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Provenance.Algebraic (Origin Sidecar)
 open Purelib.Dynamics.Interval.EndpointCover
-open Purelib.RootIsolation.Real (RealBank RealSite fastIntervalOfOrigin dyadicOuter)
-open Purelib.RootIsolation.Real.SlopeHorner (MonotoneTree tryMonotoneTree centeredEnclosure)
+open Purelib.Roots.Real (RealBank RealSite fastIntervalOfOrigin dyadicOuter)
+open Purelib.Roots.Real.SlopeHorner (MonotoneTree tryMonotoneTree centeredEnclosure)
 
 /-- One candidate real algebraic preimage point inside a source interval `[sourceLeft, sourceRight]`. -/
 structure Candidate (sourceLeft sourceRight : CoherentNamed) where
@@ -104,7 +104,7 @@ private def collectCandidates (polynomial : CoefficientPolynomial) (source : Own
     (Dense.Rational.Composition.compose
       (Dense.Gaussian.Conjugation.realOrNormPolynomial targetOwner.polynomial)
       (Ascending.ofAscending polynomial))
-  match Purelib.RootIsolation.Real.tryIsolate aux span 2000 with
+  match Purelib.Roots.Real.tryIsolate aux span 2000 with
   | none => none
   | some bank =>
     let fromBank := bank.sites.filterMap (filterSite polynomial source targetOwner)

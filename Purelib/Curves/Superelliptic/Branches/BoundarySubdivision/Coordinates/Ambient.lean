@@ -12,10 +12,10 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Geometry.Rational
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement
 open Exteriors.Sewing.Vertices.Meshes (Incidence)

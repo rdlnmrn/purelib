@@ -16,6 +16,8 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.InfinityCoefficients
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Laurent
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 
+open Purelib.Integration.InverseModel
+
 /-! # Normalization of the actual shrinking total-form loop by its retained logarithmic integral -/
 
 public section
@@ -40,8 +42,8 @@ open Purelib.Approximation.Gaussian.Name.Coherent.Division
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 open Purelib.Approximation.Rational.Geometric
 open Purelib.RationalFunctions.Curve.Canonical.Circle
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
 
 variable {genus : Nat} {curve : HyperellipticCurve genus}
   {collar : ReciprocalExteriorCollar.Data curve} {cap : ReciprocalInnerInverse.Data curve collar}

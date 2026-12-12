@@ -2,9 +2,11 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Seam.Trace
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Observation
-import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Spine
+import Purelib.Roots.OwnerTracePath.Primitive.Spine
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 import Purelib.Data.Rat.AccuracyRequest
+
+open Purelib.Roots.SquareRoot
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Whole old quarter observations across the same actual seam endpoint cast
@@ -25,11 +27,11 @@ open Purelib
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Expression)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Roots.OwnerTracePath (OwnerPath)
 
-open Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
+open Purelib.Roots.OwnerTracePath.OwnerPath
 
 variable {site : Fin 2} {parameter : Canonical} {leftQuarter rightQuarter : UnitCircuitQuarter}
 variable {left : Transport.Leg site parameter leftQuarter} {right : Transport.Leg site parameter rightQuarter}

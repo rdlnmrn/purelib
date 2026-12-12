@@ -8,8 +8,8 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchConfiguration
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourCombinations
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourIntersection
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Surface.Cut.IntegralPairing
 import Purelib.Topology.Surface.Sewing.CutIntersection
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourShearCoordinates
@@ -30,13 +30,13 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedOwnerClosedBridges
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Readings.PreparedBoundaryClosure
-import Purelib.Riemann.Readings.PreparedBoundaryGluing
-import Purelib.Riemann.Topology.PreparedCycleModels
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Curves.Hyperelliptic.Integration.PreparedOwnerClosedBridges
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryClosure
+import Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryGluing
+import Purelib.Curves.Hyperelliptic.Topology.PreparedCycleModels
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.State.WindingOne.Basic
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.BoundaryCoordinates
 import Purelib.Topology.Surface.Cut.BoundaryWord
@@ -72,7 +72,7 @@ explicit: arbitrary branch layouts have not yet been proved to satisfy it.
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourUpperShears
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open _root_.Purelib.Topology.Surface.Cut.IntegralPairing renaming CutBoundaryWord -> IntegralPairing
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourIntersection (IntersectionBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourCombinations.StandardTours.IntersectionBank (BShear)

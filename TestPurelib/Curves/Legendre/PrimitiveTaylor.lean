@@ -8,6 +8,8 @@ import Purelib.Curves.Legendre.Paths.Polynomial
 public import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Data.Gaussian.Norm.Reciprocal
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # Uniform spatial expansions of the original Legendre primitives
 
 At parameter three halves the fixed spatial points two and fifteen eighths
@@ -34,8 +36,6 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Rational
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology
 
 /-- The original fixed parameter is reused unchanged from the paid source fixture. -/
 @[expose] public def parameter : Canonical := PeriodVariation.Sampling.parameter

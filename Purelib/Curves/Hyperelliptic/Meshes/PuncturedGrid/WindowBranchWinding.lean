@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Algebra.NatCast
 import Purelib.Data.List.Filter
-public import Purelib.RootIsolation.SquareRoot.Grid.Walk
+public import Purelib.Roots.SquareRoot.Grid.Walk
 import Purelib.Data.Rat.Fraction
 public import Purelib.Algebra.Ring.IntCast
 import Purelib.Curves.Hyperelliptic.Basic
@@ -17,7 +17,6 @@ import Purelib.Polynomial.Dense.Gaussian.Path.Box.Sides
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Winding.Box.Basic
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
@@ -27,11 +26,9 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
-public import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathClosure
-import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Polynomial.Geometry.Grid.WindowBoundary
 import Init.Data.Int.Basic
 import Init.Prelude
@@ -82,15 +79,15 @@ open Purelib.Polynomial.Geometry.Grid.FromStates
 
 open Purelib.Polynomial.Geometry.Grid.WindowBoundary
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Paths.PreparedPathClosure
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathClosure
 
-open Purelib.Riemann.Paths.PreparedPathWinding
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
 
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid
 
-open Purelib.RootIsolation.SquareRoot.Grid.EdgeBank
+open Purelib.Roots.SquareRoot.Grid.EdgeBank
 
 public section
 
@@ -113,9 +110,9 @@ open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open _root_.Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell)
 open Purelib.Polynomial.Geometry.Grid.CellBoundary (EdgeValues sumValues)
 open Purelib.Polynomial.Geometry.Grid.WindowBoundary (sumValues_filter)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces FaceSplit)
-open Purelib.Riemann.Paths.PreparedPathWinding.ClearSegment (rawWinding rawWinding_eq_coordinateWinding)
-open Purelib.Riemann.Paths.PreparedPathWinding.ClearPath (rawWinding)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces FaceSplit)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearSegment (rawWinding rawWinding_eq_coordinateWinding)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath (rawWinding)
 
 /-- Assign each original rational grid edge its exact doubled winding embedded as a Gaussian rational.
 
@@ -203,7 +200,7 @@ end
 
 public section
 
-namespace Purelib.Riemann.Meshes.PuncturedGridFaces.FaceSplit
+namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.FaceSplit
 
 open Purelib.Geometry.Rational (Box)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
@@ -264,7 +261,7 @@ theorem selected_winding (box : Rational.Box) :
           (predicate := fun hole : PuncturedGridFaces.BranchHole bank => decide (hole.cell.box.Refines box))
           (head := face) (tail := tail.holes) (fun accepted => kept (of_decide_eq_true accepted))]
 
-end Purelib.Riemann.Meshes.PuncturedGridFaces.FaceSplit
+end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.FaceSplit
 
 end
 
@@ -278,9 +275,9 @@ open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Data.Gaussian.Components.Basic (point)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
 open Purelib.Polynomial.Geometry.Grid.CellBoundary (sumValues sumValues_congr)
-open Purelib.Riemann.Paths.PreparedPathWinding.ClearPath (rawWinding)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath (rawWinding)
 open Purelib.Polynomial.Winding.Box.Basic (quadrupledBoxWinding)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
@@ -323,7 +320,7 @@ winding. -/
     Data.Gaussian.Basic.Canonical)) window.cells =
       4 * (holes.length : Data.Gaussian.Basic.Canonical) := by
     rw [window.cells_eq, WindowBoundary.sumValues_filter]
-    have selected := Riemann.Meshes.PuncturedGridFaces.FaceSplit.selected_winding box faces.split
+    have selected := Curves.Hyperelliptic.Meshes.PuncturedGridFaces.FaceSplit.selected_winding box faces.split
     rw [← faces.holes_eq] at selected
     exact selected
   have boundary : (ClearPath.rawWinding window.boundary.path : Data.Gaussian.Basic.Canonical) =
@@ -377,7 +374,7 @@ theorem selected_iff (count : BranchCount faces window) (index :
 
 /-- The cached parity acts on the original shared root frames. No separate owner matching, winding evaluation or
 successful scan is needed. -/
-theorem target {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} (count :
+theorem target {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} (count :
   BranchCount faces window)
     (edges : RootEdgeBank frames) (sheet : Fin 2) :
     RootEdgeBank.target edges window.boundary sheet = count.action sheet := by

@@ -4,8 +4,8 @@ import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Integration.Program.Gaussian.Basic
-import Purelib.Riemann.Periods.PeriodMatrix
-public import Purelib.Riemann.Periods.PeriodMatrix.Pairing
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+public import Purelib.Topology.Surface.Sewing.NamedPairing
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
 import Purelib.Approximation.Gaussian.Coherent.Additive
 public import Purelib.Approximation.Gaussian.Coherent.FiniteSum
@@ -16,7 +16,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Curves.Hyperelliptic.Basic
+public import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
 import Purelib.Integration.Path.Lifted.Program
 public import Purelib.Integration.Path.Primitive
@@ -84,9 +84,13 @@ open Purelib.Integration.Program.Gaussian.Basic
 
 open Purelib.LinearAlgebra.Matrix
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.Periods.PeriodMatrix
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+
+open Purelib.Approximation.Matrix.Operational.Named.NamedMatrix (
+  pairingResidual synchronizedPairingResidual
+  synchronizedPairingResidual_sample pairingResidual_equivalent_synchronized)
 
 open Purelib.Topology.Polygon
 
@@ -126,14 +130,14 @@ namespace Purelib.Curves.Hyperelliptic.Periods.Pairing
     {curve : Basic.HyperellipticCurve genus}
     (data : PeriodData curve) (row column : Fin genus) :
     Coherent.CoherentNamed :=
-  NamedMatrix.pairingResidual data.aMatrix data.bMatrix row column
+  pairingResidual data.aMatrix data.bMatrix row column
 
 /-- Equal-index geometric realization of the unnormalized hyperelliptic first-bilinear residual. -/
 @[expose] def synchronizedPeriodPairingResidual {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
     (data : PeriodData curve) (row column : Fin genus) :
     Gaussian.Geometric.GeometricApproximation :=
-  NamedMatrix.synchronizedPairingResidual data.aMatrix data.bMatrix row column
+  synchronizedPairingResidual data.aMatrix data.bMatrix row column
 
 /-- Each synchronized residual sample reads the finite symplectic pairing of the same A and B matrices. -/
 @[simp] theorem synchronizedPeriodPairingResidual_sample {genus : Nat}
@@ -143,7 +147,7 @@ namespace Purelib.Curves.Hyperelliptic.Periods.Pairing
       Stokes.symplecticPairing
         (sampledMatrix data.aMatrix index)
         (sampledMatrix data.bMatrix index) row column :=
-  NamedMatrix.synchronizedPairingResidual_sample data.aMatrix data.bMatrix row column index
+  synchronizedPairingResidual_sample data.aMatrix data.bMatrix row column index
 
 /-- The original stateful hyperelliptic residual realizes the synchronized first-bilinear stream. -/
 @[expose] def periodPairingResidual_equivalent_synchronized {genus : Nat}
@@ -153,7 +157,7 @@ namespace Purelib.Curves.Hyperelliptic.Periods.Pairing
       column).name
       (geometricNamed
         (synchronizedPeriodPairingResidual data row column)).name :=
-  NamedMatrix.pairingResidual_equivalent_synchronized data.aMatrix data.bMatrix row column
+  pairingResidual_equivalent_synchronized data.aMatrix data.bMatrix row column
 
 /-- Synchronized doubled cut-polygon boundary stream. The factor two keeps all face and edge identities division-free.
 -/
@@ -536,7 +540,7 @@ end StokesClosure
         (sumNamed leftTerms)
         (neg
           (sumNamed rightTerms))).name := by
-    unfold periodPairingResidual NamedMatrix.pairingResidual
+    unfold periodPairingResidual pairingResidual
     exact Congruence.coherentAdd_respects
       (matrixMul data.aMatrix (transpose data.bMatrix) row column)
       (sumNamed leftTerms)
@@ -613,7 +617,7 @@ finite matrix-product sums and stateful commutativity of each displayed product.
       (periodPairingResidual data column row).name
       (add right
         (neg left)).name := by
-    unfold periodPairingResidual NamedMatrix.pairingResidual
+    unfold periodPairingResidual pairingResidual
     change Gaussian.Equivalence.NamedEquivalent
       (add swappedLeft
         (neg swappedRight)).name
@@ -701,7 +705,7 @@ unnormalized antisymmetric residual is zero. -/
       (periodPairingResidual data row row).name
       (add right
         (neg right)).name := by
-    unfold periodPairingResidual NamedMatrix.pairingResidual
+    unfold periodPairingResidual pairingResidual
     change Gaussian.Equivalence.NamedEquivalent
       (add left
         (neg right)).name

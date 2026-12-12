@@ -5,8 +5,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions.Fraction
 import Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
 import Purelib.Geometry.Rational.Box.Segment
-import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
 public import Purelib.Data.List.DependentProduct
 
 /-! # Original parent and interval occurrences in cached grid-fragment banks
@@ -25,8 +25,8 @@ open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits (PrimitiveAxes PrimitiveSplits)
 open Purelib.Geometry.Rectangle (AxisPartition)
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces LocatedCell)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces LocatedCell)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches : BranchIsolation.Data curve}
 variable {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches higher}
@@ -82,15 +82,17 @@ theorem point_inside (fragment : PrimitiveFragmentCell localAxes parent partitio
     (parameter : Data.Rat.Fraction.Rational) (inside : interval.lower ≤ parameter ∧ parameter ≤ interval.upper) :
     fragment.cell.box.Contains (parent.edge.point parameter) := by
   let fraction := interval.fraction parameter
-  have first := (Riemann.Integration.PreparedParentSplitting.prepared_point_eq parent interval.lower).symm.trans
+  have first := (Curves.Hyperelliptic.Integration.PreparedParentSplitting.prepared_point_eq parent
+    interval.lower).symm.trans
     fragment.first_eq.symm
-  have last := (Riemann.Integration.PreparedParentSplitting.prepared_point_eq parent interval.upper).symm.trans
+  have last := (Curves.Hyperelliptic.Integration.PreparedParentSplitting.prepared_point_eq parent
+    interval.upper).symm.trans
     fragment.last_eq.symm
   have normalized := congrArg (PreparedSegmentCuts.point (parent.edge.point 0) (parent.edge.point 1))
     (interval.fraction_eq parameter).symm
   have affine := PreparedSegmentCuts.point_affine (parent.edge.point 0) (parent.edge.point 1)
     interval.lower interval.upper fraction
-  have same := (Riemann.Integration.PreparedParentSplitting.prepared_point_eq parent parameter).trans
+  have same := (Curves.Hyperelliptic.Integration.PreparedParentSplitting.prepared_point_eq parent parameter).trans
     (normalized.trans (affine.trans (congrArg₂ (fun first last => PreparedSegmentCuts.point first last fraction)
       first last)))
   have contained := Geometry.Rational.Box.contains_line fragment.first_inside fragment.last_inside

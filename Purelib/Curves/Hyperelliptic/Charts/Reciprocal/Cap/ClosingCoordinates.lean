@@ -10,9 +10,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Topology.PreparedRefinementRootChains
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.BoundaryReturn
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Boundary
@@ -28,23 +28,26 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathGluing
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Paths.TracedPrimitiveNeighborhood
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
-import Purelib.Riemann.Readings.SeededPrimitiveBounds
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.Topology.PreparedBankRootChains
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathGluing
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Paths.TracedPrimitiveNeighborhood
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
+import Purelib.Curves.Hyperelliptic.Readings.SeededPrimitiveBounds
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Curves.Hyperelliptic.Topology.PreparedBankRootChains
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Approximation
 
@@ -52,7 +55,7 @@ open Purelib.Curves
 
 open Purelib.Geometry
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
@@ -75,8 +78,8 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {collar :
 
 /-- Join the final retained endpoint to the supplied actual occurrence.
 The empty bank contributes no endpoint. -/
-def LastJoin {point : Normalization.InverseRootPolynomial.Gaussian}
-    {owner : Topology.SquareRootContinuationChain.Owner
+def LastJoin {point : InverseRootPolynomial.Gaussian}
+    {owner : SquareRootContinuationChain.Owner
       ((HyperellipticReciprocal.polynomial curve).eval point)}
     (target : Overlap cap point owner) : {parents : List (Parent curve
       differential)} → Bank cap differential count parents → Type
@@ -141,7 +144,7 @@ def lastJoin : ∀ {parents : List (Parent curve differential)} (bank :
       RootLinks bank first last →
     {start finish : Path.Gaussian.Lifted.Basic.LiftedPoint 2} → Nonempty
       (Integration.PreparedDirectDyadicRefinements.CenteredPathChain parents (start := start) (finish := finish)) →
-    {point : Normalization.InverseRootPolynomial.Gaussian} → {owner : Topology.SquareRootContinuationChain.Owner
+    {point : InverseRootPolynomial.Gaussian} → {owner : SquareRootContinuationChain.Owner
       ((HyperellipticReciprocal.polynomial curve).eval point)} →
     (target : Overlap cap point owner) → finish.coordinate = point → Gaussian.Equivalence.NamedEquivalent last
       target.reciprocal.value.name → LastJoin target bank
@@ -181,7 +184,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Boundary
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {collar :
   ReciprocalExteriorCollar.Data curve}
   {cap : ReciprocalInnerInverse.Data curve collar}
-  {owner : Topology.SquareRootContinuationChain.Owner
+  {owner : SquareRootContinuationChain.Owner
     ((HyperellipticReciprocal.polynomial curve).eval collar.box.anchor)}
   {differential : Differentials.Basic.Differential genus}
 

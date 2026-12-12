@@ -6,7 +6,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -21,18 +20,17 @@ import Purelib.Polynomial.Geometry.Grid.RowCircuitOrder
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Polynomial.Geometry.Grid.WindowBoundary
 import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
-import Purelib.RootIsolation.SquareRoot.Grid.Inclusion.Connectors
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.Walk.ChainComparison
+import Purelib.Roots.SquareRoot.Grid.Inclusion.Connectors
 public import Purelib.Polynomial.Geometry.Grid.CircuitStemGeometry
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.BranchProducts
-import Purelib.RootIsolation.SquareRoot.Grid.Inclusion.Reverse
+import Purelib.Roots.SquareRoot.Grid.Inclusion.Reverse
 
 open Purelib
 
@@ -61,11 +59,11 @@ open Purelib.Polynomial.Geometry.Grid.Walks
 
 open Purelib.Polynomial.Geometry.Grid.WindowBoundary
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.RootIsolation.SquareRoot.Grid.Inclusion.Connectors
+open Purelib.Roots.SquareRoot.Grid.Inclusion.Connectors
 
-open Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+open Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 @[expose] public section
 
@@ -83,9 +81,9 @@ open Purelib.Polynomial.Geometry.Grid.Walks (Edge)
 open Purelib.Polynomial.Geometry.Grid.Extension (CoordinateInclusion)
 open Purelib.Polynomial.Geometry.Grid.RowCircuitOrder (CellCircuits)
 open _root_.Purelib.Polynomial.Geometry.Grid.WindowBoundary (Window)
-open _root_.Purelib.RootIsolation.SquareRoot.Grid (RootFrames)
-open Purelib.RootIsolation.SquareRoot.Grid (RootEdgeBank)
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices (VertexBank)
+open _root_.Purelib.Roots.SquareRoot.Grid (RootFrames)
+open Purelib.Roots.SquareRoot.Grid (RootEdgeBank)
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices (VertexBank)
 open Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder.WindowCircuits
 open Purelib.Polynomial.Geometry.Grid.RowCircuitOrder.RowCircuits
 open Purelib.Polynomial.Geometry.Grid.RowCircuitOrder
@@ -332,7 +330,7 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Curves.Hyperelliptic.Branches.Cuts (Ambient)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits.BranchCellBank (CircuitPartition)
 
@@ -344,9 +342,9 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     ClearGrid curve.polynomial (Ambient
     curve)}
   {included : Extension.CoordinateInclusion bank.grid grid}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames grid} {edges :
-    RootIsolation.SquareRoot.Grid.RootEdgeBank frames} {vertices :
-    RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank grid} {base : Basic.Canonical}
+  {frames : Roots.SquareRoot.Grid.RootFrames grid} {edges :
+    Roots.SquareRoot.Grid.RootEdgeBank frames} {vertices :
+    Roots.SquareRoot.Grid.LiftedVertices.VertexBank grid} {base : Basic.Canonical}
 
 /-- Selecting the retained branch circuits preserves their original ascending stem comparisons. -/
 theorem resplit_kept_stems {tree : RowCircuitOrder.CellCircuits bank.grid base} (partition :

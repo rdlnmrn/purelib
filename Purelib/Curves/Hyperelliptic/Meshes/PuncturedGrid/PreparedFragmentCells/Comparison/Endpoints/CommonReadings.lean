@@ -4,7 +4,7 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentAccuracy
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ScalarBudgets
 public import Purelib.Integration.Polynomial.Rectangle.Accuracy.FragmentIndex
-import Purelib.Riemann.Readings.UniformPreparedRequests.Face.Shared
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests.Face.Shared
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.CommonMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.RequestedFragments
@@ -13,9 +13,9 @@ import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Roots.Continuation.RootOwnerFrames
 import Purelib.Tactic.Ring
 
 import Purelib.Approximation.Gaussian.Process.Apart.Preparation
@@ -31,14 +31,19 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.Interior
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.RectangularSharedPrimitives
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.Riemann.RootContinuation.RootPathTransport.Numerical
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Curves.Hyperelliptic.Preparation.NumericalRootTransport
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # One shared primitive reading bank for two retained regular-leaf connector preparations
 
@@ -73,18 +78,18 @@ open Purelib.Approximation.Rational.Budget
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment (FragmentAccuracy)
 open Purelib.Polynomial.Geometry.ClearPath (InBox)
-open Purelib.Riemann.Integration.PreparedParentSplitting (ParentSplits PreparedSplitMesh)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Integration.RectangularSharedPrimitives (SharedPrimitiveValues)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest)
-open Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests (ControlledSumRequest)
-open Purelib.Riemann.Integration.RectangularSharedPrimitives.SharedPrimitiveValues (atPoint)
-open Purelib.Riemann.RootContinuation.RootOwnerFrames (OwnerSelection)
-open Purelib.Riemann.RootContinuation.RootPathTransport.TransportRow (Numerical)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting (ParentSplits PreparedSplitMesh)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives (SharedPrimitiveValues)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests (ControlledSumRequest)
+open Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives.SharedPrimitiveValues (atPoint)
+open Purelib.Roots.Continuation.RootOwnerFrames (OwnerSelection)
+open Purelib.Roots.Continuation.RootPathTransport.TransportRow (Numerical)
 
 private theorem zero_lt_two : (0 : Rational) < 2 := by decide
 
@@ -115,7 +120,7 @@ private theorem two_mul_div4_add (t : Rational) :
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential : Differential genus}
 variable {branches : BranchIsolation.Data curve} {higher : 1 < curve.polynomial.natDegree}
 variable {bank : BranchCellBank curve branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {parent : CenteredEdge curve differential} {target : Rational}
 variable {cuts : List Rational} {partition : Geometry.Rectangle.AxisPartition 0 1 cuts}
 variable {interval : PreparedAxisPartitions.Interval} {domains : FaceDomainBank frames faces.regulars}
@@ -309,7 +314,7 @@ constructor on cached fields, not a second mesh acquisition.
 
 /-- The original lower split occurrence remains literal in the single mesh. -/
 theorem left_included {edge : CenteredEdge curve differential}
-    (split : Riemann.Paths.RectangularSegmentSplitting.SegmentSplit retained.compared.domain.cuts
+    (split : RectangularSegmentSplitting.SegmentSplit retained.compared.domain.cuts
       (edge.edge.point 0) (edge.edge.point 1)) (member : ParentSplits.Member split prepared.left) :
     ParentSplits.Member split prepared.mesh.splits :=
   Eq.mp (congrArg (fun bank => ParentSplits.Member split bank) prepared.joined_eq.symm)
@@ -317,7 +322,7 @@ theorem left_included {edge : CenteredEdge curve differential}
 
 /-- The original upper split occurrence remains literal after the entire lower spine. -/
 theorem right_included {edge : CenteredEdge curve differential}
-    (split : Riemann.Paths.RectangularSegmentSplitting.SegmentSplit retained.compared.domain.cuts
+    (split : RectangularSegmentSplitting.SegmentSplit retained.compared.domain.cuts
       (edge.edge.point 0) (edge.edge.point 1)) (member : ParentSplits.Member split prepared.right) :
     ParentSplits.Member split prepared.mesh.splits :=
   Eq.mp (congrArg (fun bank => ParentSplits.Member split bank) prepared.joined_eq.symm)
@@ -528,10 +533,10 @@ def summarize (numerics : DomainPrimitives retained.compared.domain differential
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Approximation.Gaussian.Process.Apart.Preparation.apartify
-  Purelib.Riemann.Topology.SquareRootContinuationChain.Owner.certificate
+  SquareRootContinuationChain.Owner.certificate
   DomainPrimitives.build DomainMeshReadings.build summarize Requests Summaries
 
 /-- One numerical primitive cache, one shared reading execution and both complete original summaries.

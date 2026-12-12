@@ -10,8 +10,8 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open PuncturedFaces
-open Purelib.Riemann.Branches.ClearSheetContinuation
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation
+open Purelib.Roots
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial
 open Purelib.Data.Fin.Product

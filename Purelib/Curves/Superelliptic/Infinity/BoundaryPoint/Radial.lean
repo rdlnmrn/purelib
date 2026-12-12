@@ -9,7 +9,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Affine
 import Purelib.Geometry.Rational.Box.Segment
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 
 /-! # Radial interpolation of a retained infinity point on the signed perimeter -/
 
@@ -25,8 +25,8 @@ open Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Track.Neighborhood (Coordinates)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Track.Neighborhood (Coordinates)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   {charts : ComponentCoordinates prepared} {coefficients : GaussianVector curve.differentialDimension}

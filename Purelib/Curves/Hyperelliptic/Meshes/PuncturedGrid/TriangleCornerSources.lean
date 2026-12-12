@@ -1,8 +1,8 @@
 module
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeWalks
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Basic
 
@@ -10,13 +10,13 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks
 import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Mesh.QuadrilateralDual
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners
-import Purelib.Riemann.Meshes.GridLiftedFaceLocations
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaceLocations
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -62,10 +62,10 @@ open Purelib.Topology.Mesh.QuadrilateralDual (QuadOccurrence)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners.FaceCorners
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularFace)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh LiftedFaces)
-open Purelib.Riemann.Meshes.GridLiftedMesh.LiftedFaces (EdgeLocation)
-open Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh LiftedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedFaces (EdgeLocation)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks (EdgeRoute)
 
 section
@@ -112,11 +112,11 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {vertices :
-    Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
-    Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {vertices :
+    Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
+    Purelib.Roots.SquareRoot.Grid.RootEdgeBank frames}
 
-namespace Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
 
 /-- Retained corner equations determine the same lifted quadrilateral. This proof does not rerun any endpoint transport
 or vertex lookup. -/
@@ -139,13 +139,13 @@ theorem quad_eq_of_face_eq {firstFace lastFace :
   cases equal
   exact first.quad_eq last
 
-end Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
 
 section
 
 variable {faces : PuncturedFaces bank}
 
-namespace Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh
 
 /-- Compute the original triangle index directly from the retained face position, sheet and upper-triangle flag. -/
 def triangleIndex (mesh : LiftedMesh vertices edges faces) (position : Fin faces.regulars.length) (sheet : Fin 2) (upper
@@ -178,7 +178,7 @@ theorem triangleIndex_face (mesh : LiftedMesh vertices edges faces) (position : 
   · exact (mesh.locateFace position sheet).occurrence.first_eq
   · exact (mesh.locateFace position sheet).occurrence.second_eq
 
-end Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh
 
 end
 
@@ -186,7 +186,7 @@ variable {faces : PuncturedFaces bank} {mesh : LiftedMesh vertices edges faces}
 
 section
 
-namespace Purelib.Riemann.Meshes.GridLiftedMesh.LiftedFaces.EdgeLocation
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedFaces.EdgeLocation
 
 /-- Read the original source triangle and local corner pair for the retained oriented edge occurrence. -/
 def sourceEdge {edge : OrientedEdge vertices.count} (location : EdgeLocation mesh.lifts edge) :
@@ -204,7 +204,7 @@ theorem sourceEdge_project {edge : OrientedEdge vertices.count} (location : Edge
     location.lifted
   exact (congrArg (fun quad => quad.edge location.kind) same).trans location.edge_eq
 
-end Purelib.Riemann.Meshes.GridLiftedMesh.LiftedFaces.EdgeLocation
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedFaces.EdgeLocation
 
 end
 

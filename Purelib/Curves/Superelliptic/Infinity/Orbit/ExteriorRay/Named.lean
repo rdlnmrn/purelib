@@ -5,12 +5,11 @@ public import Purelib.Curves.Superelliptic.Infinity.Orbit.ExteriorRay
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Process.Apart.Possible
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
 
 /-! # The named images and certified actual chart of an exterior seed -/
 
@@ -24,11 +23,11 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Process.Apart.Possible (PossibleApart)
-open Purelib.RootIsolation.Power.Track.Neighborhood (Coordinates)
+open Purelib.Roots.Power.Track.Neighborhood (Coordinates)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open BranchGrid.PuncturedFaces.CellMeshes (Refinement)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement
 open Exteriors (Occurrence)

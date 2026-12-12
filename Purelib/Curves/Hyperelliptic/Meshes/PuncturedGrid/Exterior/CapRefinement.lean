@@ -21,8 +21,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
 import Purelib.Integration.Path.Dyadic.RadialTriangles
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapGeometry
 import Mathlib.Algebra.Ring.Defs
@@ -33,9 +33,9 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Topology.PreparedSurfacePartitions
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Topology.PreparedSurfacePartitions
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
@@ -62,7 +62,7 @@ open Purelib.Integration
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -79,9 +79,8 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapRefineme
 
 open Purelib.Topology.Polygon.Stokes
 
-open Purelib.Topology.Polygon.Stokes
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}

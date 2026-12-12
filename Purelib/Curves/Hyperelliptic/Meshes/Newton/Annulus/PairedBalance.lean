@@ -5,10 +5,10 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.PrimitiveComparison
-import Purelib.Riemann.Branches.NewtonCutPrimitiveSources
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.Topology.NewtonSewnExcision
+import Purelib.Curves.Hyperelliptic.Branches.NewtonCutPrimitiveSources
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Topology.NewtonSewnExcision
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.ProjectedAreaCancellation
 import Purelib.Topology.Surface.Cut.PrimitiveJumps
@@ -25,11 +25,11 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Integration.Surface.Sewn.Selection.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
@@ -58,12 +58,12 @@ open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle PrimitivePoi
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.PrimitiveComparison.Lifted (OuterPreparation)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.Excision (AllHoleExcision)
-open Purelib.Riemann.Topology.NewtonSewnExcision.AllHoleExcision (SewnAnnulus)
-open Purelib.Riemann.Branches.NewtonCutPrimitiveSources.SewnPrimitiveFaces (CutSourceWord)
+open Purelib.Curves.Hyperelliptic.Topology.NewtonSewnExcision.AllHoleExcision (SewnAnnulus)
+open Purelib.Curves.Hyperelliptic.Branches.NewtonCutPrimitiveSources.SewnPrimitiveFaces (CutSourceWord)
 open _root_.Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus (CutBalance)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples (CachedSample)
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)

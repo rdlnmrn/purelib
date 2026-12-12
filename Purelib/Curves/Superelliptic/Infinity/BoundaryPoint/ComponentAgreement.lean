@@ -10,7 +10,6 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.UnitPowers
 import Purelib.Curves.Superelliptic.Infinity.Sampling
 import Purelib.Curves.Superelliptic.Infinity.Parameters.Radius
@@ -43,7 +42,7 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Data.Gaussian.Norm.Basic (normSq_nonneg)
 open Purelib.Data.Rat

@@ -8,8 +8,8 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Integration.Path.BoundaryRibbon
-public import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+public import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -36,7 +36,6 @@ open Purelib.Data.List
 open Purelib.Integration.Path.IncrementArea
 
 open Purelib.Data.Gaussian.Basic.Canonical
-
 
 section
 open Purelib.Data.Gaussian

@@ -4,7 +4,7 @@ import Purelib.Integration.Polynomial.Gaussian.Partition.Source
 import Purelib.Integration.Program.Gaussian.Cached.Schedule
 public import Purelib.Integration.Program.Gaussian.Polynomial.Schedule
 
-import Purelib.CCL.Progressive.IntegrationPrograms
+import Purelib.Integration.CCL.Programs
 import Purelib.Integration.CertifiedProgram
 public import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Contract
 
@@ -31,7 +31,7 @@ available through `ExponentialIntegrationEquivalence.output_equivalent_existing`
 
 namespace Purelib.Integration.Program.Gaussian.Polynomial.CCL.Observation
 
-open Purelib.CCL.Progressive in
+open Purelib.Integration.CCL in
 open Purelib.Data.Nat in
 open Purelib.Integration in
 open Purelib.Integration.Polynomial.Gaussian.Partition in
@@ -42,12 +42,12 @@ The two original policies, schedules, request and output count remain explicit; 
 comparison of their retained programs. -/
 def polynomial_contract (source :
   Source.PolynomialPath)
-    (left right : IntegrationPrograms.PartitionPolicy source)
+    (left right : Programs.PartitionPolicy source)
     (leftSchedule rightSchedule : Data.Nat.Schedule.PositiveStride)
     (request : CertifiedProgram.Request) (count : Nat) :
     Gaussian.CCL.Replay.Observation.Contract.Comparison
-      (Gaussian.Cached.Schedule.reindexCached (IntegrationPrograms.polynomialProgram source left) leftSchedule)
-      (Gaussian.Cached.Schedule.reindexCached (IntegrationPrograms.polynomialProgram source right) rightSchedule)
+      (Gaussian.Cached.Schedule.reindexCached (Programs.polynomialProgram source left) leftSchedule)
+      (Gaussian.Cached.Schedule.reindexCached (Programs.polynomialProgram source right) rightSchedule)
         request count :=
   Gaussian.CCL.Replay.Observation.Contract.comparison _ _ request count
     (Gaussian.Polynomial.Schedule.polynomial_scheduled_outputs_equivalent source left right leftSchedule rightSchedule)

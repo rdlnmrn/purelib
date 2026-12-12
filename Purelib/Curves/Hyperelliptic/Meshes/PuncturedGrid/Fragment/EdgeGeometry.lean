@@ -6,7 +6,6 @@ import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
 
-import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RegularFaces

@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Radial.Clearance.Work
 public import Purelib.Curves.Legendre.Periods.Jets.Specification.Table
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Dyadic
+public import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Dyadic
 public import Purelib.Data.Vector.Dependent
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
@@ -32,8 +32,8 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Curves.Legendre.Periods.Jets
-open Purelib.Riemann.Branches.ClearSheetContinuation
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
+open Purelib.Polynomial.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 

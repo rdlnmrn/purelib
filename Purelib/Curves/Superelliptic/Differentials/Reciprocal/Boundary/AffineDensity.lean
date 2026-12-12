@@ -20,14 +20,13 @@ open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box
   (denseLipschitzBound normSq_eval_sub_eval_le_denseLipschitzBound normSq_of_paid_errors_le)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region (Budget)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget (Mesh)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (Coordinates)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates (QueryAt FaceIndex)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.QueryAt (BoundaryPreparation)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.QueryAt.BoundaryPreparation
+open Purelib.Roots.Power.Frame.Preparation.Region (Budget)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget (Mesh)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (Coordinates)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates (QueryAt FaceIndex)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.QueryAt (BoundaryPreparation)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.QueryAt.BoundaryPreparation
   (RefinementBudget)
-open Purelib.Riemann.Normalization
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve degree.value DegreeShape} {coefficients : GaussianVector curve.differentialDimension}

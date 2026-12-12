@@ -1,10 +1,10 @@
 module
-public import Purelib.Riemann.Comparison.RectangularSharedPrimitiveComparison
-public import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation
-import Purelib.Riemann.Branches.ContainedPreparedPolynomialSheets
-import Purelib.Riemann.Branches.RectangularSheetGauge
+public import Purelib.Curves.Hyperelliptic.Comparison.RectangularSharedPrimitiveComparison
+public import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
+import Purelib.Curves.Hyperelliptic.Branches.PreparedPolynomialSheetPropagation
+import Purelib.Curves.Hyperelliptic.Branches.ContainedPreparedPolynomialSheets
+import Purelib.Integration.Rectangular.RectangularSheetGauge
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Legendre.Periods.Jets.Source.Cells
 import Purelib.Geometry.Rational.Box.Segment
@@ -12,13 +12,15 @@ import Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared
 import Purelib.Curves.Legendre.Periods.Jets.Source.Observations.Primitive
-public import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-import Purelib.Riemann.Readings.UniformPreparedRequests.Covered
+public import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests.Covered
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveChargeBounds
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Rectangular
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 
@@ -42,13 +44,13 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Integration.Polynomial.Gaussian.Cell
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
-open Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests (ControlledLocalRequest)
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest)
-open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive (PrimitiveModel)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests (ControlledLocalRequest)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples (differentialNumerator)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
     {parent : CenteredEdge (Fibre.frameCurve frame) basis} {count floor : Nat}
@@ -226,7 +228,8 @@ theorem controlled_primitive_paid_le {target coefficientTarget : Rational} {mini
     rewrite [request.localRequest.neighborhood_eq]
     exact request.localRequest.patch.start_inside count
   have numeratorBound := request.localRequest.request.numerator_le (parent.edge.point 0) inside
-  rewrite [Riemann.Readings.PreparedPrimitiveSamples.differentialNumerator_eval, zero, pow_zero] at numeratorBound
+  rewrite [Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples.differentialNumerator_eval, zero, pow_zero]
+    at numeratorBound
   change (1 : Rational) ≤ request.localRequest.request.numeratorBound at numeratorBound
   have scaled := Data.Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
     (by decide +kernel : (1 : Rational) ≤ 4) request.localRequest.request.numerator_nonnegative
@@ -239,7 +242,7 @@ theorem controlled_primitive_paid_le {target coefficientTarget : Rational} {mini
     request.localRequest.neighborhood.inverseErrorScale_positive.le request.localRequest.request.index
   have inverseLe : quarterRadius request.localRequest.neighborhood.inverseErrorScale
       request.localRequest.request.index ≤
-        Riemann.Readings.PreparedPrimitiveChargeBounds.localCoefficient request.localRequest := by
+        Curves.Hyperelliptic.Readings.PreparedPrimitiveChargeBounds.localCoefficient request.localRequest := by
     change _ ≤ 4 * request.localRequest.request.numeratorBound * _
     calc
       _ = 1 * quarterRadius request.localRequest.neighborhood.inverseErrorScale
@@ -258,23 +261,23 @@ section RectangularComparison
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial.Geometry (ClearPath)
-open Purelib.Riemann.Comparison.PrimitiveEdgeComparison (PrimitiveOverlapBounds)
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison (PrimitiveOverlapBounds)
 open Purelib.Polynomial.Geometry.ClearPath (InBox)
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Paths.PreparedPathTrace (TracedPath)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Normalization.RegularFaceInverseModels (Clearance Bounds)
-open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry)
-open Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation.InverseRootPolynomial
-open Purelib.Riemann.Meshes.RectangularFaceModels (RectangularPatch)
-open Purelib.Riemann.Integration.RectangularPrimitiveModels (Primitives)
-open Purelib.Riemann.Paths.RectangularSegmentSplitting (SegmentPiece GridCuts SegmentSplit)
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace (TracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Normalization.RegularFaceInverseModels (Clearance Bounds)
+open Purelib.Integration.InverseModel.RectangularInverseModels (Geometry)
+open Purelib.Curves.Hyperelliptic.Branches.PreparedPolynomialSheetPropagation.InverseRootPolynomial
+open Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels (RectangularPatch)
+open Purelib.Integration.Rectangular.RectangularPrimitiveModels (Primitives)
+open Purelib.Integration.Rectangular.RectangularSegmentSplitting (SegmentPiece GridCuts SegmentSplit)
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes (traced_parent_reached)
-open Purelib.Riemann.Integration.PreparedParentSplitting (prepared_point_eq)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting (prepared_point_eq)
 
 /-- An actual retained six-channel source primitive obeys the common-cell fragment estimate.
 

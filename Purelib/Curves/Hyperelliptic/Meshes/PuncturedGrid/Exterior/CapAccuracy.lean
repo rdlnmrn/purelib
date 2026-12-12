@@ -3,9 +3,9 @@ import Purelib.Algebra.FiniteSum.Fin.Rational
 import Purelib.Data.List.Map
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Integration.Surface.PreparedSurfaceCoercivity
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.FiniteSum.Fin
@@ -41,10 +41,10 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Topology.PreparedSurfacePartitions
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Topology.PreparedSurfacePartitions
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Tactic.Ring
 
@@ -67,16 +67,16 @@ open Purelib.Data.Rat
 open Purelib.Geometry
 open Purelib.Integration
 
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 
 open
   Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram
   (AllSurfacePreparation)
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Topology.Polygon.Stokes
 
-open Purelib.Riemann.Topology.PreparedSurfaceCoercivity (computedAffineTriangleError)
+open Purelib.Integration.Surface.PreparedSurfaceCoercivity (computedAffineTriangleError)
 
 variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
   Hyperelliptic.Branches.BranchIsolation.Data curve}

@@ -2,10 +2,12 @@ module
 
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Projection.Transition.Order
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Projection.Transition.Triple
-public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Triple.Collar
-public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Triple.Sample
+public import Purelib.Roots.Progressive.Braid.Projected.DirectionChange.Triple.Collar
+public import Purelib.Roots.Progressive.Braid.Projected.DirectionChange.Triple.Sample
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Coherent
 
 /-! # A simultaneous phase triangle on the exact original chart collar
 
@@ -23,12 +25,11 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Rotation
 open Purelib.Data.Rat.Fraction.Order
-open Purelib.Riemann.RootContinuation
 open Purelib.Data.Rat
 open Fraction (Rational)
 open Purelib.Polynomial.Dense.Bivariate
-open Purelib.RootIsolation.Track
-open Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange
+open Purelib.Roots.Track
+open Purelib.Roots.Progressive.Braid.Projected.DirectionChange
 
 variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical}
   {interval : Interval.Bounds} {data : Prepared family origin direction interval}

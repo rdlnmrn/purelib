@@ -17,7 +17,7 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 open Purelib.Polynomial.Dense.Gaussian
 open Primitive.Certificate (DensePrimitive)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}

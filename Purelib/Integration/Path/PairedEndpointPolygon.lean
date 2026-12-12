@@ -3,11 +3,13 @@ import Purelib.Data.List.Membership
 import Purelib.Algebra.FiniteSum.Fin
 
 import Purelib.Integration.Path.JoinedTrace
-import Purelib.Riemann.Periods.CenteredBilinearPath
+import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Integration.Path.JoinedCenteredArea
 public import Purelib.Integration.Path.JoinedTraceProperties
 import Purelib.Data.Gaussian.Basic
+
+open Purelib.Integration.Periods
 
 public section
 
@@ -106,7 +108,6 @@ theorem pairedEndpointPolygon_all (first : Fin (count + 1) → JoinedTrace.Verte
 
 open Purelib.Integration.Path.JoinedTrace.VertexTrace
 open Purelib.Integration.Path
-open Purelib.Riemann.Periods
 open Purelib.Topology.Polygon
 /-- The paired polygon's retained left sample has the same centered area as the original left endpoint polygon.
 

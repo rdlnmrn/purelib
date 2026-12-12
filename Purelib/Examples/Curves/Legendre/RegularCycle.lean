@@ -1,10 +1,10 @@
 module
 
 public import Purelib.Curves.Legendre.Paths
-public import Purelib.Riemann.Normalization.ContinuedInverseRoot
+public import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
 public import Purelib.Geometry.Path.Gaussian.Lifted.Refinement
 public import Purelib.Geometry.Rational.Box.Gaussian.Corners
-public import Purelib.Riemann.Topology.SquareRootContinuationChain
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 /-!
@@ -22,9 +22,9 @@ namespace Purelib.Examples.Curves.Legendre.RegularCycle
 
 open Purelib.Curves.Legendre
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic
 open Purelib.Geometry.Path.Gaussian.Lifted.Closed (ClosedLiftedPath)
 open Purelib.Geometry.Path.Gaussian.Lifted.Refinement (LiftedCycleRefinement)

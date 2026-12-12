@@ -16,16 +16,16 @@ import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 import Purelib.Integration.Algebraic.SquareFactor.CellModels
 import Purelib.Integration.Algebraic.SquareFactor.PathContinuation
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Branches.PreparedSheetContinuation.Congruence
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Polynomial.ClearSheetContinuation
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Roots.PreparedSheetContinuation.Congruence
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Integration.Algebraic.SquareFactor.OwnedCells
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.Riemann.RootContinuation.SquareRootDegree
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.SquareRoot.Continuation.SquareRootDegree
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
@@ -40,11 +40,16 @@ import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.Track.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
+import Purelib.Roots.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial
+open Purelib.Roots
+
+open Purelib.Roots.SquareRoot.Continuation
 
 @[expose] public section
 
@@ -59,8 +64,9 @@ the already selected centres, without replacing either centre.
 
 namespace Purelib.Integration.Algebraic.SquareFactor.ChildCells
 
-open Purelib.Riemann
-open Purelib.Riemann.Branches Purelib.Riemann.RootContinuation Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 open Purelib.Integration.Algebraic.SquareFactor.PathInput
@@ -85,8 +91,6 @@ variable {polynomial : GaussianPolynomial} {request :
 
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.Branches in
-open Purelib.Riemann.RootContinuation in
 /-- The original starting owner's root name is equivalent to the edge's retained parameter-zero root name.
 
 The comparison passes through the exact cached prepared owner and its reserved transport, preserving the original
@@ -177,7 +181,6 @@ theorem center_error_le (parent child : Cell safe) (fraction : Coordinate)
     ring1)
 
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.Branches in
 /-- Map a certified child fraction to its exact in-range parameter on the original parent edge. -/
 def endpointAt (parent : Cell safe) (fraction : Endpoint) : Endpoint :=
   ⟨parent.edge.parameter fraction.parameter,
@@ -202,8 +205,6 @@ def childRequest (parent : Cell safe) (right : Endpoint) (diameter : Coordinate)
     PreparedSheetContinuation.StepRequest := ⟨endpointAt parent right, diameter, positive⟩
 
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.Branches in
-open Purelib.Riemann.Topology in
 /-- The original parent-derived root owner and cached source for an ordered child interval.
 
 The owner equation retains the exact parent transport at the left fraction, and the cache is indexed by the same child
@@ -225,7 +226,6 @@ structure Preparation (parent : Cell safe) (left right : Endpoint) (diameter :
 constructive_injectivity Preparation
 
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.Branches in
 /-- A prepared child interval whose movement fits the exact cached prepared owner's clearance. -/
 structure Leaf (parent : Cell safe) (left right : Endpoint) (diameter : Coordinate)
     extends Preparation parent left right diameter where
@@ -269,7 +269,6 @@ theorem cell_eq_compileEdge : leaf.cell = OwnedCells.compileEdge leaf.edge := le
 end
 
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.RootContinuation in
 /-- The parent root at the retained left fraction is equivalent to the exact child cell's initial root. -/
 def roots : NamedEquivalent (parent.edge.root left.parameter left.inside).value.name
     (leaf.cell.edge.root 0 (by decide)).value.name := by
@@ -307,7 +306,6 @@ theorem error_le : Norm.Basic.normSq (leaf.cell.model.center - parent.model.cent
 end Leaf
 
 open Purelib.Integration.Algebraic.SquareFactor
-open Purelib.Riemann.Branches
 /-- Cache the original parent-transported owner and canonical child source for the exact ordered interval and diameter.
 -/
 def prepareCandidate (parent : Cell safe) (left right : Endpoint)

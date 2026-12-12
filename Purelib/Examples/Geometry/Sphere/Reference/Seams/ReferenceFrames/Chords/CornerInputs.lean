@@ -2786,7 +2786,6 @@ private def imageFirstPrepared (quarter : Quadrant) :
       (coefficientBounds (imageFirstIndex quarter)).2 (floors (imageFirstIndex quarter))
       (imageFirstLeaf quarter) (image_first_vertices quarter)⟩
 
-
 /-- Select the original second equatorial occurrence of each opposite face. -/
 private def imageSecondIndex (quarter : Quadrant) : Fin 12 :=
   ⟨5 + 2 * quarter.val, by have bound := quarter.isLt; omega0⟩

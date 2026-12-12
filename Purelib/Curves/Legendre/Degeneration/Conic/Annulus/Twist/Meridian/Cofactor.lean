@@ -5,9 +5,9 @@ public import Purelib.Curves.Legendre.Degeneration.UnitRoot.Transport
 public import Purelib.Curves.Legendre.Degeneration.Conic
 import Purelib.Curves.Legendre.Degeneration.Conic.Rotation
 import Purelib.Curves.Legendre.Degeneration
-import Purelib.Riemann.RootContinuation.FixedRootBoxBudget
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Roots.Continuation.FixedRootBoxBudget
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Basic
@@ -17,6 +17,8 @@ import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
+
+open Purelib.Roots.Continuation
 
 /-! # Signed cofactor roots over the actual conic meridian images
 
@@ -46,9 +48,8 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 variable {site : Fin 2} {parameter : Canonical} (original : Point site parameter)
     (regular : parameter ≠ criticalValue site)

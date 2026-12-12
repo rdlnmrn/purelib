@@ -4,6 +4,11 @@ public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Source.Refine
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Payment
 import Purelib.Curves.Superelliptic.Branches.MeshCoords.Faces
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # The ordinary primitive bank on the exact mesh chosen by the paid source family -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid.PuncturedFaces.CellMeshes.InverseSources
@@ -15,8 +20,8 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Integration.InverseModel
+open Purelib.Roots
 open Refinement.Coordinates
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}

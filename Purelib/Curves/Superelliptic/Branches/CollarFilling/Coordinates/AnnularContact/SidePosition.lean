@@ -14,7 +14,7 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Data.Fin.Cyclic.Successor (cyclicSuccessor)
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Mesh.IndexedQuadrilaterals.CyclicOuterRefinement (SidePosition)
 open Purelib.Topology.Surface.Sewing
 open SewnPrimitiveContacts (SourceEdge)

@@ -10,6 +10,11 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Per-boundary dyadic wedge contact bounds for infinity disks and rim contacts -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -23,9 +28,9 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge PrimitivePoint)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (Disk)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (SourceContact SourceEdge)
@@ -168,7 +173,7 @@ public theorem rimNative_defect_le
       (refined := refined) (coordinates := ordinaryCoordinates) (sources := sources) lastRows models ordStage)
     (assembly : Incidence meshes)
     (occurrence : exteriors.Occurrence) (sheet : Fin sheets)
-    (host : RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior.LiftedWord.HostEntry
+    (host : Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior.LiftedWord.HostEntry
       (refined.mesh occurrence.face) (occurrence.entry.1.indexedEdge occurrence.entry.2 sheet))
     {origVert count : Nat} {diskComp : Fin count} {rimWord : List (OrientedEdge origVert)}
     (disk : Disk diskComp rimWord)

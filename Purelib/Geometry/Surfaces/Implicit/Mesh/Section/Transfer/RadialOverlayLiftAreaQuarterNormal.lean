@@ -160,7 +160,6 @@ public theorem clipNormalQuarter_eq_correctedCross (placed : Placed target point
 
 end Purelib.Geometry.Surfaces.Implicit.SectionInput.Prepared.CommonCut.Overlay.Projection.Placed
 
-
 namespace Purelib.Geometry.Surfaces.Implicit.SectionInput.Prepared.CommonCut.Overlay
 
 open Purelib.Data.Gaussian.Basic (Canonical)

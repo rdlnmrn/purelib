@@ -28,7 +28,6 @@ open Purelib
 
 open Purelib.Approximation.Gaussian.Sequence.Geometric
 
-
 open Purelib.Data.Rat
 
 section

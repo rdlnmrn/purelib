@@ -19,15 +19,15 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveReferences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFaceSegments
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentPrimitiveReferences
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.CornerRequests
 import Mathlib.Algebra.Ring.Defs
@@ -44,13 +44,17 @@ import Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
+import Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
 
-open Purelib.Riemann.Paths.PreparedPathDecomposition
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.SquareRoot.Continuation
+
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks.LiftedMesh
 
@@ -64,9 +68,9 @@ open Purelib.Geometry
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 public section
 
@@ -93,7 +97,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 @[expose] def References (differential : Differentials.Basic.Differential genus) (parentSheet : Fin 2) :
     ∀ {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath curve.polynomial ambient start
       finish}
-      {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+      {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
         Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
         PreparedPath.CoveredSegments prepared}
       (assigned : PreparedFaceSegments.AssignedSegments mesh pieces),
@@ -111,7 +115,7 @@ namespace References
 @[expose] def build (differential : Differentials.Basic.Differential genus) (parentSheet : Fin 2) :
     ∀ {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath curve.polynomial ambient start
       finish}
-      {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+      {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
         Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
         PreparedPath.CoveredSegments prepared}
       (assigned : PreparedFaceSegments.AssignedSegments mesh pieces) (compared :
@@ -129,7 +133,7 @@ structure Profile where
   /-- The retained maximum sufficient grid stage of the original segment references. -/ index : Nat
   /-- The exact original assigned segment-occurrence count. -/ count : Nat
   /-- The retained sum of original squared-increment allowances. -/ total :
-    Normalization.InverseRootPolynomial.Coordinate
+    InverseRootPolynomial.Coordinate
 
 constructive_injectivity Profile
 
@@ -138,7 +142,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PathPrimitiveReferences.R
 @[expose] def profile (differential : Differentials.Basic.Differential genus) (parentSheet : Fin 2) :
     ∀ {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath curve.polynomial ambient start
       finish}
-      {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+      {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
         Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
         PreparedPath.CoveredSegments prepared}
       (assigned : PreparedFaceSegments.AssignedSegments mesh pieces) (compared :
@@ -156,7 +160,7 @@ theorem profile_nonnegative (differential : Differentials.Basic.Differential gen
   :
     ∀ {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath curve.polynomial ambient start
       finish}
-      {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+      {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
         Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
         PreparedPath.CoveredSegments prepared}
       (assigned : PreparedFaceSegments.AssignedSegments mesh pieces) (compared :
@@ -177,7 +181,7 @@ theorem profile_count (differential : Differentials.Basic.Differential genus) (p
       (shared : Face.PrimitiveData.FacePrimitiveBank differential index domains) :
     ∀ {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath curve.polynomial ambient start
       finish}
-      {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+      {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
         Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
         PreparedPath.CoveredSegments prepared}
       (assigned : PreparedFaceSegments.AssignedSegments mesh pieces) (compared :
@@ -200,7 +204,7 @@ theorem normSum_le (differential : Differentials.Basic.Differential genus) (pare
       (shared : Face.PrimitiveData.FacePrimitiveBank differential index domains) :
     ∀ {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath curve.polynomial ambient start
       finish}
-      {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+      {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
         Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
         PreparedPath.CoveredSegments prepared}
       (assigned : PreparedFaceSegments.AssignedSegments mesh pieces) (compared :
@@ -233,7 +237,7 @@ cached totals. There is no condition equating them with `References.build`. -/
 structure ReferenceBank (differential : Differentials.Basic.Differential genus) (parentSheet : Fin 2)
     {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath curve.polynomial ambient start
       finish}
-    {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+    {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
       Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
       PreparedPath.CoveredSegments prepared}
     (assigned : PreparedFaceSegments.AssignedSegments mesh pieces) (compared :
@@ -247,9 +251,9 @@ structure ReferenceBank (differential : Differentials.Basic.Differential genus) 
     References.profile differential parentSheet assigned
     compared references
   /-- The retained squared-norm bound for the complete original path sum. -/ bound :
-    Normalization.InverseRootPolynomial.Coordinate
+    InverseRootPolynomial.Coordinate
   /-- The bound equals the original occurrence count times the retained allowance total. -/ bound_eq : bound =
-    (profile.count : Normalization.InverseRootPolynomial.Coordinate) * profile.total
+    (profile.count : InverseRootPolynomial.Coordinate) * profile.total
 
 constructive_injectivity ReferenceBank
 
@@ -257,7 +261,7 @@ namespace ReferenceBank
 
 variable {differential : Differentials.Basic.Differential genus} {parentSheet : Fin 2}
   {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath curve.polynomial ambient start finish}
-  {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+  {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
     Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
     PreparedPath.CoveredSegments prepared}
   {assigned : PreparedFaceSegments.AssignedSegments mesh pieces} {compared :

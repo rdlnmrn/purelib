@@ -16,7 +16,6 @@ meta import Purelib.Elab.ConstructiveInjectivity
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
-
 section
 @[expose] public section
 

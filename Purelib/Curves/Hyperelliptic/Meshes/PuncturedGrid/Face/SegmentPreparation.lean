@@ -8,16 +8,16 @@ import Purelib.Polynomial.Geometry.ClearPath
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.Riemann.Paths.ClearBoxPaths
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Roots.Continuation.ClearBoxPaths
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.ClearBoxPathWinding
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes
@@ -34,9 +34,13 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Winding.Polygon.Basic
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Roots.OwnerTracePath
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.Continuation.RootOwnerFrames
+
+open Purelib.Roots.Continuation
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib
 
@@ -57,21 +61,21 @@ open Purelib.Polynomial.Geometry
 open Purelib.Polynomial.Geometry.ClearPath
 open _root_.Purelib.Polynomial.Geometry renaming ClearPath -> ClearPath
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Paths.ClearBoxPathWinding
+open Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
 
-open Purelib.Riemann.Paths.ClearBoxPaths
+open Purelib.Roots.Continuation.ClearBoxPaths
 
-open Purelib.Riemann.Paths.PreparedPathDecomposition
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
 
-open Purelib.Riemann.Paths.PreparedPathParentCaches
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
 
-open Purelib.Riemann.Paths.PreparedPathTrace
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
 
-open Purelib.Riemann.Paths.PreparedPathWinding.PreparedClearPathModels
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.PreparedClearPathModels
 
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Topology
 
 @[expose] public section
 
@@ -88,12 +92,12 @@ open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open _root_.Purelib.Polynomial.Geometry (ClearPath)
 open _root_.Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
 open Purelib.Geometry.Rational (Box)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Paths.PreparedPathTrace (TracedPath)
-open Purelib.Riemann.Paths.PreparedPathDecomposition (CoveredSegment)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace (TracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition (CoveredSegment)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes (Reached)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank (FaceModels)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods (PeriodDomain)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.FaceModels (Entry)
@@ -102,7 +106,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {face :
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {face :
     RegularFace bank}
   {ambient : Box} {start finish : Purelib.Data.Gaussian.Basic.Canonical}
 

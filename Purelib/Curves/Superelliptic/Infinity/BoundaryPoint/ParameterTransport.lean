@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.TracePayment
-public import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Transport
+public import Purelib.Roots.Power.Frame.Preparation.Budget.Transport
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Construction.Header
 import Purelib.Curves.Superelliptic.Infinity.Coordinates
 import Purelib.Curves.Superelliptic.Basic
@@ -12,10 +12,9 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.RootIsolation.Power.Frame
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace
+import Purelib.Roots.Power.Frame
+import Purelib.Roots.Power.Frame.Preparation.Budget
+import Purelib.Roots.Power.Frame.Preparation.Budget.Trace
 
 /-!
 # Retained q parameter transport
@@ -36,9 +35,9 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power (Frame)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power (Frame)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}

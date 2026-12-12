@@ -1,5 +1,5 @@
 module
-import Purelib.RootIsolation.FTA.Squarefree.Basic
+import Purelib.Roots.FTA.Squarefree.Basic
 import Purelib.Data.CCL.Encoding.Transducer
 import Purelib.Data.CCL.Progressive.Cursor.Request
 import Purelib.Data.GaussianInt.Fraction.Basic
@@ -11,16 +11,16 @@ public import Purelib.NumberTheory.Approximation.Dirichlet.Critical.CCL.History
 import Purelib.NumberTheory.Approximation.Dirichlet.Critical.Sharpness
 import Purelib.RationalFunctions.ArgumentPrinciple.CCL.Basic
 import Purelib.RationalFunctions.ArgumentPrinciple.CCL.Build
-public import Purelib.RootIsolation.CCL.Persistent.Track.Basic
-import Purelib.RootIsolation.FTA.Multiplicity.CCL.Basic
-public import Purelib.RootIsolation.FTA.Multiplicity.CCL.Build
-import Purelib.RootIsolation.FTA.Positive.CCL.Basic
-import Purelib.RootIsolation.FTA.Positive.CCL.Build
-import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Basic
-public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Build
-import Purelib.RootIsolation.Roots.CCL.Terminal.Basic
-public import Purelib.RootIsolation.Roots.CCL.Terminal.Encoding
-import Purelib.RootIsolation.Track.Basic
+public import Purelib.Roots.CCL.Persistent.Track.Basic
+import Purelib.Roots.FTA.Multiplicity.CCL.Basic
+public import Purelib.Roots.FTA.Multiplicity.CCL.Build
+import Purelib.Roots.FTA.Positive.CCL.Basic
+import Purelib.Roots.FTA.Positive.CCL.Build
+import Purelib.Roots.Multiplicity.CCL.Polynomial.Basic
+public import Purelib.Roots.Multiplicity.CCL.Polynomial.Build
+import Purelib.Roots.CCL.Terminal.Basic
+public import Purelib.Roots.CCL.Terminal.Encoding
+import Purelib.Roots.Track.Basic
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Irreducible
 
 public import papers.RFAP.Chapters.Paper
@@ -51,7 +51,7 @@ abbrev BoxInput := RFAP.Paper.BoxInput
 end
 
 section
-open Purelib.RootIsolation.FTA.Multiplicity.CCL
+open Purelib.Roots.FTA.Multiplicity.CCL
 /-- Total polynomial isolation with multiplicities and finite CCL observations. -/
 abbrev GeneralCCLResult (p : GaussianPolynomial) :=
   Basic.CCLResult p
@@ -64,20 +64,20 @@ def isolateGeneralWithCCL (p : GaussianPolynomial) : GeneralCCLResult p :=
 
 end
 
-open Purelib.RootIsolation.FTA.Positive.CCL in
+open Purelib.Roots.FTA.Positive.CCL in
 /-- Coupled shrinking-box and finite-CCL request result. -/
 abbrev CCLResult (p : GaussianPolynomial) :=
   Basic.PositiveResult p
 
-open Purelib.RootIsolation.FTA in
+open Purelib.Roots.FTA in
 /-- The retained squarefree box-isolation adapter result. -/
 abbrev ActiveCCLResult (p : GaussianPolynomial) :=
   Squarefree.AdapterResult p
 section
-open Purelib.RootIsolation.Roots.CCL.Terminal
+open Purelib.Roots.CCL.Terminal
 /-- An exact root terminal tied to its original polynomial. -/
 abbrev ExactTerminal (p : GaussianPolynomial) :=
-  Purelib.RootIsolation.Roots.CCL.Terminal p
+  Purelib.Roots.CCL.Terminal p
 /-- The coherent finite-encoding transducer of an exact root terminal. -/
 abbrev TerminalTransducer (p : GaussianPolynomial) :=
   Encoding.TerminalTransducer p
@@ -92,8 +92,8 @@ open Purelib.Data.CCL.Progressive.Cursor in
 /-- The retained progressive finite-word request cursor. -/
 abbrev PersistentCursor := Purelib.Data.CCL.Progressive.Cursor.Request.State
 open Purelib.Geometry.Rational (Box) in
-open Purelib.RootIsolation.CCL.Persistent.Track in
-open Purelib.RootIsolation.Track in
+open Purelib.Roots.CCL.Persistent.Track in
+open Purelib.Roots.Track in
 /-- The CCL state attached to the exact retained winding-one track. -/
 abbrev PersistentTrackState
     {p : GaussianPolynomial} {ambient : Box}
@@ -104,7 +104,7 @@ open Purelib.RationalFunctions.ArgumentPrinciple.CCL in
 abbrev RationalCCLResult
     (numerator denominator : GaussianPolynomial) :=
   Basic.Result numerator denominator
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial in
+open Purelib.Roots.Multiplicity.CCL.Polynomial in
 /-- The total multiplicity-aware collection of persistent polynomial root streams. -/
 abbrev PolynomialRootStreamResult (p : GaussianPolynomial) :=
   Basic.Result p
@@ -117,7 +117,7 @@ abbrev ApproximationSharpnessTower
   Basic.ReservedTower
     threshold requestedScale totalWindows
 
-open Purelib.RootIsolation.Roots.CCL.Terminal.Encoding in
+open Purelib.Roots.CCL.Terminal.Encoding in
 /-- Coherent prefix-extension cursor for an exact zero/nonzero terminal. -/
 def terminalTransducer
     {p : GaussianPolynomial} (terminal : ExactTerminal p) :
@@ -125,7 +125,7 @@ def terminalTransducer
   TerminalTransducer.ofTerminal terminal
 
 section
-open Purelib.RootIsolation.FTA.Positive.CCL
+open Purelib.Roots.FTA.Positive.CCL
 /-- Exact degree-many box isolation equipped with total finite CCL requests. -/
 def isolateWithCCL
     {p : GaussianPolynomial} (input : BoxInput p) : CCLResult p :=
@@ -151,7 +151,7 @@ def isolateIrreducibleWithCCL
         Irreducible.squarefreeOfIrreducible irreducible
       degreePositive := irreducible.degreePositive }
 
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial in
+open Purelib.Roots.Multiplicity.CCL.Polynomial in
 /-- Total polynomial-facing root-stream construction.  The zero polynomial
 is returned explicitly; every nonzero polynomial receives a displayed finite
 index of exact or higher RAT sites, their multiplicities, and persistent CCL

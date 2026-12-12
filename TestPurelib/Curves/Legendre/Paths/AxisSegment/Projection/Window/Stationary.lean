@@ -9,7 +9,7 @@ import Purelib.Curves.Legendre.Paths.AxisSegment.Window
 import Purelib.Curves.Legendre.Paths.Preparation
 import Purelib.Curves.Legendre.Paths
 import Purelib.Geometry.Rational.Box.Rotation
-import Purelib.RootIsolation.Progressive.Braid.Projected.Overlap
+import Purelib.Roots.Progressive.Braid.Projected.Overlap
 import Purelib.Data.Gaussian.Coordinates.Rotation
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring

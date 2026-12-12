@@ -10,10 +10,10 @@ import Purelib.Polynomial.Geometry.Grid.CellBoundary.Sides
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 
 open Purelib.Data
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes
 open Refinement

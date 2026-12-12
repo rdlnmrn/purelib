@@ -18,12 +18,12 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedSourceRe
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 public import Purelib.Integration.Path.NoisyPathArea
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.Riemann.Readings.RectangularPointReadings
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedOwnerRequest
 import Purelib.Integration.Path.OwnedPathComparison
 import Mathlib.Algebra.Ring.Defs
@@ -50,22 +50,30 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Topology.Surface.Boundary
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -75,7 +83,7 @@ open Purelib.Curves
 open Purelib.Data
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib
 
 /-! Complete fragment areas with the fine trace's actual point owners.
@@ -86,7 +94,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedOwned
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentValues
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentArea
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 
 open Purelib.Data.Rat.Fraction.Compatibility
@@ -154,7 +162,7 @@ theorem owned_fragment_increment_error (evaluated :
       (second : SecondReadings entry otherData
       parameters)
     (start finish : Fin (count + 1)) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    PrimitiveAreaBounds.PrimitivePoint.Bounded
       (((PairedOwnedFragments.ownedValues first second finish).sub
         (PairedOwnedFragments.ownedValues first second start)).sub
         ((PairedFragmentValues.sourceValues entry (parameters finish)).sub
@@ -220,9 +228,9 @@ theorem owned_fragment_area_bound (evaluated :
     (first : FirstReadings entry data parameters)
       (second : SecondReadings entry otherData
       parameters)
-    (owned : Periods.CenteredBilinearPath.Sample
+    (owned : CenteredBilinearPath.Sample
       (PairedOwnedFragments.ownedValues first second))
-    (source : Periods.CenteredBilinearPath.Sample (fun vertex =>
+    (source : CenteredBilinearPath.Sample (fun vertex =>
       PairedFragmentValues.sourceValues entry (parameters vertex))) :
     Gaussian.Norm.Basic.normSq (owned.centeredArea - source.centeredArea) ≤
       2 * (40 * budget.tolerance * (4 * PairedFragmentArea.traceDensity
@@ -233,7 +241,7 @@ theorem owned_fragment_area_bound (evaluated :
           PairedFragmentArea.traceDensity entry piece index *
           (PairedFragmentArea.parameterStep forward (parameters 0)
             (parameters (Fin.last count)))^2) := open Rat in by
-  let fixed := Periods.CenteredBilinearPath.Sample.build (fun vertex =>
+  let fixed := CenteredBilinearPath.Sample.build (fun vertex =>
     PairedFragmentValues.gridValues entry piece data otherData (parameters
     vertex))
   have densityNonnegative : 0 ≤ PairedFragmentArea.traceDensity entry piece
@@ -249,7 +257,7 @@ theorem owned_fragment_area_bound (evaluated :
     densityNonnegative (fun edge =>
       PairedFragmentArea.parameterStep_nonnegative forward _ _ (ordered
       edge))
-    (fun vertex => show Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    (fun vertex => show PrimitiveAreaBounds.PrimitivePoint.Bounded
       ((PairedOwnedFragments.ownedValues first second vertex).sub
       (PairedFragmentValues.gridValues entry piece data otherData
         (parameters vertex))) (budget.tolerance / 4) from

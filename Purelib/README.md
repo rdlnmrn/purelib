@@ -4,7 +4,7 @@
 the `Purelib.*` prefix; uppercase `Mathlib.*` names remain modules from the
 pinned upstream dependency. New reusable code belongs under the narrowest
 semantic owner in this tree, such as `Data`, `Algebra`, `LinearAlgebra`,
-`NumberTheory`, `Geometry`, `Polynomial`, `RootIsolation`, or
+`NumberTheory`, `Geometry`, `Polynomial`, `Roots`, or
 `RationalFunctions`.
 
 The library retains the development's executable finite boundary. Definitions
@@ -44,7 +44,7 @@ The reusable foundation includes:
 - explicit prime, parity, totient, binomial, quadratic, and sum-of-squares
   constructions under `Purelib/NumberTheory`; and
 - domain algorithms and certified interfaces under `Purelib/Polynomial`,
-  `Purelib/RootIsolation`, and `Purelib/RationalFunctions`.
+  `Purelib/Roots`, and `Purelib/RationalFunctions`.
 
 Place sources and declarations under their mathematical owners and update all
 affected consumers together. Preserve Lean module acyclicity and publication

@@ -14,14 +14,13 @@ import Purelib.Polynomial.Geometry.Grid.ClearGrid
 public import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 public import Purelib.Polynomial.Geometry.Grid.VertexCellSteps
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.VertexLiftChoices
+import Purelib.Geometry.Rectangle.Partition.GridSide
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Geometry.Grid.VertexStar
 import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (HorizontalLine Interval VerticalLine)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 
 public section
 
@@ -48,7 +47,7 @@ open Purelib.Data.Gaussian.Components.Basic (point)
 variable {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Box} {grid :
   Geometry.Grid.ClearGrid polynomial ambient}
 
-namespace Riemann.Meshes.GridLiftedDualSteps.GridSide
+namespace Curves.Hyperelliptic.Meshes.GridLiftedDualSteps.GridSide
 
 /-- The starting endpoint of an oriented grid side is a corner of its cell. -/
 theorem start_corner (side :
@@ -66,7 +65,7 @@ theorem finish_corner (side :
   (side.finish cell.box) :=
   (side.start_next cell.box) ▸ side.next.start_corner cell
 
-end Riemann.Meshes.GridLiftedDualSteps.GridSide
+end Curves.Hyperelliptic.Meshes.GridLiftedDualSteps.GridSide
 
 namespace Polynomial.Geometry.Grid.EdgeSides
 

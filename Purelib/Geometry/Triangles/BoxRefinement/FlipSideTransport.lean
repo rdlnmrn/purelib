@@ -126,7 +126,6 @@ theorem IndexedSeamPair.flipSide_position_injective {faces : List CoordinateTria
   apply seam.flipPositions_injective
   rw [seam.flipSide_position first firstSurvives, seam.flipSide_position second secondSurvives, same]
 
-
 /-- Transport is injective on the original indexed side occurrences. -/
 theorem IndexedSeamPair.flipSide_injective {faces : List CoordinateTriangle}
     (seam : IndexedSeamPair faces) (first second : IndexedSide faces)

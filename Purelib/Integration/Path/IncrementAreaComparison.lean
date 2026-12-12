@@ -8,8 +8,8 @@ import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Integration.Path.BoundaryRibbon
-public import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+public import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

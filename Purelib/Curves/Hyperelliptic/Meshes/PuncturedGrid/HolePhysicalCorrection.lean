@@ -19,8 +19,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Topology.Surface.Sewing.SewnPathRequests
@@ -28,7 +28,7 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 import Purelib.Topology.Surface.Word.GeneratorValuations
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchHoleCutCancellation
-public import Purelib.Riemann.Periods.WeightedPeriods
+public import Purelib.Approximation.Budget.WeightedPeriods
 import Init.GetElem
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -49,12 +49,12 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridBoundary
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridBoundary
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
@@ -78,7 +78,7 @@ open Purelib.Data.Rat
 
 open Purelib.Data.Vector
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 open Purelib.Topology.Surface.Cut.BoundaryWord
 
@@ -110,7 +110,7 @@ open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData (FacePrimitiveBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings (TriangleReadings)
@@ -124,7 +124,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchHoleCutWords (holeC
 open Purelib.Topology.Surface.Sewing.SewingRetraction (wordValue)
 
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
-open Purelib.Riemann.Periods.WeightedPeriods (Coefficients)
+open Purelib.Approximation.Budget.WeightedPeriods (Coefficients)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}

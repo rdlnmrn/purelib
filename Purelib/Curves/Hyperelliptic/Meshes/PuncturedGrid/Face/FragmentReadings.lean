@@ -1,7 +1,7 @@
 module
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
@@ -17,28 +17,28 @@ import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes
-import Purelib.Riemann.Comparison.RectangularSharedPrimitiveComparison
+import Purelib.Curves.Hyperelliptic.Comparison.RectangularSharedPrimitiveComparison
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
 import Purelib.LinearAlgebra.Grid.Offsets
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
-import Purelib.Riemann.Integration.RectangularPrimitiveGluing
-import Purelib.Riemann.Integration.RectangularPrimitiveModels
-import Purelib.Riemann.Integration.RectangularSharedPrimitives
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-public import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Branches.ContainedPreparedPolynomialSheets
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy
+import Purelib.Integration.Rectangular.RectangularPrimitiveGluing
+import Purelib.Integration.Rectangular.RectangularPrimitiveModels
+import Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
+import Purelib.Curves.Hyperelliptic.Branches.ContainedPreparedPolynomialSheets
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -56,24 +56,27 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.RectangularOwnedTriangulation
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.InverseRootPrimitive
-import Purelib.Riemann.Normalization.TransportedFaceInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.Readings.RectangularExteriorBoundary
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive
+import Purelib.Curves.Hyperelliptic.Normalization.TransportedFaceInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Integration.Readings.PreparedPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Readings.RectangularExteriorBoundary
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Gaussian.Norm
 
 open Purelib
-
 
 open Purelib.Curves.Hyperelliptic
 
@@ -89,25 +92,25 @@ open Purelib.Geometry.Rectangle.Partition
 
 open Purelib.Polynomial
 
-open Purelib.Riemann.Branches.RectangularSheetGauge
+open Purelib.Integration.Rectangular.RectangularSheetGauge
 
-open Purelib.Riemann.Comparison
+open Purelib.Curves.Hyperelliptic.Comparison
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Integration.PreparedParentSplitting
+open Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
 
-open Purelib.Riemann.Integration.RectangularSharedPrimitives
+open Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Normalization.OwnerSeededInverseRoot
+open Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
 @[expose] public section
 
@@ -122,29 +125,28 @@ scalar residual charges and shared primitive values are read at runtime.
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentReadings
 
-open Purelib.Riemann.Paths.PreparedPathTrace (TracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace (TracedPath)
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.RegularFaceInverseModels
-open Purelib.Riemann.Normalization.InverseRootPolynomial
-open Purelib.Riemann.Normalization.InverseRootPolynomial
-open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry)
-open Purelib.Riemann.Paths.RectangularSegmentSplitting (GridCuts SegmentPiece SegmentSplit)
-open Purelib.Riemann.Integration.PreparedParentSplitting (ParentSplits PreparedSplitMesh prepared_point_eq)
-open Purelib.Riemann.Integration.RectangularPrimitiveModels (Primitives)
-open Purelib.Riemann.Integration.RectangularPrimitiveGluing (PrimitiveAnchors)
-open Purelib.Riemann.Integration.RectangularPrimitiveAccuracy (GridPrimitiveAccuracy)
-open Purelib.Riemann.Integration.RectangularSharedPrimitives (SharedPrimitiveValues)
-open Purelib.Riemann.Meshes.RectangularFaceModels (RectangularPatch)
+open Purelib.Curves.Hyperelliptic.Normalization.RegularFaceInverseModels
+open Purelib.Approximation.InverseRootPolynomial
+open Purelib.Integration.InverseModel.RectangularInverseModels (Geometry)
+open Purelib.Integration.Rectangular.RectangularSegmentSplitting (GridCuts SegmentPiece SegmentSplit)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting (ParentSplits PreparedSplitMesh prepared_point_eq)
+open Purelib.Integration.Rectangular.RectangularPrimitiveModels (Primitives)
+open Purelib.Integration.Rectangular.RectangularPrimitiveGluing (PrimitiveAnchors)
+open Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy (GridPrimitiveAccuracy)
+open Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives (SharedPrimitiveValues)
+open Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels (RectangularPatch)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank (FaceModels)
-open Purelib.Riemann.Comparison.PrimitiveEdgeComparison (PrimitiveOverlapBounds)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison (PrimitiveOverlapBounds)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes (ParentReached)
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest)
-open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples (differentialNumerator)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
@@ -154,7 +156,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {face :
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {face :
     RegularFace bank} {models :
     FaceModels frames face}
   {sheet : Fin 2} {columns rows : Nat} {geometry : Geometry

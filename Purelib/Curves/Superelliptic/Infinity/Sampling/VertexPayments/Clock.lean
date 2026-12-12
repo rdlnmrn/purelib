@@ -6,7 +6,6 @@ import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Normalization
 import Purelib.Data.List.DependentProduct
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Tactic.Ring
 
 /-! # Component preservation inside a retained paid target edge -/
@@ -21,9 +20,9 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid.PuncturedFac
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint ParameterEdge)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint ParameterEdge)
 
 /-- The original consecutive word covers a clock between its first and final endpoints.
 

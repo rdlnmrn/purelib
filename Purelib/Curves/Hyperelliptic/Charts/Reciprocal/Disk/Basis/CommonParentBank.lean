@@ -13,9 +13,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBound
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 import Init.Prelude
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -30,9 +30,9 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonCover
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentRequest
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 public section
 
@@ -43,8 +43,8 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParent
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover (ParentCovers Cover)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceLocations (BasisSourceCovers
   BasisParentSourceCovers)
@@ -58,7 +58,7 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   {regular : RegularBounds.Data cap} {bounds :
     ReciprocalPaddedInverse.UniformBounds regular.padded}
   {parent : CenteredEdge curve differential} {patch :
-    Riemann.Branches.UniformPrimitiveSheetCompatibility.PreparedPatch parent}
+    Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility.PreparedPatch parent}
   {data : UniformReciprocalModels.Data patch count}
 
 /-- One retained common cover and its complete original parent request.

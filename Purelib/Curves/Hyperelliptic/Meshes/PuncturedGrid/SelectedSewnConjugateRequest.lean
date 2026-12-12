@@ -5,9 +5,9 @@ import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -15,9 +15,9 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 public import Purelib.Integration.Surface.Sewn.Selection.Basic
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Surface.Sewing.Bilinear.Coverage
 import Purelib.Topology.Surface.Sewing.Bilinear.Errors
 import Purelib.Topology.Surface.Sewing.SewingConnected
@@ -35,7 +35,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewingTree
@@ -52,7 +52,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SewnBilinearRequest
 
 open Purelib.Integration.Surface.Sewn.Selection.Basic.SewnPrimitiveFaces
 
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Topology.Polygon
 
@@ -82,8 +82,8 @@ open _root_.Purelib.Data.Gaussian.Basic (conj)
 open Purelib.Data.Gaussian.Norm.Basic (normSq_conj)
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings (TriangleReadings)
 open _root_.Purelib.Topology.Surface.Sewing (SewingForest)
@@ -92,15 +92,15 @@ open Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples (CachedSample)
 open Purelib.Topology.Surface.Sewing.SewnConjugateSamples (ConjugatePair)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (sourceContacts)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SewnBilinearRequest (BilinearPreparation)
-open Purelib.Riemann.Readings.PrimitiveAreaBounds.PrimitivePoint (Bounded)
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds.PrimitivePoint (Bounded)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {vertices :
-    Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
-    Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {vertices :
+    Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
+    Purelib.Roots.SquareRoot.Grid.RootEdgeBank frames}
   {faces : PuncturedFaces bank} {mesh :
     LiftedMesh vertices edges faces}
   {forest : Topology.Surface.Sewing.SewingForest mesh.triangulation.faces} {domains :

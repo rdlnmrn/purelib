@@ -4,7 +4,7 @@ public import Purelib.Geometry.Rational.Affine.ReciprocalRadial
 import Purelib.Data.Fin.Cyclic.Successor
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Parameters
 import Purelib.Data.Gaussian.Norm.Bounds
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Interpolation
+public import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Interpolation
 import Purelib.Geometry.Rational.Affine.Segment
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Geometric.QuarterRadius
@@ -13,7 +13,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Tactic.Ring
 public import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Frame
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
+import Purelib.Roots.Power.Frame.Preparation.Budget
 import Purelib.Curves.Superelliptic.Branches.MeshCoords
 import Purelib.Data.Gaussian.Power.Bounds
 import Purelib.Data.Gaussian.Field
@@ -58,9 +58,8 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame)
 open Purelib.Data.Gaussian.Components.Basic (point)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame
-open Purelib.Riemann.Branches
+open Purelib.Roots
+open Purelib.Roots.Power.Frame
 open Purelib.Topology.Surface.Sewing
 
 variable {chosenDepth : Nat} {sheets : Nat}
@@ -250,7 +249,7 @@ namespace ReciprocalReflection
 
 open Purelib.Geometry.Rational.Affine
 open Purelib.Data.Gaussian.Scale (scale)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 variable {occurrences : saved.SourceOccurrences}
 
@@ -814,7 +813,7 @@ variable {occurrences : saved.SourceOccurrences} {source : Fin saved.positions.l
 @[expose] def selection (sampling : ReciprocalChordSampling occurrences source lower upper initial) :
     Search.Selection sampling.scale.val initial (sampling.floor.val / 4) := sampling.2.2
 
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 /-- The retained coefficient bounds two actual reciprocal readings on their same signed source. -/
 private theorem parameter_variation (sampling : ReciprocalChordSampling occurrences source lower upper initial)

@@ -1,10 +1,10 @@
 module
 
 public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Readback
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Identification
-import Purelib.RootIsolation.FTA.Positive.Build
-import Purelib.RootIsolation.FTA.Squarefree.Build
-import Purelib.RootIsolation.Exact.LargeSquare
+public import Purelib.Roots.Coherent.CoherentRoot.Identification
+import Purelib.Roots.FTA.Positive.Build
+import Purelib.Roots.FTA.Squarefree.Build
+import Purelib.Roots.Exact.LargeSquare
 import Purelib.Data.List.Map
 
 /-! Original characteristic-factor owner selection and cached-root identification. -/
@@ -19,8 +19,8 @@ open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian.Squarefree
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
 open Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box (largeSquareBox)
-open Purelib.RootIsolation
-open Purelib.Riemann.RootContinuation.CoherentRoot (Assignment CertifiedName Family)
+open Purelib.Roots
+open Purelib.Roots.Coherent.CoherentRoot (Assignment CertifiedName Family)
 open Purelib.Approximation.Gaussian
 
 /-- A higher branch of the original factor constructor keeps the original large-square support. -/

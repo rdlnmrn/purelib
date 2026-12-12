@@ -10,7 +10,6 @@ import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Superelliptic.Charts.Branch.Progressive
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision
 import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision.Indexed
 import Purelib.Curves.Superelliptic.Branches.Holes.Overlap
@@ -33,8 +32,8 @@ open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Roots
+open Purelib.Polynomial.ClearSheetContinuation
 open Framed (ChartDomains)
 
 variable {sheets : Nat}

@@ -24,12 +24,12 @@ public import Purelib.Integration.Path.ConjugateIncrementComparison
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Integration.Path.DyadicConjugateIncrementComparison
 import Purelib.Integration.Path.PairedBlockComparison
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Periods.DyadicBilinearBoundaryRibbon
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConjugateIncrementArea
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonAreaReadback
@@ -54,7 +54,7 @@ open Purelib.Integration.Path.Dyadic
 open Purelib.Integration.Path.DyadicConjugateIncrementComparison
 open Purelib.Polynomial.Dense.Basic
 open _root_.Purelib.Polynomial.Dense.Basic renaming CoefficientPolynomial -> Dense
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Topology.Polygon
 open Purelib.Topology.Polygon.Stokes
 
@@ -63,10 +63,10 @@ models and the shared signed reciprocal polynomial pair. -/
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConjugateAreaRequest
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Integration.PreparedEdgeRecasting (recastCenteredEdge)
-open Purelib.Riemann.Normalization
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting (recastCenteredEdge)
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives (SourcePrimitive)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover (Cover)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover (CommonCover CommonInterval)
@@ -74,11 +74,11 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRibbonFamily (Com
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRibbonFamily.CommonRibbonRequest (Evaluation sourceValues
   capValues dyadicArea_joint_neg)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonAreaRequest (AreaRequest)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint edgeArea)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths (increments increments_area)
-open Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon (dyadicArea_congr)
+open Purelib.Integration.Periods.DyadicBilinearBoundaryRibbon (dyadicArea_congr)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonAreaReadback.Bilinear (dyadicEdges_flatten_increments)
 open Purelib.Integration.Path.PairedIncrementArea (area)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)

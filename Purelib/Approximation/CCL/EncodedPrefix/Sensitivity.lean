@@ -1,5 +1,5 @@
 module
-public import Purelib.CCL.Measure.Basic
+public import Purelib.Data.Rat.Fraction
 public import Purelib.Data.CCL.Encoding.Encoder.Blocks
 import Purelib.Data.GaussianInt.Fraction.Basic
 public import Purelib.Geometry.Projective.Chordal.Probe.Omega
@@ -40,13 +40,13 @@ computed homogeneous witness by the encoder's explicit reconstruction proof.
 
 namespace Purelib.Approximation.CCL.EncodedPrefix
 
-open Purelib.CCL.Measure (Coordinate)
+open Purelib.Data.Rat.Fraction (Rational)
 
 /-- Every squared-sensitive projective probe takes exactly the same value on the encoder's computed homogeneous point
 and on the reconstructed original affine Gaussian fraction. -/
 theorem encodedSquaredSensitiveProbe_eq_value
     (fraction : Fraction.Basic.SourceEncodingEncoderFracAlias) (numeratorNonzero : fraction.numerator ≠ 0)
-    (probe : GaussianLine → Coordinate) (factor : Coordinate)
+    (probe : GaussianLine → Rational) (factor : Rational)
     (sensitive : Probe.SquaredProbeSensitive probe factor) :
     probe (Blocks.encodeBlocks fraction numeratorNonzero).point =
       probe (Proj.affine fraction.value) := by

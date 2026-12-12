@@ -4,11 +4,13 @@ import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Curves.Hyperelliptic.Basic
 public import Purelib.Curves.Hyperelliptic.Sheets.Basic
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
-public import Purelib.Riemann.Branches.SquareRootSheets
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootSheets
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Polynomial.Dense.Evaluation
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib
 
@@ -19,8 +21,6 @@ open Purelib.Curves
 open Purelib.Curves.Hyperelliptic
 
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
-
-open Purelib.Riemann.Branches
 
 section
 @[expose] public section

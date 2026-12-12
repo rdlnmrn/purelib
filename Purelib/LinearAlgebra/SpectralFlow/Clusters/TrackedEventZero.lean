@@ -31,8 +31,8 @@ open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
 open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial WindingOneTrack CertifiedName)
-open Purelib.RootIsolation
+open Purelib.Roots.Coherent.CoherentRoot (GaussianPolynomial WindingOneTrack CertifiedName)
+open Purelib.Roots
 
 /-- The displayed box's real interval fits inside this original parameter cell. -/
 @[expose] def cellFits {n : Nat} {piece : RawPiece n} (box : Box) (cell : ParameterCell piece) : Prop :=

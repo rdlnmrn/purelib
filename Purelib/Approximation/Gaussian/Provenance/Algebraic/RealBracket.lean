@@ -13,7 +13,7 @@ import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Coordinates
-import Purelib.Data.Gaussian.RationalEmbedding
+public import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Rat.Fraction.Field
@@ -27,12 +27,14 @@ import Purelib.Polynomial.Approximation.Gaussian.Residual
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Operations
 import Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
 import Purelib.Polynomial.Dense.Rational.Bounds.Lipschitz
-import Purelib.Riemann.RootContinuation.CoherentRoot
-import Purelib.Riemann.RootContinuation.CoherentRoot.FactorRegion
-import Purelib.Riemann.RootContinuation.CoherentRoot.Localization
-import Purelib.RootIsolation.FTA.Squarefree.Build
+import Purelib.Roots.Coherent.CoherentRoot
+import Purelib.Roots.Coherent.CoherentRoot.FactorRegion
+import Purelib.Roots.Coherent.CoherentRoot.Localization
+import Purelib.Roots.FTA.Squarefree.Build
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.Coherent
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -71,9 +73,8 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
 open Purelib.Polynomial.Dense.Rational.Bounds.Lipschitz
 open Purelib.Polynomial.Dense.Rational.Map.Gaussian (gaussianPolynomial eval_gaussianPolynomial)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.CoherentRoot (CertifiedName)
-open Purelib.RootIsolation
+open Purelib.Roots.Coherent.CoherentRoot (CertifiedName)
+open Purelib.Roots
 
 private theorem sub_nonneg_of_le {a b : Rational} (h : a ≤ b) : 0 ≤ b - a := by
   have s := sub_le_sub_right_direct h a

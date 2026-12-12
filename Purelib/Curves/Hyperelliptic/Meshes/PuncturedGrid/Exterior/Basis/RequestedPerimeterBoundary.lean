@@ -21,11 +21,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.RectangularObservationAssembly
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Readings.RectangularObservationAssembly
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedPhysicalComponent
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PhysicalComponentBoundary
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -48,15 +48,17 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.RectangularStitchedPerimeter
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.RectangularPerimeterTraces
-import Purelib.Riemann.Periods.CenteredBilinearPath
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Integration.Rectangular.RectangularStitchedPerimeter
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.RectangularPerimeterTraces
+import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Readings
 
 open Purelib.Curves
 
@@ -64,7 +66,7 @@ open Purelib.Data
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -77,7 +79,7 @@ open Purelib.Data.Rat
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PerimeterSamples
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SharedHorizontalRuns
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SharedRunBudgets.SharedHorizontalRuns
@@ -98,9 +100,9 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation
     regular domains program}
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
 
-open Purelib.Riemann.Normalization.RectangularInverseModels
+open Purelib.Integration.InverseModel.RectangularInverseModels
 
 namespace RequestedSurfaceRuns
 
@@ -245,7 +247,7 @@ theorem boundary_eq : Path.PairedIncrementArea.area
 /-- The family of original clipped observation assemblies on the exact occurrence meshes and weighted numerical cache.
 -/
 @[expose] def Assemblies := (outer : Fin prepared.occurrences.length) →
-  Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly
+  RectangularObservationAssembly.ObservationMesh.ClippedAssembly
     (RequestedOccurrenceRuns.mesh outer selected
     request)
     (PerimeterReadback.SharedPerimeter.gridValues (occurrence :=

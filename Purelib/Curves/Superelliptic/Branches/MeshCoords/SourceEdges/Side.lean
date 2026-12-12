@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.SourceEdges
 import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
-import Purelib.RootIsolation.Power.MeshCoords.Sides
+import Purelib.Roots.Power.MeshCoords.Sides
 import Purelib.Topology.Polygon.Stokes.Map
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Topology.Surface.Sewing.VertexSewing
@@ -15,7 +15,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Mesh.EdgeBank (Entry)
 open Purelib.Topology.Polygon
@@ -27,8 +27,8 @@ variable {chosenDepth sheets : Nat} {DegreeShape : CoefficientPolynomial → Typ
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchGrid neighborhoods higher}
   {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
 
 namespace PuncturedFaces.CellMeshes.Refinement.Coordinates
 

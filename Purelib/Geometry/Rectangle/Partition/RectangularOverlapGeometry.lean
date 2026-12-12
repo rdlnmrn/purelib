@@ -8,8 +8,8 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Affine
 
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-public import Purelib.Riemann.Normalization.RectangularInverseModels
+import Purelib.Approximation.InverseRootPolynomial
+public import Purelib.Integration.InverseModel.RectangularInverseModels
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -25,9 +25,8 @@ open Purelib.Data.Rat
 
 open Purelib.Geometry.Rational
 
-open Purelib.Riemann.Normalization
 
-open Purelib.Riemann.Normalization.RectangularInverseModels
+open Purelib.Integration.InverseModel.RectangularInverseModels
 
 /-!
 # Closed-cell overlaps on a strictly ordered rectangular grid
@@ -43,7 +42,7 @@ namespace Purelib.Geometry.Rectangle.Partition.RectangularOverlapGeometry
 
 open scoped Purelib.Data.Nat
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial
+open Purelib.Approximation.InverseRootPolynomial
 open Purelib.Data.Gaussian.Basic.Canonical
 
 namespace Axis

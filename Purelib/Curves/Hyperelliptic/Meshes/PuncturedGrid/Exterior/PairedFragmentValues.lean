@@ -19,11 +19,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentQueries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-public import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+public import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentQueries
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -53,29 +53,33 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.RectangularPrimitiveGluing
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Integration.Rectangular.RectangularPrimitiveGluing
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+import Purelib.Integration.Readings.PreparedPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Topology.Polygon.Stokes
+
+open Purelib.Integration.Periods
+
+open Purelib.Topology.Surface.Boundary
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 
@@ -90,7 +94,7 @@ open Purelib.Curves
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib
 
 /-! Both differentials are read at the same fine fragment parameters.
@@ -98,13 +102,13 @@ Pointwise errors and source increments are proved from retained certificates,
 not supplied as analytic assumptions by the consumer. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentValues
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentQueries
   (SourceEntry Fragment firstQueryDensity secondQueryDensity)
 
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Data.Rat.Fraction.Compatibility
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
@@ -319,7 +323,7 @@ theorem paired_query_error (evaluated :
     (first last : Coordinate)
     (firstInside : piece.interval.lower ≤ first ∧ first ≤ piece.interval.upper)
     (lastInside : piece.interval.lower ≤ last ∧ last ≤ piece.interval.upper) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    PrimitiveAreaBounds.PrimitivePoint.Bounded
       (((PairedFragmentValues.gridValues entry piece data otherData
         last).sub (PairedFragmentValues.gridValues entry piece data
         otherData first)).sub
@@ -366,7 +370,7 @@ theorem source_increment_bound (entry : SourceEntry
     (first last : Coordinate)
     (firstInside : piece.interval.lower ≤ first ∧ first ≤ piece.interval.upper)
     (lastInside : piece.interval.lower ≤ last ∧ last ≤ piece.interval.upper) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    PrimitiveAreaBounds.PrimitivePoint.Bounded
       ((PairedFragmentValues.sourceValues entry last).sub
         (PairedFragmentValues.sourceValues entry first))
         (PairedFragmentValues.sourceDensity entry * (last - first)^2) := by
@@ -410,13 +414,13 @@ theorem centered_query_error (evaluated :
       SecondData occurrence other index)
     (parameters : Fin (count + 1) → Coordinate)
     (inside : ∀ vertex, piece.interval.lower ≤ parameters vertex ∧ parameters vertex ≤ piece.interval.upper)
-    (grid : Periods.CenteredBilinearPath.Sample (fun vertex =>
+    (grid : CenteredBilinearPath.Sample (fun vertex =>
       PairedFragmentValues.gridValues entry piece data otherData (parameters
       vertex)))
-    (source : Periods.CenteredBilinearPath.Sample (fun vertex =>
+    (source : CenteredBilinearPath.Sample (fun vertex =>
       PairedFragmentValues.sourceValues entry (parameters vertex))) (vertex
       : Fin (count + 1)) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    PrimitiveAreaBounds.PrimitivePoint.Bounded
       ((grid.centered vertex).sub (source.centered vertex))
       (PairedFragmentValues.queryDensity entry piece index *
         Gaussian.Norm.Basic.normSq

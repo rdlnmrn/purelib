@@ -22,10 +22,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -37,8 +37,8 @@ import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
 import Purelib.Tactic.QuotientFreeOmega
 
 section
@@ -55,9 +55,9 @@ open Purelib
 
 open Purelib.Geometry
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 public section
 
@@ -65,6 +65,7 @@ public section
 observation selection, the index bank includes every supplied face position. -/
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
+open Purelib.Geometry.Rectangle.Partition
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -80,7 +81,7 @@ structure RegularMeshes (domains : Face.DomainBanks.FaceDomainBank frames faces)
   (sheet : Fin 2) where
   /-- The actual dependent observation mesh for each original retained regular-face position. -/ entries :
     Vector.DependentVector (fun position : Fin faces.length =>
-    Meshes.RectangularObservationMesh.ObservationMesh ((domains.get position).domain sheet).cuts
+    RectangularObservationMesh.ObservationMesh ((domains.get position).domain sheet).cuts
       faces[position.val].cell.box)
 
 constructive_injectivity RegularMeshes
@@ -116,7 +117,7 @@ constructive_injectivity CommonCuts
 @[expose] def build (domains : Face.DomainBanks.FaceDomainBank frames faces) (cuts :
   CommonCuts domains) (sheet : Fin 2) (depth : Nat)
   : RegularMeshes domains sheet :=
-  ⟨Vector.DependentVector.ofFn fun position => Meshes.RectangularObservationMesh.ObservationMesh.build
+  ⟨Vector.DependentVector.ofFn fun position => RectangularObservationMesh.ObservationMesh.build
     ((domains.get position).domain sheet).cuts faces[position.val].cell.box faces[position.val].cell.box_proper
     (fun _ inside => ((domains.get position).domain sheet).covers inside)
     cuts.points (cuts.includes position sheet) depth⟩

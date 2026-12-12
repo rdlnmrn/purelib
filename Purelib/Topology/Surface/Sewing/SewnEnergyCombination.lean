@@ -9,7 +9,7 @@ import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 public import Purelib.Topology.Surface.Sewing.SewnConjugateSamples
-import Purelib.Riemann.Periods.BilinearCombination
+import Purelib.Topology.Surface.Sewing.BilinearCombination
 public import Purelib.Data.Vector.Dependent
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Data.Nat.Cast.Defs
@@ -33,8 +33,6 @@ open Purelib.Data.Gaussian.Norm.Basic
 
 open Purelib.Data.Vector
 
-open Purelib.Riemann.Periods
-
 open Purelib.Topology.Polygon
 
 open Purelib.Topology.Surface.Sewing
@@ -53,8 +51,8 @@ open Purelib.Topology.Surface.Sewing.SewingTree (SewnPatch)
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples (CachedSample)
 open Purelib.Topology.Surface.Sewing.SewnConjugateSamples (ConjugatePair)
-open Purelib.Riemann.Periods.BilinearCombination (edgeListArea_combination edgeArea_combination sumFin_combination
-  combination_bound)
+open Purelib.Topology.Surface.Sewing.BilinearCombination (
+  edgeListArea_combination edgeArea_combination sumFin_combination combination_bound)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces (Coordinate)
 
 open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle PrimitivePoint edgeArea edgeListArea

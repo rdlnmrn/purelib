@@ -5,8 +5,8 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Elimination.Axis.Separated
 import Purelib.Polynomial.Winding.Box.Basic
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.Track.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
@@ -18,8 +18,8 @@ import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.RootIsolation.Grid.Branch.Location
-import Purelib.RootIsolation.Grid.Branch.Classification
+import Purelib.Roots.Grid.Branch.Location
+import Purelib.Roots.Grid.Branch.Classification
 
 open Purelib
 
@@ -47,19 +47,19 @@ open Purelib.Polynomial.Winding.Box.Grid.Central
 
 open Purelib.Polynomial.Winding.Box.Region
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
-open Purelib.RootIsolation.Grid.Branch
+open Purelib.Roots.Grid.Branch
 
-open Purelib.RootIsolation.Exact
+open Purelib.Roots.Exact
 
-open Purelib.RootIsolation.Exact.Ownership
+open Purelib.Roots.Exact.Ownership
 
-open Purelib.RootIsolation.State
+open Purelib.Roots.State
 
-open Purelib.RootIsolation.State.WindingOne
+open Purelib.Roots.State.WindingOne
 
-open Purelib.RootIsolation.Track.Newton
+open Purelib.Roots.Track.Newton
 
 public section
 
@@ -78,8 +78,8 @@ namespace Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Geometry.Rational (Box)
-open Purelib.RootIsolation.State.WindingOne.Basic (WindingOneState)
-open Purelib.RootIsolation.Track.Basic (WindingOneTrack)
+open Purelib.Roots.State.WindingOne.Basic (WindingOneState)
+open Purelib.Roots.Track.Basic (WindingOneTrack)
 open Purelib.Polynomial.Winding.Box.Basic (quadrupledBoxWinding)
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell)
 

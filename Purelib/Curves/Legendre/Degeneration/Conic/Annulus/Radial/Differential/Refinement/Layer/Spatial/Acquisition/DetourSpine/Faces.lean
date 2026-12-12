@@ -6,22 +6,20 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFac
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.Riemann.Paths.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Grid.Walk
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+import Purelib.Roots.OwnerTraceReadings
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Elimination.Axis.Certificate
 import Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
@@ -30,6 +28,9 @@ import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Piece
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Bounds
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.Continuation
 
 /-! # Ordered face assignments on an actual signed fine-piece spine
 
@@ -49,21 +50,21 @@ open Purelib.Curves.Legendre.Periods
 open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces.FramedPuncturedGrid (OwnerWalkFaces)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
 open Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider (AxisClearances)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.RootContinuation
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Curves.Hyperelliptic.RootContinuation
+open Purelib.Roots.SquareRoot.Grid
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
 open Transport.Spatial
 open Transport.Spatial.Parallel
 open Transport.Spatial.Parallel.Steps.Acquisition renaming Block → StepBlock
@@ -87,8 +88,8 @@ variable (lifted : LiftedPuncturedGrid base)
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 

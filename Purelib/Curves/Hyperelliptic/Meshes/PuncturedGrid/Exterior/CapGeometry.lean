@@ -27,10 +27,9 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Paths.PreparedBoundarySegments
-import Purelib.Riemann.Paths.PreparedExteriorPathGeometry
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Paths.PreparedExteriorPathGeometry
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.BoundaryCaps
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry
@@ -43,8 +42,8 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Geometry.Rational.Affine.ReciprocalRadial
 import Purelib.Geometry.Triangles.SignedArea
 
@@ -78,12 +77,12 @@ open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Geometry
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.Walks.Walk
-open Purelib.Riemann
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.PreparedExteriorPathGeometry
+open Purelib.Curves.Hyperelliptic
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Paths.PreparedExteriorPathGeometry
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Boundary
-open Purelib.Riemann.Paths.PreparedBoundarySegments (SameSide)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments (SameSide)
 
 open Purelib.Geometry.Rational.Affine
 
@@ -91,7 +90,7 @@ namespace Purelib.Polynomial.Geometry.Grid.Walks.Walk.Edgewise
 
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
-open Purelib.Riemann.Paths.PreparedExteriorPathGeometry.ClearPath (OnBoxSides)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedExteriorPathGeometry.ClearPath (OnBoxSides)
 
 /-- Every original grid-walk edge lies on one ambient box side when its clear path has that side property. -/
 theorem sameSide {polynomial : ClearPath.GaussianPolynomial} {ambient : Rational.Box} {grid :
@@ -108,7 +107,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodProgr
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms (ExteriorProgram exteriorWalk_sides)
 
 /-- Each actual indexed exterior-period edge retains the original ambient box-side relation. -/
@@ -137,12 +136,12 @@ open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
 open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram
   (AllSurfacePreparation)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Caps.AllSurfacePreparation (CapAttachment)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {base : FramedPuncturedGrid curve branches higher}

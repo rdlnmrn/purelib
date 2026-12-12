@@ -6,10 +6,10 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Projective.Chordal.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.RationalFunctions.ArgumentPrinciple.CCL.Basic
-public import Purelib.RootIsolation.Multiplicity.Side.CCL.Persistent
+public import Purelib.Roots.Multiplicity.Side.CCL.Persistent
 public import Purelib.RationalFunctions.ArgumentPrinciple.CCL.Index
 
-open Purelib.RootIsolation.Multiplicity.Side.CCL
+open Purelib.Roots.Multiplicity.Side.CCL
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients
 
 section
@@ -28,7 +28,7 @@ namespace NonzeroResult
 
 section
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.RationalFunctions
 /-- The persistent CCL observation state of an indexed retained zero site. -/
 abbrev ZeroPersistentState
@@ -66,7 +66,7 @@ section
 open Purelib.Data
 open Purelib.Polynomial
 section
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.RationalFunctions
 /-- Refine an existing zero-site observation to a positive accuracy request and requested bit count.
 
@@ -167,7 +167,7 @@ theorem polePersistentRequest_box_accurate
 end
 
 open Purelib.Geometry
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.RationalFunctions
 /-- The requested zero-site cylinder has squared chordal diameter at most epsilon squared.
 

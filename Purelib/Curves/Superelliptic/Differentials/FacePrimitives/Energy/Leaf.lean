@@ -29,13 +29,12 @@ open Purelib.Polynomial
 open Dense.Gaussian
 open Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Primitive.Certificate (DensePrimitive)
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 open Purelib.Geometry.Rational
 open Purelib.Approximation.Rational.Geometric
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
-open Purelib.Riemann.Normalization
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector NonzeroGaussianVector)
 open Purelib.Algebra.FiniteSum.Fin
 

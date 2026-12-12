@@ -8,7 +8,7 @@ import Purelib.Integration.Program.Gaussian.Triangulation
 import Purelib.Integration.Program.Gaussian.Admission.Reversal
 import Purelib.Integration.Program.Gaussian.Admission.Sum
 import Purelib.Approximation.Gaussian.Geometric
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Integration.Path.Primitive
 import Purelib.Integration.Program.Gaussian.Schedule
 import Purelib.Data.List.Permutation
@@ -61,7 +61,7 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Logarithm
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Triangulation
 open Purelib.Integration.Polynomial.Gaussian.Cell

@@ -31,15 +31,15 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.JoinedTraceIncrements
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathGluing
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.Riemann.RootContinuation.PreparedCachedParentRoots
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathGluing
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedCachedParentRoots
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceComparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedChartTrace
 import Mathlib.Algebra.Ring.Defs
@@ -65,25 +65,30 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.InverseRootPrimitive
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.Riemann.Topology.PreparedBankRootChains
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+import Purelib.Integration.Readings.PreparedPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Curves.Hyperelliptic.Topology.PreparedBankRootChains
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots
+
+open Purelib.Topology.Surface.Boundary
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 
@@ -108,10 +113,10 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Integration.Path.JoinedTraceIncrements
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Data.Rat.Fraction.Compatibility
 
@@ -154,7 +159,7 @@ structure OddClosedBoundaryComparisonLaws {other : Differentials.Basic.Different
   /-- The retained complete source-path area meets the requested tolerance. -/
   source_bounded : Gaussian.Norm.Basic.normSq sources.path.areaValue < requested
   /-- Both retained source-path totals meet the requested component bound. -/
-  source_total_bounded : Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded sources.path.totalValue requested
+  source_total_bounded : PrimitiveAreaBounds.PrimitivePoint.Bounded sources.path.totalValue requested
   /-- The certified closed boundary area meets the requested tolerance. -/
   bounded : Gaussian.Norm.Basic.normSq certified.area < requested
 
@@ -226,7 +231,7 @@ theorem source_bounded {other : Differentials.Basic.Differential genus}
 theorem source_total_bounded {other : Differentials.Basic.Differential genus}
     {requested : InverseRootPolynomial.Coordinate} {minimum : Nat}
     (comparison : prepared.OddClosedBoundaryComparison other requested minimum) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded comparison.sources.path.totalValue requested :=
+    PrimitiveAreaBounds.PrimitivePoint.Bounded comparison.sources.path.totalValue requested :=
   comparison.laws.source_total_bounded
 
 /-- The certified closed boundary area meets the requested tolerance. -/
@@ -259,9 +264,9 @@ The original program supplies its own root return, including both odd laps. -/
     (match program.cache.chain with | ⟨chain⟩ => ⟨chain.toDirectPathChain⟩)
     (RootContinuation.PreparedCachedParentRoots.ParentCache.rootChain program.cache) rfl (by
       change Gaussian.Equivalence.NamedEquivalent
-        (Paths.OwnerTraceReadings.ownerName
+        (OwnerTraceReadings.ownerName
           (Paths.PreparedPathGluing.finishOwner program.period.closed.traced.prepared))
-        (Paths.OwnerTraceReadings.ownerName (PeriodPrograms.exteriorOwner
+        (OwnerTraceReadings.ownerName (PeriodPrograms.exteriorOwner
           lifted program.sheet))
       rw [← program.period.closed.traced.finishOwner_eq]
       exact program.period.closed.rootReturn)
@@ -389,7 +394,7 @@ The original program supplies its own root return, including both odd laps. -/
         difference closing) (by decide))
     rw [sub_add_cancel] at total
     exact total.trans paid
-  have sourceTotal : Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded sources.path.totalValue requested :=
+  have sourceTotal : PrimitiveAreaBounds.PrimitivePoint.Bounded sources.path.totalValue requested :=
     ⟨scalar _ _ _ charts.total_accurate.1 insertedTotal.1 closingTotal.1,
       scalar _ _ _ charts.total_accurate.2 insertedTotal.2 closingTotal.2⟩
   exact ⟨original, request, closed, certified, sources, charts, chartLoop,

@@ -30,10 +30,10 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Integration.PreparedConstantModels (PreparedEdge)
-open Purelib.Riemann.RootContinuation
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels (PreparedEdge)
+open Purelib.Curves.Hyperelliptic.RootContinuation
 open Factors.Segment.Reading.Payment (widthRequest)
 open Factors.Route.Acquisition.Comparison (Initial)
 

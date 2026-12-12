@@ -1,12 +1,13 @@
 module
+public import Purelib.Topology.Mesh.DualWalks
 
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.Faces
-public import Purelib.RootIsolation.Power.MeshCoords.LeafContacts.Queries
+public import Purelib.Roots.Power.MeshCoords.LeafContacts.Queries
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.SourceEdges.Side
 import Purelib.Topology.Mesh.DualWalks.Contact
 import Purelib.Curves.Superelliptic.Branches.MeshCoords.SourceEdges.Side.Incoming
 import Purelib.Data.Fin.Cyclic.Successor
-import Purelib.RootIsolation.Power.MeshCoords.LeafContacts.Rows
+import Purelib.Roots.Power.MeshCoords.LeafContacts.Rows
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts.SourceSides
 import Purelib.Topology.Polygon.Stokes.Occurrences
 import Purelib.Topology.Surface.Sewing.VertexSewing
@@ -18,8 +19,8 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open Purelib.Data
 open Purelib.Data.Fin.Cyclic.Successor (cyclicSuccessor)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Mesh.DualWalks
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing

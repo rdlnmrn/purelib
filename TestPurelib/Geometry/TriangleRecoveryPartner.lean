@@ -149,7 +149,6 @@ private def witnessAttempt {lines : List (Canonical × Canonical)} {triangle : C
 /-- The positive-parent example uses the actual eighth-skipped selection. -/
 private def sample := witnessAttempt cuts first last false 5 8 5 4 6
 
-
 /-- The positive parent and all original selected-occurrence data are kernel checked. -/
 private theorem witnessFound : sample.isSome = true := by decide +kernel
 

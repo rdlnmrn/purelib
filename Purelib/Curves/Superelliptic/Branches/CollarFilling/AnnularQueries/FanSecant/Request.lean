@@ -14,7 +14,7 @@ open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Geometry.Rational.Polygon.Collar
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 open PuncturedFaces
 open Purelib.Approximation.Rational

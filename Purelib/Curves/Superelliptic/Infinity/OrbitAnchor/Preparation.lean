@@ -17,9 +17,8 @@ import Purelib.Data.Nat.Coprime.Basic
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
 import Purelib.Geometry.Rational.Box.Interior
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Intervals
-import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Preparation
+import Purelib.Roots.Progressive.Power.Unit.Circuit.Loop.Intervals
+import Purelib.Roots.Progressive.Power.Unit.Circuit.Loop.Preparation
 
 /-!
 # First clocked selection and paid tail of an orbit frame
@@ -38,9 +37,9 @@ open Purelib.Data.Nat.Coprime.Basic (CoprimeCertificate)
 open Purelib.Geometry.Gaussian.UnitCircle
 open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Progressive.Power.Unit.Circuit
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   {charts : ComponentCoordinates prepared} {coefficients : GaussianVector curve.differentialDimension}

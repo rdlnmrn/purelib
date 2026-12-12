@@ -16,7 +16,7 @@ open Purelib.Approximation.Rational.Budget
 open Purelib.Data.Gaussian.Norm.Basic (normSq normSq_eq_canonical)
 open Purelib.Data.Gaussian.Norm.Coordinates (im_sub_sq_le_basic_normSq)
 open Purelib.Data.Rat.Fraction.Order.Arithmetic (mul_pos_direct pow_pos_direct sub_lt_sub_right_direct)
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 open Purelib.Topology.Polygon.Stokes (OrientedTriangle PrimitivePoint)
 open Purelib.Topology.Surface.Boundary (NormalFormArea)
 open Purelib.Topology.Surface.Boundary.BoundaryContactErrors (BoundaryContactRequest)

@@ -7,7 +7,7 @@ import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.RootIsolation.State.Raw
+import Purelib.Roots.State.Raw
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -18,18 +18,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SidePreparation
 import Purelib.Integration.Path.Dyadic.DyadicTrace
 import Purelib.Integration.Path.JoinedTrace
 import Purelib.Integration.Path.TraceLengths
-import Purelib.Riemann.Integration.RectangularOwnedTriangulation
-import Purelib.Riemann.Paths.PreparedBoundarySegments
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.RootContinuation.NewtonBandBounds
-import Purelib.Riemann.RootContinuation.NewtonObservationLocalEnergy
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.RootContinuation.PreparedNewtonBandFamilies
-import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Roots.Newton.NewtonBandBounds
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonObservationLocalEnergy
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandFamilies
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandSamples
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.SideArea
-public import Purelib.Riemann.RootContinuation.PreparedNewtonAreaRate
+public import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonAreaRate
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
@@ -43,9 +41,13 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Integration.Path.NoisyPathArea
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.RootIsolation.Newton.Band.Basic
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Roots.Newton.Band.Basic
+
+open Purelib.Integration.Periods
+
+open Purelib.Roots.Newton
 
 open Purelib.Data.Gaussian.Norm
 
@@ -67,17 +69,17 @@ open Purelib.Integration.Path.Dyadic
 
 open Purelib.Integration.Path.TraceLengths
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
-open Purelib.Riemann.RootContinuation.PreparedNewtonAreaRate
+open Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonAreaRate
 
 @[expose] public section
 
@@ -90,13 +92,13 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PerimeterTraces
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
-open Purelib.Riemann.RootContinuation.NewtonObservationLocalEnergy.LocalMeshes (Numerics)
-open Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy (Preflights)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonObservationLocalEnergy.LocalMeshes (Numerics)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy (Preflights)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
-open Purelib.Riemann.RootContinuation.NewtonProtectedObservations (ProtectedObservations)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations (ProtectedObservations)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
-open Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy (SurfacePartitions SurfaceMeshes SurfaceRequest)
+open Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy (SurfacePartitions SurfaceMeshes SurfaceRequest)
 open _root_.Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.ExteriorRequest (Assemblies)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.FaceAssembly (Perimeters)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PerimeterTraces (FacePerimeterTraces)
@@ -113,7 +115,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     radius : Rational} {grid :
     NewtonGrid preparation target radius}
   {observations : ProtectedObservations original} {frames :
-    RootIsolation.SquareRoot.Grid.RootFrames grid.shrunk.prepared.grid}
+    Roots.SquareRoot.Grid.RootFrames grid.shrunk.prepared.grid}
   {domains : FaceDomainBank frames
     grid.faces.regulars} {sheet : Fin 2}
   {partitions : SurfacePartitions observations grid} {coarse :
@@ -128,8 +130,8 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     assemblies}
   {position : Fin grid.faces.regulars.length}
 
-open Purelib.Riemann.Integration.RectangularOwnedTriangulation (OwnedVertex)
-open Purelib.Riemann.Paths.RectangularPerimeterTraces (PerimeterTraces)
+open Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation (OwnedVertex)
+open Purelib.Curves.Hyperelliptic.Paths.RectangularPerimeterTraces (PerimeterTraces)
 
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_sub)
 
@@ -137,7 +139,7 @@ namespace FacePerimeterTraces
 
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Periods.CenteredBilinearPath (Sample area)
+open Purelib.Integration.Periods.CenteredBilinearPath (Sample area)
 open _root_.Purelib.Data.Gaussian.Basic (conj)
 
 variable {trace : Integration.Path.JoinedTrace.VertexTrace
@@ -145,18 +147,18 @@ variable {trace : Integration.Path.JoinedTrace.VertexTrace
   sheet).geometry)}
 
 open Purelib.Integration.Path.NoisyPathArea (LengthErrorBudget)
-open Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples (PreparedBandRequest)
-open Purelib.Riemann.Paths.PreparedBoundarySegments (SameSide)
+open Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandSamples (PreparedBandRequest)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments (SameSide)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 
 variable (geometry : PuncturedGrid.Face.SidePreparation.SideGeometry (domains.get
   position).models (fun vertex => (trace.indexed vertex).point))
 
-open Purelib.Riemann.RootContinuation.PreparedNewtonBandFamilies (PreparedBandFamily DifferentialFamily)
-open Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples (PreparedBandBudget)
+open Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandFamilies (PreparedBandFamily DifferentialFamily)
+open Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandSamples (PreparedBandBudget)
 
 variable {bandAmbient : Geometry.Rational.Box} {current :
-  RootIsolation.State.Raw.RawWindingState curve.polynomial bandAmbient}
+  Roots.State.Raw.RawWindingState curve.polynomial bandAmbient}
   {profile : NewtonBandBounds.Profile curve.squarefree current.box}
   {family : DifferentialFamily profile genus}
   {periodTarget radius areaTarget : Rational}

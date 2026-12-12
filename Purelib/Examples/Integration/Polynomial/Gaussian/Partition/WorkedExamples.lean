@@ -10,7 +10,7 @@ import Purelib.Integration.Polynomial.Gaussian.Partition.Request
 import Purelib.Integration.Polynomial.Gaussian.Partition.Segment
 import Purelib.Polynomial.Ascending.Gaussian.Basic
 public import Purelib.Integration.Polynomial.Gaussian.Segment.Basic
-public import Purelib.CCL.Progressive.IntegrationPrograms
+public import Purelib.Integration.CCL.Programs
 import Purelib.Integration.Partition.Unit.Basic
 public import Purelib.Examples.Integration.Polynomial.Gaussian.Transport.WorkedExamples
 import Mathlib.Algebra.Ring.Defs
@@ -35,7 +35,7 @@ original path integral.
 namespace Purelib.Examples.Integration.Polynomial.Gaussian.Partition.WorkedExamples
 
 open Purelib.Approximation.Gaussian
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 open Purelib.Data
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Integration.Partition
@@ -114,15 +114,15 @@ theorem reversed_partition_sample (cuts : List Rational) :
     PolynomialSegment.reversed_integralSample]
 
 /-- The policy alternating the retained fixed request with a uniform cut schedule. -/
-def alternatingPolicy : IntegrationPrograms.PartitionPolicy repeatedPath :=
+def alternatingPolicy : Programs.PartitionPolicy repeatedPath :=
   .alternating (.fixed repeatedRequest) (.uniform 2 1)
 
 /-- The fixed and alternating policies produce equivalent named integration outputs for the same original path. -/
 def different_policy_equivalence :
   Equivalence.NamedEquivalent
-    (IntegrationPrograms.polynomialProgram repeatedPath (.fixed repeatedRequest)).output.name
-    (IntegrationPrograms.polynomialProgram repeatedPath alternatingPolicy).output.name :=
-  IntegrationPrograms.polynomial_outputs_equivalent repeatedPath _ _
+    (Programs.polynomialProgram repeatedPath (.fixed repeatedRequest)).output.name
+    (Programs.polynomialProgram repeatedPath alternatingPolicy).output.name :=
+  Programs.polynomial_outputs_equivalent repeatedPath _ _
 
 end Purelib.Examples.Integration.Polynomial.Gaussian.Partition.WorkedExamples
 

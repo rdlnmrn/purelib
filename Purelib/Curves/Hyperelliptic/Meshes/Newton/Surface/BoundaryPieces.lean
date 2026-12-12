@@ -8,11 +8,11 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PieceIndices
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.Topology.NewtonObservationSurfacePartition
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfacePartition
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PartitionCompatibility
-public import Purelib.Riemann.Readings.RectangularObservationEndpoints
+public import Purelib.Integration.Readings.RectangularObservationEndpoints
 import Init.Data.Fin.Basic
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -23,8 +23,8 @@ import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
 
 open Purelib
 
@@ -32,13 +32,13 @@ open Purelib.Algebra
 
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
 
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Topology
 
-open Purelib.Riemann.Topology.NewtonObservationSurfacePartition
+open Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfacePartition
 
 public section
 
@@ -49,9 +49,9 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.BoundaryPieces
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
-open Purelib.Riemann.RootContinuation.NewtonProtectedObservations (ProtectedObservations)
-open Purelib.Riemann.Topology.NewtonObservationSurfacePartition (SurfacePartition)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations (ProtectedObservations)
+open Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfacePartition (SurfacePartition)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PartitionCompatibility
   (piece_x_bounds piece_y_bounds build_x_compatible build_y_compatible)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr)

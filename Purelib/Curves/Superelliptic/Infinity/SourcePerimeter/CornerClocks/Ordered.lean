@@ -15,7 +15,6 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Affine
 import Purelib.Geometry.Rational.Affine.Triangle
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Tactic.Ring
 
 /-!
@@ -40,7 +39,7 @@ open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Geometry.Rational
 open Affine.Segment
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   {charts : ComponentCoordinates prepared} {coefficients : GaussianVector curve.differentialDimension}

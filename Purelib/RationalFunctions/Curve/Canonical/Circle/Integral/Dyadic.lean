@@ -2,10 +2,9 @@ module
 
 public import Purelib.RationalFunctions.Curve.Canonical.Circle.Integral.Primitive
 public import Purelib.RationalFunctions.Curve.Canonical.Circle.Integral
-public import Purelib.Riemann.Branches.ClearSheetContinuation
+public import Purelib.Polynomial.ClearSheetContinuation
 public import Purelib.Integration.Program.Gaussian.Name
 public import Purelib.Integration.Path.Primitive.Polynomial
-import Purelib.Riemann.Meshes.UniformPrimitiveMesh
 import Purelib.Integration.Polynomial.Gaussian.Path.Primitive.Dyadic
 import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Integration.Polynomial.Gaussian.Cell.Allowance
@@ -14,7 +13,7 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Approximation.Gaussian.Geometric
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Tactic.Ring
 
 import Purelib.Data.Gaussian.Basic
@@ -26,6 +25,9 @@ import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Polynomial.Ascending.Gaussian.Antiderivative.Taylor
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Integration.Polynomial.Gaussian.Path.Concatenation
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Dyadic
+
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (dyadicEdges_width)
 
 /-!
 # Paid dyadic integration of retained circle primitives
@@ -40,6 +42,8 @@ public section
 
 namespace Purelib.RationalFunctions.Curve.Canonical.Circle.Integral.Dyadic
 
+open Purelib.Approximation.Matrix.Operational
+
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib
@@ -48,15 +52,15 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Data.List
-open Purelib.Riemann.Branches.ClearSheetContinuation
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
+open Purelib.Polynomial.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Integration.Polynomial.Gaussian
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Integration.Path.Primitive
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Polynomial
 open Purelib.Polynomial.Ascending.Gaussian
 
@@ -244,7 +248,7 @@ theorem model_primitive_error_le (base : Canonical) (curve : { value : RationalC
     obtain ⟨edge, edgeMember, rfl⟩ := Map.mem_map.mp member
     have original := localBound edge.left edge.right
     rewrite [Norm.Basic.normSq_eq_canonical] at original
-    have width := Riemann.Meshes.UniformPrimitiveMesh.dyadicEdges_width depth left right edge edgeMember
+    have width := dyadicEdges_width depth left right edge edgeMember
     have fourth : (edge.right.parameter - edge.left.parameter) ^ 4 =
         quarterRadius ((right.parameter - left.parameter) ^ 2) depth ^ 2 := by
       rewrite [← width]
@@ -386,8 +390,8 @@ private def edgeOfBound (base : Canonical) (curve : { value : RationalCurve // v
     (localBound : ∀ time delta, Norm.Basic.normSq
       (primitive (curve.val.point (time + delta)) - primitive (curve.val.point time) -
         (coefficientCell base curve coefficient time delta).integralSample) ≤ factor * delta ^ 4) :
-    PrimitiveEdge (PeriodMatrix.geometricNamed (GeometricApproximation.exact (primitive (curve.val.point 0))))
-      (PeriodMatrix.geometricNamed (GeometricApproximation.exact (primitive (curve.val.point 1)))) :=
+    PrimitiveEdge (Named.geometricNamed (GeometricApproximation.exact (primitive (curve.val.point 0))))
+      (Named.geometricNamed (GeometricApproximation.exact (primitive (curve.val.point 1)))) :=
   let start := primitive (curve.val.point 0)
   let finish := primitive (curve.val.point 1)
   let firstSource := GeometricApproximation.exact start
@@ -443,8 +447,8 @@ def polynomialEdge (base : Canonical) (curve : { value : RationalCurve // value 
     (retained : { value : CoefficientPolynomial // value = Antiderivative.antiderivative source })
     (preparation : Antiderivative.BoxPreparation source retained (circleBox base)) :
     PrimitiveEdge
-      (PeriodMatrix.geometricNamed (GeometricApproximation.exact (Evaluation.eval retained.val (curve.val.point 0))))
-      (PeriodMatrix.geometricNamed (GeometricApproximation.exact (Evaluation.eval retained.val (curve.val.point 1)))) :=
+      (Named.geometricNamed (GeometricApproximation.exact (Evaluation.eval retained.val (curve.val.point 0))))
+      (Named.geometricNamed (GeometricApproximation.exact (Evaluation.eval retained.val (curve.val.point 1)))) :=
   let factor : Fraction.Rational := 2 * (preparation.1.val.remainderBound * (4 * Norm.Basic.normSq base) ^ 2 +
     8 * Norm.Basic.normSq base * preparation.2.val)
   have nonnegative : 0 ≤ factor := paidFactor_nonnegative base preparation.1.val.remainderBound_nonnegative
@@ -475,8 +479,8 @@ def reciprocalEdge (base : Canonical) (nonzero : base ≠ 0)
     (retained : Antiderivative.ReciprocalPrimitive source order)
     (preparation : Antiderivative.BoxPreparation retained.1.val retained.2 (reciprocalBox base nonzero)) :
     PrimitiveEdge
-      (PeriodMatrix.geometricNamed (GeometricApproximation.exact (retained.value (curve.val.point 0))))
-      (PeriodMatrix.geometricNamed (GeometricApproximation.exact (retained.value (curve.val.point 1)))) :=
+      (Named.geometricNamed (GeometricApproximation.exact (retained.value (curve.val.point 0))))
+      (Named.geometricNamed (GeometricApproximation.exact (retained.value (curve.val.point 1)))) :=
   let slopeBound : Fraction.Rational := preparation.2.val * (Norm.Basic.normSq base)⁻¹ ^ 2
   let taylorBound : Fraction.Rational := preparation.1.val.reciprocalFactor (Norm.Basic.normSq base) preparation.2
   let factor : Fraction.Rational := 2 * (taylorBound * (4 * Norm.Basic.normSq base) ^ 2 +

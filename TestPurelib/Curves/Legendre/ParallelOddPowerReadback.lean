@@ -7,11 +7,14 @@ import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Tangent
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.AccuracyRequest
-import Purelib.Riemann.RootContinuation.FixedRootBoxPath
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling
+import Purelib.Roots.Continuation.FixedRootBoxPath
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Six original differential readbacks on one retained cofactor observation
 
@@ -26,7 +29,6 @@ namespace TestPurelib.Curves.Legendre.ParallelOddPowerReadback
 open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
-open Purelib.Riemann.RootContinuation
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Curves.Legendre
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus

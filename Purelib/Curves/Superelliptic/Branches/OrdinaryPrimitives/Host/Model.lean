@@ -4,6 +4,11 @@ public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Host
 public import Purelib.Integration.Polynomial.Gaussian.Cell.Spatial
 import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # An integration cell on the original directed ordinary host -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -16,8 +21,7 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Integration.Polynomial.Gaussian.Cell.Spatial (Coordinate Pullback)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open PuncturedFaces
 open Power.Frame.Preparation.Region.Budget
 open Mesh.EdgeBank.Exterior (LiftedWord)

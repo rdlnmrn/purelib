@@ -28,12 +28,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Integration.Path.ConjugatePathReadback
 import Purelib.Integration.Path.PairedAreaReversal
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PreparedPhysicalRuns
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.CertifiedRunMagnitudes
 import Mathlib.Algebra.Ring.Defs
@@ -55,13 +54,19 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Topology.Surface.Boundary
 
 open Purelib.Curves
 
@@ -75,14 +80,14 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
 /-! Requested area, endpoint and magnitude bounds for the actual physical parent paths. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PreparedPhysicalBounds
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -152,7 +157,7 @@ theorem area_requested : Gaussian.Norm.Basic.normSq (Path.PairedIncrementArea.ar
 /-- The original physical endpoint sum approximates the prepared conjugate-diagonal source total at one quarter of the
 requested tolerance. -/
 theorem total_quarter_requested :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded ((Path.PairedIncrementArea.total (bank.physical position)).sub
+    PrimitiveAreaBounds.PrimitivePoint.Bounded ((Path.PairedIncrementArea.total (bank.physical position)).sub
       (Path.ConjugatePathReadback.conjugateDiagonal source.weighted.source.total))
       ((target / 4) * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients) := by
   cases run with
@@ -164,7 +169,7 @@ theorem total_quarter_requested :
     exact bound
   | reverse direction certified fragments =>
     have bound := certified.oriented_total_requested source.weighted
-    change Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded ((Path.PairedIncrementArea.total
+    change PrimitiveAreaBounds.PrimitivePoint.Bounded ((Path.PairedIncrementArea.total
       (Path.PairedAreaReversal.reverseIncrements
       ((certified.run.fragments.map
         OwnedFragments.OwnedFragment.pair).map Prod.fst).flatten)).sub
@@ -177,7 +182,7 @@ theorem total_quarter_requested :
 /-- For a nonnegative target, the original physical endpoint error satisfies the full requested coefficient-weighted
 tolerance. -/
 theorem total_requested (nonnegative : 0 ≤ target) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded ((Path.PairedIncrementArea.total (bank.physical position)).sub
+    PrimitiveAreaBounds.PrimitivePoint.Bounded ((Path.PairedIncrementArea.total (bank.physical position)).sub
       (Path.ConjugatePathReadback.conjugateDiagonal source.weighted.source.total))
       (target * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients) := open Algebra in by
   have massNN : 0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
@@ -198,7 +203,7 @@ theorem total_requested (nonnegative : 0 ≤ target) :
 /-- A certified target capped by one bounds the original physical endpoint sum using the retained source slope and
 coefficient mass. -/
 theorem total_bounded_requested (capped : target ≤ 1) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded (Path.PairedIncrementArea.total (bank.physical position))
+    PrimitiveAreaBounds.PrimitivePoint.Bounded (Path.PairedIncrementArea.total (bank.physical position))
       (2 * (1 + Charts.Reciprocal.Disk.Basis.CommonPrimitiveBounds.BasisSourceCovers.primitiveSlope
         (ParentInputs.parentInput retained inputs outer
         position).sources) * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients) := by
@@ -211,7 +216,7 @@ theorem total_bounded_requested (capped : target ≤ 1) :
     exact bound
   | reverse direction certified fragments =>
     have bound := certified.oriented_bounded_requested capped source.weighted
-    change Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded (Path.PairedIncrementArea.total
+    change PrimitiveAreaBounds.PrimitivePoint.Bounded (Path.PairedIncrementArea.total
       (Path.PairedAreaReversal.reverseIncrements
       ((certified.run.fragments.map
         OwnedFragments.OwnedFragment.pair).map Prod.fst).flatten)) _

@@ -2,13 +2,18 @@ module
 
 import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.SourceCorners.Bilinear.Native
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.SourceCorners
-public import Purelib.RootIsolation.Power.Mesh.PairedArea
+public import Purelib.Roots.Power.Mesh.PairedArea
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.Energy
 public import Purelib.Approximation.Rational.Budget.Aggregate
 public import Purelib.Data.Vector.Dependent
 import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.Sum
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # A common paired-area request on the original ordinary cell family -/
 
@@ -28,9 +33,9 @@ open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Curve.RowPolynomials (BoundaryPrimitive)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint triangleWedgeArea)
 open Purelib.Topology.Surface.Sewing
 open PrimitiveSewing (PrimitiveValues)

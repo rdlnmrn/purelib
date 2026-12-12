@@ -18,11 +18,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalSideArea
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Integration.Path.IncrementAreaComparison
-import Purelib.Riemann.Comparison.PreparedNestedPrimitiveComparison
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Comparison.PreparedNestedPrimitiveComparison
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideRequests
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -33,7 +33,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.Readings.UniformPreparedRequests
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Gaussian.Norm
@@ -46,8 +46,8 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalSideArea
 open Purelib.Data.List
 open Purelib.Data.Rat
 open Purelib.Integration.Path
-open Purelib.Riemann.Comparison.PreparedNestedPrimitiveComparison
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Comparison.PreparedNestedPrimitiveComparison
+open Purelib.Curves.Hyperelliptic.Normalization
 
 /-!
 # Full area and total comparison across the synchronized exterior side
@@ -61,8 +61,8 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideEstimates
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Data.Gaussian.Basic.Canonical
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Integration.Path.IncrementArea (pathArea)

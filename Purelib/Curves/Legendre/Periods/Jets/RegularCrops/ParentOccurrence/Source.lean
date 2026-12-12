@@ -38,14 +38,14 @@ open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Geometry.Rectangle (AxisPartition)
 open Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions (Interval)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Integration.PreparedConstantModels (PreparedEdge)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels (PreparedEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Roots.OwnerTracePath.OwnerPath
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {parent : CenteredEdge (Fibre.frameCurve frame) basis} {patch : PreparedPatch parent} {count floor : Nat}
@@ -86,7 +86,7 @@ variable {occurrence : ParentOccurrence (frame := frame) (basis := basis) (count
 variable {branches : BranchIsolation.Data (Fibre.frameCurve frame)}
 variable {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
 variable {bank : BranchCellBank (Fibre.frameCurve frame) branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {localCount : Nat} {target : Rational} {request : LocalRequest parent localCount target}
 variable {cuts : List Rational} {partition : AxisPartition 0 1 cuts} {interval : Interval}
 variable {domains : FaceDomainBank frames faces.regulars}

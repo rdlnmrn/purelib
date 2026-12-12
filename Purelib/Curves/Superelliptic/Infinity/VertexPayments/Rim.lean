@@ -3,10 +3,9 @@ module
 public import Purelib.Curves.Superelliptic.Infinity.VertexPayments.Clock
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Refinement.Images
 import Purelib.Curves.Superelliptic.Branches.Mesh.Refinement.Occurrences.Coordinates
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
+import Purelib.Roots.Power.Mesh.Edges.Coordinates
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
 
 /-! # Native infinity rim at the entire clock of an original signed fine child -/
 
@@ -20,8 +19,8 @@ open BranchGrid.PuncturedFaces.CellMeshes (Refinement)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement (Exteriors Retains)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open SourceComponentSampling (BranchPayments)
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}

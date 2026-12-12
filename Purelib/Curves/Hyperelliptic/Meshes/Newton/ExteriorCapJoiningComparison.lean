@@ -11,11 +11,11 @@ import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.ConjugatePhysicalRequest
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.LapRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
@@ -35,7 +35,7 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Integration.Path.PairedIncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.ConjugateExteriorLapRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.BuiltCapJoining
 import Mathlib.Algebra.Ring.Defs
@@ -47,13 +47,15 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Tactic.Ring
+
+open Purelib.Topology.Surface.Boundary
 
 public section
 
@@ -65,10 +67,10 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open _root_.Purelib.Data.Gaussian.Basic (conj)
 open Purelib.Data.Rat.Fraction.Compatibility
@@ -136,7 +138,7 @@ theorem exterior_cap_joining_accurate
       regular domains (Periods.PeriodMatrix.standardDifferential firstIndex)))
     (degree : curve.polynomial.natDegree = 2 * genus + 2) {totalBound : Fraction.Rational}
     (bounded : ∀ word ∈ current.exteriorBoundaries,
-      Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded (Path.PairedIncrementArea.total (word.map (fun edge =>
+      PrimitiveAreaBounds.PrimitivePoint.Bounded (Path.PairedIncrementArea.total (word.map (fun edge =>
         (⟨conj (PuncturedGrid.CanonicalEdgeValues.edgeValuation current.mesh left.values edge),
           PuncturedGrid.CanonicalEdgeValues.edgeValuation current.mesh right.values edge⟩ :
             Topology.Polygon.Stokes.PrimitivePoint)))) totalBound) :

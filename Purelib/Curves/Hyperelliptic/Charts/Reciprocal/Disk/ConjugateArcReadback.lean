@@ -18,12 +18,12 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 public import Purelib.Integration.Path.ConjugateIncrementComparison
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Periods.DyadicBilinearBoundaryRibbon
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConjugateAreaRequest
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedCapBoundary
@@ -34,8 +34,14 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
 import Purelib.Geometry.Rational.Affine.ReciprocalRadial
+
+open Purelib.Integration.Periods
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves
 
@@ -45,7 +51,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib
 
@@ -57,7 +63,7 @@ open Purelib.Geometry.Rational.Affine
 
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConjugateArcReadback
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus count otherCount : Nat} {curve : Basic.HyperellipticCurve genus} {differential other :
   Differentials.Basic.Differential genus}
@@ -130,7 +136,7 @@ theorem cap_conjugate_area_arc (fine : Nat) :
       (Path.ConjugateIncrementComparison.conjugateFirst
         (CommonRibbonFamily.CommonRibbonRequest.capValues (parent := parent) sample
         otherSample 1)))
-    (Periods.DyadicBilinearBoundaryRibbon.dyadicArea_congr points fine 0 1)
+    (DyadicBilinearBoundaryRibbon.dyadicArea_congr points fine 0 1)
 
 /-- Requested comparison with the literal inverse arc, keeping the exact
 endpoint chord until the exterior assembly accounts for it. -/

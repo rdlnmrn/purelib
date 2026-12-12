@@ -4,7 +4,7 @@ public import Purelib.Curves.Superelliptic.Branches.MeshCoords.LeafContacts
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.InternalLeafDual
 import Purelib.Curves.Superelliptic.Branches.MeshCoords.SourceEdges.Side.Incoming
 import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.InternalLeafLocation
-import Purelib.RootIsolation.Power.MeshCoords.LeafContacts.Rows
+import Purelib.Roots.Power.MeshCoords.LeafContacts.Rows
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts.SourceSides
 
 /-! # Original paid sources of distinct-leaf ordinary adjacencies -/
@@ -14,8 +14,8 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open Purelib
 open Purelib.Data
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Sewing
 open SewnPrimitiveContacts (SourceEdge)

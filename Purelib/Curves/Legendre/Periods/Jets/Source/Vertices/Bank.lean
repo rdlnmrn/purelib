@@ -5,6 +5,8 @@ public import Purelib.Data.List.Search
 import Purelib.Data.List.Membership
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-!
 # Finite banks of actual original vertex readings
 
@@ -22,7 +24,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint)
 
-attribute [local irreducible] Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
+attribute [local irreducible] CertifiedSquareRoot.rawRoot
 
 /-- One original lifted vertex together with its actual owner and three paid bank-channel readings. -/
 structure Vertex.Entry (parameter : Canonical) (allocation : Rational) where

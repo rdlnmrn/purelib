@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.NativeStep.ParameterChord
 import Purelib.Curves.Superelliptic.Charts.Infinity.Variation.ParameterChord.Preparation
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Coordinates
+import Purelib.Roots.Power.Frame.Preparation.Budget.Coordinates
 
 /-! # Repay the same native endpoint programs at a separately requested tolerance -/
 
@@ -14,8 +14,8 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.RootIsolation.Power.Frame (Move)
-open Purelib.RootIsolation.Power.Frame.Preparation (Budget)
+open Purelib.Roots.Power.Frame (Move)
+open Purelib.Roots.Power.Frame.Preparation (Budget)
 
 variable {lower upper : Rational} {degree : RootDegree} {budget : Budget lower upper degree}
   {firstParameter lastParameter : Canonical}

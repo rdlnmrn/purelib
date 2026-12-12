@@ -31,7 +31,7 @@ import Purelib.Integration.Program.Comparison
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 public import Purelib.Integration.Path.Primitive
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 public import Purelib.Data.Vector.Dependent
@@ -49,6 +49,8 @@ anchored outputs. These laws construct no period classification or filling.
 public section
 
 namespace Purelib.RationalFunctions.Curve.RationalCurve.Logarithm.Product
+
+open Purelib.Approximation.Matrix.Operational
 
 open Purelib.Data
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -124,7 +126,7 @@ section ObservedProducts
 
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Rat.Geometric.QuarterRadius
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Data.Gaussian
 open Purelib.Approximation.Gaussian.Logarithm
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
@@ -167,11 +169,11 @@ def path_outputs_ofObservations {count : Nat} (leftCurves rightCurves : Fin coun
     (rightGeometricOriginal : rightGeometric = RefinementProgram.geometricSum right.programs)
     (productGeometricOriginal : productGeometric = RefinementProgram.geometricSum product.programs)
     (leftComparison : Equivalence.NamedEquivalent leftIntegral.output.name
-      (PeriodMatrix.geometricNamed leftGeometric).name)
+      (Named.geometricNamed leftGeometric).name)
     (rightComparison : Equivalence.NamedEquivalent rightIntegral.output.name
-      (PeriodMatrix.geometricNamed rightGeometric).name)
+      (Named.geometricNamed rightGeometric).name)
     (productComparison : Equivalence.NamedEquivalent productIntegral.output.name
-      (PeriodMatrix.geometricNamed productGeometric).name)
+      (Named.geometricNamed productGeometric).name)
     (leftComparisonOriginal : leftComparison = leftIntegral.geometricComparison leftGeometric leftGeometricOriginal)
     (rightComparisonOriginal : rightComparison =
       rightIntegral.geometricComparison rightGeometric rightGeometricOriginal)
@@ -186,11 +188,11 @@ def path_outputs_ofObservations {count : Nat} (leftCurves rightCurves : Fin coun
   let actualLeft := leftIntegral.output
   let actualRight := rightIntegral.output
   let retainedLeft := Eq.ndrec (motive := fun _ => Equivalence.NamedEquivalent actualLeft.name
-    (PeriodMatrix.geometricNamed leftGeometric).name) leftComparison leftComparisonOriginal
+    (Named.geometricNamed leftGeometric).name) leftComparison leftComparisonOriginal
   let retainedRight := Eq.ndrec (motive := fun _ => Equivalence.NamedEquivalent actualRight.name
-    (PeriodMatrix.geometricNamed rightGeometric).name) rightComparison rightComparisonOriginal
+    (Named.geometricNamed rightGeometric).name) rightComparison rightComparisonOriginal
   let retainedProduct := Eq.ndrec (motive := fun _ => Equivalence.NamedEquivalent actualSource.name
-    (PeriodMatrix.geometricNamed productGeometric).name) productComparison productComparisonOriginal
+    (Named.geometricNamed productGeometric).name) productComparison productComparisonOriginal
   exact RefinementProgram.Admits.outputSum_add_ofObservations word productPrograms leftPrograms rightPrograms
     (fun index time => (productDifferentials.get index).tangent time /
       ((leftCurves index).mul (rightCurves index)).point time)
@@ -235,11 +237,11 @@ theorem path_outputs_ofObservations_original {count : Nat} (leftCurves rightCurv
     (rightGeometricOriginal : rightGeometric = RefinementProgram.geometricSum right.programs)
     (productGeometricOriginal : productGeometric = RefinementProgram.geometricSum product.programs)
     (leftComparison : Equivalence.NamedEquivalent leftIntegral.output.name
-      (PeriodMatrix.geometricNamed leftGeometric).name)
+      (Named.geometricNamed leftGeometric).name)
     (rightComparison : Equivalence.NamedEquivalent rightIntegral.output.name
-      (PeriodMatrix.geometricNamed rightGeometric).name)
+      (Named.geometricNamed rightGeometric).name)
     (productComparison : Equivalence.NamedEquivalent productIntegral.output.name
-      (PeriodMatrix.geometricNamed productGeometric).name)
+      (Named.geometricNamed productGeometric).name)
     (leftComparisonOriginal : leftComparison = leftIntegral.geometricComparison leftGeometric leftGeometricOriginal)
     (rightComparisonOriginal : rightComparison =
       rightIntegral.geometricComparison rightGeometric rightGeometricOriginal)
@@ -259,11 +261,11 @@ theorem path_outputs_ofObservations_original {count : Nat} (leftCurves rightCurv
   let actualLeft := leftIntegral.output
   let actualRight := rightIntegral.output
   let retainedLeft := Eq.ndrec (motive := fun _ => Equivalence.NamedEquivalent actualLeft.name
-    (PeriodMatrix.geometricNamed leftGeometric).name) leftComparison leftComparisonOriginal
+    (Named.geometricNamed leftGeometric).name) leftComparison leftComparisonOriginal
   let retainedRight := Eq.ndrec (motive := fun _ => Equivalence.NamedEquivalent actualRight.name
-    (PeriodMatrix.geometricNamed rightGeometric).name) rightComparison rightComparisonOriginal
+    (Named.geometricNamed rightGeometric).name) rightComparison rightComparisonOriginal
   let retainedProduct := Eq.ndrec (motive := fun _ => Equivalence.NamedEquivalent actualSource.name
-    (PeriodMatrix.geometricNamed productGeometric).name) productComparison productComparisonOriginal
+    (Named.geometricNamed productGeometric).name) productComparison productComparisonOriginal
   have paid (stage : Nat) : Norm.Basic.normSq (productGeometric.sample stage -
       (leftGeometric.sample stage + rightGeometric.sample stage)) ≤ quarterRadius payment stage := by
     rewrite [paymentOriginal]
@@ -309,11 +311,11 @@ theorem path_outputs_ofObservations_original {count : Nat} (leftCurves rightCurv
     (rightGeometricOriginal.trans (congrArg RefinementProgram.geometricSum rightWord))
     productIntegral.output leftIntegral.output rightIntegral.output
     (Eq.ndrec (motive := fun _ => Equivalence.NamedEquivalent productIntegral.output.name
-      (PeriodMatrix.geometricNamed productGeometric).name) productComparison productComparisonOriginal)
+      (Named.geometricNamed productGeometric).name) productComparison productComparisonOriginal)
     (Eq.ndrec (motive := fun _ => Equivalence.NamedEquivalent leftIntegral.output.name
-      (PeriodMatrix.geometricNamed leftGeometric).name) leftComparison leftComparisonOriginal)
+      (Named.geometricNamed leftGeometric).name) leftComparison leftComparisonOriginal)
     (Eq.ndrec (motive := fun _ => Equivalence.NamedEquivalent rightIntegral.output.name
-      (PeriodMatrix.geometricNamed rightGeometric).name) rightComparison rightComparisonOriginal)
+      (Named.geometricNamed rightGeometric).name) rightComparison rightComparisonOriginal)
     payment paymentOriginal
 
 /-- Genuine saved product sources retain the actual initial discrepancy in the four-branch logarithm law.
@@ -352,11 +354,11 @@ def path_discrepancy_ofObservations {count : Nat} (leftCurves rightCurves : Fin 
     (rightGeometricOriginal : rightGeometric = RefinementProgram.geometricSum right.programs)
     (productGeometricOriginal : productGeometric = RefinementProgram.geometricSum product.programs)
     (leftComparison : Equivalence.NamedEquivalent leftIntegral.output.name
-      (PeriodMatrix.geometricNamed leftGeometric).name)
+      (Named.geometricNamed leftGeometric).name)
     (rightComparison : Equivalence.NamedEquivalent rightIntegral.output.name
-      (PeriodMatrix.geometricNamed rightGeometric).name)
+      (Named.geometricNamed rightGeometric).name)
     (productComparison : Equivalence.NamedEquivalent productIntegral.output.name
-      (PeriodMatrix.geometricNamed productGeometric).name)
+      (Named.geometricNamed productGeometric).name)
     (leftComparisonOriginal : leftComparison = leftIntegral.geometricComparison leftGeometric leftGeometricOriginal)
     (rightComparisonOriginal : rightComparison =
       rightIntegral.geometricComparison rightGeometric rightGeometricOriginal)
@@ -670,7 +672,7 @@ open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Gaussian.RationalEmbedding
 open Purelib.Data.Gaussian.RationalEmbedding.PolynomialEmbedding (coordinate)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Integration.Program
 open Purelib.Geometry.Rational.Plane.Turn (Direction Lifted)
 open Purelib.Geometry.Plane (Quadrant)

@@ -4,7 +4,7 @@ public import Purelib.Curves.Superelliptic.Charts.Infinity.Overlap.Neighborhood
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Jet
 public import Purelib.LinearAlgebra.Gaussian.Multiplication
 import Purelib.Curves.Superelliptic.Charts.Infinity.Injectivity
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 
 /-!
@@ -61,7 +61,7 @@ def parameters_equivalent_of_base (curve : CoprimeCurve sheets) (sheet : Fin she
     (CoherentNamed.ofApproximation secondOverlap.baseSamples.toApproximation)
     (CoherentNamed.Coherence.exact 0) (CoherentNamed.Coherence.exact 0)
     retainedBases (NamedEquivalent.refl _) curve.polynomial.coeffs
-  have ordinaryValues := RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.equivalent_of_parameter_values
+  have ordinaryValues := Roots.Power.Track.Neighborhood.Coordinates.Progressive.equivalent_of_parameter_values
     firstOverlap.ordinaryCoordinate secondOverlap.ordinaryCoordinate polynomialValues
   have values := firstOverlap.equivalent.trans (ordinaryValues.trans secondOverlap.equivalent.symm)
   exact Infinity.parameters_equivalent_of_affine curve.toCurve sheet first second firstCoordinate secondCoordinate
@@ -152,15 +152,14 @@ namespace Purelib.Curves.Superelliptic.Charts.Infinity.Overlap.Neighborhood
 
 open Purelib
 open Purelib.Data
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 
 variable {sheets : Nat} {curve : Curve sheets} {count : Nat}
   {site : ObservationNeighborhood (curve.infinityPolynomial curve.infinityBasePower) count}

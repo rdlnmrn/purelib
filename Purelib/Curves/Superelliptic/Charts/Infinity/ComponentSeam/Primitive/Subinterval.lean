@@ -5,6 +5,11 @@ public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Radial.Primiti
 public import Purelib.Geometry.Rational.Affine
 import Purelib.Geometry.Rational.Box.Segment
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # A finite signed subinterval of the original ordinary host and installed disk model -/
 
 namespace Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts.ComponentCoordinates.ReciprocalPreparation
@@ -22,15 +27,14 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods (BranchGrid)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open BoundaryGrid.ComponentPoint (ChartParameter)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors
   (Occurrence)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (Disk)

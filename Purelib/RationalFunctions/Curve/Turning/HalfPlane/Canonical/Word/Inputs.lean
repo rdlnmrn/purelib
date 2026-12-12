@@ -13,6 +13,9 @@ import Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
+import Purelib.Approximation.Matrix.Operational.Named
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Admitted original curve words and their endpoint-period readings
@@ -49,7 +52,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Coherent
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 open Purelib.Approximation.Gaussian.Arithmetic
-open Purelib.Riemann.Periods
 open Purelib.Data.List
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
@@ -162,10 +164,10 @@ variable
   (initials : ∀ index, Endpoint.Observation canonical periodView (scans index).traversal.initial.direction)
   (terminals : ∀ index, Endpoint.Observation canonical periodView (scans index).traversal.terminal.direction)
   (initialCompared : ∀ index, NamedEquivalent (initials index).fold.1.name
-    (PeriodMatrix.geometricNamed (initials index).fold.2).name)
+    (geometricNamed (initials index).fold.2).name)
   (terminalCompared : ∀ index, NamedEquivalent (terminals index).fold.1.name
-    (PeriodMatrix.geometricNamed (terminals index).fold.2).name)
-  (periodCompared : NamedEquivalent periodView.1.name (PeriodMatrix.geometricNamed periodView.2).name)
+    (geometricNamed (terminals index).fold.2).name)
+  (periodCompared : NamedEquivalent periodView.1.name (geometricNamed periodView.2).name)
   (whole : Additive.Sum.ObservedFold (fun index => (observations index).output)
     (fun index => (observations index).geometric) (List.ofFn fun index : Fin count => index))
 
@@ -309,7 +311,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Coherent
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 open Purelib.Approximation.Gaussian.Arithmetic
-open Purelib.Riemann.Periods
 open Purelib.Data.List
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
@@ -331,7 +332,7 @@ structure PeriodInput (canonical : Source parameter)
   /-- The retained period geometric stream equals the canonical word's geometric sum. -/
   geometric : periodView.2 = RefinementProgram.geometricSum canonical.word
   /-- The retained period output and geometric stream are named-equivalent. -/
-  compared : NamedEquivalent periodView.1.name (PeriodMatrix.geometricNamed periodView.2).name
+  compared : NamedEquivalent periodView.1.name (geometricNamed periodView.2).name
 
 variable {curve : RationalCurve} {start stop : Rational}
 
@@ -854,9 +855,9 @@ structure EndpointsInput (root : Prepared curve start stop) (scan : Comparison r
   /-- The original terminal endpoint observation keeps its own scanner phase. -/
   terminal : Endpoint.Observation canonical periodView scan.traversal.terminal.direction
   /-- The initial endpoint output and geometric folds are named-equivalent. -/
-  initialCompared : NamedEquivalent initial.fold.1.name (PeriodMatrix.geometricNamed initial.fold.2).name
+  initialCompared : NamedEquivalent initial.fold.1.name (geometricNamed initial.fold.2).name
   /-- The terminal endpoint output and geometric folds are named-equivalent. -/
-  terminalCompared : NamedEquivalent terminal.fold.1.name (PeriodMatrix.geometricNamed terminal.fold.2).name
+  terminalCompared : NamedEquivalent terminal.fold.1.name (geometricNamed terminal.fold.2).name
 
 /-- Complete per-segment cover, leaf, normalization, radial-cell and endpoint caches for one word entry. -/
 structure SegmentInput (root : Prepared curve start stop) (scan : Comparison root.edge parameter)

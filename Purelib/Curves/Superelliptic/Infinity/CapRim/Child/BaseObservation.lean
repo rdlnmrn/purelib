@@ -25,7 +25,7 @@ open BranchGrid.Framed (ChartDomains)
 open BranchGrid.LiftedMeshes.VertexPreparation (Collars)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars (Caps)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps (FrameAttachment)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement
 open Exteriors.Sewing.Vertices.Meshes (Incidence)
 open Exteriors.Sewing.Vertices.Meshes.Incidence.BoundaryPreparation
@@ -65,7 +65,6 @@ variable {source : BranchGrid neighborhoods higher} {domains : ChartDomains sour
   let fromChild (coarse : Fin grid.sources.positions.length) (index : Fin intervals.length) : Rational :=
     childRimEndpointErrorScale payments seed coarse bounded intervals intervalsRead index
   fromChild child.1 ordinal
-
 
 end BoundaryGrid.SourcePayments
 end Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts.ComponentCoordinates.ReciprocalPreparation

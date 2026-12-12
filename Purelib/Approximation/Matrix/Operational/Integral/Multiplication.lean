@@ -8,7 +8,7 @@ import Purelib.Data.Gaussian.Cast
 import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Integral.Gaussian
 import Purelib.LinearAlgebra.Matrix.Multiplication
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.Gaussian.Basic
@@ -23,8 +23,7 @@ open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Matrix.Operational
 open Purelib.Data.Gaussian
 open Purelib.LinearAlgebra.Matrix
-open Purelib.Riemann.Periods
-open Purelib.Riemann.Periods.PeriodMatrix
+open Purelib.Approximation.Matrix.Operational.Named
 
 public section
 
@@ -42,8 +41,8 @@ that stronger statement to changing-fibre continuation.
 /-- Productive exact integral matrices multiply like their finite integer matrices, entry by entry, at the operational
 layer. -/
 @[expose] def integralNamedMatrix_mul (left right : LinearAlgebra.Matrix.Basic.IntegralMatrix) :
-    PeriodMatrix.MatrixEquivalent
-      (PeriodMatrix.matrixMul
+    Named.MatrixEquivalent
+      (Named.matrixMul
         (Integral.Basic.integralNamedMatrix left) (Integral.Basic.integralNamedMatrix right))
       (Integral.Basic.integralNamedMatrix
         (Multiplication.mul left right)) := by
@@ -52,8 +51,8 @@ layer. -/
   let productGeometric :=
     ScaledInverseCertificate.geometricProductMatrix
       leftGeometric rightGeometric
-  have normalize : PeriodMatrix.MatrixEquivalent
-      (PeriodMatrix.matrixMul
+  have normalize : Named.MatrixEquivalent
+      (Named.matrixMul
         (Integral.Basic.integralNamedMatrix left) (Integral.Basic.integralNamedMatrix right))
       (ScaledInverseCertificate.geometricNamedMatrix
         productGeometric) :=

@@ -8,14 +8,14 @@ import Purelib.Curves.Legendre.Monodromy.Matrices
 import Purelib.Curves.Legendre.Periods.Fibre
 import Purelib.Examples.Curves.Legendre.Crossings.UpperZero
 public import Purelib.Examples.Curves.Legendre.Loops.One
-public import Purelib.Examples.Riemann.ExplicitLegendreNormalizedAcquisition
+public import Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendreNormalizedAcquisition
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Table.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Examples.Curves.Legendre.LoopBaseBranches
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 
 section
 public section
@@ -38,7 +38,7 @@ open Purelib.Curves
 open Purelib.Data.Rat
 open Purelib.Examples
 
-open Purelib.Examples.Riemann
+open Purelib.Examples.Curves.Hyperelliptic
 
 open Purelib.Approximation.Gaussian.Vector.Operational.Basic (VectorEquivalent)
 open Purelib.Approximation.Gaussian.Table.CCL.Request (RequestContract)

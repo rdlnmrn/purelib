@@ -1,8 +1,13 @@
 module
 
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary
-public import Purelib.RootIsolation.Power.MeshCoords.InverseModel.Leaf
+public import Purelib.Roots.Power.MeshCoords.InverseModel.Leaf
 import Purelib.Data.Vector.Dependent
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-!
 # Full saved-row primitive banks on retained whole-leaf Models
@@ -24,10 +29,9 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
-open Purelib.Riemann.Normalization
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve degree.value DegreeShape} {coefficients : GaussianVector curve.differentialDimension}

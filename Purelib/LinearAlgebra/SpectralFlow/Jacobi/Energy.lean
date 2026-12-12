@@ -37,7 +37,7 @@ open Purelib.LinearAlgebra.SpectralFlow.Branches
 open Purelib.LinearAlgebra.SpectralFlow.Algebraic (detPoly detPoly_eval leadingMinor)
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
-open Purelib.RootIsolation.Sturm.Cut
+open Purelib.Roots.Sturm.Cut
 
 /-! ## 1. General-energy shift and leading principal restrictions of Jacobi matrices -/
 

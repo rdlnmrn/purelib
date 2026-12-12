@@ -18,15 +18,15 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Integration.Path.CenteredPathIncrements
 import Purelib.Integration.Path.JoinedTrace
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.RectangularMatchedObservationSides
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Integration.Readings.RectangularMatchedObservationSides
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Integration.Polynomial.Rectangle.SampleReadback
 public import Purelib.Integration.Polynomial.Rectangle.JoinedSampleBlocks
@@ -38,10 +38,22 @@ import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-public import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-public import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Readings.RectangularObservationAssembly
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+public import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+public import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Integration.Readings.RectangularObservationAssembly
+
+open Purelib.Integration.InverseModel
+open Purelib.Integration.Periods
+open Purelib.Integration.Readings
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Geometry.Rectangle.Partition
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior
 
@@ -60,10 +72,10 @@ open Purelib.Curves
 open Purelib.Data
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
   Hyperelliptic.Branches.BranchIsolation.Data curve}
@@ -95,7 +107,7 @@ Equality of the cached increment lists preserves the original fragment's complet
 structure SampledFragment {count : Nat} (values : Fin (count + 1) → Topology.Polygon.Stokes.PrimitivePoint) where
   /-- The original retained owned fragment. -/ fragment :
     PairedFragmentBlocks.OwnedFragment evaluated data otherData
-  /-- The retained centered sample of the supplied vertex values. -/ reading : Periods.CenteredBilinearPath.Sample
+  /-- The retained centered sample of the supplied vertex values. -/ reading : CenteredBilinearPath.Sample
     values
   /-- The sample's cached increments are exactly the original fragment's owned increments. -/ increments_eq :
     Sample.increments reading = Sample.increments fragment.owned
@@ -200,7 +212,7 @@ theorem joined_fragments_area_bound {Vertex : Type} (values : Vertex → Topolog
       SampledFragment (evaluated := evaluated)
       (data := data) (otherData := otherData)
       (JoinedSampleBlocks.JunctionValues values (traces position.castSucc) (traces position.succ)))
-    {whole : Path.JoinedTrace.VertexTrace Vertex} (original : Periods.CenteredBilinearPath.Sample (fun vertex => values
+    {whole : Path.JoinedTrace.VertexTrace Vertex} (original : CenteredBilinearPath.Sample (fun vertex => values
       (whole.indexed vertex)))
     (traceEq : whole = Path.JoinedTrace.VertexTrace.concatenate traces) :
     let fragments := JoinedFragmentComparison.interleaveFragments (fun
@@ -224,10 +236,10 @@ section MatchedSides
 
 variable {lc lr rc rr depth : Nat} {lg : RectangularInverseModels.Geometry lc lr} {rg :
   RectangularInverseModels.Geometry rc rr}
-  {leftCuts : Paths.RectangularSegmentSplitting.GridCuts lg} {rightCuts : Paths.RectangularSegmentSplitting.GridCuts rg}
+  {leftCuts : RectangularSegmentSplitting.GridCuts lg} {rightCuts : RectangularSegmentSplitting.GridCuts rg}
     {leftBox rightBox : Rational.Box}
-  {left : Meshes.RectangularObservationMesh.ObservationMesh leftCuts leftBox} {right :
-    Meshes.RectangularObservationMesh.ObservationMesh rightCuts rightBox}
+  {left : RectangularObservationMesh.ObservationMesh leftCuts leftBox} {right :
+    RectangularObservationMesh.ObservationMesh rightCuts rightBox}
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.JoinedFragmentComparison
 
@@ -237,7 +249,7 @@ Certified piece and junction samples preserve the actual side order and its comp
 theorem horizontal_fragments_area_bound
     {leftRow : Fin left.partition.y.intervals.length} {rightRow : Fin right.partition.y.intervals.length}
     {height : InverseRootPolynomial.Coordinate} {side :
-      Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide left right leftRow rightRow
+      RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide left right leftRow rightRow
       height}
     (trace : side.Trace depth) (values : Fin (lc + 1) → Fin (lr + 1) → InverseRootPolynomial.Gaussian →
       Topology.Polygon.Stokes.PrimitivePoint)
@@ -250,7 +262,7 @@ theorem horizontal_fragments_area_bound
         (data := data) (otherData := otherData)
         (JoinedSampleBlocks.JunctionValues (trace.leftValue values) (side.pieceVertices depth
           column.castSucc) (side.pieceVertices depth column.succ)))
-    (original : Periods.CenteredBilinearPath.Sample (fun vertex => trace.leftValue values (trace.vertices.indexed
+    (original : CenteredBilinearPath.Sample (fun vertex => trace.leftValue values (trace.vertices.indexed
       vertex))) :
     let fragments := JoinedFragmentComparison.interleaveFragments (fun
       column => (pieces column).fragment) (fun column => (junctions column).fragment)
@@ -266,7 +278,7 @@ Certified piece and junction samples preserve the actual side order and its comp
 theorem vertical_fragments_area_bound
     {leftColumn : Fin left.partition.x.intervals.length} {rightColumn : Fin right.partition.x.intervals.length}
     {horizontal : InverseRootPolynomial.Coordinate} {side :
-      Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide left right leftColumn rightColumn
+      RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide left right leftColumn rightColumn
       horizontal}
     (trace : side.Trace depth) (values : Fin (lc + 1) → Fin (lr + 1) → InverseRootPolynomial.Gaussian →
       Topology.Polygon.Stokes.PrimitivePoint)
@@ -279,7 +291,7 @@ theorem vertical_fragments_area_bound
         (data := data) (otherData := otherData)
         (JoinedSampleBlocks.JunctionValues (trace.leftValue values) (side.pieceVertices depth
           row.castSucc) (side.pieceVertices depth row.succ)))
-    (original : Periods.CenteredBilinearPath.Sample (fun vertex => trace.leftValue values (trace.vertices.indexed
+    (original : CenteredBilinearPath.Sample (fun vertex => trace.leftValue values (trace.vertices.indexed
       vertex))) :
     let fragments := JoinedFragmentComparison.interleaveFragments (fun row
       => (pieces row).fragment) (fun row => (junctions row).fragment)

@@ -7,6 +7,11 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Equivalence.Observation
 
+open Purelib.Polynomial
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # Original endpoint observations carried across a physical edge corner
 
 The original subdivision is matched once at entry. A stopped subdivision
@@ -28,12 +33,11 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Branches.PreparedSheetContinuation
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Roots.PreparedSheetContinuation
   (Owner Endpoint StepRequest CachedSource Subdivision prepared advance)
-open Purelib.Riemann.Paths (PreparedTraceBudget)
+open Purelib.Curves.Hyperelliptic.Paths (PreparedTraceBudget)
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}
@@ -56,7 +60,7 @@ variable {left right : Endpoint} (trace : PreparedTraceBudget segment left right
 -- Keep original affine coordinates atomic in dependent comparison/cache indices.
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
 -- Owner names are retained indices; this cache does not inspect root-state histories.
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 /-- The original first cross-segment Step and the identical same-segment tail, or an unchanged stationary entry.
 

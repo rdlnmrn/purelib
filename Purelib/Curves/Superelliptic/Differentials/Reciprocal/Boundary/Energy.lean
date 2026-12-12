@@ -8,8 +8,10 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Refinement
 import Purelib.Data.Gaussian.Norm.Power
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
-import Purelib.Riemann.Readings.PrimitiveTriangleEnergy
+import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.InverseModel
 
 /-! # Uniform affine energy losses of the original mixed boundary primitives -/
 
@@ -26,14 +28,14 @@ open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Integration.Energy
 open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Algebra.FiniteSum.Fin
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy (TriangleProductBudget)
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy (TriangleProductBudget)
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve degree.value DegreeShape} {coefficients : GaussianVector curve.differentialDimension}

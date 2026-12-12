@@ -44,7 +44,7 @@ cuts nor merely sufficient clearance bounds identify the original grid. -/
 
 namespace Purelib.Polynomial.Clearance.Box.Grid.Four.Replay
 
-open Purelib.RootIsolation.Isolation.AxisSafeCuts
+open Purelib.Roots.Isolation.AxisSafeCuts
 open Purelib.Polynomial.Clearance.Pair.Bezout (bezoutSqMajorant bezoutSqMajorant_pos)
 
 /-- Saved coordinates and scalar clearance bounds of a canonical four-cell grid.

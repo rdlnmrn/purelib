@@ -1,5 +1,6 @@
 module
 
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Data.Rat.Fraction.Field
 
 import Purelib.Tactic.Ring
@@ -37,6 +38,8 @@ import Purelib.Integration.Program.Gaussian.Admission.Conjugate
 import Purelib.Geometry.Rational.Plane.Turn.Differential.Gaussian
 import Purelib.RationalFunctions.Ascending.Rational.Evaluation
 
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
+
 /-!
 # Angular meaning of original logarithm source cells
 
@@ -71,7 +74,6 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Geometry.Rational.Plane
-open Purelib.Riemann.Periods
 
 variable {curve : RationalCurve} {start stop : Rational} {first last : BranchAt curve}
 
@@ -477,8 +479,8 @@ def angular_outputs_ofObservations (prepared : Turning.Prepared curve start stop
       (sourceGeometric.sub sourceGeometric.conj))
     (sourceOutputOriginal : sourceOutput = (primitive cell).program.output)
     (targetOutputOriginal : targetOutput = target.output) :
-    Equivalence.NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name targetOutput.name :=
+    Equivalence.NamedEquivalent sourceOutput.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed projected).name targetOutput.name :=
   (admits cell singletons).imaginary_outputs_ofObservations targetAdmitted
     (angularCoefficient_logarithmic prepared cell) sourceGeometric targetGeometric projected sourceOutput targetOutput
     sourceOriginal targetOriginal projectionOriginal sourceOutputOriginal targetOutputOriginal
@@ -658,7 +660,6 @@ open Purelib.Integration.Path.Primitive
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.Periods
 open Purelib.Integration.Program
 open Purelib.Integration.Polynomial.Gaussian.Cell
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
@@ -853,7 +854,7 @@ def angular_outputs_ofObservations (prepared : Turning.Prepared curve start stop
     (sourceGeometric targetGeometric projected : GeometricApproximation)
     (sourceOriginal : sourceGeometric = RefinementProgram.geometricSum path.programs)
     (sourceComparison : Equivalence.NamedEquivalent integral.output.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (_comparisonOriginal : sourceComparison = integral.geometricComparison sourceGeometric sourceOriginal)
     (targetOriginal : targetGeometric = RefinementProgram.geometricSum
       (positions.map (fun index => (actual index).program)))
@@ -864,8 +865,8 @@ def angular_outputs_ofObservations (prepared : Turning.Prepared curve start stop
     (targetOutput : CoherentNamed)
     (targetOutputOriginal : targetOutput = RefinementProgram.outputSum
       (positions.map (fun index => (actual index).program))) :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name targetOutput.name := by
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed projected).name targetOutput.name := by
   let sources := fun index => (Cell.Oriented.primitive (word.step index)).program
   let sourceCoefficients := fun index time =>
     (prepared.differential.tangent
@@ -1025,14 +1026,14 @@ def angular_whole_outputs_ofObservations (prepared : Turning.Prepared curve star
     (sourceGeometric referenceGeometric projected : GeometricApproximation)
     (sourceOriginal : sourceGeometric = RefinementProgram.geometricSum path.programs)
     (sourceComparison : Equivalence.NamedEquivalent integral.output.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (_comparisonOriginal : sourceComparison = integral.geometricComparison sourceGeometric sourceOriginal)
     (projectionOriginal : projected = (GeometricApproximation.exact Gaussian.Constants.inverseTwoI).mul
       (sourceGeometric.sub sourceGeometric.conj))
     (referenceOutput : CoherentNamed) (referenceOutputOriginal : referenceOutput = reference.program.output)
     (referenceGeometricOriginal : referenceGeometric = reference.program.geometric) :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name referenceOutput.name := by
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed projected).name referenceOutput.name := by
   let referenceProgram := reference.program
   let referenceScale := referenceProgram.errorScale
   let payment := (positions.length : Rational) * Squares.coordinateSum (positions.map
@@ -1272,14 +1273,14 @@ def angular_interval_outputs_ofObservations (prepared : Turning.Prepared curve s
     (sourceGeometric intervalGeometric projected : GeometricApproximation)
     (sourceOriginal : sourceGeometric = RefinementProgram.geometricSum path.programs)
     (sourceComparison : Equivalence.NamedEquivalent integral.output.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (_comparisonOriginal : sourceComparison = integral.geometricComparison sourceGeometric sourceOriginal)
     (projectionOriginal : projected = (GeometricApproximation.exact Gaussian.Constants.inverseTwoI).mul
       (sourceGeometric.sub sourceGeometric.conj))
     (intervalOutput : CoherentNamed) (intervalOutputOriginal : intervalOutput = interval.program.output)
     (intervalGeometricOriginal : intervalGeometric = interval.program.geometric) :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name intervalOutput.name := by
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed projected).name intervalOutput.name := by
   let referenceProgram := reference.program
   let referenceScale := referenceProgram.errorScale
   let intervalProgram := interval.program
@@ -1590,14 +1591,14 @@ def imaginary_interval_outputs_ofObservations (prepared : Turning.Prepared curve
     (sourceGeometric intervalGeometric projected : GeometricApproximation)
     (sourceOriginal : sourceGeometric = RefinementProgram.geometricSum path.programs)
     (sourceComparison : Equivalence.NamedEquivalent integral.output.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (_comparisonOriginal : sourceComparison = integral.geometricComparison sourceGeometric sourceOriginal)
     (projectionOriginal : projected = (GeometricApproximation.exact Gaussian.Constants.inverseTwoI).mul
       (sourceGeometric.sub sourceGeometric.conj))
     (intervalOutput : CoherentNamed) (intervalOutputOriginal : intervalOutput = interval.program.output)
     (intervalGeometricOriginal : intervalGeometric = interval.program.geometric) :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name intervalOutput.name := by
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed projected).name intervalOutput.name := by
   let referenceProgram := reference.program
   let referenceScale := referenceProgram.errorScale
   let intervalProgram := interval.program
@@ -1693,14 +1694,14 @@ def imaginary_whole_outputs_ofObservations (prepared : Turning.Prepared curve st
     (sourceGeometric referenceGeometric projected : GeometricApproximation)
     (sourceOriginal : sourceGeometric = RefinementProgram.geometricSum path.programs)
     (sourceComparison : Equivalence.NamedEquivalent integral.output.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (comparisonOriginal : sourceComparison = integral.geometricComparison sourceGeometric sourceOriginal)
     (projectionOriginal : projected = (GeometricApproximation.exact Gaussian.Constants.inverseTwoI).mul
       (sourceGeometric.sub sourceGeometric.conj))
     (referenceOutput : CoherentNamed) (referenceOutputOriginal : referenceOutput = reference.program.output)
     (referenceGeometricOriginal : referenceGeometric = reference.program.geometric) :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name referenceOutput.name := by
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed projected).name referenceOutput.name := by
   have intervalOriginal : (⟨start, stop⟩ : Interval) =
       ⟨first.time, (terminal word).time⟩ :=
     congrArg₂ Interval.mk firstOriginal.symm lastOriginal.symm

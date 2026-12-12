@@ -24,12 +24,12 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Integration.Budget.Trace.Family
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathGluing
-import Purelib.Riemann.RootContinuation.PreparedCachedParentRoots
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathGluing
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedCachedParentRoots
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.CommonPreparation
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ParentOrientation
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PreparedFamilyAllowance
@@ -45,18 +45,21 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Geometry.Rational.Box.Sample
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.Riemann.Topology.PreparedBankRootChains
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Curves.Hyperelliptic.Topology.PreparedBankRootChains
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis
 
@@ -72,7 +75,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -81,7 +84,7 @@ covers come from its retained occurrences; basis covers recast the same
 period cache. The original program supplies the parent orientation proof. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Preparation
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -174,9 +177,9 @@ allocations. -/
     retained.anchors retained.sources schedule.bank
     (RootContinuation.PreparedCachedParentRoots.ParentCache.rootChain program.cache) program.cache.chain rfl (by
       change Gaussian.Equivalence.NamedEquivalent
-        (Paths.OwnerTraceReadings.ownerName (Paths.PreparedPathGluing.finishOwner
+        (OwnerTraceReadings.ownerName (Paths.PreparedPathGluing.finishOwner
           program.period.closed.traced.prepared))
-        (Paths.OwnerTraceReadings.ownerName (PeriodPrograms.exteriorOwner
+        (OwnerTraceReadings.ownerName (PeriodPrograms.exteriorOwner
           lifted program.sheet))
       rw [← program.period.closed.traced.finishOwner_eq]
       exact program.period.closed.rootReturn)

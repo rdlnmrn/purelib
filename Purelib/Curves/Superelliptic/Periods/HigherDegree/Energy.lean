@@ -6,8 +6,8 @@ import Purelib.Curves.Superelliptic.Periods.HigherDegree.PatchLinearity
 public import Purelib.Geometry.Rational.Affine.Segment.Directions
 public import Purelib.Curves.Superelliptic.Infinity.DiskPrimitives.Energy.Cut.Reserve
 public import Purelib.LinearAlgebra.Gaussian.Norm
-public import Purelib.Riemann.Periods.PeriodMatrix
-public import Purelib.Riemann.Periods.PeriodMatrix.SynchronizedQuotient
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix.SynchronizedQuotient
 public import Purelib.Topology.Surface.Boundary.BoundaryContactSources
 import Purelib.Topology.Surface.DiskClosure.Periods.Jump
 public import Purelib.Topology.Surface.DiskClosure.Periods.Sources
@@ -17,14 +17,14 @@ public import Purelib.Topology.Surface.Sewing.SewnEnergyCombination
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples.ClosedWord.Requests
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
-import Purelib.Riemann.Readings.WeightedRowBudgets
+import Purelib.Topology.Surface.Boundary.WeightedRowBudgets
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Scale
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-public import Purelib.Riemann.Periods.PeriodMatrix.SampleBounds
-import Purelib.Riemann.Readings.NamedMatrixActionBound
+public import Purelib.Approximation.Matrix.Operational.SampleBounds
+import Purelib.Integration.Periods.NamedMatrixActionBound
 import Purelib.Topology.Surface.Boundary.BoundaryContactErrors
 import Purelib.Topology.Surface.Boundary.DualCoordinateBounds
 import Purelib.Topology.Surface.Boundary.HandleAreaBudgets
@@ -40,7 +40,7 @@ namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
 
 open Purelib
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr)
-open Purelib.Riemann.Readings.WeightedRowBudgets (CoefficientRows)
+open Purelib.Topology.Surface.Boundary.WeightedRowBudgets (CoefficientRows)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Approximation.Rational.Geometric.Search (Selection)
 open Purelib.Data renaming Vector → Vec
@@ -54,13 +54,13 @@ open Purelib.Geometry.Rational.Affine.Segment.ForwardDirection (coordinateLength
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.LinearAlgebra.Gaussian
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector NonzeroGaussianVector)
-open Purelib.Riemann.Integration (RawEnergyTail)
-open Purelib.Riemann.Integration.ScalarTailLower (ScalarTailLowerCertificate)
-open Purelib.Riemann.Periods.PeriodMatrix
+open Purelib.Curves.Hyperelliptic.Integration (RawEnergyTail)
+open Purelib.Curves.Hyperelliptic.Integration.ScalarTailLower (ScalarTailLowerCertificate)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
   (NamedMatrix ScaledInverseCertificate TailSynchronizedPreparation normalize prepareTailSynchronizedQuotient)
-open Purelib.Riemann.Readings.NamedMatrixActionBound (UniformActionBound)
-open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Curves.Hyperelliptic.Readings.NamedMatrixActionBound (UniformActionBound)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity (coefficientNormSq)
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle PrimitivePoint Triangulation)
 open Purelib.Topology.Surface.Boundary (NormalFormArea)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (DiskClosure)

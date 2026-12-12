@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.Grid.Classification
-public import Purelib.RootIsolation.Grid.Branch.Preparation
+public import Purelib.Roots.Grid.Branch.Preparation
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!
@@ -20,8 +20,8 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open Purelib
 open Purelib.Data
 open Purelib.Polynomial
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Grid.Branch
+open Purelib.Roots
+open Purelib.Roots.Grid.Branch
 
 variable {sheets : Nat}
   {DegreeShape : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial → Type}

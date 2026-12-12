@@ -15,7 +15,7 @@ open Purelib.Polynomial
 open Purelib.Topology.Surface.Boundary.BoundaryCaps.Attachment (FamilyPreparation)
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement
 open Exteriors.HoleBoundary.Continuations.Lift.Cycle.BranchOverlaps.ParameterPath.Polygon

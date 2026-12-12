@@ -4,10 +4,12 @@ public import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 public import Purelib.Polynomial.Geometry.Grid.Walks
 public import Purelib.Polynomial.Geometry.Grid.Extension
 public import Purelib.Polynomial.Clearance.Box.Region
-import Purelib.Riemann.Paths.ClearBoxPaths
+import Purelib.Roots.Continuation.ClearBoxPaths
 import Purelib.Data.List.Attach
 import Purelib.Data.List.Map
 import Purelib.Data.List.Pairwise
+
+open Purelib.Roots.Continuation
 
 /-! # Cleared axis walks on the original retained rectangular cut coordinates
 
@@ -27,7 +29,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rectangle (CutPartition)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
 open Purelib.Polynomial.Geometry.ClearPath (GaussianPolynomial ClearSegment)
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
 variable {polynomial : GaussianPolynomial} {box : Box} {points : List Canonical}
 

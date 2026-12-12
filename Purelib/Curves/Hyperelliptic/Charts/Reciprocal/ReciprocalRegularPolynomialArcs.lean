@@ -43,17 +43,17 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularCoordinat
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Integration.Path.Dyadic.DyadicPairedAreaRefinement
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Integration.Rectangular.RootRadialGeometry
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularChartSteps
 import Purelib.Integration.Path.Dyadic.DyadicSteps
-public import Purelib.Riemann.RootContinuation.RootRadialPairedArcs
-import Purelib.Riemann.Periods.ReciprocalCapBilinearBounds
+public import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialPairedArcs
+import Purelib.Curves.Hyperelliptic.Periods.ReciprocalCapBilinearBounds
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedChartPaths
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
@@ -64,9 +64,11 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.Dyadic.DyadicTrace
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
+open Purelib.Integration.Rectangular
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 
@@ -90,14 +92,14 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry
 open Purelib.Polynomial
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Rat.Fraction.Compatibility
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds (Data boundingBox boundingBox_contains)
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus}
@@ -279,14 +281,14 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry
 open Purelib.Polynomial
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
 
 open Purelib.Data.Rat.Fraction.Compatibility
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels (Data)
 
@@ -507,7 +509,7 @@ theorem regular_polynomial_arcs_bound (regular : Disk.RegularBounds.Data cap)
     Gaussian.Norm.Basic.normSq
       (regularArcArea geometry sample
       otherSample radialDepth -
-      Periods.CenteredBilinearPath.area
+      CenteredBilinearPath.area
         (ReciprocalRegularChartSteps.regularPolynomialPoint (geometry := geometry)
         sample otherSample)) ≤
       regularArcError regular
@@ -548,12 +550,12 @@ theorem Evaluation.regular_chart_arcs_bound (evaluated :
     (geometry := geometry) regular sample otherSample unramified radialDepth
   have bound := (Gaussian.Norm.Bounds.normSq_sub_le_two
     (evaluated.area.evaluated.chart.originalArea -
-      Periods.CenteredBilinearPath.area
+      CenteredBilinearPath.area
         (ReciprocalRegularChartSteps.regularPolynomialPoint (geometry := geometry)
         sample otherSample))
     (regularArcArea geometry sample
       otherSample radialDepth -
-      Periods.CenteredBilinearPath.area
+      CenteredBilinearPath.area
         (ReciprocalRegularChartSteps.regularPolynomialPoint (geometry := geometry)
         sample otherSample))).trans
       (Arithmetic.mul_le_mul_of_nonneg_left_direct (Arithmetic.add_le_add_direct chart
@@ -562,12 +564,12 @@ theorem Evaluation.regular_chart_arcs_bound (evaluated :
     regularArcArea geometry sample
       otherSample radialDepth =
       (evaluated.area.evaluated.chart.originalArea -
-        Periods.CenteredBilinearPath.area
+        CenteredBilinearPath.area
           (ReciprocalRegularChartSteps.regularPolynomialPoint (geometry := geometry)
           sample otherSample)) -
       (regularArcArea geometry sample
         otherSample radialDepth -
-        Periods.CenteredBilinearPath.area
+        CenteredBilinearPath.area
           (ReciprocalRegularChartSteps.regularPolynomialPoint (geometry := geometry)
           sample otherSample)))).trans_le bound
 
@@ -597,12 +599,12 @@ theorem Evaluation.regular_chart_arcs_bound_requested {requested : Coordinate}
     (geometry := geometry) regular sample otherSample unramified radialDepth
   have bound := (Gaussian.Norm.Bounds.normSq_sub_le_two
     (evaluated.area.evaluated.chart.originalArea -
-      Periods.CenteredBilinearPath.area
+      CenteredBilinearPath.area
         (ReciprocalRegularChartSteps.regularPolynomialPoint (geometry := geometry)
         sample otherSample))
     (regularArcArea geometry sample
       otherSample radialDepth -
-      Periods.CenteredBilinearPath.area
+      CenteredBilinearPath.area
         (ReciprocalRegularChartSteps.regularPolynomialPoint (geometry := geometry)
         sample otherSample))).trans
       (Arithmetic.mul_le_mul_of_nonneg_left_direct (Arithmetic.add_le_add_direct chart
@@ -611,12 +613,12 @@ theorem Evaluation.regular_chart_arcs_bound_requested {requested : Coordinate}
     regularArcArea geometry sample
       otherSample radialDepth =
       (evaluated.area.evaluated.chart.originalArea -
-        Periods.CenteredBilinearPath.area
+        CenteredBilinearPath.area
           (ReciprocalRegularChartSteps.regularPolynomialPoint (geometry := geometry)
           sample otherSample)) -
       (regularArcArea geometry sample
         otherSample radialDepth -
-        Periods.CenteredBilinearPath.area
+        CenteredBilinearPath.area
           (ReciprocalRegularChartSteps.regularPolynomialPoint (geometry := geometry)
           sample otherSample)))).trans_le bound
 

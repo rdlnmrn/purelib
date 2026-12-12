@@ -16,14 +16,14 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.FacePerimeters
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedGlobalJump
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedPrimitives
-import Purelib.Riemann.Readings.RectangularBoundaryTranslations
+import Purelib.Integration.Readings.RectangularBoundaryTranslations
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners
@@ -42,21 +42,23 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Riemann.Readings.RectangularPointReadings
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Integration.Readings.RectangularObservationAssembly
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
+
+open Purelib.Geometry.Rectangle.Partition
 
 public section
 
@@ -67,8 +69,8 @@ open Purelib.Algebra
 open Purelib.Curves
 open Purelib.Data
 open Purelib.Data.Rat
-open Purelib.Riemann
-open Purelib.RootIsolation
+open Purelib.Curves.Hyperelliptic
+open Purelib.Roots
 open Purelib
 
 attribute [local congr] FiniteSum.Fin.sumFin_congr
@@ -130,7 +132,7 @@ theorem normalized_localTotal_eq
       ((original.assemblies.get position).get sheet).localTotal := by
   rw [((normalized.assemblies.get position).get sheet).localTotal_eq,
     ((original.assemblies.get position).get sheet).localTotal_eq]
-  exact Meshes.RectangularObservationMesh.ObservationPieces.localBoundary_eq_of_translation
+  exact RectangularObservationMesh.ObservationPieces.localBoundary_eq_of_translation
     ((request.entries.get sheet).meshes.entries.get position).pieces
     (Matched.FacePerimeters.faceValues cache i j position sheet)
       (Matched.FacePerimeters.faceValues cache.normalize i j position sheet)

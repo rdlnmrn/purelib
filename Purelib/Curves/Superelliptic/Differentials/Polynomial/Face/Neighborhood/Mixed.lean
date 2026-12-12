@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Curves.Superelliptic.Differentials.Polynomial.Face.Variation
-import Purelib.RootIsolation.Power.MeshCoords.Value
-import Purelib.RootIsolation.Track.Inverse.CoordinateSamples
+import Purelib.Roots.Power.MeshCoords.Value
+import Purelib.Roots.Track.Inverse.CoordinateSamples
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Geometric
 import Purelib.Approximation.Gaussian.Name.Coherent.Power
@@ -39,7 +39,7 @@ open Purelib.Approximation.Gaussian.Name.Basic
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
 open Purelib.Algebra.FiniteSum.Fin

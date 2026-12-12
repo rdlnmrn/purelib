@@ -14,8 +14,8 @@ open Purelib
 open Purelib.Data
 open Purelib.Polynomial
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 
 variable {sheets : Nat}
   {DegreeShape : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial → Type}
@@ -25,8 +25,8 @@ variable {sheets : Nat}
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : Refinement cells} {exteriors : Exteriors refined}
   {neighbors : faces.HoleNeighborBank} {hole : Fin faces.holes.length}
   {boundary : exteriors.HoleBoundary neighbors hole}

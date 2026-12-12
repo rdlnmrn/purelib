@@ -10,8 +10,8 @@ import Purelib.Approximation.Gaussian.Acquisition.Expression.Basic
 public import Purelib.Approximation.Gaussian.Acquisition.Expression.Compile
 public import Purelib.Approximation.Gaussian.Division.Acquisition.Dispatch
 import Purelib.Approximation.Gaussian.Division.Acquisition.State
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
-import Purelib.RootIsolation.SquareRoot.Observation.Annotated
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Observation.Annotated
 import Purelib.Approximation.Gaussian.Acquisition.Provenance
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Approximation.Gaussian.Acquisition.Annotated.Arithmetic
@@ -23,6 +23,8 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Multivariate.Sparse
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Approximation.Gaussian.Acquisition.Expression.Basic
 
@@ -49,7 +51,6 @@ open Purelib.Examples.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Division
 open Purelib.Examples.Approximation.Gaussian.Division
 open Purelib.Data.Gaussian
-open Purelib.Riemann.RootContinuation
 open Purelib.Polynomial.Multivariate (Sparse)
 
 /-- A singleton expression environment retaining the supplied opaque coherent name. -/

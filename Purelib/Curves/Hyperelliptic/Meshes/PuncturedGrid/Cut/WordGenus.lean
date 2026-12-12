@@ -4,8 +4,8 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryContraction
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.WordCancellation
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Surface.Cut.VertexReading
 import Purelib.Topology.Surface.Word.NormalForm
 import Purelib.Topology.Surface.Word.PairedWord
@@ -23,8 +23,8 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Alternating.Handle.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.BoundaryContraction
 import Purelib.Topology.Surface.Cut.BoundaryWord
@@ -42,7 +42,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.VertexDescent
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Topology.Surface.Cut.VertexReading
 
@@ -67,7 +67,7 @@ section
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryContraction (ContractedCutWord)
 open Purelib.Topology.Surface.Cut.VertexReading (CutVertexReading)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.VertexDescent (SurfaceVertexReading)
@@ -133,7 +133,7 @@ theorem handle_count
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryContraction.ContractedCutWord
 
-namespace Purelib.Riemann.Meshes.LiftedPuncturedGrid
+namespace Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 /-- The actual lifted cut-word normal form contains exactly the curve genus many handle pivots. -/
 theorem cutWord_handle_count (lifted : Meshes.LiftedPuncturedGrid
@@ -143,7 +143,7 @@ theorem cutWord_handle_count (lifted : Meshes.LiftedPuncturedGrid
     normal.pivots.length = genus :=
   lifted.contractedCutWord.handle_count normal (WordCancellation.cutWordTerminalCancellationWith lifted normal)
 
-end Purelib.Riemann.Meshes.LiftedPuncturedGrid
+end Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryContraction.ContractedCutWord
 

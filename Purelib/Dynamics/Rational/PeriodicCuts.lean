@@ -1,6 +1,6 @@
 module
 
-public import Purelib.RootIsolation.Sturm.Cut.Basic
+public import Purelib.Roots.Sturm.Cut.Basic
 public import Purelib.Dynamics.Rational.OrbitBracket
 public import Purelib.Dynamics.Rational.AlgebraicOrbit
 public import Purelib.LinearAlgebra.SpectralFlow.Scalar.Algebraic
@@ -24,7 +24,7 @@ open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
 open Purelib.Polynomial.Dense.Rational.Composition (compose)
 open Purelib.Polynomial.Dense.Rational.CauchyIndex (RootSign)
 open Purelib.Algebra.Galois
-open Purelib.RootIsolation.Sturm.Cut (SingletonCut)
+open Purelib.Roots.Sturm.Cut (SingletonCut)
 open Purelib.LinearAlgebra.SpectralFlow.Scalar
 open Covering (iterPoly polyX)
 open OrbitBracket (returnPoly)
@@ -173,10 +173,10 @@ def orbitToSingletonCut {f : CoordinatePolynomial} {k : Nat} (orbit : AlgebraicO
     refine ⟨hLe, fun hGe => ?_⟩
     have hEq : orbit.interval.lower = orbit.interval.upper :=
       Fraction.Order.Basic.le_antisymm _ _ hLe hGe
-    have hZero : Purelib.RootIsolation.Sturm.Count.Basic.sturmRootCount2 (returnPoly f k)
+    have hZero : Purelib.Roots.Sturm.Count.Basic.sturmRootCount2 (returnPoly f k)
         orbit.interval.lower orbit.interval.upper = 0 := by
-      rw [hEq]; exact Purelib.RootIsolation.Sturm.Count.Basic.sturmRootCount2_refl _ _
-    have hTwo : Purelib.RootIsolation.Sturm.Count.Basic.sturmRootCount2 (returnPoly f k)
+      rw [hEq]; exact Purelib.Roots.Sturm.Count.Basic.sturmRootCount2_refl _ _
+    have hTwo : Purelib.Roots.Sturm.Count.Basic.sturmRootCount2 (returnPoly f k)
         orbit.interval.lower orbit.interval.upper = 2 := orbit.rootCount
     exact (by decide : (0 : Int) ≠ 2) (hZero.symm.trans hTwo)⟩
   lowerClear := orbit.lowerClear
@@ -225,7 +225,7 @@ namespace Inventory
 
 /-- The number of listed return cuts matches half the doubled Sturm count of the return polynomial. -/
 theorem count {f : CoordinatePolynomial} {k : Nat} {cell : Interval.Proper.Cell} (inv : Inventory f k cell) :
-    Purelib.RootIsolation.Sturm.Count.Basic.cellCount2 (returnPoly f k) cell = inv.cuts.length + inv.cuts.length := by
+    Purelib.Roots.Sturm.Count.Basic.cellCount2 (returnPoly f k) cell = inv.cuts.length + inv.cuts.length := by
   have len : inv.cuts.length = inv.source.events.length := by
     rw [← Purelib.Data.List.Map.length_map ReturnCut.event inv.cuts, inv.events_eq]
   rw [len]

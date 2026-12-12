@@ -1,8 +1,8 @@
 module
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -10,7 +10,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
-public import Purelib.Riemann.Paths.SegmentGapArea
+public import Purelib.Integration.Rectangular.SegmentGapArea
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
@@ -26,8 +26,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.EnergyEndBoundary
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -49,12 +49,14 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
 import Purelib.Tactic.Ring
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SegmentNonempty
+
+open Purelib.Integration.Rectangular
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -70,7 +72,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -84,12 +86,12 @@ endpoint polygon, with no omitted cross-occurrence connector.
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
 
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -165,7 +167,7 @@ theorem
     (energies : EnergyData energyTarget
       energyFloor energyDepth entries)
     (nonempty : ∀ entry ∈ entries, entry.entry.occurrence.compared.entered.cache.parents ≠ []) :
-    (energies.endBank branch entries).firstValue = Paths.SegmentGapArea.first (energies.segments branch entries) 0 := by
+    (energies.endBank branch entries).firstValue = SegmentGapArea.first (energies.segments branch entries) 0 := by
   cases entries with
   | nil => rfl
   | cons head tail =>
@@ -185,9 +187,9 @@ theorem
       Gaussian) :
     (energies.endBank branch entries).boundary previous + Path.BoundaryRibbon.area ((energies.endBank branch
       entries).lastValue previous) finish =
-      Gaussian.Norm.Sum.Basic.gaussianSum (energies.boundaries entries) + Paths.SegmentGapArea.sewnAreas
+      Gaussian.Norm.Sum.Basic.gaussianSum (energies.boundaries entries) + SegmentGapArea.sewnAreas
         (energies.segments branch entries) finish +
-        Path.BoundaryRibbon.area previous (Paths.SegmentGapArea.first (energies.segments branch entries) finish) := by
+        Path.BoundaryRibbon.area previous (SegmentGapArea.first (energies.segments branch entries) finish) := by
   induction entries generalizing previous with
   | nil =>
     change (0 : Gaussian) + Path.BoundaryRibbon.area previous finish =
@@ -215,9 +217,9 @@ theorem
         tailEq]
       change _ = (energies.1.boundary + Gaussian.Norm.Sum.Basic.gaussianSum (energies.2.boundaries tail)) +
         (Path.BoundaryRibbon.area left.firstValue (left.lastValue left.firstValue) +
-          Path.BoundaryRibbon.area (left.lastValue left.firstValue) (Paths.SegmentGapArea.first (energies.2.segments
+          Path.BoundaryRibbon.area (left.lastValue left.firstValue) (SegmentGapArea.first (energies.2.segments
             branch tail) finish) +
-            Paths.SegmentGapArea.sewnAreas (energies.2.segments branch tail) finish) + Path.BoundaryRibbon.area previous
+            SegmentGapArea.sewnAreas (energies.2.segments branch tail) finish) + Path.BoundaryRibbon.area previous
               left.firstValue
       rw [energies.1.endBank_boundary branch present]
       have origin : Path.BoundaryRibbon.area (previous - left.firstValue) left.firstValue = Path.BoundaryRibbon.area
@@ -240,13 +242,13 @@ theorem
     (nonempty : ∀ entry ∈ entries, entry.entry.occurrence.compared.entered.cache.parents ≠ []) :
     (energies.endBank branch entries).residual = Gaussian.Norm.Sum.Basic.gaussianSum (energies.boundaries entries)
       +
-      Paths.SegmentGapArea.sewnAreas (energies.segments branch entries) (Paths.SegmentGapArea.first (energies.segments
+      SegmentGapArea.sewnAreas (energies.segments branch entries) (SegmentGapArea.first (energies.segments
         branch entries) 0) := by
   rw [Disk.EnergyEndBank.residual_eq, energies.segments_first
     branch entries nonempty,
     energies.boundary_sewn branch entries nonempty]
-  have same : Paths.SegmentGapArea.first (energies.segments branch entries)
-      (Paths.SegmentGapArea.first (energies.segments branch entries) 0) = Paths.SegmentGapArea.first (energies.segments
+  have same : SegmentGapArea.first (energies.segments branch entries)
+      (SegmentGapArea.first (energies.segments branch entries) 0) = SegmentGapArea.first (energies.segments
         branch entries) 0 := by
     cases energies.segments branch entries <;> rfl
   rw [same, Path.IncrementArea.area_self, Gaussian.Basic.add_zero]
@@ -293,8 +295,8 @@ theorem
     energy.boundary - (energy.data.endBank branch evaluated.samples.values).residual =
       Path.IncrementArea.pathArea ((energy.data.segments branch evaluated.samples.values).map (fun segment => segment.2
         - segment.1)) -
-        Paths.SegmentGapArea.sewnAreas (energy.data.segments branch evaluated.samples.values)
-          (Paths.SegmentGapArea.first (energy.data.segments branch evaluated.samples.values) 0) := by
+        SegmentGapArea.sewnAreas (energy.data.segments branch evaluated.samples.values)
+          (SegmentGapArea.first (energy.data.segments branch evaluated.samples.values) 0) := by
   rw [energy.boundary_eq, energy.endpointTerms_eq, energy.coarse.area_eq,
     energy.data.residual_sewn branch evaluated.samples.values energy.occurrences_nonempty,
     energy.data.segments_totals branch evaluated.samples.values energy.occurrences_nonempty]
@@ -334,13 +336,13 @@ theorem
   evaluated energyTarget energyFloor)
     (branch : HyperellipticReciprocal.originOrder curve = 1) {error : Coordinate}
       (nonnegative : 0 ≤ error)
-    (gaps : Paths.SegmentGapArea.GapsSmall (energy.data.segments branch evaluated.samples.values)
-      (Paths.SegmentGapArea.first (energy.data.segments branch evaluated.samples.values) 0) error) :
+    (gaps : SegmentGapArea.GapsSmall (energy.data.segments branch evaluated.samples.values)
+      (SegmentGapArea.first (energy.data.segments branch evaluated.samples.values) 0) error) :
     normSq (energy.boundary - (energy.data.endBank branch evaluated.samples.values).residual) ≤
       2 * (16 * (request.count : Coordinate) ^ 4 * error * (2 * (2 * (request.slope + 1) + error)) +
         (request.count : Coordinate) ^ 2 * (4 * (2 * (request.slope + 1)) * error)) := open Rat in by
   rw [energy.boundary_residual_eq branch]
-  have estimate := Paths.SegmentGapArea.correction_bound (energy.data.segments branch evaluated.samples.values)
+  have estimate := SegmentGapArea.correction_bound (energy.data.segments branch evaluated.samples.values)
     nonnegative
     (Fraction.Order.Arithmetic.mul_nonneg_direct (by decide : (0 : Coordinate) ≤ 2)
       (add_nonneg (request.slope_eq ▸

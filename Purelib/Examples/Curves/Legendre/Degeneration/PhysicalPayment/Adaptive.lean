@@ -1,18 +1,23 @@
 module
 
 public import Purelib.Data.Rat.Fraction.Order.Basic
-public import Purelib.Riemann.Paths.PreparedPathTrace
-public import Purelib.Riemann.Paths.PreparedTraceBudget
-public import Purelib.Riemann.Paths.PreparedClearPathModels
-public import Purelib.Riemann.Branches.PreparedSheetContinuation
-import Purelib.Riemann.Branches.ClearSheetContinuation
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+public import Purelib.Roots.Continuation.PreparedTraceBudget
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+public import Purelib.Roots.PreparedSheetContinuation
+import Purelib.Polynomial.ClearSheetContinuation
 import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Riemann.RootContinuation.CheckedSquareRootPreparation
-import Purelib.Riemann.RootContinuation.UniformSquareRootPreparation
+import Purelib.Roots.SquareRoot.Continuation.CheckedSquareRootPreparation
+import Purelib.Roots.Continuation.UniformSquareRootPreparation
 import Purelib.Tactic.Ring
 public import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 
 import Purelib.Examples.Curves.Legendre.Degeneration.PhysicalPayment.LineFrames
+
+open Purelib.Polynomial
+open Purelib.Roots
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Adaptive subdivision and grid-trace acquisition for PhysicalPayment -/
@@ -24,9 +29,8 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
 /-- A completed adaptive subdivision with its actual terminal owner retained. -/
 public structure AdaptiveResult {polynomial : Geometry.ClearPath.GaussianPolynomial}
     {ambient : Geometry.Rational.Box} {start finish : Canonical}
@@ -50,10 +54,9 @@ public structure AdaptiveResult {polynomial : Geometry.ClearPath.GaussianPolynom
   fits : budget.RequestsFit left subdivision.requests
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
-open Purelib.RootIsolation.SquareRoot.Preparation.Terminal in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
+open Purelib.Roots.SquareRoot.Preparation.Terminal in
 /-- Prepend one paid cached step while preserving the actual terminal-owner cache. -/
 private def adaptivePrepend {polynomial : Geometry.ClearPath.GaussianPolynomial}
     {ambient : Geometry.Rational.Box} {start finish : Canonical}
@@ -99,9 +102,8 @@ private theorem adaptiveQuarter_div_four (scale : Rational) (index : Nat) :
   ring1
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
 /-- Advance a leaf using its actual canonical prepared owner and the retained safe-depth bound. -/
 private def adaptiveLeaf {polynomial : Geometry.ClearPath.GaussianPolynomial}
     {ambient : Geometry.Rational.Box} {start finish : Canonical}
@@ -135,9 +137,8 @@ private def adaptiveLeaf {polynomial : Geometry.ClearPath.GaussianPolynomial}
 open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
 /-- Attempt a whole interval with its actual already-prepared owner. -/
 @[nospecialize] private def adaptiveDirectWithVariation {polynomial : Geometry.ClearPath.GaussianPolynomial}
     {ambient : Geometry.Rational.Box} {start finish : Canonical}
@@ -203,9 +204,8 @@ open Purelib.Riemann.Branches in
   else return none
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
 /-- Attempt a direct move, computing its endpoint variation once. -/
 private def adaptiveDirect {polynomial : Geometry.ClearPath.GaussianPolynomial}
     {ambient : Geometry.Rational.Box} {start finish : Canonical}
@@ -228,10 +228,8 @@ private def adaptiveDirect {polynomial : Geometry.ClearPath.GaussianPolynomial}
     (inferInstance) variation variationEq count continuation
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Branches in
-open Purelib.Riemann.RootContinuation in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.RootIsolation.SquareRoot.Clearance in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
+open Purelib.Roots.SquareRoot.Clearance in
 /-- Hold the owner preparations shared by the candidate endpoints at a single adaptive step.
 
 Each delayed preparation has the original source, current parameter and diameter. The readiness decisions
@@ -261,10 +259,9 @@ private structure AdaptiveSource {polynomial : Geometry.ClearPath.GaussianPolyno
     candidate = PreparedSheetContinuation.uniformPrepared segment left owner ⟨left, diameter, diameterPositive⟩ }
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
-open Purelib.RootIsolation.SquareRoot.Clearance in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
+open Purelib.Roots.SquareRoot.Clearance in
 /-- Attempt a direct move using a carrying preparation of the given owner.
 
 The checked candidate is retained only when it is the actual canonical preparation.
@@ -463,9 +460,8 @@ private def adaptivePrepared {polynomial : Geometry.ClearPath.GaussianPolynomial
   else return none
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
 open Purelib.Approximation.Rational in
 /-- Construct an adaptive interval on the retained safe dyadic depth.
 
@@ -534,9 +530,8 @@ private def adaptiveInterval {polynomial : Geometry.ClearPath.GaussianPolynomial
           (ClearSheetContinuation.midpoint_le_right ordered) rightSmall continuation)
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
 open Purelib.Approximation.Rational in
 /-- Select the first safe move toward an endpoint, retaining its actual advanced owner. -/
 private def adaptiveFirst {polynomial : Geometry.ClearPath.GaussianPolynomial}
@@ -594,9 +589,8 @@ private def adaptiveFirst {polynomial : Geometry.ClearPath.GaussianPolynomial}
         (ClearSheetContinuation.left_le_midpoint ordered) leftSmall continuation
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
 open Purelib.Approximation.Rational in
 /-- Restart a bounded wide-step search at each retained owner, with a total safe fallback. -/
 private def wideTrace {polynomial : Geometry.ClearPath.GaussianPolynomial}
@@ -648,10 +642,9 @@ private def wideTrace {polynomial : Geometry.ClearPath.GaussianPolynomial}
           wideTrace segment within budget variationScale scaleEq report safe nextFuel endpoint next nextCount)
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
-open Purelib.RootIsolation.SquareRoot.Clearance in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
+open Purelib.Roots.SquareRoot.Clearance in
 /-- Search bounded indexed dyadic endpoints from the actual current owner. -/
 private def gridFirst {polynomial : Geometry.ClearPath.GaussianPolynomial}
     {ambient : Geometry.Rational.Box} {start finish : Canonical}
@@ -699,9 +692,8 @@ private def gridFirst {polynomial : Geometry.ClearPath.GaussianPolynomial}
         cursor count continuation level
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
 open Purelib.Approximation.Rational in
 /-- Select a forward dyadic endpoint within retained movement and clearance bounds.
 
@@ -738,11 +730,10 @@ private def clearanceEndpoint {polynomial : Geometry.ClearPath.GaussianPolynomia
     | none => tryStride stride
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
 open Purelib.Approximation.Rational in
-open Purelib.RootIsolation.SquareRoot.Clearance in
+open Purelib.Roots.SquareRoot.Clearance in
 /-- Restart a finite indexed-grid search at each actual owner, retaining the original safe fallback. -/
 public def gridTrace {polynomial : Geometry.ClearPath.GaussianPolynomial}
     {ambient : Geometry.Rational.Box} {start finish : Canonical}
@@ -773,7 +764,7 @@ public def gridTrace {polynomial : Geometry.ClearPath.GaussianPolynomial}
         ready := inferInstance
         movedReady := Thunk.mk fun _ => inferInstance
         checked := Thunk.mk fun _ =>
-          ⟨Riemann.RootContinuation.CheckedSquareRootPreparation.attempt segment left.parameter
+          ⟨CheckedSquareRootPreparation.attempt segment left.parameter
             owner budget.rootDiameter, rfl⟩
         uniform := Thunk.mk fun _ => ⟨PreparedSheetContinuation.uniformPrepared segment left owner request, rfl⟩ }
     let next : (nextCursor : Nat) → (endpoint : Endpoint) →
@@ -820,6 +811,5 @@ public def gridTrace {polynomial : Geometry.ClearPath.GaussianPolynomial}
     match selected with
     | some result => return result
     | none => wideTrace segment within budget variationScale scaleEq report safe 0 left owner count
-
 
 end Purelib.Examples.Curves.Legendre.Degeneration.PhysicalPayment

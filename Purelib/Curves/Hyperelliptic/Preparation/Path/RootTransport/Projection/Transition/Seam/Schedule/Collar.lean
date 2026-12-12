@@ -14,8 +14,8 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Fraction (Rational)
 open Purelib.Polynomial.Dense.Bivariate
-open Purelib.RootIsolation.Track
-open Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange
+open Purelib.Roots.Track
+open Purelib.Roots.Progressive.Braid.Projected.DirectionChange
 open PhaseOrder.WindowSchedule (left right shared)
 
 variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical}
@@ -98,7 +98,6 @@ public def onlyCollar (only : classes.groups.length = 1) (center : Fin classes.g
     have bound : position.val < 1 := Eq.mp (congrArg (fun limit => position.val < limit) only) position.isLt
     exact Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ bound)
   exact ⟨fun _ => Fin.eq_of_val_eq ((first index).trans (first center).symm), fun _ => item.1.property⟩
-
 
 /-- The original middle or edge collar enumerates precisely that class's indexed occurrences.
 

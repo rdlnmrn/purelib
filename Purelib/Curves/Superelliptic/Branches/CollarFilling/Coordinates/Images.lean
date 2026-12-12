@@ -22,7 +22,7 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 open Purelib.Approximation.Gaussian
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Framed (ChartDomains)

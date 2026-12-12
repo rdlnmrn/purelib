@@ -15,7 +15,7 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Geometry.Grid (ClearGrid)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Sewing

@@ -4,9 +4,9 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 public import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
 import Purelib.Tactic.Ring
 

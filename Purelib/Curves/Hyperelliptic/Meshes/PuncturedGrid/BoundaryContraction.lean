@@ -9,8 +9,8 @@ import Purelib.Topology.Chain.PathBoundary
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ActiveVertices
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Mesh.CornerWalks
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.BoundaryContraction
@@ -35,8 +35,8 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Alternating.Handle.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingConnected
@@ -51,7 +51,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ActiveVertices.BranchCell
 
 open Purelib.Data.List
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Topology.Chain
 
@@ -97,7 +97,7 @@ section
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open _root_.Purelib.Topology.Surface.Boundary (BoundaryContraction)
 open Purelib.Topology.Surface.Word.Vertices (WordVertexRealization WordVertexModel)
 open Purelib.Topology.Surface.Word.NormalForm (WordNormalForm)
@@ -107,7 +107,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {base : FramedPuncturedGrid curve branches higher}
 
-namespace Purelib.Riemann.Meshes.LiftedPuncturedGrid
+namespace Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 /-- Every retained physical-boundary vertex occurs in an actual lifted triangle. -/
 theorem physicalBoundaryVertex_active (lifted : LiftedPuncturedGrid base) {vertex : Fin lifted.vertices.count}
@@ -122,7 +122,7 @@ theorem physicalBoundaryVertex_active (lifted : LiftedPuncturedGrid base) {verte
   rw [triangleEq]
   exact OrientedTriangle.edge_contains edgeMember (.inl equal.symm)
 
-end Purelib.Riemann.Meshes.LiftedPuncturedGrid
+end Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryContraction
 
@@ -136,7 +136,7 @@ private theorem closed_start_mem {count : Nat} {word : List (Stokes.OrientedEdge
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryContraction
 
-namespace Purelib.Riemann.Meshes.LiftedPuncturedGrid
+namespace Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 /-- The retained cut-polygon anchor is an active vertex of the actual lifted mesh. -/
 theorem cut_anchor_active (lifted : LiftedPuncturedGrid base) :
@@ -176,7 +176,7 @@ is proved to become a loop. -/
         (Map.mem_map_of_mem member)))
     lifted.cutPolygon.patch.cut.anchor lifted.cutPolygon.patch.cut.closed
 
-end Purelib.Riemann.Meshes.LiftedPuncturedGrid
+end Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryContraction
 
@@ -198,7 +198,7 @@ constructive_injectivity ContractedCutWord
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryContraction
 
-namespace Purelib.Riemann.Meshes.LiftedPuncturedGrid
+namespace Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 /-- Cache the physical boundary contraction, its dense indexing and the realized paired cut word together. -/
 @[expose] def contractedCutWord (lifted : LiftedPuncturedGrid base) :
@@ -229,7 +229,7 @@ theorem contractedCutWordWith_covered (lifted : LiftedPuncturedGrid base)
   rw [equal, indexed.readback] at support
   exact support
 
-end Purelib.Riemann.Meshes.LiftedPuncturedGrid
+end Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryContraction.ContractedCutWord
 
@@ -249,7 +249,7 @@ theorem factor_surjective {lifted : LiftedPuncturedGrid base} (cache :
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryContraction.ContractedCutWord
 
-namespace Purelib.Riemann.Meshes.LiftedPuncturedGrid
+namespace Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 /-- The contracted vertex count is the active count minus physical boundary edges plus boundary components. -/
 theorem contracted_vertex_count (lifted : LiftedPuncturedGrid base)
@@ -275,6 +275,6 @@ theorem contracted_cutWord_genus_balance (lifted : LiftedPuncturedGrid base)
   rw [lifted.contracted_vertex_count contraction]
   exact lifted.cutWord_vertex_euler_balance normal terminal (lifted.cutWordVertexModelWith normal terminal)
 
-end Purelib.Riemann.Meshes.LiftedPuncturedGrid
+end Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 end

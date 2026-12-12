@@ -9,9 +9,9 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RationalFunctions.Residual.Basic
 import Purelib.RationalFunctions.Residual.Local.Basic
-import Purelib.RootIsolation.Isolation.Coprime.Protection
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Winding.Bounds.Residual
+import Purelib.Roots.Isolation.Coprime.Protection
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.Winding.Bounds.Residual
 public import Purelib.RationalFunctions.Residual.Local.Prepare
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 
@@ -35,7 +35,7 @@ variable {source opposite : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficient
 
 section
 open Purelib.Data
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.RationalFunctions
 /-- Inside a refinement of the protected state, opposite-polynomial quadrance is at least the retained margin.
 
@@ -67,7 +67,7 @@ end
 
 open Purelib.Data in
 open Purelib.Polynomial in
-open Purelib.RootIsolation in
+open Purelib.Roots in
 open Purelib.RationalFunctions in
 /-- Every sample in a source state has opposite-polynomial quadrance at most the ambient majorant. -/
 theorem oppositeUpper
@@ -81,7 +81,7 @@ theorem oppositeUpper
 open Purelib.Algebra in
 open Purelib.Data in
 open Purelib.Polynomial in
-open Purelib.RootIsolation in
+open Purelib.Roots in
 open Purelib.RationalFunctions in
 /-- A protected sample's quotient residual is bounded by its source-box squared diagonal.
 
@@ -119,7 +119,7 @@ theorem quotientResidualSq_le_diagonal
 
 open Purelib.Algebra in
 open Purelib.Data in
-open Purelib.RootIsolation in
+open Purelib.Roots in
 open Purelib.RationalFunctions in
 /-- Multiplying a protected quotient residual by opposite quadrance recovers source quadrance.
 
@@ -144,7 +144,7 @@ theorem quotientResidualSq_mul_oppositeNorm
   exact normIdentity
 
 open Purelib.Data in
-open Purelib.RootIsolation in
+open Purelib.Roots in
 open Purelib.RationalFunctions in
 /-- A protected sample's source residual is bounded by quotient residual times the opposite majorant.
 

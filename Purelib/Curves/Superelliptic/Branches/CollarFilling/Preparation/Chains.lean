@@ -4,7 +4,7 @@ public import Purelib.Curves.Superelliptic.Branches.CollarFilling.PreparedCap
 import Purelib.Curves.Superelliptic.Branches.ParameterPath.Refinement.Chains
 public import Purelib.Curves.Superelliptic.Branches.Holes.Lift.Cycle.Link
 import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
-import Purelib.RootIsolation.Power.Mesh.Exterior.Hosts
+import Purelib.Roots.Power.Mesh.Exterior.Hosts
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Chain.PathBoundary
 
@@ -26,7 +26,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 open Purelib.Topology.Chain

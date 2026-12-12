@@ -17,16 +17,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
 import Purelib.Geometry.Rectangle.SourceIntervals
-import Purelib.Riemann.Integration.PreparedParentAxisLocation
-import Purelib.Riemann.Integration.PreparedParentSplitSelection
-import Purelib.Riemann.Integration.RectangularAxisParameterRange
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularSegmentRefinement
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentAxisLocation
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitSelection
+import Purelib.Integration.Rectangular.RectangularAxisParameterRange
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Geometry.Rectangle.Partition.RectangularSegmentRefinement
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockParameters
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
@@ -46,13 +46,23 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.InverseModel
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Geometry.Rectangle.Partition
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -60,14 +70,14 @@ open Purelib.Curves
 
 open Purelib.Geometry
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
 /-! Locate canonical physical intervals in the original exterior parent cache. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentBlocks
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Data.Rat.Fraction.Compatibility
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
@@ -106,7 +116,7 @@ structure ParentBlock (occurrence :
     SourceBlockParameters.signedAxis vertical forward
       ((ParentBlocks.cacheParent occurrence index).edge.point 1)
   /-- The executable parameter range for the signed physical block. -/ parameters :
-    Integration.RectangularAxisParameterRange.AxisParameterRange
+    RectangularAxisParameterRange.AxisParameterRange
     (SourceBlockParameters.signedAxis vertical forward
     ((ParentBlocks.cacheParent occurrence index).edge.point 0))
     (SourceBlockParameters.signedAxis vertical forward
@@ -118,15 +128,15 @@ structure ParentBlock (occurrence :
       ((ParentBlocks.cacheParent occurrence index).edge.point 1)
       parameters.range physical
   /-- The same parameter range is located in the original retained parent split. -/ located :
-    Paths.RectangularSegmentRefinement.Subinterval split.split parameters.range
+    RectangularSegmentRefinement.Subinterval split.split parameters.range
 
 constructive_injectivity ParentBlock
 
 /-- A retained mesh cut lies outside a physical interval in the selected signed orientation. -/
 private theorem signed_outside {columns rows : Nat} {geometry : RectangularInverseModels.Geometry columns
   rows}
-    {cuts : Paths.RectangularSegmentSplitting.GridCuts geometry} {meshBox : Rational.Box}
-    (mesh : Meshes.RectangularObservationMesh.ObservationMesh cuts meshBox) (vertical forward : Bool)
+    {cuts : RectangularSegmentSplitting.GridCuts geometry} {meshBox : Rational.Box}
+    (mesh : RectangularObservationMesh.ObservationMesh cuts meshBox) (vertical forward : Bool)
     {physical : Rectangle.Partition.PreparedAxisPartitions.Interval} (member : physical ∈
       Rectangle.SourceIntervals.axisIntervals mesh vertical)
     {point : InverseRootPolynomial.Gaussian} (present : point ∈ mesh.points) :
@@ -145,8 +155,8 @@ private theorem signed_outside {columns rows : Nat} {geometry : RectangularInver
 /-- A retained physical mesh cut cannot lie strictly inside the corresponding signed side block. -/
 theorem signed_outside_for_block {columns rows : Nat} {geometry : RectangularInverseModels.Geometry
   columns rows}
-    {cuts : Paths.RectangularSegmentSplitting.GridCuts geometry} {meshBox : Rational.Box}
-    (mesh : Meshes.RectangularObservationMesh.ObservationMesh cuts meshBox) (vertical forward : Bool)
+    {cuts : RectangularSegmentSplitting.GridCuts geometry} {meshBox : Rational.Box}
+    (mesh : RectangularObservationMesh.ObservationMesh cuts meshBox) (vertical forward : Bool)
     {physical : Rectangle.Partition.PreparedAxisPartitions.Interval} (member : physical ∈
       Rectangle.SourceIntervals.axisIntervals mesh vertical)
     {point : InverseRootPolynomial.Gaussian} (present : point ∈ mesh.points) :
@@ -207,8 +217,8 @@ def ParentBlock.build
     (SourceBlockParameters.blockMidpoint forward physical) lower upper
   let split := Integration.PreparedParentSplitSelection.select
     occurrence.compared.entered.mesh.splits found.index
-  have firstPoint := Paths.RectangularSegmentRefinement.coordinate_point_mem split.split split.split.partition.lower_mem
-  have lastPoint := Paths.RectangularSegmentRefinement.coordinate_point_mem split.split split.split.partition.upper_mem
+  have firstPoint := RectangularSegmentRefinement.coordinate_point_mem split.split split.split.partition.lower_mem
+  have lastPoint := RectangularSegmentRefinement.coordinate_point_mem split.split split.split.partition.upper_mem
   rw [Rectangle.Partition.PreparedSegmentCuts.point_zero] at firstPoint
   rw [Rectangle.Partition.PreparedSegmentCuts.point_one] at lastPoint
   have firstOutside := ParentBlocks.signed_outside_for_block
@@ -234,7 +244,7 @@ def ParentBlock.build
     · exact (not_lt_of_ge (bound.trans between.1.le) found.upper).elim
     · exact bound
   have ordered := found.lower.trans_lt found.upper
-  let parameters := Integration.RectangularAxisParameterRange.AxisParameterRange.build _ _ _ ordered ⟨firstBound,
+  let parameters := RectangularAxisParameterRange.AxisParameterRange.build _ _ _ ordered ⟨firstBound,
     lastBound⟩
   have correspondence : Rectangle.SourceIntervals.AxisCorrespondence vertical
       ((ParentBlocks.cacheParent occurrence found.index).edge.point 0)

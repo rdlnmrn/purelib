@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm.Period
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm.Reference
@@ -9,6 +10,8 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Cell.Refinement
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Examples.RationalFunctions.CircleQuarterTurning
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Actual original circle source-loop increments
@@ -246,7 +249,7 @@ theorem original_period_samples_positive (depth : Nat) :
 
 /-- The exact retained source geometric cache supplies a positive whole-ball enclosure. -/
 def original_period_positive : Process.Imaginary.Positive.Basic.PositiveEnclosure
-    (Riemann.Periods.PeriodMatrix.geometricNamed sourceGeometric) :=
+    (geometricNamed sourceGeometric) :=
   Circle.Logarithm.Period.positiveEnclosure Chart.Anchor.Unit.exactOneAnchor source.2.programs rfl sourceGeometric rfl
 
 /-- One request at an arbitrary retained stage certifies height four on the whole ball after any further restaging. -/
@@ -255,7 +258,7 @@ example (current extra : Nat) :
       source.2.programs rfl sourceGeometric rfl current
     let later := saved.stage + extra
     current ≤ later ∧ ∀ z : Canonical,
-      ((Riemann.Periods.PeriodMatrix.geometricNamed sourceGeometric).name.process.ball later).Contains z →
+      ((geometricNamed sourceGeometric).name.process.ball later).Contains z →
       (4 : Rational) ≤ z.im := by
   dsimp only
   let saved := Circle.Logarithm.Period.requestSourcePrefix Chart.Anchor.Unit.exactOneAnchor

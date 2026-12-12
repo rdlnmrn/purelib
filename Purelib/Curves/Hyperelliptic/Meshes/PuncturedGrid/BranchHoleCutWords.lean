@@ -8,9 +8,9 @@ import Purelib.Data.List.Map
 import Purelib.Topology.Surface.Sewing.SimpleBoundaryCycles
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryPairs
 import Purelib.Topology.Surface.Cut.BoundaryWord
@@ -31,9 +31,9 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
@@ -44,9 +44,9 @@ open Purelib
 
 open Purelib.Data.List
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
 open Purelib.Topology.Polygon
 
@@ -83,11 +83,11 @@ open Purelib.Topology.Surface.Sewing.VertexSewing
 open Purelib.Topology.Surface.Sewing.SewnPrimitivePaths.SewnPrimitiveFaces
 open Purelib.Topology.Surface.Sewing.SewingRetraction (wordValue)
 open Purelib.Topology.Surface.Cut.BoundaryWord
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Topology.Surface.Word.ProjectedEdgePairs (ProjectedEdgePair)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (BranchHole)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (BranchHole)
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 
 /-- Select the first actual retained boundary edge mapping to the supplied physical edge, with membership and exact

@@ -6,8 +6,8 @@ import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity.Determinant
 import Purelib.LinearAlgebra.Matrix.Arithmetic
 public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Cofactor
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-public import Purelib.RootIsolation.Track.Exclusion.Uniform
-public import Purelib.RootIsolation.Exact.Basic
+public import Purelib.Roots.Track.Exclusion.Uniform
+public import Purelib.Roots.Exact.Basic
 public import Purelib.Geometry.Rational.Box.Intervals
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -37,7 +37,7 @@ open Purelib.Data.Rat.Fraction.Order.Arithmetic (mul_le_mul_of_nonneg_left_direc
   le_of_mul_le_mul_right_direct exact_rational_sq_pos pow_pos_direct
   pow_le_pow_direct sq_nonneg_direct neg_le_neg_direct neg_lt_neg_direct lt_of_not_ge_direct)
 open Purelib.Geometry.Rational (Box)
-open Purelib.RootIsolation.Track.Exclusion.Uniform (refinePastUniformMargin
+open Purelib.Roots.Track.Exclusion.Uniform (refinePastUniformMargin
   refinePastUniformMargin_refines refinePastUniformMargin_separated)
 
 /-- The original Hermitian characteristic specialization has imaginary-height clearance.
@@ -197,7 +197,7 @@ theorem isolate_linearRoots_real {n : Nat} (piece : RawPiece n)
         exact member
       obtain ⟨context, _, focusEq⟩ := Purelib.Data.List.Map.mem_map.mp focusMember
       subst boxed
-      cases result : (Purelib.RootIsolation.FTA.Multiplicity.Build.isolateBoxFactor entry).result with
+      cases result : (Purelib.Roots.FTA.Multiplicity.Build.isolateBoxFactor entry).result with
       | linear root degree =>
           let converted : Gaussian.Roots.Certificate.ExactRoot
               context.focus.part.polynomial := ⟨root.point, by rw [focusEq]; exact root.root⟩
@@ -215,8 +215,8 @@ theorem factor_track_separated {n : Nat} (piece : RawPiece n)
       (atParameter piece.entries ⟨t, 0⟩))
     (context : PositiveContext preprocessing.decomposition.positiveMultiplicityEntries)
     (ambient region : Box)
-    (track : Purelib.RootIsolation.Track.Basic.WindingOneTrack context.focus.part.polynomial ambient)
-    (current : Purelib.RootIsolation.State.WindingOne.Basic.WindingOneState
+    (track : Purelib.Roots.Track.Basic.WindingOneTrack context.focus.part.polynomial ambient)
+    (current : Purelib.Roots.State.WindingOne.Basic.WindingOneState
       context.focus.part.polynomial ambient)
     (lower : Rational) (positive : 0 < lower)
     (contained : ∀ z, region.Contains z → ambient.Contains z)
@@ -236,8 +236,8 @@ private theorem factor_track_no_height {n : Nat} (piece : RawPiece n)
     (preprocessing : Compute.PositivePreprocessing (atParameter piece.entries ⟨t, 0⟩))
     (context : PositiveContext preprocessing.decomposition.positiveMultiplicityEntries)
     (ambient : Box)
-    (track : Purelib.RootIsolation.Track.Basic.WindingOneTrack context.focus.part.polynomial ambient)
-    (current : Purelib.RootIsolation.State.WindingOne.Basic.WindingOneState
+    (track : Purelib.Roots.Track.Basic.WindingOneTrack context.focus.part.polynomial ambient)
+    (current : Purelib.Roots.State.WindingOne.Basic.WindingOneState
       context.focus.part.polynomial ambient)
     (height : Rational) (heightPositive : 0 < height)
     (heightBound : ∀ z, current.box.Contains z → height ≤ z.im ∨ height ≤ -z.im) : False := by
@@ -276,8 +276,8 @@ theorem factor_track_meets_realAxis {n : Nat} (piece : RawPiece n)
     (preprocessing : Compute.PositivePreprocessing (atParameter piece.entries ⟨t, 0⟩))
     (context : PositiveContext preprocessing.decomposition.positiveMultiplicityEntries)
     (ambient : Box)
-    (track : Purelib.RootIsolation.Track.Basic.WindingOneTrack context.focus.part.polynomial ambient)
-    (current : Purelib.RootIsolation.State.WindingOne.Basic.WindingOneState
+    (track : Purelib.Roots.Track.Basic.WindingOneTrack context.focus.part.polynomial ambient)
+    (current : Purelib.Roots.State.WindingOne.Basic.WindingOneState
       context.focus.part.polynomial ambient) : current.box.yLower ≤ 0 ∧ 0 ≤ current.box.yUpper := by
   constructor
   · by_contra notBelow
@@ -304,8 +304,8 @@ theorem factor_track_realInterval_contains {n : Nat} (piece : RawPiece n)
     (preprocessing : Compute.PositivePreprocessing (atParameter piece.entries ⟨t, 0⟩))
     (context : PositiveContext preprocessing.decomposition.positiveMultiplicityEntries)
     (ambient : Box)
-    (track : Purelib.RootIsolation.Track.Basic.WindingOneTrack context.focus.part.polynomial ambient)
-    (current : Purelib.RootIsolation.State.WindingOne.Basic.WindingOneState
+    (track : Purelib.Roots.Track.Basic.WindingOneTrack context.focus.part.polynomial ambient)
+    (current : Purelib.Roots.State.WindingOne.Basic.WindingOneState
       context.focus.part.polynomial ambient) (x : Rational) :
     (Purelib.Geometry.Rational.Box.Intervals.horizontalInterval current.box).Contains x ↔
       current.box.Contains ⟨x, 0⟩ := by
@@ -325,8 +325,8 @@ theorem factor_track_realInterval_refine {n : Nat} (piece : RawPiece n)
     (preprocessing : Compute.PositivePreprocessing (atParameter piece.entries ⟨t, 0⟩))
     (context : PositiveContext preprocessing.decomposition.positiveMultiplicityEntries)
     (ambient : Box)
-    (track : Purelib.RootIsolation.Track.Basic.WindingOneTrack context.focus.part.polynomial ambient)
-    (current : Purelib.RootIsolation.State.WindingOne.Basic.WindingOneState
+    (track : Purelib.Roots.Track.Basic.WindingOneTrack context.focus.part.polynomial ambient)
+    (current : Purelib.Roots.State.WindingOne.Basic.WindingOneState
       context.focus.part.polynomial ambient) (epsilon : Rational) (positive : 0 < epsilon) :
     let refined := track.refine current epsilon positive
     let interval := Purelib.Geometry.Rational.Box.Intervals.horizontalInterval refined.box
@@ -381,7 +381,7 @@ theorem isolate_higherTracks_meet_realAxis {n : Nat} (piece : RawPiece n)
       obtain ⟨context, _, focusEq⟩ := Purelib.Data.List.Map.mem_map.mp focusMember
       subst boxed
       subst entry
-      cases result : (Purelib.RootIsolation.FTA.Multiplicity.Build.isolateBoxFactor context.focus).result with
+      cases result : (Purelib.Roots.FTA.Multiplicity.Build.isolateBoxFactor context.focus).result with
       | linear root degree => exact True.intro
       | higher boxes degree =>
           intro index
@@ -420,7 +420,7 @@ theorem isolate_higherTrack_refinements_meet_realAxis {n : Nat} (piece : RawPiec
       obtain ⟨context, _, focusEq⟩ := Purelib.Data.List.Map.mem_map.mp focusMember
       subst boxed
       subst entry
-      cases result : (Purelib.RootIsolation.FTA.Multiplicity.Build.isolateBoxFactor context.focus).result with
+      cases result : (Purelib.Roots.FTA.Multiplicity.Build.isolateBoxFactor context.focus).result with
       | linear root degree => exact True.intro
       | higher boxes degree =>
           intro index epsilon positive

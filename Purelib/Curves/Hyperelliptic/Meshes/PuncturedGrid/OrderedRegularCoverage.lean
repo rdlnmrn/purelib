@@ -7,8 +7,8 @@ import Purelib.Data.List.OfFn.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CircuitTwoSheetCoverage
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBasedBranchTours
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -20,8 +20,8 @@ import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder
-import Purelib.Riemann.Meshes.PuncturedFaceLookup
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedFaceLookup
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -42,7 +42,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Polynomial.Geometry.Grid.CellBoundary (sumValues sumValues_map)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid (BasedBranchBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank (Ordered)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits.BranchCellBank.CircuitPartition
@@ -72,16 +72,17 @@ private theorem OrderedRegularCoverage.sum_ofFn {count : Nat} (value : Fin count
       rw [← mapped, CellBoundary.sumValues_map]
       exact congrArg (value 0 + ·) (ih (fun index => value index.succ))
 
-variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
-  Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
-  {higher : 1 < curve.polynomial.natDegree} {base : Purelib.Riemann.Meshes.FramedPuncturedGrid curve branches higher}
-  {lifted : Purelib.Riemann.Meshes.LiftedPuncturedGrid base} {bank :
-    Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank lifted}
+variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
+  Hyperelliptic.Branches.BranchIsolation.Data curve}
+  {higher : 1 < curve.polynomial.natDegree} {base : Hyperelliptic.Meshes.FramedPuncturedGrid curve
+    branches higher}
+  {lifted : Hyperelliptic.Meshes.LiftedPuncturedGrid base} {bank :
+    Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank lifted}
     {sheet : Fin 2}
 
 namespace BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank.Ordered
 variable (ordered :
-  Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank.Ordered bank
+  Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank.Ordered bank
   sheet)
 
 /-- The full ambient window selects each retained regular position exactly once. -/
@@ -102,8 +103,8 @@ theorem
   regular_sum
   (value : Fin base.faces.regulars.length → Data.Gaussian.Basic.Canonical) :
     CellBoundary.sumValues value ordered.prepared.partition.regularIndices = FiniteSum.Fin.sumFin value :=
-  (Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedRegularCoverage.sum_permutation value
-    ordered.regular_coverage).trans (Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedRegularCoverage.sum_ofFn value)
+  (Hyperelliptic.Meshes.PuncturedGrid.OrderedRegularCoverage.sum_permutation value
+    ordered.regular_coverage).trans (Hyperelliptic.Meshes.PuncturedGrid.OrderedRegularCoverage.sum_ofFn value)
 
 /-- Local sheets are reached by the actual connector and prefix transports. -/
 theorem

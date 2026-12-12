@@ -2,11 +2,11 @@ module
 import Purelib.Curves.Hyperelliptic.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
 import Purelib.Topology.Surface.Word.NormalForm
 public import Purelib.Topology.Surface.Word.PairedWord
 public import Purelib.Topology.Surface.Word.ZeroReduction
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -16,8 +16,8 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Alternating.Handle.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.Patch
@@ -25,7 +25,7 @@ import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Word.SignedWord
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Topology.Surface.Word
 
@@ -46,7 +46,7 @@ actual handles from actual cancelling pairs. This does not yet identify
 the latter count with the surface's vertex-gluing count.
 -/
 
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.WordCancellation
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
@@ -57,7 +57,8 @@ open Purelib.Topology.Surface.Word.NormalForm (WordNormalForm)
 open Purelib.Topology.Surface.Word.ZeroReduction (WordCancellation)
 variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
-  {higher : 1 < curve.polynomial.natDegree} {base : Purelib.Riemann.Meshes.FramedPuncturedGrid curve branches higher}
+  {higher : 1 < curve.polynomial.natDegree} {base : Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid curve
+    branches higher}
 
 /-- Reuse any already retained normal form of this actual cut word. -/
 def cutWordTerminalCancellationWith (lifted : Meshes.LiftedPuncturedGrid base)

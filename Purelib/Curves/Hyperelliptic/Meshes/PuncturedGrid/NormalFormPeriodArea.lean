@@ -23,10 +23,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormPeriods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormSamples
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Topology.Surface.Boundary.DualCoordinateBounds
 import Purelib.Topology.Surface.Boundary.HandleAreaBounds
@@ -43,7 +43,7 @@ import Purelib.Topology.Surface.Word.Pairing
 import Purelib.Topology.Surface.Word.ProjectedEdgePairs
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormComparisons
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormMagnitude
-public import Purelib.Riemann.Periods.CorrectedPeriodArea
+public import Purelib.Integration.Periods.CorrectedPeriodArea
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -62,10 +62,10 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.LinearAlgebra.Alternating.Reduction.CycleRows
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Periods.WeightedPeriods
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Approximation.Budget.WeightedPeriods
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Boundary.NormalFormArea
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Cut.WordArea
@@ -76,6 +76,10 @@ import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 import Purelib.Topology.Surface.Sewing.VertexSewing
+
+open Purelib.Integration.Periods
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves.Hyperelliptic.Meshes
 
@@ -95,7 +99,7 @@ open Purelib.Integration
 
 open Purelib.LinearAlgebra.Alternating
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -162,7 +166,7 @@ theorem corrected_area_eq {stage :
     {readings : routes.Sample integral primitive values} {cycles :
       Sewing.NormalFormCycles normal readings}
     (rows : Sample periods stage) (corrected :
-      Periods.CorrectedPeriodArea cycles rows.rows) :
+      CorrectedPeriodArea cycles rows.rows) :
     corrected.area = Boundary.HandleAreaBounds.sampledHandleArea raw
       (fun pair => Energy.Polygon.energyPrimitivePoint ((periods.first pair).period.approximation.sample stage +
         (cycles.physical pair.2).right))
@@ -185,7 +189,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormPeriodArea
 
 /-- The first original handle-period comparison transfers to the negative retained second row reading. -/
 private theorem first_row_readback {stage : Nat} {point : Gaussian.Basic.Canonical} {error :
-  Normalization.InverseRootPolynomial.Coordinate}
+  InverseRootPolynomial.Coordinate}
     (rows : NormalFormSamples.Sample periods stage) (pair : Handle.Basic.PivotIndices
       wordData.alphabet.count)
     (accurate : Gaussian.Norm.Basic.normSq ((periods.first pair).period.approximation.sample stage - point) <
@@ -196,7 +200,7 @@ private theorem first_row_readback {stage : Nat} {point : Gaussian.Basic.Canonic
 
 /-- The last original handle-period comparison transfers to the retained first row reading. -/
 private theorem last_row_readback {stage : Nat} {point : Gaussian.Basic.Canonical} {error :
-  Normalization.InverseRootPolynomial.Coordinate}
+  InverseRootPolynomial.Coordinate}
     (rows : NormalFormSamples.Sample periods stage) (pair : Handle.Basic.PivotIndices
       wordData.alphabet.count)
     (accurate : Gaussian.Norm.Basic.normSq ((periods.last pair).period.approximation.sample stage - point) <
@@ -217,12 +221,12 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormPeriodArea
 
 /-- The original handle-area budget using the retained dual-coordinate magnitude and coarse boundary reference. -/
 @[expose] def HandleBudget (dual : Boundary.DualCoordinateBounds.DualMagnitude normal.reduction)
-  (target : Normalization.InverseRootPolynomial.Coordinate) :=
+  (target : InverseRootPolynomial.Coordinate) :=
   Boundary.HandleAreaBudgets.HandleAreaBudget (dual.factor * (4 * reference.bound)) raw.length target
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormPeriodArea.NormalFormAreaRequest
 
-variable {target : Normalization.InverseRootPolynomial.Coordinate} {dual :
+variable {target : InverseRootPolynomial.Coordinate} {dual :
   Boundary.DualCoordinateBounds.DualMagnitude normal.reduction}
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormPeriodArea.NormalFormAreaRequest
@@ -247,15 +251,15 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormPeriodArea
 @[expose] def SurfaceBudget
     (allocation : Allocation (reference :=
       reference) (boundary := boundary) profile handle)
-    (targets : Data.Vector Normalization.InverseRootPolynomial.Coordinate wordData.alphabet.count) (floor :
+    (targets : Data.Vector InverseRootPolynomial.Coordinate wordData.alphabet.count) (floor :
       Nat) :=
   WordAreaRequests.WordAreaBudget family contacts reference boundary.count
     allocation.component allocation.area targets floor
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormPeriodArea.NormalFormAreaRequest
 
-variable {target : Normalization.InverseRootPolynomial.Coordinate} {targets : Data.Vector
-  Normalization.InverseRootPolynomial.Coordinate wordData.alphabet.count}
+variable {target : InverseRootPolynomial.Coordinate} {targets : Data.Vector
+  InverseRootPolynomial.Coordinate wordData.alphabet.count}
   (dual : Boundary.DualCoordinateBounds.DualMagnitude normal.reduction)
   (handle : NormalFormAreaRequest.HandleBudget
     (reference := reference) dual target)
@@ -293,20 +297,20 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormPeriodArea
 @[expose] def CorrectedSample (cycles :
   CycleSample normal readings) (rows :
   RowSample periods common) :=
-  Periods.CorrectedPeriodArea cycles rows.rows
+  CorrectedPeriodArea cycles rows.rows
 
 /-- The corrected original period area approximates the retained transformed-word area within the supplied error. -/
 @[expose] def HandleAccurate (corrected :
   CorrectedSample cycles rows)
     (evaluated : EvaluatedArea normal word)
-      (error : Normalization.InverseRootPolynomial.Coordinate) : Prop :=
+      (error : InverseRootPolynomial.Coordinate) : Prop :=
   Gaussian.Norm.Basic.normSq (corrected.area - evaluated.area) < error
 
 /-- The actual boundary area approximates twice the corrected period area plus the original remaining-matrix
 contraction. -/
 @[expose] def PeriodAccurate (corrected :
   CorrectedSample cycles rows) (error :
-  Normalization.InverseRootPolynomial.Coordinate) : Prop :=
+  InverseRootPolynomial.Coordinate) : Prop :=
   Gaussian.Norm.Basic.normSq (surface.surface.boundaryArea - (2 * corrected.area +
     Word.Pairing.contract (fun row column => integral.remaining row column) word.values)) < error
 
@@ -317,7 +321,7 @@ remaining contraction retained. -/
     (cycles : CycleSample normal readings)
       (common : CommonReadings components
       requested sampleFloor)
-    (error : Normalization.InverseRootPolynomial.Coordinate) : Prop :=
+    (error : InverseRootPolynomial.Coordinate) : Prop :=
   Gaussian.Norm.Basic.normSq (surface.surface.boundaryArea - (2 *
     Boundary.HandleAreaBounds.sampledHandleArea raw
     (fun pair => Energy.Polygon.energyPrimitivePoint ((periods.first pair).period.approximation.sample
@@ -367,8 +371,8 @@ theorem handle_area_accurate
   {periods : NormalFormPeriods components
     normal} {profile : NormalFormSamples.Profile periods}
   {floors : Data.Vector Nat wordData.alphabet.count} {surfaceFloor : Nat}
-  {target : Normalization.InverseRootPolynomial.Coordinate} {targets : Data.Vector
-    Normalization.InverseRootPolynomial.Coordinate wordData.alphabet.count}
+  {target : InverseRootPolynomial.Coordinate} {targets : Data.Vector
+    InverseRootPolynomial.Coordinate wordData.alphabet.count}
   (dual : Boundary.DualCoordinateBounds.DualMagnitude normal.reduction)
   (handle : HandleBudget (reference :=
     reference) dual target)
@@ -449,8 +453,8 @@ theorem period_area_accurate
   {periods : NormalFormPeriods components
     normal} {profile : NormalFormSamples.Profile periods}
   {floors : Data.Vector Nat wordData.alphabet.count} {surfaceFloor : Nat}
-  {target : Normalization.InverseRootPolynomial.Coordinate} {targets : Data.Vector
-    Normalization.InverseRootPolynomial.Coordinate wordData.alphabet.count}
+  {target : InverseRootPolynomial.Coordinate} {targets : Data.Vector
+    InverseRootPolynomial.Coordinate wordData.alphabet.count}
   (dual : Boundary.DualCoordinateBounds.DualMagnitude normal.reduction)
   (handle : HandleBudget (reference :=
     reference) dual target)
@@ -524,8 +528,8 @@ with no remaining analytic inequality premise supplied by the caller. -/
   {periods : NormalFormPeriods components
     normal} {profile : NormalFormSamples.Profile periods}
   {floors : Data.Vector Nat wordData.alphabet.count} {surfaceFloor : Nat}
-  {target : Normalization.InverseRootPolynomial.Coordinate} {targets : Data.Vector
-    Normalization.InverseRootPolynomial.Coordinate wordData.alphabet.count}
+  {target : InverseRootPolynomial.Coordinate} {targets : Data.Vector
+    InverseRootPolynomial.Coordinate wordData.alphabet.count}
   (dual : Boundary.DualCoordinateBounds.DualMagnitude normal.reduction)
   (handle : HandleBudget (reference :=
     reference) dual target)

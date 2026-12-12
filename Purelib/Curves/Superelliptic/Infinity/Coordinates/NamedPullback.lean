@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Superelliptic.Differentials.Charts.Infinity.NamedPullback
 public import Purelib.Curves.Superelliptic.Infinity.Coordinates
-public import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.Value
+public import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.Value
 import Purelib.Approximation.Gaussian.Name.Coherent.Division.Power
 
 /-! # Weighted coefficient comparison on the actual progressive infinity component -/
@@ -14,7 +14,7 @@ open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Process.Apart.Possible (PossibleApart)
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation)
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
 

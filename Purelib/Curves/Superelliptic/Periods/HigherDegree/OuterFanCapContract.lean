@@ -4,6 +4,11 @@ public import Purelib.Curves.Superelliptic.Branches.CollarFilling.Coordinates.An
 public import Purelib.Curves.Superelliptic.Branches.CollarFilling.Primitive.CornerBank
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.OuterFanBound
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Opaque single-cap outer-fan payment contract on free `(G, cap, models)` -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -15,8 +20,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid

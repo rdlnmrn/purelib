@@ -17,10 +17,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 public import Purelib.Integration.Path.ConjugateIncrementComparison
 import Purelib.Integration.Path.WeightedPathComparison
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.CenteredBilinearPath
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Periods.CenteredBilinearPath
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentArea
 import Purelib.Integration.Path.DyadicConjugateIncrementComparison
 import Mathlib.Algebra.Ring.Defs
@@ -41,13 +41,19 @@ import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 public section
 
@@ -55,7 +61,7 @@ open Purelib.Curves
 open Purelib.Data
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 /-! Conjugate energy comparison on the actual grid/source fragment values.
 The retained parameter geometry and scalar query bounds are unchanged. -/
@@ -64,7 +70,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ConjugateFr
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentValues
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentArea
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Data.Rat.Fraction.Compatibility
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
@@ -117,10 +123,10 @@ theorem conjugate_fragment_area_bound (evaluated :
     (forward : Bool)
     (ordered : ∀ edge : Fin count, if forward then parameters edge.castSucc ≤ parameters edge.succ
       else parameters edge.succ ≤ parameters edge.castSucc)
-    (grid : Periods.CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
+    (grid : CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
       (PairedFragmentValues.gridValues entry piece data otherData
       (parameters vertex))))
-    (source : Periods.CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
+    (source : CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
       (PairedFragmentValues.sourceValues entry (parameters vertex)))) :
     Gaussian.Norm.Basic.normSq (grid.centeredArea - source.centeredArea) ≤
       40 * PairedFragmentArea.traceError entry piece index *

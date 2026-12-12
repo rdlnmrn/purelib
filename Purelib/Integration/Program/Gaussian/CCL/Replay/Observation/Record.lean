@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 public import Purelib.Data.List.GetD
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Integration.CertifiedProgram
 import Purelib.Approximation.Gaussian.Name.CCL.Semantics
 import Purelib.Computation.Query.Basic
@@ -43,7 +43,7 @@ coherence, nor does this model boundary expose an opaque model's internals.
 
 namespace Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Record
 
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 
 open Purelib.Integration.CertifiedProgram (Request InvalidRequest)
 

@@ -2,7 +2,7 @@ module
 import Purelib.Data.List.Membership
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
+import Purelib.Roots.SquareRoot.Grid.Walk
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Vector.Dependent
@@ -36,8 +36,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.HoleWords
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.WalkOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SkeletonFaceAssignments
-import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.StemAggregate
 import Purelib.Topology.Mesh.RetracingWords
@@ -63,16 +63,16 @@ import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedFaceLookup
-import Purelib.Riemann.Meshes.PuncturedGridBoundary
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.Vertex
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedFaceLookup
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridBoundary
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.Walk.Vertex
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
@@ -124,7 +124,7 @@ open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 
 open Purelib.Topology.Polygon.Stokes
 
-open Purelib.Riemann.Meshes.PuncturedGridFaces (BranchHole HoleLocation)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (BranchHole HoleLocation)
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.EdgeMagnitude
 
@@ -381,7 +381,7 @@ theorem lap_accurate (request : ValueHoleAreaRequest (owner := owner) leftFixed 
       (RetracingWords.wordArea value one) _)).trans_le
       (finish _ _ reversed (oldBound cross))
 
-open Purelib.RootIsolation in
+open Purelib.Roots in
 /-- The mixed single lap contributes minus one half of the physical hole
 boundary, up to the requested error. -/
 theorem corrected_accurate (request : ValueHoleAreaRequest (owner := owner) leftFixed rightFixed coefficient hole
@@ -419,7 +419,7 @@ open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 
 open Purelib.Topology.Polygon.Stokes
 
-open Purelib.Riemann.Meshes.PuncturedGridFaces (BranchHole HoleLocation)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (BranchHole HoleLocation)
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.EdgeMagnitude
 

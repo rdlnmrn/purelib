@@ -23,13 +23,12 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Periods.DyadicBilinearBoundaryRibbon
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonAreaRequest
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonBlockArea
@@ -41,8 +40,15 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
+
+open Purelib.Approximation
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Integration.Path.Dyadic
 
@@ -60,7 +66,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib
 
@@ -68,10 +74,10 @@ open Purelib
 
 The original coarse edge order and both endpoint parameters are retained.
 The successor calculation concatenates the same two midpoint subdivisions. -/
-theorem dyadicEdges_flatten_increments (values : Normalization.InverseRootPolynomial.Coordinate →
+theorem dyadicEdges_flatten_increments (values : InverseRootPolynomial.Coordinate →
   Topology.Polygon.Stokes.PrimitivePoint) (coarse fine : Nat) (first last :
-  Branches.ClearSheetContinuation.Subdivision.Endpoint) :
-    ((Branches.ClearSheetContinuation.Subdivision.dyadicEdges coarse first last).map (fun edge =>
+  ClearSheetContinuation.Subdivision.Endpoint) :
+    ((ClearSheetContinuation.Subdivision.dyadicEdges coarse first last).map (fun edge =>
       DyadicPairedPrimitivePaths.increments values fine edge.left.parameter edge.right.parameter)).flatten =
       DyadicPairedPrimitivePaths.increments values (coarse + fine) first.parameter last.parameter := open
         Purelib.Data.Rat in by
@@ -81,11 +87,11 @@ theorem dyadicEdges_flatten_increments (values : Normalization.InverseRootPolyno
         DyadicPairedPrimitivePaths.increments values (0 + fine) first.parameter last.parameter
       rw [Data.List.Append.append_nil, Nat.zero_add]
   | succ coarse ih =>
-      rw [Branches.ClearSheetContinuation.Subdivision.dyadicEdges, Data.List.Map.map_append,
+      rw [ClearSheetContinuation.Subdivision.dyadicEdges, Data.List.Map.map_append,
         Data.List.Flatten.flatten_append, ih, ih, Nat.succ_add, DyadicPairedPrimitivePaths.increments]
-      have middle : Branches.ClearSheetContinuation.midpoint first.parameter last.parameter =
+      have middle : ClearSheetContinuation.midpoint first.parameter last.parameter =
           Rectangle.Partition.PreparedBoxPartitions.midpoint first.parameter last.parameter := by
-        unfold Branches.ClearSheetContinuation.midpoint Rectangle.Partition.PreparedBoxPartitions.midpoint
+        unfold ClearSheetContinuation.midpoint Rectangle.Partition.PreparedBoxPartitions.midpoint
         apply Fraction.Field.mul_right_cancel_of_ne (c := 2) (by decide)
         calc
           _ = first.parameter + last.parameter := Fraction.Field.div_mul_cancel_of_ne _ _ (by decide)
@@ -93,9 +99,9 @@ theorem dyadicEdges_flatten_increments (values : Normalization.InverseRootPolyno
             rw [Fraction.Field.div_mul_cancel_of_ne _ _ (by decide)]; ring1
           _ = _ := by ring1
       change DyadicPairedPrimitivePaths.increments values (coarse + fine) first.parameter
-        (Branches.ClearSheetContinuation.midpoint _ _) ++
+        (ClearSheetContinuation.midpoint _ _) ++
         DyadicPairedPrimitivePaths.increments values (coarse + fine)
-          (Branches.ClearSheetContinuation.midpoint _ _) last.parameter = _
+          (ClearSheetContinuation.midpoint _ _) last.parameter = _
       rw [middle]
 
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonAreaReadback.Bilinear
@@ -110,7 +116,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib
 
@@ -128,7 +134,7 @@ variable {genus count otherCount : Nat} {curve : Basic.HyperellipticCurve genus}
     UniformReciprocalCover.Cover otherData}
   {regular : RegularBounds.Data cap} {common :
     UniformReciprocalCommonCover.CommonCover firstCover secondCover}
-  {target : Normalization.InverseRootPolynomial.Coordinate} {minimum stage depth : Nat} {box otherBox :
+  {target : InverseRootPolynomial.Coordinate} {minimum stage depth : Nat} {box otherBox :
     Rational.Box}
   {sample : Cap.Primitives.Sample cap differential stage box}
   {otherSample : Cap.Primitives.Sample cap other stage otherBox}
@@ -145,7 +151,7 @@ Mapping and flattening preserve its order at the combined dyadic depth. -/
 theorem Evaluation.flatten_paths (evaluated :
   Evaluation request sample otherSample
   source otherSource depth)
-    (values : Normalization.InverseRootPolynomial.Coordinate → Topology.Polygon.Stokes.PrimitivePoint) (fine : Nat) :
+    (values : InverseRootPolynomial.Coordinate → Topology.Polygon.Stokes.PrimitivePoint) (fine : Nat) :
     (evaluated.entries.map (fun entry => DyadicPairedPrimitivePaths.increments values fine
       entry.plan.interval.edge.left.parameter
       entry.plan.interval.edge.right.parameter)).flatten = DyadicPairedPrimitivePaths.increments values
@@ -175,15 +181,15 @@ theorem Evaluation.SharedPair.area_unsigned (shared :
   rw [DyadicPairedPrimitivePaths.increments_area, DyadicPairedPrimitivePaths.increments_area]
   cases bit : shared.flip with
   | false =>
-      have points (parameter : Normalization.InverseRootPolynomial.Coordinate) : shared.values parameter =
+      have points (parameter : InverseRootPolynomial.Coordinate) : shared.values parameter =
         capValues (parent := parent) sample
         otherSample parameter := by
         apply congrArg₂ Topology.Polygon.Stokes.PrimitivePoint.mk
         · rw [shared.first_eq, bit, ite_eq_right (by intro impossible; cases impossible)]
         · rw [shared.second_eq, bit, ite_eq_right (by intro impossible; cases impossible)]
-      rw [Periods.DyadicBilinearBoundaryRibbon.dyadicArea_congr points, points 0, points 1]
+      rw [DyadicBilinearBoundaryRibbon.dyadicArea_congr points, points 0, points 1]
   | true =>
-      have points (parameter : Normalization.InverseRootPolynomial.Coordinate) : shared.values parameter =
+      have points (parameter : InverseRootPolynomial.Coordinate) : shared.values parameter =
           ⟨-(capValues (parent := parent)
             sample otherSample parameter).left,
             -(capValues (parent := parent)
@@ -193,7 +199,7 @@ theorem Evaluation.SharedPair.area_unsigned (shared :
           exact Dense.Basic.DensePolynomial.eval_neg _ _
         · rw [shared.second_eq, bit, ite_eq_left rfl]
           exact Dense.Basic.DensePolynomial.eval_neg _ _
-      rw [Periods.DyadicBilinearBoundaryRibbon.dyadicArea_congr points,
+      rw [DyadicBilinearBoundaryRibbon.dyadicArea_congr points,
         dyadicArea_joint_neg, points 0,
         points 1]
       simp only [Topology.Polygon.Stokes.edgeArea]

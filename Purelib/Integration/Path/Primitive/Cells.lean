@@ -1,5 +1,6 @@
 module
 
+import Purelib.Approximation.Matrix.Operational.Named
 public import Purelib.Integration.Path.Primitive.Polynomial
 public import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Algebra.NatCast
@@ -7,6 +8,8 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Primitive comparisons at shared original lifted vertices
@@ -209,8 +212,8 @@ def edge {sheets : Nat} {start finish : LiftedPoint sheets}
     {startSource finishSource : GeometricApproximation}
     {program : Integration.Program.Comparison.RefinementProgram}
     (models : Models start finish startSource finishSource program) :
-    PrimitiveEdge (Riemann.Periods.PeriodMatrix.geometricNamed startSource)
-      (Riemann.Periods.PeriodMatrix.geometricNamed finishSource) :=
+    PrimitiveEdge (geometricNamed startSource)
+      (geometricNamed finishSource) :=
   ofSampleComparison startSource finishSource program models.scale models.scale_nonnegative models.sample_error_le
 
 /-- The whole-stage primitive edge preserves the exact original integration program. -/

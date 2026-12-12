@@ -1,12 +1,12 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
-public import Purelib.Riemann.Paths.OwnerTraceReadings.Comparison
+public import Purelib.Roots.OwnerTraceReadings.Comparison
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.Transport
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.LiftedEdges
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
 import Purelib.Tactic.QuotientFreeOmega
 
 /-! # Whole face reindexing and uniqueness of the original signed Entry
@@ -24,11 +24,11 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.B
 open Purelib
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Branches
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches : BranchIsolation.Data curve}
 variable {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches higher}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {first last : RegularFace bank}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {first last : RegularFace bank}
 
 /-- Reindex the complete original model cache along equality of its actual face owner. -/
 @[expose] def castFace (same : first = last) (models : FaceModels frames first) : FaceModels frames last := by
@@ -53,15 +53,15 @@ open Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefi
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy
-open Purelib.Riemann.Paths.OwnerTraceReadings (OwnerJoin ownerName)
-open Purelib.Riemann.RootContinuation.RootOwnerFrames (OwnerFrame)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+open Purelib.Roots.OwnerTraceReadings (OwnerJoin ownerName)
+open Purelib.Roots.Continuation.RootOwnerFrames (OwnerFrame)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches : BranchIsolation.Data curve}
 variable {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches higher}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {firstFace lastFace : RegularFace bank}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {firstFace lastFace : RegularFace bank}
 variable {models : FaceModels frames firstFace} {point : Canonical}
 variable {owner : Owner (curve.polynomial.eval point)}
 

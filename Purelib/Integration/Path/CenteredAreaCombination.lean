@@ -3,15 +3,17 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Basic
 
-public import Purelib.Integration.Path.BoundaryRibbon
+public import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Riemann.Periods.BilinearCombination
-public import Purelib.Riemann.Periods.CenteredBilinearPath
+import Purelib.Topology.Surface.Sewing.BilinearCombination
+public import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
 
 public section
 
@@ -21,10 +23,10 @@ namespace Purelib.Integration.Path.CenteredAreaCombination
 
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_sub)
 
-open Purelib.Riemann.Periods.CenteredBilinearPath (area Sample)
+open Purelib.Integration.Periods.CenteredBilinearPath (area Sample)
 
 open Purelib.Algebra in
-open Purelib.Riemann.Periods in
+open Purelib.Topology.Surface.Sewing in
 open Purelib.Topology.Polygon in
 /-- Pointwise equality of the retained primitive vertices preserves their exact path area. -/
 private theorem area_congr {count : Nat} {first last : Fin (count + 1) → Stokes.PrimitivePoint}
@@ -35,7 +37,7 @@ private theorem area_congr {count : Nat} {first last : Fin (count + 1) → Stoke
   exact congrArg₂ Stokes.edgeArea (equal edge.castSucc) (equal edge.succ)
 
 open Purelib.Integration.Path in
-open Purelib.Riemann.Periods in
+open Purelib.Topology.Surface.Sewing in
 open Purelib.Topology.Polygon in
 /-- The retained centered sample area equals the area of original vertices after subtracting the original first vertex.
 -/
@@ -46,7 +48,7 @@ theorem Sample.centeredArea_eq_differences {count : Nat} {values : Fin (count + 
 
 open Purelib.Algebra in
 open Purelib.Data.Gaussian in
-open Purelib.Riemann.Periods in
+open Purelib.Topology.Surface.Sewing in
 /-- Expand primitive path area under separate finite left and right coefficient combinations.
 
 Both coefficient families retain their original order and factors, with the original vertex count fixed in every paired
@@ -69,7 +71,7 @@ theorem area_combination {count leftCount rightCount : Nat}
 open Purelib.Algebra in
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Periods in
+open Purelib.Topology.Surface.Sewing in
 open Purelib.Topology.Polygon in
 /-- The retained combined centered area is the exact double coefficient sum of retained paired centered areas.
 
@@ -114,7 +116,7 @@ theorem Sample.centeredArea_combination {count leftCount rightCount : Nat}
 open Purelib.Algebra in
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Periods in
+open Purelib.Topology.Surface.Sewing in
 /-- A uniform paired centered-area bound controls the combined area by both counts and both coefficient norm sums.
 
 The original two coefficient families and all retained centered samples remain fixed, preserving the separate left and

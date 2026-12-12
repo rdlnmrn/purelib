@@ -7,8 +7,8 @@ import Purelib.Curves.Superelliptic.Branches.Holes
 import Purelib.Curves.Superelliptic.Branches.Holes.Continuation
 import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
 import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence
-import Purelib.RootIsolation.Power.Grid.FrameBank
-import Purelib.RootIsolation.Power.Grid.EdgeBank
+import Purelib.Roots.Power.Grid.FrameBank
+import Purelib.Roots.Power.Grid.EdgeBank
 import Purelib.Topology.Chain.PathBoundary.Cyclic
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Data.List.Flatten
@@ -42,8 +42,8 @@ variable {sheets : Nat}
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary.Continuations.Lift
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edgeBank : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edgeBank}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edgeBank : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edgeBank}
   {refined : Refinement cells} {exteriors : Exteriors refined}
   {neighbors : faces.HoleNeighborBank} {hole : Fin faces.holes.length}
   {sewing : exteriors.Sewing} {vertices : VertexBank refined} {identified : sewing.Vertices vertices}

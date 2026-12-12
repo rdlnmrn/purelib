@@ -7,13 +7,13 @@ public import Purelib.Curves.Legendre.Paths.Path.Refinement
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.Paths.Frame.Gaps
 import Purelib.Curves.Legendre.Paths.AxisSegment.Window
-import Purelib.RootIsolation.Progressive.Braid.Projected.Overlap
-import Purelib.RootIsolation.Owner.Bridge.Basic
-import Purelib.RootIsolation.Owner.Local.Transport
-import Purelib.RootIsolation.Owner.Local.Basic
-import Purelib.RootIsolation.Progressive.Chamber.Frame
-import Purelib.RootIsolation.Progressive.Chamber.Overlap
-import Purelib.RootIsolation.Progressive.Braid.Projected.Frame
+import Purelib.Roots.Progressive.Braid.Projected.Overlap
+import Purelib.Roots.Owner.Bridge.Basic
+import Purelib.Roots.Owner.Local.Transport
+import Purelib.Roots.Owner.Local.Basic
+import Purelib.Roots.Progressive.Chamber.Frame
+import Purelib.Roots.Progressive.Chamber.Overlap
+import Purelib.Roots.Progressive.Braid.Projected.Frame
 import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 
@@ -32,7 +32,7 @@ public section
 namespace Purelib.Curves.Legendre.Paths.AxisSegment.ProjectionCollision.OwnerWindow
 
 open Purelib.Data
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational
 
 namespace BridgesAt

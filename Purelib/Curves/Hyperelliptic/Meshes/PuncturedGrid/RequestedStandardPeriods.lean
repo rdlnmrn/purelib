@@ -14,7 +14,7 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Curves.Hyperelliptic.Branches.BranchConfiguration
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.CommonMeshes
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ScalarBudgets
@@ -23,17 +23,17 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SharedSums
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.PeriodFragments
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.PeriodReadback
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourIntersection
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedRefinementProgramCore
-import Purelib.Riemann.Integration.PreparedRefinementPrograms
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Periods.PreparedCoveredPeriodComparison
-import Purelib.Riemann.Periods.PreparedPeriodPrimitiveCover
-import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-import Purelib.Riemann.Topology.PreparedRefinementRootChains
-import Purelib.Riemann.Topology.PreparedRootSafeCycleStates
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementProgramCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementPrograms
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PreparedCoveredPeriodComparison
+import Purelib.Curves.Hyperelliptic.Periods.PreparedPeriodPrimitiveCover
+import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRootSafeCycleStates
 import Purelib.Topology.Surface.Cut.IntegralPairing
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.SharedPeriods
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.ScalarSums
@@ -60,16 +60,16 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.PreparedOwnerClosedBridges
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.PreparedSwitchedRefinements
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.PreparedRootClosedPeriodBank
-import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Integration.PreparedOwnerClosedBridges
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSwitchedRefinements
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.PreparedRootClosedPeriodBank
+import Purelib.Integration.Readings.PreparedPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingConnected
@@ -101,36 +101,37 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.PeriodFragments
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.PeriodReadback
 open Purelib.Data.Rat
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Periods
-open Purelib.Riemann.Periods.PreparedCoveredPeriodComparison.PreparedPrimitiveChargeBounds
-open Purelib.Riemann.Periods.PreparedPeriodPrimitiveCover
-open Purelib.Riemann.Readings
-open Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-open Purelib.Riemann.Topology
-open Purelib.Riemann.Topology.PreparedRootSafeCycleStates
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Periods
+open Purelib.Curves.Hyperelliptic.Periods.PreparedCoveredPeriodComparison.PreparedPrimitiveChargeBounds
+open Purelib.Curves.Hyperelliptic.Periods.PreparedPeriodPrimitiveCover
+open Purelib.Curves.Hyperelliptic.Readings
+open Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+open Purelib.Curves.Hyperelliptic.Topology
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRootSafeCycleStates
 
 open Purelib.Data.List
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ScalarBudgets.BranchCellBank.FaceDomainBank (stepsBound)
-open Purelib.Riemann.Topology.PreparedRootSafeCycleStates.PreparedRefinementRootEndpoints (RootClosedState)
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (Named)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRootSafeCycleStates.PreparedRefinementRootEndpoints (RootClosedState)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (Named)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ScalarBudgets.BranchCellBank (FaceScalarBudgets)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData (FacePrimitiveBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.CommonMeshes (FaceSharedMeshes)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourIntersection (IntersectionRow)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.PeriodReadback.IntersectionRow (PrimitiveComparison)
-open Purelib.Riemann.Periods.PreparedPeriodPrimitiveCover (CoveredPeriodStage)
-open Purelib.Riemann.Periods.PreparedCoveredPeriodComparison.PreparedPrimitiveChargeBounds (CoveredPeriodRequest)
-open Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests (ControlledSumRequest)
-open Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests (IndicesAbove)
-open Purelib.Riemann.Integration.PreparedRefinementProgramCore (standardDifferentials)
-open Purelib.Riemann.Integration.PreparedRefinementPrograms (rawPeriodDataOfData)
+open Purelib.Curves.Hyperelliptic.Periods.PreparedPeriodPrimitiveCover (CoveredPeriodStage)
+open Purelib.Curves.Hyperelliptic.Periods.PreparedCoveredPeriodComparison.PreparedPrimitiveChargeBounds (
+  CoveredPeriodRequest)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests (ControlledSumRequest)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests (IndicesAbove)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementProgramCore (standardDifferentials)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementPrograms (rawPeriodDataOfData)
 open Purelib.Approximation.Rational.Budget.Aggregate (perTerm)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.PeriodFragments (GridFragments)

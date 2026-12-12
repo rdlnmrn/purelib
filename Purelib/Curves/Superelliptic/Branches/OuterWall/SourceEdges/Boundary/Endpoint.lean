@@ -13,7 +13,7 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open Purelib
 open Purelib.Data
 open Purelib.Data.Fin.Product
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Topology.Polygon

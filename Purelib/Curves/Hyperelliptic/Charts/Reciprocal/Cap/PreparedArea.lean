@@ -31,18 +31,18 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Data.Rat.Fraction.Compatibility
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedDyadicRefinements
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PathArea
-import Purelib.Riemann.Paths.PreparedPrimitivePaths
-import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedDyadicRefinements
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Rectangular.PathArea
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPrimitivePaths
+import Purelib.Integration.Readings.PreparedPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PreparedPrimitives
-public import Purelib.Riemann.Paths.PreparedPrimitivePathArea
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPrimitivePathArea
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
@@ -63,19 +63,22 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.TracedPrimitiveNeighborhood
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
-import Purelib.Riemann.Readings.SeededPrimitiveBounds
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.TracedPrimitiveNeighborhood
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
+import Purelib.Curves.Hyperelliptic.Readings.SeededPrimitiveBounds
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -111,21 +114,21 @@ open Purelib.Integration.Polynomial.Gaussian.Path.Basic
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Segment.Bounds
 open Purelib.Polynomial.Geometry
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.PreparedPrimitivePathArea
-open Purelib.Riemann.Readings
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPrimitivePathArea
+open Purelib.Curves.Hyperelliptic.Readings
+open Purelib.Curves.Hyperelliptic.Topology
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathCover (Parent ParentData)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PreparedPrimitives (Request Sample)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonneg quarterRadius_eq_mul_pow)
-open Purelib.Riemann.Readings.PreparedPrimitiveRequests (movement movement_nonnegative)
+open Purelib.Integration.Readings.PreparedPrimitiveRequests (movement movement_nonnegative)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Integration.Path.IncrementArea (pathArea Summary)
 
@@ -896,18 +899,18 @@ open Purelib.Integration.Polynomial.Gaussian.Path.Basic
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Segment.Bounds
 open Purelib.Polynomial.Geometry
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.PreparedPrimitivePathArea
-open Purelib.Riemann.Readings
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPrimitivePathArea
+open Purelib.Curves.Hyperelliptic.Readings
+open Purelib.Curves.Hyperelliptic.Topology
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathCover (Data Parent)
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}

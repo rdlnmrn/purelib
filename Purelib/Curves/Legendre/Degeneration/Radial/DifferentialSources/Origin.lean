@@ -5,6 +5,9 @@ public import Purelib.Curves.Legendre.Degeneration.Radial.BlockSources.Occurrenc
 import Purelib.Data.Fin
 import Purelib.Curves.Legendre.Periods.Fibre
 
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # Exact source origins below a retained genuine fine Block entry
 
 The selected original Entry supplies its whole actual Block/source pair.
@@ -34,8 +37,8 @@ open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Transport.Spatial
 open Transport.Spatial.Parallel
 open Transport.Spatial.Factors.Segment.Reading.Payment (widthRequest)
@@ -52,17 +55,17 @@ variable {sourceTargets : CellEndpoints.Targets sourcePath stage}
 
 attribute [local irreducible] coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Coherent.CoherentRoot.StateCache (Entry)
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 attribute [local irreducible]
   Purelib.Curves.Legendre.Paths.polynomial
-  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
   Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add

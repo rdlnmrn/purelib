@@ -12,6 +12,9 @@ import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.PositiveReal.Basic
 import Purelib.Approximation.Gaussian.Name.PositiveReal.Preparation
 import Purelib.Approximation.Gaussian.Process.Coherence.Basic
+import Purelib.Approximation.Matrix.Operational.Named
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 open Purelib
 
@@ -41,6 +44,8 @@ assert that a completed exponential or logarithm value has been selected.
 -/
 
 namespace Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Positive.Coherent
+
+open Purelib.Approximation.Matrix.Operational
 
 /-- The automatically charted global positive-real logarithm output is coherent. -/
 def positiveLogNamedCoherent (input :
@@ -73,7 +78,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.RationalEmbedding.PolynomialEmbedding (coordinate)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 /-- Supplied original chart and scaled-input caches retain the positive controller's exact two operands. -/
 private theorem output_original (input : Gaussian.Name.Basic.Named)
@@ -117,7 +122,7 @@ def source_equivalent_ofExact (input : Gaussian.Name.Basic.Named)
     (correctionOriginal : correction.name = Dyadic.Name.correction
       chart.direction chart.exponent) :
     Gaussian.Equivalence.NamedEquivalent
-      (CoherentNamed.add (PeriodMatrix.geometricNamed source) correction).name (positiveLog input positive).name := by
+      (CoherentNamed.add (geometricNamed source) correction).name (positiveLog input positive).name := by
   have localChart : Local.Domain.Chart scaled := by
     rewrite [scaledOriginal]
     exact chart.localChart
@@ -138,7 +143,7 @@ def source_equivalent_ofExact (input : Gaussian.Name.Basic.Named)
   have actual := Local.Name.source_equivalent_ofExact scaled localChart (factor * value)
     scaledExact reduced reducedOriginal bound source sourceOriginal
   have joined := Gaussian.Name.Coherent.Arithmetic.Sum.Congruence.coherentAdd_respects
-    (PeriodMatrix.geometricNamed source) localOutput
+    (geometricNamed source) localOutput
     correction correction actual (Gaussian.Equivalence.NamedEquivalent.refl correction.name)
   have outputOriginal := output_original input positive chart chartOriginal scaled scaledOriginal localChart
   change (positiveLog input positive).name =
@@ -205,7 +210,7 @@ def one_ofOutput (positive : 0 < (1 : Rational)) (output : CoherentNamed)
     rewrite [coefficient]
     exact Arithmetic.Mul.coherentMul_zero_left ⟨Dyadic.Name.logTwo, Dyadic.Coherent.logTwoCoherent⟩
   have zero := (Gaussian.Name.Coherent.Arithmetic.Sum.Congruence.coherentAdd_respects
-    (Purelib.Riemann.Periods.PeriodMatrix.geometricNamed source) (CoherentNamed.Coherence.exact 0)
+    (geometricNamed source) (CoherentNamed.Coherence.exact 0)
     correction (CoherentNamed.Coherence.exact 0)
     (Logarithm.Local.Primitive.source_zero (of_decide_eq_true rfl) rfl) correctionZero).trans
       (Arithmetic.Add.coherentAdd_zero_left (CoherentNamed.Coherence.exact 0))

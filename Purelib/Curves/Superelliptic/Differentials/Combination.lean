@@ -46,7 +46,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 open Purelib.Approximation.Gaussian.Coherent.FiniteSum
-open Purelib.Riemann.Periods
 
 /-- Form the original ordered mixed coefficient sum at the same point and sheet.
 

@@ -1,20 +1,20 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.UnitRoot.Transport
-public import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.Riemann.Paths.PreparedPathGluing
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.RootContinuation.FixedRootBoxPath
-import Purelib.Riemann.RootContinuation.FixedRootBoxBudget
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Branches.PreparedSheetContinuation.Congruence
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
-import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathGluing
+import Purelib.Roots.OwnerTracePath
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.Continuation.FixedRootBoxPath
+import Purelib.Roots.Continuation.FixedRootBoxBudget
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+import Purelib.Polynomial.ClearSheetContinuation
+import Purelib.Roots.PreparedSheetContinuation
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Roots.PreparedSheetContinuation.Congruence
+import Purelib.Roots.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Dense.Evaluation
@@ -25,6 +25,10 @@ import Purelib.Polynomial.Clearance.Box.Line.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial
+
+open Purelib.Roots.Continuation
 
 /-!
 # Original signed cofactor roots through prepared continuation handoffs
@@ -39,7 +43,7 @@ public section
 
 namespace Purelib.Curves.Legendre.Degeneration.UnitRoot.PreparedTransport
 
-open Purelib.RootIsolation.SquareRoot
+open Purelib.Roots.SquareRoot
 
 open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -47,21 +51,20 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian
 open Purelib.Geometry.Rational
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Branches.PreparedSheetContinuation
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Roots.PreparedSheetContinuation
   (Endpoint StepRequest CachedSource Subdivision prepared parameterAt parameterAt_inside parameterAt_between
     parameterAt_zero parameterAt_one parameterAt_eq_affine transported advance sourceRootEquivalent
     retainedAtReserve retainedAtReserveRootEquivalent preparedClearanceLower)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
   (ownerRootName ownerRootName_castOwnerParameter)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.RootIsolation
-open Purelib.Riemann.Paths.PreparedClearPathModels
+open Purelib.Roots
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
   (zeroEndpoint ownerAtStart CompleteSegment PreparedPath)
-open Purelib.Riemann.Paths.PreparedPathTrace (TracedSegment TracedPath)
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace (TracedSegment TracedPath)
+open Purelib.Curves.Hyperelliptic.Paths
 
 /-- An original cofactor-clear axis segment in the selected spatial collision patch. -/
 abbrev Segment (site : Fin 2) := ClearSegment (unitPolynomial site) (spatialBox site)
@@ -351,7 +354,6 @@ def step_agrees (segment : Segment site start finish) (within : segment.WithinAm
     small
     (movedStepAgreement (site := site) (start := start) (finish := finish)
       segment within left source request cached ordered small initial moved movedRefines)
-
 
 /-- Every actual prepared subdivision carries its original signed cofactor root to the independent endpoint reading.
 

@@ -35,10 +35,10 @@ open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Geometry.Rectangle (AxisPartition)
 open Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions (Interval)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest)
-open Purelib.Riemann.Readings.RectangularPointReadings (PointReadings)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest)
+open Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings (PointReadings)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {count floor : Nat} {sheet : Fin 2}
@@ -50,7 +50,7 @@ variable {occurrence : ParentOccurrence (frame := frame) (basis := basis) (count
 variable {branches : BranchIsolation.Data (Fibre.frameCurve frame)}
 variable {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
 variable {bank : BranchCellBank (Fibre.frameCurve frame) branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {localCount : Nat} {target : Rational} {request : LocalRequest parent localCount target}
 variable {cuts : List Rational} {partition : AxisPartition 0 1 cuts} {interval : Interval}
 variable {domains : FaceDomainBank frames faces.regulars}

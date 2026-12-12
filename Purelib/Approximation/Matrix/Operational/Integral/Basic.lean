@@ -4,7 +4,7 @@ public import Purelib.Approximation.Matrix.Operational.Types
 import Purelib.Approximation.Matrix
 public import Purelib.Data.Gaussian.Cast
 import Purelib.LinearAlgebra.Matrix.Basic
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
 
@@ -20,9 +20,7 @@ open Purelib.Data.Gaussian
 
 open Purelib.LinearAlgebra.Matrix
 
-open Purelib.Riemann.Periods
-
-open Purelib.Riemann.Periods.PeriodMatrix
+open Purelib.Approximation.Matrix.Operational.Named
 
 section
 @[expose] public section
@@ -40,9 +38,11 @@ that stronger statement to changing-fibre continuation.
 
 namespace Purelib.Approximation.Matrix.Operational.Integral.Basic
 
+open Purelib.Approximation.Matrix.Operational
+
 /-- Exact synchronized geometric matrix underlying an integral homology matrix. -/
 def integralGeometricMatrix (matrix :
-  IntegralMatrix) : PeriodMatrix.GeometricMatrix 2 :=
+  IntegralMatrix) : Named.GeometricMatrix 2 :=
   LinearAlgebra.Matrix.matrixOfFn fun row column =>
     GeometricApproximation.exact
       (Cast.integralGaussian (matrix row column))
@@ -58,7 +58,7 @@ def integralNamedMatrix (matrix :
   IntegralMatrix)
     (row column : Fin 2) :
     integralNamedMatrix matrix row column =
-      PeriodMatrix.geometricNamed
+      Named.geometricNamed
         (GeometricApproximation.exact
           (Cast.integralGaussian (matrix row column))) := by
   rw [integralNamedMatrix,

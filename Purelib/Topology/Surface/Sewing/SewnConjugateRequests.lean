@@ -8,8 +8,8 @@ import Purelib.Approximation.Rational.Budget.Weighted
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.CCL.Calculus.WeightedAggregateBudget
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Approximation.Rational.Budget.WeightedAggregate
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.Bilinear.Errors
 public import Purelib.Topology.Surface.Sewing.Bilinear.Requests
@@ -30,13 +30,13 @@ open Purelib.Algebra
 
 open Purelib.Approximation.Rational.Budget
 
-open Purelib.CCL.Calculus
+open Purelib.Approximation.Rational.Budget
 
 open Purelib.Data.Gaussian.Norm.Basic
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Topology.Polygon
 
@@ -60,7 +60,7 @@ open Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples (CachedSample)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces (Coordinate)
 open Purelib.Topology.Surface.Sewing.SewnConjugateSamples (ConjugatePair)
 open Purelib.Topology.Surface.Sewing.Bilinear.Errors (traceAt)
-open Purelib.Riemann.Readings.PrimitiveAreaBounds.PrimitivePoint (Bounded)
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds.PrimitivePoint (Bounded)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveRequests (LocalAccuracy)
 
 open Purelib.Topology.Polygon.Stokes (OrientedTriangle PrimitivePoint triangleWedgeArea)
@@ -105,7 +105,7 @@ theorem accurate {leftLocal rightLocal : Fin faceCount → PrimitiveSewing.Primi
       exact Fraction.Order.Basic.min_le_right _ _
     exact (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct errorLe
       request.weight_nonnegative).trans
-      (WeightedAggregateBudget.weighted_perTerm_le request.positive request.weight_nonnegative _)
+      (WeightedAggregate.weighted_perTerm_le request.positive request.weight_nonnegative _)
   have countNonnegative := Fraction.Cast.Order.natCast_le_direct (Nat.zero_le patch.cut.triangles.length)
   exact estimate.trans_lt ((Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
     (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct weighted countNonnegative)

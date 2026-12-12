@@ -5,6 +5,11 @@ public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Uniform
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Source
 import Purelib.Curves.Superelliptic.Branches.MeshCoords.InverseModel
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Ordinary energy loss on the actual source-paid refined assembly -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -16,9 +21,9 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 open PrimitiveSewing (PrimitiveValues)
@@ -50,7 +55,7 @@ open Purelib.Integration.Energy
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy (PreparedTriangle)
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy (PreparedTriangle)
 
 namespace LeafPrimitives
 

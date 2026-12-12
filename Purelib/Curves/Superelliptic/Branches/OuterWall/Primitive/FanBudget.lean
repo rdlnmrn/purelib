@@ -9,6 +9,11 @@ public import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Prepared ordinary and cap corner tables at the original exterior fan -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -18,7 +23,7 @@ open Purelib.Polynomial
 open Purelib.Data
 open Gaussian.Basic (Canonical)
 open Gaussian.Norm.Basic (normSq)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Topology.Polygon
@@ -34,7 +39,6 @@ open ParameterPath.Polygon
 open Collar.SeparatedBalancedPreparation
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Normalization
 
 namespace LiftedMeshes.VertexPreparation.Collars.Caps
 

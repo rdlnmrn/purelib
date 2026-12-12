@@ -23,7 +23,7 @@ open Purelib.Geometry
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Mesh
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing

@@ -20,7 +20,7 @@ import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner.AlgebraicInpu
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Rational.Map.Gaussian
-import Purelib.RootIsolation.Real.TotalBank
+import Purelib.Roots.Real.TotalBank
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -57,7 +57,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence 
 open Purelib.Approximation.Gaussian.Provenance.Algebraic (Sidecar)
 open Purelib.Approximation.Gaussian.Provenance.Rational.Basic (RationalSidecar)
 open Purelib.Dynamics.Interval.EndpointCover (Weak OwnedInterval IntervalWithin)
-open Purelib.RootIsolation.Real (TotalRealBank TotalRealSite isolateTotal)
+open Purelib.Roots.Real (TotalRealBank TotalRealSite isolateTotal)
 
 /-- Forward 3-cycle witness `p0 → p1 → p2 → p0` propagating operational realness along the cycle. -/
 structure ForwardCycleWitness (map : Map) (p0 p1 p2 : CoherentNamed)

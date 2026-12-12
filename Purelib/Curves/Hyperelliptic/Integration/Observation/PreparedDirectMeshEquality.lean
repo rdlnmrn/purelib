@@ -8,20 +8,22 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 
-import Purelib.Riemann.Branches.PreparedSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Integration.CheckedDirectGeometry
-public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
-import Purelib.Riemann.Integration.PreparedDyadicRefinements
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Readings.BoundedPreparedSource
+import Purelib.Roots.PreparedSheetContinuation
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Curves.Hyperelliptic.Integration.CheckedDirectGeometry
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinementsCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedDyadicRefinements
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Roots.Continuation.BoundedPreparedSource
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Integration.PreparedConstantModels
+import Purelib.Polynomial.ClearSheetContinuation
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Continuation
 
 public section
 
@@ -38,15 +40,14 @@ open Purelib.Polynomial
 
 open Purelib.Polynomial.Geometry
 
-open Purelib.Riemann.Branches.PreparedSheetContinuation
+open Purelib.Roots.PreparedSheetContinuation
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (PreparedEdge ParentPosition)
-open Purelib.Riemann.Branches.PreparedSheetContinuation (Coordinate Endpoint)
-open Purelib.Riemann.Integration.CheckedDirectGeometry (Leaf Mesh)
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Readings
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (PreparedEdge ParentPosition)
+open Purelib.Roots.PreparedSheetContinuation (Coordinate Endpoint)
+open Purelib.Curves.Hyperelliptic.Integration.CheckedDirectGeometry (Leaf Mesh)
+open Purelib.Curves.Hyperelliptic.Readings
+open Purelib.Curves.Hyperelliptic.Integration
 variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}
 
@@ -165,7 +166,7 @@ theorem uniform_eq {parent : PreparedSubdivisionModelCore.CenteredEdge curve dif
     mesh = PreparedDirectDyadicRefinements.uniformParentMesh parent proper diameter positive depth enough :=
   mesh_eq proper _ _
 
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements
 
 /-- For proper parent edges, a checked mesh family is uniquely determined by its common depth and diameter. -/
 theorem meshes_eq {diameter : Coordinate} {depth : Nat}

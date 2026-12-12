@@ -2,7 +2,7 @@ module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.IndexedInventory
 public import Purelib.Data.List.Bijection
-public import Purelib.RootIsolation.Exact.Divisibility
+public import Purelib.Roots.Exact.Divisibility
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.OfFn.Nodup
 import Purelib.Data.List.FilterMap
@@ -19,8 +19,8 @@ open Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece)
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Exact.Ownership
+open Purelib.Roots
+open Purelib.Roots.Exact.Ownership
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
 
 section Higher

@@ -7,7 +7,7 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners
 import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Riemann.Readings.RectangularPointReadings
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
 import Purelib.Tactic.Ring
 
 /-! # One genuine full-polynomial common bank for two original face entries
@@ -40,14 +40,14 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
-open Purelib.Riemann.Comparison.PrimitiveEdgeComparison (PrimitiveOverlapBounds)
-open Purelib.Riemann.Integration.RectangularSharedPrimitives (SharedPrimitiveValues)
-open Purelib.Riemann.Readings.RectangularPointReadings (PointReadings)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison (PrimitiveOverlapBounds)
+open Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives (SharedPrimitiveValues)
+open Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings (PointReadings)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.SquareRoot.Grid (RootFrames)
+open Purelib.Roots.SquareRoot.Grid (RootFrames)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches : BranchIsolation.Data curve}
     {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches higher}

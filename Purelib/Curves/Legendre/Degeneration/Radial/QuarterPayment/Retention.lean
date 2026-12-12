@@ -25,7 +25,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
 variable {site : Fin 2} {parameter : Canonical} {circuit : Transport.Circuit site parameter}
 variable {firstFine : Input.Fine circuit.first}

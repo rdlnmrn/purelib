@@ -3,7 +3,7 @@ module
 import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Sides
 public import Purelib.Topology.Polygon.Stokes.Family
-import Purelib.RootIsolation.Power.Mesh.Exterior
+import Purelib.Roots.Power.Mesh.Exterior
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Polygon.Stokes.EdgeReordering
 import Purelib.Data.Vector.Basic
@@ -30,11 +30,11 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 open Purelib.Data.List
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 
 variable {chosenDepth : Nat}
 
@@ -46,8 +46,8 @@ variable {sheets : Nat}
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : Refinement cells chosenDepth} {exteriors : Exteriors refined}
   {sewing : exteriors.Sewing} {vertices : VertexBank refined} {identified : sewing.Vertices vertices}
 

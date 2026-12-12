@@ -13,20 +13,20 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks
 import Purelib.LinearAlgebra.Grid.Offsets
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularOwnedTriangulation
-import Purelib.Riemann.Integration.RectangularPrimitiveGluing
-import Purelib.Riemann.Integration.RectangularPrimitiveModels
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
+import Purelib.Integration.Rectangular.RectangularPrimitiveGluing
+import Purelib.Integration.Rectangular.RectangularPrimitiveModels
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners
-public import Purelib.Riemann.Readings.RectangularPointReadings
+public import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
 import Init.Core
 import Init.Data.Fin.Basic
 import Init.Data.Nat.Basic
@@ -40,13 +40,13 @@ import Purelib.Geometry.Rectangle.Partition.RectangularUniformGeometry
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib
@@ -65,21 +65,21 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 
 open Purelib.LinearAlgebra.Grid
 
-open Purelib.Riemann.Branches.RectangularSheetGauge
+open Purelib.Integration.Rectangular.RectangularSheetGauge
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Integration.RectangularPrimitiveGluing
+open Purelib.Integration.Rectangular.RectangularPrimitiveGluing
 
-open Purelib.Riemann.Integration.RectangularPrimitiveModels
+open Purelib.Integration.Rectangular.RectangularPrimitiveModels
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
-open Purelib.Riemann.Readings.RectangularPointReadings
+open Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
 
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid
 
 open Purelib.Topology.Polygon
 
@@ -99,22 +99,22 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
-open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Polynomial)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples (differentialNumerator)
+open Purelib.Approximation.InverseRootPolynomial (Polynomial)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
-open Purelib.Riemann.Integration.RectangularPrimitiveModels (Primitives)
-open Purelib.Riemann.Integration.RectangularPrimitiveGluing (PrimitiveAnchors)
-open Purelib.Riemann.Readings.RectangularPointReadings (PointReadings)
-open Purelib.Riemann.Integration.RectangularOwnedTriangulation (OwnedVertex)
+open Purelib.Integration.Rectangular.RectangularPrimitiveModels (Primitives)
+open Purelib.Integration.Rectangular.RectangularPrimitiveGluing (PrimitiveAnchors)
+open Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings (PointReadings)
+open Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation (OwnedVertex)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods (PeriodDomain)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank (FaceModels)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomains FaceDomainBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners.FaceCorners (point inside)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :

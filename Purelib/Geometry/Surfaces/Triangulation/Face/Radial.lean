@@ -1101,7 +1101,6 @@ theorem interiorBox_center (interior : InteriorPoint (data.points 0) (data.point
       (Arithmetic.add_lt_add_left_direct positive coordinate)
   exact ⟨lower _, upper _, lower _, upper _⟩
 
-
 variable {nonzero : data.area ≠ 0} {originalMatrix : Matrix.Invertible Rational}
   (matrixOriginal : originalMatrix = matrix data nonzero) {linear inverse : RationalMap}
   (linearOriginal : linear = RationalMap.Affine.ofMatrix originalMatrix.matrix (data.points 0))
@@ -1266,7 +1265,6 @@ theorem interiorBox_strict
     apply Point.ext <;>
       dsimp only [Point.Affine.affineCombinationThree, Point.Affine.translationPoint, transform, displacement] <;>
       ring1)
-
 
 /-- Reading the retained native box's upper endpoint recovers its original computed clearance. -/
 theorem interiorBox_radius

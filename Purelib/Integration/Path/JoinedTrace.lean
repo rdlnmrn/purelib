@@ -2,13 +2,15 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Norm.Sum.Basic
+public import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.List.OfFn.Basic
 
-import Purelib.Riemann.Periods.CenteredBilinearPath
+import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Integration.Path.Dyadic.DyadicTrace
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
 
 public section
 
@@ -16,7 +18,6 @@ public section
 even when the two readings have the same physical coordinate. -/
 namespace Purelib.Integration.Path.JoinedTrace
 open Purelib.Algebra
-open Purelib.Riemann.Periods
 open Purelib.Topology.Polygon
 open Purelib.Data.Gaussian
 open Purelib.Integration.Path

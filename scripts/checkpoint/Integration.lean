@@ -28,7 +28,7 @@ public import Purelib.Data.List.Control
 public import Purelib.Data.Range
 -- Exposed decimal decoding retains the owned String parsing owner.
 public import Purelib.Data.String.Parsing
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Approximation.Gaussian.Sequence.Geometric.Control.Check
@@ -65,7 +65,7 @@ open Purelib
 
 open Purelib.Approximation.Gaussian.Sequence.Geometric
 
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 
 open Purelib.Data.Rat
 
@@ -116,7 +116,7 @@ variable {Result : Type}
 
 open Purelib.Integration.CertifiedProgram (Request InvalidRequest)
 
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Gaussian.Norm.Basic (normSq_eq_canonical)
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel LocalObservation)
@@ -814,7 +814,7 @@ constructive_injectivity KnownControl
 
 /-- Retain the original controller and its exact source-bound equations. -/
 @[expose] def KnownControl.canonical (source : CachedProgram) : KnownControl source :=
-  ⟨IntegrationReplay.control source, rfl, rfl⟩
+  ⟨Queries.control source, rfl, rfl⟩
 
 /-- Preparation states explicitly whether original-source evidence is present.
 
@@ -1207,8 +1207,8 @@ equations are used by the complete-runner comparison without replaying the origi
           | .ok restored =>
               let known : KnownControl source.get :=
                 ⟨restored.val,
-                  (congrArg Control.errorScale restored.property).trans expected.errorScale_eq,
-                  (congrArg Control.centerBound restored.property).trans expected.centerBound_eq⟩
+                  (congrArg (fun c : Control => c.errorScale) restored.property).trans expected.errorScale_eq,
+                  (congrArg (fun c : Control => c.centerBound) restored.property).trans expected.centerBound_eq⟩
               profile directory "Saved control retains its original source equations; preparation generator not called"
               pure (restored.val, some known, [], some [])
     else do

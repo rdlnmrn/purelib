@@ -10,19 +10,23 @@ import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Re
 import Purelib.Data.List.DependentProduct
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer
 import Purelib.Polynomial.Dense.Power
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Piece
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Cells
 import Purelib.Curves.Legendre.Periods.Jets.Specification.Table
-import Purelib.Riemann.Normalization.InverseRootPrimitive
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
 import Purelib.Approximation.Rational.Geometric.Search
 
-public import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
+public import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
 
 import Purelib.Polynomial.Dense.Arithmetic
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Shared original coefficient requests along retained parallel moves
@@ -56,10 +60,10 @@ open Purelib.Data.Rat
 open Purelib.Data.List
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement (Piece Layer)
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.RootContinuation
+open Purelib.Roots.Coherent.CoherentRoot.StateCache (Entry)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 open Purelib.Approximation
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Polynomial
@@ -98,7 +102,7 @@ section CoefficientRequests
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Curves.Legendre.Periods.Jets
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
-open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
+open Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive (PrimitiveModel)
 
 variable {span : Interval.Bounds} {scalarInside : FixedRootBoxPath.Inside span.lower}
 variable {scalarReading : Reading leg.actual span.lower scalarInside}
@@ -938,7 +942,7 @@ end CoefficientRequests
 
 section ScalarModels
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement (Piece)
 
 namespace ScalarModels

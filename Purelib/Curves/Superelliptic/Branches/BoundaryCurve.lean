@@ -28,7 +28,7 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.Fin.Cyclic
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Geometry.Rational

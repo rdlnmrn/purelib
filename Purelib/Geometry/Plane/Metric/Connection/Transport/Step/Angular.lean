@@ -346,7 +346,6 @@ theorem coordinates_turning {parameter : Rational} (positive : 0 < parameter)
   rewrite [firstCommute, lastCommute]
   exact Turn.Differential.multiply positive fixed ray tangent initialNonzero rotationNonzero
 
-
 end Coframe
 
 end Purelib.Geometry.Plane.Metric.Connection.Transport.Step

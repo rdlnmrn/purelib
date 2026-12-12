@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 public import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchor.Unit
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 
@@ -12,6 +13,8 @@ import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Local.Name
 import Purelib.Approximation.Gaussian.Exponential.Progressive.Range.Congruence
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Primitive increments of original exact anchored charts
@@ -37,7 +40,6 @@ open Purelib.Integration.Polynomial.Gaussian.Cell
 open Purelib.Integration.Path.Primitive (PrimitiveEdge)
 open Purelib.Integration.Path.Primitive
   (PrimitivePath primitiveDifference primitiveDifference_finish_respects increment_eq_primitiveDifference)
-open Purelib.Riemann.Periods
 
 /-- View the original exact chart's reduced Horner stream with its original guard and finite movement law. -/
 @[expose] def source (input : Canonical) (chart : Chart (Named.exact input)) :
@@ -66,7 +68,7 @@ reconstruction of that endpoint inside the operational comparison.
 def source_equivalent_localOutput_ofReduced (input : Canonical) (chart : Chart (Named.exact input))
     (reduced : Canonical) (reduced_eq : reduced = Exact.Reconstruction.exactReducedValue input chart)
     (bound : Data.Gaussian.Norm.Basic.normSq reduced ≤ 1 / 9) :
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed (Local.Primitive.source reduced bound)).name
+    Equivalence.NamedEquivalent (geometricNamed (Local.Primitive.source reduced bound)).name
       (Coherent.localOutputCoherentNamed (Named.exact input) chart).name := by
   exact Sequence.Name.Equivalence.approximationEquivalent_toNamed
     (Sequence.Equivalence.approximationEquivalentOfSamplesEq
@@ -81,7 +83,7 @@ def source_equivalent_localOutput_ofReduced (input : Canonical) (chart : Chart (
 
 /-- The same source samples operationally realize the original chart's local output process. -/
 def source_equivalent_localOutput (input : Canonical) (chart : Chart (Named.exact input)) :
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed (source input chart)).name
+    Equivalence.NamedEquivalent (geometricNamed (source input chart)).name
       (Coherent.localOutputCoherentNamed (Named.exact input) chart).name :=
   source_equivalent_localOutput_ofReduced input chart
     (Exact.Reconstruction.exactReducedValue input chart) rfl

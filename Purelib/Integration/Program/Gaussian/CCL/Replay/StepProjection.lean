@@ -28,7 +28,7 @@ public import Purelib.Integration.Program.Gaussian.CCL.Replay.Controller
 
 import Purelib.Approximation.Gaussian.Enclosure.Residual.Data
 import Purelib.Approximation.Gaussian.Process.Normalization.Data.Correspondence
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Computation.Query.Computation
 import Purelib.Data.Gaussian.Norm.Comparison
 public import Purelib.Integration.Program.Gaussian.CCL.Replay.Representation
@@ -63,7 +63,7 @@ open Purelib.Data.Gaussian.Basic.Canonical
 
 section
 open Purelib.Approximation.Gaussian
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 open Purelib.Data.CCL.Transducer in
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Program.Gaussian.CCL.Replay in
@@ -77,7 +77,7 @@ theorem initialAfter_rep (program :
     (represented : CursorRepresentation.CursorRep program cursor actual.process
       (Preparation.initialRefinedState actual.process actual.state)) :
     Representation.EmissionRep program
-      (Replay.Emission.Step.initialAfter (IntegrationReplay.control program) cursor (BallData.ofBall
+      (Replay.Emission.Step.initialAfter (Queries.control program) cursor (BallData.ofBall
         (actual.process.ball (Preparation.initialRefinedState actual.process actual.state))))
       (Emission.Initial.initialStep actual) := by
   rewrite [Emission.Initial.initialStep_eq]
@@ -129,7 +129,7 @@ theorem initialStep_rep (program :
         actual.process
       actual.state) :
     ∃ emission,
-      ((Controller.initialStep (IntegrationReplay.control program) cursor).run program.stage).value = .ok emission ∧
+      ((Controller.initialStep (Queries.control program) cursor).run program.stage).value = .ok emission ∧
       Representation.EmissionRep program emission (Emission.Initial.initialStep actual) := by
   rewrite [Controller.initialStep_run]
   rw [Protocol.map_run_value,
@@ -149,7 +149,7 @@ theorem lowAfter_rep (program :
     (represented : CursorRepresentation.CursorRep program cursor actual.process
       (Preparation.initialRefinedState actual.process actual.state)) :
     ∃ emission,
-      Replay.Emission.Step.lowAfter (IntegrationReplay.control program) actual.count cursor
+      Replay.Emission.Step.lowAfter (Queries.control program) actual.count cursor
         (BallData.ofBall
         (actual.process.ball (Preparation.initialRefinedState actual.process actual.state))) = .ok
           emission ∧
@@ -188,7 +188,7 @@ theorem lowStep_rep (program :
         actual.process
       actual.state) :
     ∃ emission,
-      ((Controller.lowStep (IntegrationReplay.control program) actual.count cursor).run program.stage).value = .ok
+      ((Controller.lowStep (Queries.control program) actual.count cursor).run program.stage).value = .ok
         emission ∧
       Representation.EmissionRep program emission (Emission.Low.lowStep actual) := by
   rewrite [Controller.lowStep_run]
@@ -208,7 +208,7 @@ theorem loopAfter_rep (program :
     (represented : CursorRepresentation.CursorRep program cursor actual.process (actual.domain.refinedState
       actual.state)) :
     ∃ emission,
-      Replay.Emission.Step.loopAfter (IntegrationReplay.control program) actual.kind actual.count cursor
+      Replay.Emission.Step.loopAfter (Queries.control program) actual.kind actual.count cursor
         (BallData.ofBall (actual.process.ball (actual.domain.refinedState actual.state))) = .ok
           emission ∧
       Representation.EmissionRep program emission (Emission.Loop.loopStep actual) := by
@@ -247,7 +247,7 @@ theorem loopStep_rep (program :
         actual.process
       actual.state) :
     ∃ emission,
-      ((Controller.loopStep (IntegrationReplay.control program) actual.kind actual.count cursor
+      ((Controller.loopStep (Queries.control program) actual.kind actual.count cursor
         (Process.Normalization.Data.Correspondence.Domain.ofActual actual.domain)).run program.stage).value = .ok
           emission ∧
       Representation.EmissionRep program emission (Emission.Loop.loopStep actual) := by
@@ -274,7 +274,7 @@ theorem residualStep_rep (program :
         actual.process
       actual.state) :
     ∃ emission,
-      ((Controller.residualStep (IntegrationReplay.control program) cursor actual.count actual.upper).run
+      ((Controller.residualStep (Queries.control program) cursor actual.count actual.upper).run
         program.stage).value =
         .ok emission ∧ Representation.EmissionRep program emission (Emission.Residual.residualStep actual) := by
   let target := Padding.Residual.paddingTarget (actual.count + 1)
@@ -288,8 +288,8 @@ theorem residualStep_rep (program :
   rewrite [Controller.residualStep_run]
   rw [Protocol.bind_run_value, represented.observe _ positive]
   change ∃ emission,
-    ((Controller.residualAfter (IntegrationReplay.control program) actual.count actual.upper
-      (cursor.refined (IntegrationReplay.control program) (target / 6))
+    ((Controller.residualAfter (Queries.control program) actual.count actual.upper
+      (cursor.refined (Queries.control program) (target / 6))
       (BallData.ofBall (actual.process.ball
         (Padding.Process.residualState actual.process actual.state (actual.count + 1))))).run program.stage).value =
       .ok emission ∧ Representation.EmissionRep program emission (Emission.Residual.residualStep actual)
@@ -321,7 +321,7 @@ theorem residualStep_rep (program :
       let next := Emission.Residual.residualApartLoopState actual certificate
       have inverseRep : CursorRepresentation.CursorRep program
           (Process.Recipe.Inverse.inverseCursor
-            (cursor.refined (IntegrationReplay.control program) (target / 6)) certificate.lowerSq actual.count)
+            (cursor.refined (Queries.control program) (target / 6)) certificate.lowerSq actual.count)
           next.process next.state := refined.inverse certificate actual.count
       have projected := loopStep_rep program next _ inverseRep
       rewrite [Emission.Residual.residualStep_eq]
@@ -332,7 +332,7 @@ theorem residualStep_rep (program :
 
 end
 
-open Purelib.CCL.Progressive in
+open Purelib.Integration.CCL in
 open Purelib.Data.CCL.Transducer in
 open Purelib.Integration.Program.Gaussian.CCL.Replay in
 open Purelib.Integration.Program.Gaussian.Cached in
@@ -341,7 +341,7 @@ actual transducer step. -/
 theorem step_rep {program : Basic.CachedProgram}
   {actual : Mode} {mode : Replay.Mode}
     (represented : Representation.ModeRep program actual mode) :
-    ∃ emission, ((Controller.step (IntegrationReplay.control program) mode).run program.stage).value = .ok emission ∧
+    ∃ emission, ((Controller.step (Queries.control program) mode).run program.stage).value = .ok emission ∧
       Representation.EmissionRep program emission (Emission.Step.step actual) := by
   cases represented with
   | initial actual cursor represented => exact initialStep_rep program actual cursor represented

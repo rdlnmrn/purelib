@@ -14,8 +14,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)

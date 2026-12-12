@@ -13,8 +13,8 @@ import Purelib.Data.Json.Basic
 import Purelib.Data.ByteArray.Basic
 import Purelib.Data.String.Basic
 import Purelib.Polynomial.Dense.Gaussian.Newton.Basic
-public import Purelib.RootIsolation.SquareRoot.Replay.CheckedDiameterReplay
-import Purelib.RootIsolation.SquareRoot.Replay.QuadraticSampleReplay
+public import Purelib.Roots.SquareRoot.Replay.CheckedDiameterReplay
+import Purelib.Curves.Hyperelliptic.Preparation.Replay.QuadraticSampleReplay
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Rational.SignedRemainder.Basic
 import Purelib.Polynomial.Dense.Rational.SignedRemainder.Variation
@@ -43,17 +43,17 @@ import Purelib.Polynomial.Elimination.Separated.Replay
 import Purelib.Polynomial.Elimination.Separated.Quadratic
 import Purelib.Polynomial.Elimination.Separated.Replay.Computation
 import Purelib.Polynomial.Winding.Box.Basic
-import Purelib.RootIsolation.Newton.Search.Iteration
-import Purelib.RootIsolation.Newton.Search.Replay.Input
-public import Purelib.RootIsolation.Newton.Search.Execution
-import Purelib.RootIsolation.State.Raw
-import Purelib.RootIsolation.Subdivision.Raw.Request
+import Purelib.Roots.Newton.Search.Iteration
+import Purelib.Roots.Newton.Search.Replay.Input
+public import Purelib.Roots.Newton.Search.Execution
+import Purelib.Roots.State.Raw
+import Purelib.Roots.Subdivision.Raw.Request
 import Purelib.Polynomial.Dense.Rational.Division.Replay
 public import Purelib.Polynomial.Dense.Rational.SignedRemainder.Replay
-public import Purelib.RootIsolation.Newton.Search.Center.Replay
+public import Purelib.Roots.Newton.Search.Center.Replay
 
-import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
-public import Purelib.RootIsolation.SquareRoot.Replay.QuadraticFallbackReplay
+import Purelib.Roots.SquareRoot.Clearance.ExactQuadraticOwnerClearance
+public import Purelib.Curves.Hyperelliptic.Preparation.Replay.QuadraticFallbackReplay
 public import scripts.checkpoint.RootState
 import Init.Data.Int.Basic
 import Init.Data.List.OfFn
@@ -71,7 +71,7 @@ import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
 import Mathlib.Data.Nat.Init
 import Mathlib.Order.Defs.PartialOrder
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Cast
@@ -92,17 +92,17 @@ import Purelib.Polynomial.Dense.Rational.Bezout.Basic
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Path
 import Purelib.Polynomial.Elimination.Axis.Separated.Bezout
 import Purelib.Polynomial.Elimination.Separated.Bezout
-import Purelib.RootIsolation.Newton.Search.Center.Basic
-import Purelib.RootIsolation.Refinement.Basic
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.State.WindingOne.Raw
+import Purelib.Roots.Newton.Search.Center.Basic
+import Purelib.Roots.Refinement.Basic
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.State.WindingOne.Raw
 import scripts.checkpoint.Integration
 import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Elimination
 
-open Purelib.RootIsolation.SquareRoot.Replay
+open Purelib.Roots.SquareRoot.Replay
 open Purelib.Polynomial.Elimination.Axis
 open Purelib.Polynomial.Clearance.Box.Line
 open Purelib.Polynomial.Elimination.Separated.Replay
@@ -124,7 +124,7 @@ open Purelib.Geometry
 
 open Purelib.Polynomial
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 open Purelib.Data (Json)
 open scoped Purelib.Data.Int.Decimal
@@ -974,7 +974,7 @@ open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminati
 variable {m : Type → Type} [Monad m] [MonadLiftT IO m] [MonadLiftT BaseIO m] [MonadExceptOf IO.Error m]
 
 open Purelib.Geometry.Rational.Box.Grid.Replay (Witness)
-open Purelib.RootIsolation.Newton.Search.Replay.Input (Invalid)
+open Purelib.Roots.Newton.Search.Replay.Input (Invalid)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Data.Rat.Fraction renaming Rational -> Coordinate
 open _root_.Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients renaming CoefficientPolynomial ->
@@ -1598,8 +1598,8 @@ end RootRefinementCheckpoint
 namespace QuadraticFallbackCheckpoint
 
 open IntegrationCheckpoint
-open Purelib.RootIsolation.SquareRoot.Replay.QuadraticFallbackReplay
-open Purelib.RootIsolation.SquareRoot.Replay.QuadraticSampleReplay (Coordinate Gaussian Box)
+open Purelib.Roots.SquareRoot.Replay.QuadraticFallbackReplay
+open Purelib.Roots.SquareRoot.Replay.QuadraticSampleReplay (Coordinate Gaussian Box)
 
 variable {parameter : Gaussian} {ambient : Box} (current :
   State parameter ambient)
@@ -1657,7 +1657,7 @@ theorem Attempt.selected_winding {expected : Inset current} (attempt : Attempt
   let decision := QuadraticFallbackReplay.checkInset current input winding
   return ⟨input, rfl, winding.val, winding.property, decision, rfl⟩
 
-open Purelib.RootIsolation.SquareRoot.Replay.QuadraticFallbackReplay in
+open Purelib.Roots.SquareRoot.Replay.QuadraticFallbackReplay in
 /-- The precise unresolved obligation in finite replay of the original quadratic fallback.
 
 Retain the original subdivision depths, attempted insets and failed promotion rather than claiming global failure. -/
@@ -1732,7 +1732,7 @@ constructive_injectivity Pending
     | some value => exact .ok ⟨value, equal.trans found⟩
   else exact .error (.insetSubdivision selected depth rfl zero)
 
-open Purelib.RootIsolation.SquareRoot.Replay.QuadraticFallbackReplay in
+open Purelib.Roots.SquareRoot.Replay.QuadraticFallbackReplay in
 /-- Replay the original fixed and protected inset checks in order.
 
 Only a checked original result is returned as success; nonzero subdivision, two misses or failed promotion retain typed

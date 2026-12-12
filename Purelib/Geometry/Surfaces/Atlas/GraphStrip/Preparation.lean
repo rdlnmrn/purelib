@@ -223,7 +223,6 @@ public theorem height_pos_iff (tables : Tables strip) (x : Rational)
 
 end Tables
 
-
 open Rat.Interval (Bounds)
 open Rat.Interval.Bisection (parts parts_subset)
 open Rat.Interval.Radius (sampleRadiusSq)
@@ -620,7 +619,6 @@ private def resolve {strip : GraphStrip} {depth : Nat} (attempt : Attempt strip 
 public def check (strip : GraphStrip) (depth : Nat) : (attempt : Attempt strip depth) × Outcome attempt :=
   let attempt := Attempt.inspect strip depth
   ⟨attempt, resolve attempt⟩
-
 
 /-- Explicit original uniform margins from which the bounded checker can compute enough depth.
 

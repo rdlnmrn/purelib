@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Algebra.FiniteSum.Rational.Order
-public import Purelib.Riemann.Periods.PeriodMatrix
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.FiniteSum.Fin
@@ -44,7 +44,7 @@ open Purelib.LinearAlgebra.Gaussian.QuadraticForm
 
 open Purelib.LinearAlgebra.Matrix.Rational
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 section
 public section

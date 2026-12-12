@@ -33,13 +33,12 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Integration.Path.ConjugatePathReadback
-import Purelib.Integration.Path.PairedIncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Integration.Path.PairedIncrementComparison
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.OccurrenceRootTotals
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -59,14 +58,20 @@ import Purelib.Integration.Budget.Trace.Family
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Topology.Surface.Boundary
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -90,14 +95,14 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
 /-! Compare physical occurrence joining polygons with retained root polygons. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RootJoiningComparison
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RootParentBounds.CommonBasisRequest.Sampled
   (rootParentError rootParentError_nonnegative rootParentMagnitude rootParentMagnitude_nonnegative
@@ -163,14 +168,14 @@ variable {requested : InverseRootPolynomial.Coordinate} (positive : 0 < requeste
 private theorem mass_nonnegative : 0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
   open Purelib.Algebra in FiniteSum.Fin.sumFin_zero.symm.trans_le
     (FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ : Fin genus => (0 :
-      Normalization.InverseRootPolynomial.Coordinate)) _
+      InverseRootPolynomial.Coordinate)) _
       (fun row => Gaussian.Basic.Canonical.normSq_nonneg (coefficients row)))
 
 include comparisons positive runs in
 /-- Each physical occurrence endpoint differs from its retained root endpoint by the uniform component-scaled
 restoration bound. -/
 theorem physical_root_join_error (outer : Fin prepared.occurrences.length) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded ((Path.PairedIncrementArea.total (List.ofFn
+    PrimitiveAreaBounds.PrimitivePoint.Bounded ((Path.PairedIncrementArea.total (List.ofFn
       (Sampled.physicalPaths
       banks outer)).flatten).sub
       (Path.ConjugatePathReadback.conjugateDiagonal
@@ -198,7 +203,7 @@ theorem physical_root_join_error (outer : Fin prepared.occurrences.length) :
 include comparisons in
 /-- Each retained root endpoint obeys the common component-scaled magnitude bound. -/
 theorem root_join_bounded (outer : Fin prepared.occurrences.length) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded (Path.ConjugatePathReadback.conjugateDiagonal
+    PrimitiveAreaBounds.PrimitivePoint.Bounded (Path.ConjugatePathReadback.conjugateDiagonal
       (Sampled.occurrenceRootTotal
       sample outer))
 
@@ -224,7 +229,7 @@ theorem root_join_bounded (outer : Fin prepared.occurrences.length) :
 include comparisons runs in
 /-- Each original physical occurrence endpoint obeys the same component-scaled root magnitude bound. -/
 theorem physical_root_join_bounded (outer : Fin prepared.occurrences.length) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded (Path.PairedIncrementArea.total (List.ofFn
+    PrimitiveAreaBounds.PrimitivePoint.Bounded (Path.PairedIncrementArea.total (List.ofFn
       (Sampled.physicalPaths
       banks outer)).flatten)
 

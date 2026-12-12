@@ -5,8 +5,8 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Topology.Polygon.Stokes
 
 public import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Integration.Path.PairedIncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
 import Purelib.Tactic.Ring
 

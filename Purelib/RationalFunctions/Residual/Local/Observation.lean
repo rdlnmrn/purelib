@@ -7,8 +7,8 @@ import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Polynomial.Elimination.Axis.Certificate
 import Purelib.RationalFunctions.Residual.Basic
 import Purelib.RationalFunctions.Residual.Local.Basic
-import Purelib.RootIsolation.Residual.Chordal.Basic
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Roots.Residual.Chordal.Basic
+import Purelib.Roots.State.WindingOne.Basic
 import Purelib.RationalFunctions.Residual.Local.Prepare
 public import Purelib.RationalFunctions.Residual.Local.Target
 
@@ -32,7 +32,7 @@ variable {source opposite : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficient
 
 open Purelib.Data in
 open Purelib.Polynomial in
-open Purelib.RootIsolation in
+open Purelib.Roots in
 open Purelib.RationalFunctions in
 /-- Turn a small protected quotient residual into a polynomial residual observation.
 

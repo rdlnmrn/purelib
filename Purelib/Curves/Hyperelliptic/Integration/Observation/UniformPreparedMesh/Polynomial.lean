@@ -1,11 +1,11 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh.Entries
-public import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Polynomial
+public import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.Primitive.Polynomial
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
 import Purelib.Data.List.DependentProduct
-public import Purelib.Riemann.Integration.PreparedRefinementMovement
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementMovement
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -13,6 +13,8 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Ordered ordinary polynomial programmes on the original covered parents
 
@@ -24,7 +26,7 @@ closed centered path supplies every stage's physical cycle and sheets.
 
 public section
 
-attribute [local irreducible] Purelib.Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
+attribute [local irreducible] CertifiedSquareRoot.rawRoot
 
 namespace Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh.CoveredParents
 
@@ -46,14 +48,16 @@ open Purelib.Integration.Polynomial.Gaussian.Cell
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Integration.PreparedRefinementMovement
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementMovement
   (movementSum movementMass movementMass_eq movementMass_nonnegative)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood (UniformBounds UniformRequest)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.UniformRequest (PolynomialModel)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood (UniformBounds
+  UniformRequest)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.UniformRequest (
+  PolynomialModel)
 
 variable {genus count floor : Nat} {curve : HyperellipticCurve genus} {basis : Differential genus}
     {differential : OddPowerDifferential curve.polynomial}
@@ -88,7 +92,7 @@ attribute [local irreducible]
   Purelib.Polynomial.Dense.Basic.DensePolynomial.normalize
   Purelib.Polynomial.Dense.Basic.DensePolynomial.scale
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
-  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
   Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
   UniformBounds.build UniformBounds.request Spatial.Coordinate.build
 

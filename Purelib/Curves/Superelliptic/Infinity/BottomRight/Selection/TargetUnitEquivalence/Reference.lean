@@ -16,8 +16,8 @@ namespace SourcePayments.Radial.BottomRightSelection
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Geometry.Gaussian.UnitCircle
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
-open Purelib.RootIsolation.Power.Localization (ownerIndex)
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Roots.Power.Localization (ownerIndex)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}

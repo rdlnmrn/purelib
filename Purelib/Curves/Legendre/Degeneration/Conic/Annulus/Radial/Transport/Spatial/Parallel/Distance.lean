@@ -1,12 +1,14 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
-public import Purelib.Riemann.Paths.ClearBoxPaths.Distance
+public import Purelib.Roots.Continuation.ClearBoxPaths.Distance
 public import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Coordinates
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Computed whole-source distances on the SAME retained sharp L-route
@@ -32,8 +34,7 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Polynomial.Geometry (ClearPath)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.Paths
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2} {actual : Quarter site parameter 2 quarter positive}

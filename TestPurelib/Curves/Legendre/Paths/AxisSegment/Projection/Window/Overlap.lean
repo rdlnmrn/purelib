@@ -10,7 +10,7 @@ import Purelib.Curves.Legendre.Paths.AxisSegment
 import Purelib.Curves.Legendre.Paths.Frame.Overlap
 import Purelib.Curves.Legendre.Paths.Frame
 import Purelib.Curves.Legendre.Paths
-import Purelib.RootIsolation.Progressive.Braid.Projected.Overlap
+import Purelib.Roots.Progressive.Braid.Projected.Overlap
 import Purelib.Topology.Knot.Braid.Event
 
 /-! # Original endpoint joins between distinct retained axis-piece parents -/

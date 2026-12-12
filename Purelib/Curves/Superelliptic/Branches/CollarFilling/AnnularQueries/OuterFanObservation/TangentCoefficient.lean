@@ -3,6 +3,11 @@ module
 public import Purelib.Curves.Superelliptic.Branches.CollarFilling.AnnularQueries.OuterFan.Observation
 public import Purelib.Curves.Superelliptic.Differentials.BranchCharts.FixedSlope.Pullback.Observation
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Measured tangent coefficient on a native outer fan contact -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -13,7 +18,7 @@ open Purelib.Data
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement (Exteriors)
 
@@ -54,8 +59,7 @@ variable
 variable {meshes : fineIdentified.Meshes}
 
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open PuncturedFaces.CellMeshes.Refinement.Coordinates (LeafRefinements LeafPrimitives)
 
 variable {coordinates : CellMeshes.Refinement.Coordinates fine}
@@ -67,7 +71,6 @@ variable {coordinates : CellMeshes.Refinement.Coordinates fine}
   {models : CellMeshes.Refinement.Coordinates.LeafModels coordinates sources current modelStart}
   {tolerance : Rational} {coefficients : GaussianVector curve.differentialDimension}
   {rows : curve.RowPolynomials coefficients}
-
 
 namespace OuterFanPayment
 

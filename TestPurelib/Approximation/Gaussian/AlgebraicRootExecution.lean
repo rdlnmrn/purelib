@@ -3,16 +3,16 @@ module
 public import scripts.checkpoint.RootRefinement
 
 public import Purelib.Approximation.Gaussian.Acquisition.Expression.Checked.Acquisition
-public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Admission
-import Purelib.RootIsolation.Multiplicity.Side.CCL.Admission
-import Purelib.RootIsolation.Multiplicity.Observation.CCL.Admission
-import Purelib.RootIsolation.Multiplicity.Side.Index
+public import Purelib.Roots.Multiplicity.CCL.Polynomial.Admission
+import Purelib.Roots.Multiplicity.Side.CCL.Admission
+import Purelib.Roots.Multiplicity.Observation.CCL.Admission
+import Purelib.Roots.Multiplicity.Side.Index
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Polynomial.Power.Gaussian.Squarefree
 import scripts.checkpoint.InitialExtraction
 import scripts.checkpoint.Multiplicity
-import Purelib.RootIsolation.FTA.Positive.Build
-import Purelib.Riemann.RootContinuation.CoherentRoot.Reality
+import Purelib.Roots.FTA.Positive.Build
+import Purelib.Roots.Coherent.CoherentRoot.Reality
 import Purelib.System.IO
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -27,12 +27,12 @@ attempted original candidates and finite stopping stage.
 
 namespace TestPurelib.Approximation.Gaussian.AlgebraicRootExecution
 
-open Purelib.RootIsolation.Multiplicity
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Index.NonzeroResult (RootIndex)
+open Purelib.Roots.Multiplicity
+open Purelib.Roots.Multiplicity.CCL.Polynomial.Index.NonzeroResult (RootIndex)
 open Purelib.Polynomial.Dense.Gaussian.Multiplicity
 
 open Purelib
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Approximation.Gaussian

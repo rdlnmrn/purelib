@@ -14,11 +14,11 @@ public import Purelib.Topology.Surface.BoundaryCaps.AttachmentFamily
 public import Purelib.Topology.Surface.BoundaryCaps.AttachmentFamily.NativeSources
 public import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
-public import Purelib.Riemann.Integration.RawEnergyTail
-public import Purelib.Riemann.Integration.ScalarTailLower
-public import Purelib.Riemann.Periods.PeriodMatrix
-public import Purelib.Riemann.Periods.PeriodMatrix.SynchronizedQuotient
-public import Purelib.Riemann.Readings.NamedMatrixActionBound
+public import Purelib.Integration.Rectangular.RawEnergyTail
+public import Purelib.Integration.Periods.ScalarTailLower
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix.SynchronizedQuotient
+public import Purelib.Integration.Periods.NamedMatrixActionBound
 
 /-! # Pure dimension-`g` period package and decoupled wedge-validity predicates -/
 
@@ -30,11 +30,11 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate.DensePrimitive (dyadicTriangleBoundaryWedge)
-open Purelib.Riemann.Integration (RawEnergyTail)
-open Purelib.Riemann.Integration.ScalarTailLower (ScalarTailLowerCertificate)
-open Purelib.Riemann.Periods.PeriodMatrix
+open Purelib.Curves.Hyperelliptic.Integration (RawEnergyTail)
+open Purelib.Curves.Hyperelliptic.Integration.ScalarTailLower (ScalarTailLowerCertificate)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
   (MatrixEquivalent NamedMatrix ScaledInverseCertificate TailSynchronizedPreparation matrixMul normalize transpose)
-open Purelib.Riemann.Readings.NamedMatrixActionBound (UniformActionBound)
+open Purelib.Curves.Hyperelliptic.Readings.NamedMatrixActionBound (UniformActionBound)
 open Purelib.Topology.Polygon.Stokes
   (OrientedEdge OrientedTriangle PrimitivePoint Triangulation triangleWedgeArea)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (Disk)

@@ -1,7 +1,7 @@
 module
 
-public import Purelib.Riemann.Periods.PeriodMatrix.Pairing
-public import Purelib.Riemann.Periods.PeriodMatrix.SampleBounds
+public import Purelib.Topology.Surface.Sewing.NamedPairing
+public import Purelib.Approximation.Matrix.Operational.SampleBounds
 public import Purelib.Topology.Surface.Sewing.Bilinear.Samples.ClosedWord.Periods
 public import Purelib.Topology.Surface.Sewing.SewnEnergyBoundary.PeriodMatrix.Requests
 import Purelib.Approximation.Rational.Budget.Weighted
@@ -13,6 +13,8 @@ import Purelib.Tactic.Ring
 
 namespace Purelib.Topology.Surface.Sewing.Bilinear.Samples
 
+open Purelib.Approximation.Matrix.Operational
+
 open Purelib.Approximation.Rational.Budget
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
@@ -23,7 +25,12 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
-open Purelib.Riemann.Periods.PeriodMatrix (NamedMatrix sampledMatrix)
+open Purelib.Approximation.Matrix.Operational.Named (NamedMatrix sampledMatrix)
+open Purelib.Approximation.Matrix.Operational.Named.NamedMatrix (
+  SampleBounds
+  synchronizedPairingResidual
+  synchronizedPairingResidual_sample
+)
 open Purelib.Topology.Polygon.Stokes (OrientedTriangle symplecticPairing symplecticPairing_difference_bound)
 open Purelib.Topology.Surface.Cut.BoundaryWord (ClosedCutWord)
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)
@@ -64,7 +71,7 @@ public def prepareNamedPairingComparison
     (weights : DependentVector prepared.PeriodCoefficients)
     (models : Vec (Vec RefinementProgram prepared.1.word.alphabet.count) dimension)
     (rates : Fin dimension → Fin prepared.1.word.alphabet.count → Rational)
-    (bounds : NamedMatrix.SampleBounds (prepared.namedMatrices count weights models).1
+    (bounds : SampleBounds (prepared.namedMatrices count weights models).1
       (prepared.namedMatrices count weights models).2)
     (floor : Nat) (target : Rational) (positive : 0 < target) :
     Search.Selection (namedMatrixComparisonScale prepared weights models rates) floor
@@ -86,7 +93,7 @@ public theorem namedPairing_area_accuracy (surfaces : EnergySurfaces patch local
     (weights : DependentVector prepared.PeriodCoefficients)
     (models : Vec (Vec RefinementProgram prepared.1.word.alphabet.count) dimension)
     (rates : Fin dimension → Fin prepared.1.word.alphabet.count → Rational)
-    (bounds : NamedMatrix.SampleBounds (prepared.namedMatrices count weights models).1
+    (bounds : SampleBounds (prepared.namedMatrices count weights models).1
       (prepared.namedMatrices count weights models).2)
     {floor stage : Nat} {target : Rational} (positive : 0 < target)
     (selection : Search.Selection (namedMatrixComparisonScale prepared weights models rates) floor
@@ -98,7 +105,7 @@ public theorem namedPairing_area_accuracy (surfaces : EnergySurfaces patch local
         (((models basis) chord).model stage).integralSample) ≤ quarterRadius (rates basis chord) stage) :
     let names := prepared.namedMatrices count weights models
     normSq (rows.area prepared.2.1 -
-      (NamedMatrix.synchronizedPairingResidual names.1 names.2 first last).sample stage) ≤ target := by
+      (synchronizedPairingResidual names.1 names.2 first last).sample stage) ≤ target := by
   intro names
   let finite := sampleClosedCutMatrices surfaces prepared count
   let requested := pairingEntryTarget dimension bounds.magnitude target
@@ -109,7 +116,7 @@ public theorem namedPairing_area_accuracy (surfaces : EnergySurfaces patch local
   have small : requested ≤ 1 := Fraction.Order.Basic.min_le_left _ _
   have area : rows.area prepared.2.1 = symplecticPairing finite.1 finite.2 first last :=
     area_eq_sampleClosedCutMatrices surfaces first last sample prepared count rows
-  have sampleRead := NamedMatrix.synchronizedPairingResidual_sample names.1 names.2 first last stage
+  have sampleRead := synchronizedPairingResidual_sample names.1 names.2 first last stage
   have diff := symplecticPairing_difference_bound (sampledMatrix names.1 stage) (sampledMatrix names.2 stage)
     finite.1 finite.2 bounds.magnitude_nonnegative errPositive.le small (bounds.a_bounded stage)
     (bounds.b_bounded stage) (fun basis cycle => (entries basis cycle).1.le)

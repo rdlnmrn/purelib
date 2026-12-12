@@ -6,20 +6,18 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Path.Box.Sides
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Geometry.Grid.FromStates
+import Purelib.Polynomial.Geometry.Grid.Vertices
 
-import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Paths.PreparedPathClosure
-public import Purelib.Riemann.Paths.PreparedPathWinding
+public import Purelib.Polynomial.Geometry.ClearPath.Winding
 import Purelib.Polynomial.Geometry.Grid.Walks
 public import Purelib.Polynomial.Geometry.Grid.Walks.Iteration
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Path
 import Purelib.Tactic.QuotientFreeOmega
 
-open Purelib.Riemann.Paths.PreparedPathWinding
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
 open Purelib.Polynomial.Dense.Gaussian.Path.Box
 
 /-!
@@ -96,7 +94,7 @@ theorem reverseOnto_winding : {start middle finish : Gaussian.Basic.Canonical} â
         -(ClearSegment.rawWinding edge.segment +
           ClearPath.rawWinding tail.path) +
           ClearPath.rawWinding suffix.path
-      rw [Riemann.Paths.PreparedPathClosure.ClearSegment.rawWinding_reverse]
+      rw [Curves.Hyperelliptic.Paths.PreparedPathClosure.ClearSegment.rawWinding_reverse]
       omega
 
 /-- Reversing a grid walk negates its raw winding. -/

@@ -1,8 +1,11 @@
 module
 
+import Purelib.Approximation.Matrix.Operational.Named
 public import Purelib.RationalFunctions.Curve.Logarithm.Source.Reading
 import Purelib.Geometry.Rational.Plane.Turn.Path.Branch
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Transition
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Original logarithm source readings on heterogeneous paths
@@ -37,7 +40,6 @@ open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.Periods
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Algebra.FiniteSum.Rational
 
@@ -144,14 +146,14 @@ private structure UnitObservationWitness (periodData : UnitPeriodWitness)
   /-- Each quarter head equals the corresponding canonical programme output. -/
   quarters_eq : ∀ entry, quarterHeads entry = (periodData.canonical.programs entry).output
   /-- Equivalence between raw prefix output and geometric fold. -/
-  rawCompared : NamedEquivalent prefixData.raw.1.name (PeriodMatrix.geometricNamed prefixData.raw.2).name
+  rawCompared : NamedEquivalent prefixData.raw.1.name (geometricNamed prefixData.raw.2).name
   /-- The raw comparison comes from the retained fold equivalence. -/
   rawCompared_eq : rawCompared = Endpoint.folds_equivalent periodData.canonical prefixData.initial.quadrant
     prefixData.initial.program quarterHeads prefixData.head quarters_eq prefixData.head_eq
     prefixData.raw prefixData.rawOutput prefixData.rawGeometric
   /-- Equivalence between period output and geometric fold. -/
   periodCompared : NamedEquivalent periodData.periodFold.1.name
-    (PeriodMatrix.geometricNamed periodData.periodFold.2).name
+    (geometricNamed periodData.periodFold.2).name
   /-- The period comparison comes from the retained four-quarter sum equivalence. -/
   periodCompared_eq : periodCompared = RefinementProgram.outputSum_equivalent_geometricSum_ofObservations
     (fun entry : Fin 4 => periodData.canonical.programs entry) quarterHeads quarters_eq [0, 1, 2, 3]
@@ -162,7 +164,7 @@ private structure UnitZeroWitness (periodData : UnitPeriodWitness) (prefixData :
     (obsData : UnitObservationWitness periodData prefixData) where
   /-- Equivalence between combined prefix output and geometric fold. -/
   firstCompared : NamedEquivalent prefixData.firstFold.1.name
-    (PeriodMatrix.geometricNamed prefixData.firstFold.2).name
+    (geometricNamed prefixData.firstFold.2).name
   /-- The combined comparison comes from the endpoint equivalence lemma. -/
   firstCompared_eq : firstCompared = Endpoint.equivalent prefixData.initial.quadrant prefixData.initial.time
     prefixData.raw periodData.periodFold prefixData.firstFold prefixData.fold_eq
@@ -186,7 +188,7 @@ private structure UnitZeroWitness (periodData : UnitPeriodWitness) (prefixData :
     (Endpoint.Observation.zero_ofComparison periodData.canonical periodData.period periodData.period_eq
       periodData.periodFold periodData.periodGeometric periodData.phase periodData.unitPhase obsData.actual
       (Eq.ndrec (motive := fun fold : CoherentNamed × GeometricApproximation =>
-        NamedEquivalent fold.1.name (PeriodMatrix.geometricNamed fold.2).name)
+        NamedEquivalent fold.1.name (geometricNamed fold.2).name)
         firstCompared obsData.actualFold_eq.symm)) obsData.actualFold_eq
 
 /-- Retained unit-seed and initial potential zero calibration certificates. -/
@@ -286,18 +288,18 @@ variable
   {quartersOriginal :
     ∀ entry, quarterHeads entry = (canonical.programs entry).output}
   {rawCompared :
-    NamedEquivalent raw.1.name (PeriodMatrix.geometricNamed raw.2).name}
+    NamedEquivalent raw.1.name (geometricNamed raw.2).name}
   {rawComparedOriginal :
     rawCompared = Endpoint.folds_equivalent canonical initial.quadrant
     initial.program quarterHeads head quartersOriginal headOriginal raw rawOutput rawGeometric}
   {periodCompared :
-    NamedEquivalent periodFold.1.name (PeriodMatrix.geometricNamed periodFold.2).name}
+    NamedEquivalent periodFold.1.name (geometricNamed periodFold.2).name}
   {periodComparedOriginal :
     periodCompared = RefinementProgram.outputSum_equivalent_geometricSum_ofObservations
     (fun entry : Fin 4 => canonical.programs entry) quarterHeads quartersOriginal [0, 1, 2, 3]
     periodFold.1 periodFold.2 periodOutput periodGeometric}
   {firstCompared :
-    NamedEquivalent firstFold.1.name (PeriodMatrix.geometricNamed firstFold.2).name}
+    NamedEquivalent firstFold.1.name (geometricNamed firstFold.2).name}
   {firstComparedOriginal :
     firstCompared = Endpoint.equivalent initial.quadrant initial.time
     raw periodFold firstFold foldOriginal rawCompared periodCompared}
@@ -320,7 +322,7 @@ variable
     (Endpoint.Observation.zero_ofComparison canonical period periodOriginal periodFold periodGeometric phase
     unitPhase actual (Eq.ndrec
     (motive := fun fold : CoherentNamed × GeometricApproximation =>
-    NamedEquivalent fold.1.name (PeriodMatrix.geometricNamed fold.2).name)
+    NamedEquivalent fold.1.name (geometricNamed fold.2).name)
     firstCompared actualFoldOriginal.symm)) actualFoldOriginal}
   {seedZero :
     NamedEquivalent Chart.Anchor.Unit.exactOneAnchor.output.name

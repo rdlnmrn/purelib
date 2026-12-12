@@ -16,6 +16,8 @@ import Purelib.Polynomial.Ascending.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # Actual arithmetic readings of the original Legendre primitives
 
 Both connection rows and the scalar residual reuse the complete source and
@@ -39,7 +41,6 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
-open Purelib.Riemann.RootContinuation
 
 attribute [local irreducible] source target sourceSample targetSample
 

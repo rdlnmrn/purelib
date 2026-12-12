@@ -12,7 +12,7 @@ open Purelib.Data
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement (Exteriors)
 

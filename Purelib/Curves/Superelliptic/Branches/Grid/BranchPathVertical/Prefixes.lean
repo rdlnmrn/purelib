@@ -13,7 +13,7 @@ open Purelib.Data.List
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Geometry.Grid (ClearGrid)
-open Purelib.RootIsolation.Power.Grid (FrameBank EdgeBank)
+open Purelib.Roots.Power.Grid (FrameBank EdgeBank)
 
 variable {polynomial : Purelib.Polynomial.Geometry.ClearPath.GaussianPolynomial} {ambient : Box}
   {grid : ClearGrid polynomial ambient} {degree : RootDegree} {frames : FrameBank grid degree}

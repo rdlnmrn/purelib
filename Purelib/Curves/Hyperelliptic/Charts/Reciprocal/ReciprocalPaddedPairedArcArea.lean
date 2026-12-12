@@ -13,10 +13,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedDisk
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Rectangular.RootRadialGeometry
 import Purelib.Topology.Polygon.Stokes
-public import Purelib.Riemann.RootContinuation.RootRadialPairedArcs
+public import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialPairedArcs
 import Purelib.Integration.Path.Dyadic.DyadicPairedAreaRefinement
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -30,6 +30,8 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Tactic.Ring
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedArcArea
+
+open Purelib.Integration.Rectangular
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -49,7 +51,7 @@ open Purelib.Geometry
 
 open Purelib.Integration.Path.Dyadic
 
-open Purelib.Riemann.RootContinuation.RootRadialPairedArcs
+open Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialPairedArcs
 
 open Purelib.Topology.Polygon
 
@@ -59,14 +61,14 @@ public section
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedPairedArcArea
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint edgeArea)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedDisk (Data)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse (UniformBounds)
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 variable {genus : Nat} {curve : HyperellipticCurve genus}
   {collar : ReciprocalExteriorCollar.Data curve} {cap :
     ReciprocalInnerInverse.Data curve collar}

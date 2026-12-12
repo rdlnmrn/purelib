@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.SuffixTraversal.FirstChordMove
-public import Purelib.RootIsolation.Progressive.Power.Traversal.Move.InitialProduct
+public import Purelib.Roots.Progressive.Power.Traversal.Move.InitialProduct
 
 /-! # The carried product at the end of the actual first reversed chord -/
 
@@ -14,7 +14,7 @@ open Purelib.Data.Nat.Coprime.Basic (CoprimeCertificate)
 open BoundaryGrid.SourcePayments.Radial (lowerSuffixEdges)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Unit.Chain.Basic.UnitChain (EdgeEntries)
+open Purelib.Roots.Power.Unit.Chain.Basic.UnitChain (EdgeEntries)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 open BoundaryPreparation.FrameSources

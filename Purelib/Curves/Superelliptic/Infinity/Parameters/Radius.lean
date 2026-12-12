@@ -2,8 +2,8 @@ module
 
 public import Purelib.Curves.Superelliptic.Infinity.Coordinates.Powers
 public import Purelib.Curves.Superelliptic.Infinity.Reciprocal
-public import Purelib.RootIsolation.Progressive.Power.Frame.Preparation.Products
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
+public import Purelib.Roots.Progressive.Power.Frame.Preparation.Products
+public import Purelib.Roots.Coherent.CoherentRoot.Polynomial
 import Purelib.Curves.Superelliptic.Basic
 import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -30,10 +30,9 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Track.Neighborhood (Coordinates)
-open Purelib.RootIsolation.Progressive.Power.Frame
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
+open Purelib.Roots.Power.Track.Neighborhood (Coordinates)
+open Purelib.Roots.Progressive.Power.Frame
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
@@ -317,7 +316,6 @@ theorem prepareParameterRadius_extraWidths_of_divisor_one (curve : Curve sheets)
     let read := fun radius : ParameterRadius retained requested => radius.extraWidths
     exact (congrArg read (dite_eq_right baseOne)).trans
       ((congrArg read (dite_eq_left one)).trans rfl)
-
 
 end Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts.ComponentCoordinates.ReciprocalPreparation
 

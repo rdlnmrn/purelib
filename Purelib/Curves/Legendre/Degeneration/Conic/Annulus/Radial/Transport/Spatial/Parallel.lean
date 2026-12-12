@@ -1,8 +1,9 @@
 module
+import Purelib.Roots.Continuation.ClearBoxPaths.Grid
 
 public import Purelib.Polynomial.Geometry.Grid.Extension
 public import Purelib.Polynomial.Geometry.Grid.Walks
-public import Purelib.Riemann.Paths.PreparedPathWinding
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
 import Purelib.Polynomial.Geometry.Grid.Winding
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
@@ -12,18 +13,22 @@ public import Purelib.Integration.Path.Dyadic.DyadicSteps
 import Purelib.Integration.Path.Dyadic.DyadicTrace
 import Purelib.Data.List.Map
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Clearance
-public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Blocks
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.ClearBoxPaths
-public import Purelib.Riemann.Meshes.RectangularFaceModels
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.Blocks
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Roots.OwnerTracePath
+import Purelib.Roots.Continuation.ClearBoxPaths
+public import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
 import Purelib.Geometry.Rational.Box.Hull
 import Purelib.Geometry.Rational.Box.Point
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Owner.Transport
 import Purelib.Polynomial.Bounds.Horner
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Actual parallel spatial covers with retained owner handoffs
@@ -52,17 +57,16 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Rational (Box)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Meshes.RectangularFaceModels (RectangularPatch)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels (RectangularPatch)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
 open Purelib.Polynomial.Bounds (Horner)
 open Purelib.Approximation
 open Purelib.Approximation.Rational
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Data.List (DependentProduct)
 open Purelib.Integration.Path.Dyadic
 
@@ -677,8 +681,8 @@ section
 
 attribute [local irreducible] Readings.ofLeg Readings.Samples.build Readings.Edges.ofLeg
   Readings.Edges.chain DyadicTrace.tail coordinate
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add
 
 /-- Factory equalities for the retained reading, sample, edge and chain banks of one sampled root trace. -/
@@ -982,8 +986,8 @@ section
 
 attribute [local irreducible] Readings.ofLeg Geometries.build cover
   coordinate
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add
 
 /-- Factory equalities for the retained leg, readings, geometries, source attachment and covered chain. -/

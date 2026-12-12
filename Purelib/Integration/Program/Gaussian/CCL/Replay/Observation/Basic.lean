@@ -1,6 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Integration.CertifiedProgram
 import Purelib.Data.CCL.Transducer.Replay.Failure
 import Purelib.Data.CCL.Transducer.Replay.Machine.Basic
@@ -20,7 +20,7 @@ namespace Purelib.Integration.Program.Gaussian.CCL.Replay
 -- The established family namespace and its retained carrier both use
 -- Observation; preserve their original public names in this owner.
 
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 open Purelib.Integration.CertifiedProgram (Request InvalidRequest)
 open Purelib.Integration.Program.Gaussian.CCL.Replay
 open Purelib.Computation.Query

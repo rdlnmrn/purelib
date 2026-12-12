@@ -10,7 +10,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open PuncturedFaces
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement

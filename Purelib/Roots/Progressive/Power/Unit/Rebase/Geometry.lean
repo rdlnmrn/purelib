@@ -1,0 +1,341 @@
+module
+
+import Purelib.Data.Gaussian.Basic
+import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Gaussian.Norm.Nonzero
+import Purelib.Data.Nat.Positive
+import Purelib.Geometry.Rational.Box.Separation
+import Purelib.Polynomial.Dense.Basic
+import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
+import Purelib.Polynomial.Power.Gaussian
+import Purelib.Polynomial.Power.Gaussian.Reference
+import Purelib.Polynomial.Power.Gaussian.Squarefree
+import Purelib.Roots.Isolation.Owner.Region.Uniqueness
+import Purelib.Roots.Power.Isolation
+import Purelib.Roots.Power.Isolation.Track
+import Purelib.Roots.Power.Unit.Box
+import Purelib.Roots.Power.Unit.Move.Budget
+import Purelib.Roots.Power.Unit.Source
+import Purelib.Roots.Power.Unit.Source.Refinement
+import Purelib.Roots.Progressive.Power.Frame.Basic
+import Purelib.Roots.Progressive.Power.Unit.Frame
+import Purelib.Roots.Progressive.Power.Unit.Move.Frame
+import Purelib.Roots.Progressive.Power.Unit.Rebase.Matching
+public import Purelib.Roots.Progressive.Power.Unit.Rebase.Overlap
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Data.Fin.Bijection.Basic
+import Purelib.Data.Rat.Fraction
+import Purelib.Data.Rat.Fraction.Arithmetic
+import Purelib.Geometry.Rational.Box.Basic
+import Purelib.Geometry.Rational.Box.Refinement
+import Purelib.Roots.Owner.Local.Basic
+import Purelib.Roots.Progressive.Chamber.Frame
+import Purelib.Roots.Track.Basic
+
+/-! Target regions, overlap points, and refinement geometry for unit-circle power-family rebasing. -/
+
+public section
+
+namespace Purelib.Roots.Progressive.Power.Unit.Rebase.Geometry
+
+open Purelib.Polynomial.Power.Gaussian
+open Purelib.Data.Nat.Positive (RootDegree)
+open Purelib.Roots.Power.Unit.Move.Budget (UnitMoveSmall)
+open Purelib.Data.Gaussian.Norm.Basic (normSq)
+open Purelib.Data
+open Purelib
+open Purelib.Geometry.Rational
+open Purelib.Polynomial
+open Purelib.Roots
+open Purelib.Data.Gaussian
+open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
+
+/-- Transport the source frame index to its original power-degree index. -/
+@[expose] def unitMoveSourceDegreeIndexFromFrame
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (_targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (index : (Frame.robustChamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one
+      sourceUnit)
+      sourceUnit degree degreeAtLeastTwo).Index) : Fin degree.value :=
+  Fin.cast (Frame.robustChamberFrame_degree (Norm.Nonzero.nonzero_of_normSq_eq_one
+    sourceUnit)
+    sourceUnit degree degreeAtLeastTwo) index
+
+/-- Degree-normalized target owner reached by the same-polynomial rebase in
+one small unit move. -/
+@[expose] def unitMoveTargetDegreeIndex
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : Fin (Power.Gaussian.reference target degree).degree) : Fin degree.value :=
+  Fin.cast
+    (Frame.Basic.chamberFrame_degree (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit)
+      degree
+      degreeAtLeastTwo)
+    ((Matching.unitRebaseMatching sourceUnit targetUnit degree degreeAtLeastTwo
+      small).forward
+      index)
+
+/-- Index of a source robust owner in the intermediate target-parameter
+frame of one small move. -/
+@[expose] def unitMoveTransportedIndex
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (index : (Frame.robustChamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one
+      sourceUnit)
+      sourceUnit degree degreeAtLeastTwo).Index) :
+    Fin (Power.Gaussian.reference target degree).degree :=
+  Fin.cast ((Frame.robustChamberFrame_degree (Norm.Nonzero.nonzero_of_normSq_eq_one sourceUnit)
+      sourceUnit degree degreeAtLeastTwo).trans
+    (Power.Gaussian.reference_degree target degree).symm) index
+
+/-- Read the original isolated root state retained by the unit-move overlap bridge. -/
+@[expose] def unitMoveBridgeState
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : (Frame.robustChamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one
+      sourceUnit)
+      sourceUnit degree degreeAtLeastTwo).Index) :=
+  Overlap.unitRebaseRefinedState sourceUnit targetUnit degree degreeAtLeastTwo small
+    (unitMoveTransportedIndex sourceUnit degree degreeAtLeastTwo
+      index)
+
+/-- The original unit-move bridge state refines its source robust owner. -/
+theorem unitMoveBridgeState_refines_sourceOwner
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : (Frame.robustChamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one
+      sourceUnit)
+      sourceUnit degree degreeAtLeastTwo).Index) :
+    (unitMoveBridgeState sourceUnit targetUnit degree degreeAtLeastTwo small
+      index).box.Refines
+      ((Frame.robustChamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one sourceUnit)
+        sourceUnit
+        degree degreeAtLeastTwo).owner index).box := by
+  have refined := Overlap.unitRebaseBridge_refines_transported sourceUnit targetUnit
+    degree degreeAtLeastTwo small
+    (unitMoveTransportedIndex sourceUnit degree degreeAtLeastTwo
+      index)
+  rw [Overlap.unitRebaseBridge_box] at refined
+  rw [← Move.Frame.unitTransportedFrame_owner_box sourceUnit targetUnit degree
+    degreeAtLeastTwo small index]
+  exact refined
+
+/-- Read the original target power-degree index selected by the retained move and rebase matchings. -/
+@[expose] def unitMoveTargetDegreeIndexFromSource
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : (Frame.robustChamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one
+      sourceUnit)
+      sourceUnit degree degreeAtLeastTwo).Index) : Fin degree.value :=
+  unitMoveTargetDegreeIndex sourceUnit targetUnit degree degreeAtLeastTwo small
+    (unitMoveTransportedIndex sourceUnit degree degreeAtLeastTwo
+      index)
+
+/-- Independently isolated target state containing both halves of the robust
+rebase. -/
+@[expose] def unitRebaseTargetRegion
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
+    State.WindingOne.Basic.WindingOneState (Power.Gaussian.rootPolynomial target degree)
+      (Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox (Power.Gaussian.rootPolynomial target
+        degree)) :=
+  (Power.Isolation.Track.isolatedTrack (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit) degree
+    degreeAtLeastTwo
+    (unitMoveTargetDegreeIndex sourceUnit targetUnit degree degreeAtLeastTwo
+      small index)).initial
+
+/-- The refined transported state lies in its exact assigned original target owner region. -/
+theorem unitRebaseRefinedState_refines_targetRegion
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
+    (Overlap.unitRebaseRefinedState sourceUnit targetUnit degree degreeAtLeastTwo small
+      index).box.Refines
+      (unitRebaseTargetRegion sourceUnit targetUnit degree degreeAtLeastTwo
+        small index).box := by
+  let targetIndex :=
+    (Matching.unitRebaseMatching sourceUnit targetUnit degree degreeAtLeastTwo
+      small).forward
+      index
+  have regionBox :
+      (unitRebaseTargetRegion sourceUnit targetUnit degree degreeAtLeastTwo
+        small index).box =
+      ((Frame.Basic.chamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit) degree
+        degreeAtLeastTwo).owner targetIndex).box := by
+    exact Power.Isolation.Track.isolatedTrack_initial_box_eq_chamber_owner
+      (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit) degree degreeAtLeastTwo targetIndex
+  rw [regionBox]
+  have refined := Box.Refinement.StrictInterior.refines
+    (Overlap.unitRebaseBridge_refines_target sourceUnit targetUnit degree
+      degreeAtLeastTwo small index)
+  rw [Overlap.unitRebaseBridge_box] at refined
+  exact refined
+
+/-- Source state from which the target robust Newton square was constructed. -/
+@[expose] def unitRebaseTargetSource
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
+    State.WindingOne.Basic.WindingOneState (Power.Gaussian.rootPolynomial target degree)
+      (Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox (Power.Gaussian.rootPolynomial target
+        degree)) :=
+  Power.Unit.Source.unitRobustSourceState (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit) targetUnit degree
+    degreeAtLeastTwo
+    (unitMoveTargetDegreeIndex sourceUnit targetUnit degree degreeAtLeastTwo
+      small index)
+
+/-- Explicit rational point shared by the rebase bridge and the source state
+of its target robust owner. -/
+@[expose] def unitRebaseRobustOverlapPoint
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : Fin (Power.Gaussian.reference target degree).degree) : Gaussian :=
+  Box.overlapPoint
+    (Overlap.unitRebaseRefinedState sourceUnit targetUnit degree degreeAtLeastTwo small
+      index).box
+    (unitRebaseTargetSource sourceUnit targetUnit degree degreeAtLeastTwo small
+      index).box
+
+/-- Choose the explicit rational overlap point retained by the original source and assigned target boxes. -/
+@[expose] def unitMoveOverlapPoint
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : (Frame.robustChamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one
+      sourceUnit)
+      sourceUnit degree degreeAtLeastTwo).Index) : Gaussian :=
+  unitRebaseRobustOverlapPoint sourceUnit targetUnit degree degreeAtLeastTwo
+    small (unitMoveTransportedIndex sourceUnit degree
+      degreeAtLeastTwo index)
+
+/-- The selected target Newton source lies in its original target owner region. -/
+theorem unitRebaseTargetSource_refines_targetRegion
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
+    (unitRebaseTargetSource sourceUnit targetUnit degree degreeAtLeastTwo small
+      index).box.Refines
+      (unitRebaseTargetRegion sourceUnit targetUnit degree degreeAtLeastTwo
+        small index).box :=
+  Power.Unit.Source.Refinement.unitRobustSourceState_refinesInitial
+    (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit) targetUnit degree degreeAtLeastTwo
+    (unitMoveTargetDegreeIndex sourceUnit targetUnit degree degreeAtLeastTwo
+      small index)
+
+/-- The two explicitly computed rebase states overlap inside their common
+independently isolated target owner. -/
+theorem unitRebaseStates_not_separated
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
+    ¬(Overlap.unitRebaseRefinedState sourceUnit targetUnit degree degreeAtLeastTwo small
+        index).box.Separated
+      (unitRebaseTargetSource sourceUnit targetUnit degree degreeAtLeastTwo small
+        index).box := by
+  exact Isolation.Owner.Region.Uniqueness.windingOneStates_not_separated_in_region
+    (by rw [Power.Gaussian.rootPolynomial_degree]; exact degreeAtLeastTwo)
+    (Power.Gaussian.Squarefree.squarefree (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit) degree)
+    (Power.Isolation.isolationInput (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit) degree
+      degreeAtLeastTwo).elimination
+    (unitRebaseTargetRegion sourceUnit targetUnit degree degreeAtLeastTwo small
+      index)
+    (Overlap.unitRebaseRefinedState sourceUnit targetUnit degree degreeAtLeastTwo small
+      index)
+    (unitRebaseTargetSource sourceUnit targetUnit degree degreeAtLeastTwo small
+      index)
+    (unitRebaseRefinedState_refines_targetRegion sourceUnit targetUnit degree
+      degreeAtLeastTwo small index)
+    (unitRebaseTargetSource_refines_targetRegion sourceUnit targetUnit degree
+      degreeAtLeastTwo small index)
+
+/-- The explicit rebase overlap point lies strictly inside both original retained robust boxes. -/
+theorem unitRebaseRobustOverlapPoint_inside
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
+    (Overlap.unitRebaseRefinedState sourceUnit targetUnit degree degreeAtLeastTwo small
+        index).box.Contains
+        (unitRebaseRobustOverlapPoint sourceUnit targetUnit degree
+          degreeAtLeastTwo small index) ∧
+      (unitRebaseTargetSource sourceUnit targetUnit degree degreeAtLeastTwo small
+        index).box.Contains
+        (unitRebaseRobustOverlapPoint sourceUnit targetUnit degree
+          degreeAtLeastTwo small index) :=
+  Box.contains_overlapPoint_of_not_separated
+    (unitRebaseStates_not_separated sourceUnit targetUnit degree
+      degreeAtLeastTwo small index)
+
+/-- The retained move overlap point lies strictly inside its original source owner box. -/
+theorem unitMoveOverlapPoint_inside_sourceOwner
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : (Frame.robustChamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one
+      sourceUnit)
+      sourceUnit degree degreeAtLeastTwo).Index) :
+    ((Frame.robustChamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one sourceUnit)
+      sourceUnit
+      degree degreeAtLeastTwo).owner index).box.Contains
+      (unitMoveOverlapPoint sourceUnit targetUnit degree degreeAtLeastTwo small
+        index) := by
+  exact (unitMoveBridgeState_refines_sourceOwner sourceUnit targetUnit degree
+    degreeAtLeastTwo small index).contains
+      (unitRebaseRobustOverlapPoint_inside sourceUnit targetUnit degree
+        degreeAtLeastTwo small
+        (unitMoveTransportedIndex (target := target) sourceUnit degree degreeAtLeastTwo
+          index)).1
+
+/-- The retained move overlap point lies strictly inside its assigned target robust box. -/
+theorem unitMoveOverlapPoint_inside_targetRobustBox
+    {source target : Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : (Frame.robustChamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one
+      sourceUnit)
+      sourceUnit degree degreeAtLeastTwo).Index) :
+    (Power.Unit.Box.unitRobustBox (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit) targetUnit degree
+      degreeAtLeastTwo
+      (unitMoveTargetDegreeIndexFromSource sourceUnit targetUnit degree
+        degreeAtLeastTwo small index)).Contains
+      (unitMoveOverlapPoint sourceUnit targetUnit degree degreeAtLeastTwo small
+        index) := by
+  let transported := unitMoveTransportedIndex (target := target) sourceUnit degree
+    degreeAtLeastTwo index
+  have overlapInside := (unitRebaseRobustOverlapPoint_inside sourceUnit
+    targetUnit degree degreeAtLeastTwo small transported).2
+  exact (Power.Unit.Source.Refinement.unitRobustSourceState_refinesBox
+    (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit) targetUnit degree degreeAtLeastTwo
+    (unitMoveTargetDegreeIndex sourceUnit targetUnit degree degreeAtLeastTwo
+      small transported)).contains overlapInside
+
+end Purelib.Roots.Progressive.Power.Unit.Rebase.Geometry
+
+end

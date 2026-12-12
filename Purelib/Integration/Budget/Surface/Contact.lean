@@ -5,7 +5,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-public import Purelib.Riemann.RootContinuation.NewtonGlobalContactEnergy
+public import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalContactEnergy
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
@@ -24,7 +24,7 @@ open Purelib.Data.Rat.Fraction.Compatibility
 
 open Purelib.Approximation.Rational in
 open Purelib.Data.Rat in
-open Purelib.Riemann.RootContinuation in
+open Purelib.Curves.Hyperelliptic.RootContinuation in
 /-- Divide the original synchronized surface contact target by eight times the sum of the squared piece count and one.
 -/
 @[expose] def pieceContactTarget (genus faces pieces : Nat) (allowance : Fraction.Rational) : Fraction.Rational :=
@@ -47,7 +47,7 @@ section
 open Purelib.Approximation.Rational
 open Purelib.Data.Rat
 open Purelib.Integration
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 /-- A positive original allowance gives a positive retained piece-contact target. -/
 theorem pieceContactTarget_positive {genus faces pieces : Nat} {allowance : Fraction.Rational} (positive : 0 <
   allowance) :
@@ -76,7 +76,7 @@ end
 
 open Purelib.Data.Rat in
 open Purelib.Integration in
-open Purelib.Riemann.RootContinuation in
+open Purelib.Curves.Hyperelliptic.RootContinuation in
 /-- The genus and coefficient-scaled piece contributions equal one quarter of the corresponding original face contact
 target. -/
 theorem pieceContactTarget_face (genus faces pieces : Nat) (allowance coefficientNorm : Fraction.Rational) :

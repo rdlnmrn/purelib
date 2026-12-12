@@ -7,23 +7,25 @@ import Purelib.Integration.Algebraic.SquareFactor.IntegrationProgram
 import Purelib.Integration.Algebraic.SquareFactor.Accuracy
 import Purelib.Integration.Algebraic.SquareFactor.UniformRefinement.Observation
 import Purelib.Data.Rat.Geometric.QuarterRadius
-import Purelib.RootIsolation.Track.Observation
-import Purelib.RootIsolation.CCL.Persistent.Terminal.Observation.Refinement
-import Purelib.RootIsolation.CCL.Persistent.Terminal.Observation.Pair
+import Purelib.Roots.Track.Observation
+import Purelib.Roots.CCL.Persistent.Terminal.Observation.Refinement
+import Purelib.Roots.CCL.Persistent.Terminal.Observation.Pair
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Polynomial.Dense.Gaussian.Evaluation.Observation
 import Purelib.Computation.Query.Basic
 import Purelib.Computation.Query.Computation
 import Purelib.Computation.Query.Replay
-import Purelib.Riemann.RootContinuation.SquareRootDegree
+import Purelib.Roots.SquareRoot.Continuation.SquareRootDegree
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Roots.SquareRoot.Continuation
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Curves.Hyperelliptic.Differentials
-open Purelib.RootIsolation.CCL.Persistent.Terminal
-open Purelib.RootIsolation.Track.Observation
+open Purelib.Roots.CCL.Persistent.Terminal
+open Purelib.Roots.Track.Observation
 
 /-! # Actual mesh preparation and retained winding-refinement callbacks -/
 
@@ -35,9 +37,9 @@ open Purelib.Integration.Algebraic.SquareFactor
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Track.Basic (WindingOneTrack)
-open Purelib.RootIsolation.CCL
-open Purelib.RootIsolation.State.WindingOne.Basic (WindingOneState)
+open Purelib.Roots.Track.Basic (WindingOneTrack)
+open Purelib.Roots.CCL
+open Purelib.Roots.State.WindingOne.Basic (WindingOneState)
 open Purelib.Polynomial.Dense.Gaussian.Evaluation (Reading)
 open Purelib.Computation.Query
 
@@ -197,8 +199,8 @@ private def checkPreparedRun {polynomial : SquareFactor.GaussianPolynomial}
 private def checkTrack {p : CoefficientPolynomial} {ambient : Box}
     (track : WindingOneTrack p ambient) : IO Unit := do
   let question := Question.ofCurrent track.initial (1 / 16) (by decide)
-  let refine := RootIsolation.Track.Observation.request track track.initial question
-  let refinement := refine.run (RootIsolation.Track.Observation.answer track track.initial)
+  let refine := Roots.Track.Observation.request track track.initial question
+  let refinement := refine.run (Roots.Track.Observation.answer track track.initial)
   match refinement.value with
   | .error _ => throw (IO.userError "track refinement rejected its actual original callback")
   | .ok state =>
@@ -211,7 +213,7 @@ private def checkTrack {p : CoefficientPolynomial} {ambient : Box}
       | _ => throw (IO.userError "track replay rejected its actual refinement receipt")
   let different := Question.ofCurrent track.initial (1 / 8) (by decide)
   let mismatch := refine.run
-    (fun _ => RootIsolation.Track.Observation.answer track track.initial different)
+    (fun _ => Roots.Track.Observation.answer track track.initial different)
   match mismatch.value with
   | .ok _ => throw (IO.userError "track refinement accepted a receipt for another radius")
   | .error invalid =>
@@ -329,7 +331,7 @@ private def checkPoint {p : CoefficientPolynomial} {ambient : Box}
         let other := Question.ofRetained wanted.current
           (wanted.epsilon / 2)
           (Data.Rat.Fraction.Order.Field.div_pos_direct wanted.positive (by decide))
-        .refined (RootIsolation.Track.Observation.answer track current.numerical other)
+        .refined (Roots.Track.Observation.answer track current.numerical other)
   match differentReceipt.value with
   | .error (.request mismatch) =>
       unless decide (mismatch.reported.epsilon = mismatch.expected.epsilon / 2) &&
@@ -508,7 +510,7 @@ private def checkPair {p : CoefficientPolynomial} {ambient : Box}
       | .second (.refine wanted) =>
           let other := Question.ofRetained wanted.current (wanted.epsilon / 2)
             (Data.Rat.Fraction.Order.Field.div_pos_direct wanted.positive (by decide))
-          .second (.refined (RootIsolation.Track.Observation.answer track
+          .second (.refined (Roots.Track.Observation.answer track
             (Observation.Pair.secondCurrent degreePositive track current 0).numerical other))
     match wrongRadius.value with
     | .error (.second (.request mismatch)) =>
@@ -564,9 +566,9 @@ public def runTerminal : IO Unit := do
               let current := Persistent.State.initial track.initial
               have degreePositive : 0 <
                   (Polynomial.Power.Gaussian.rootPolynomial _
-                    Riemann.RootContinuation.SquareRootDegree.degreeTwo).natDegree := by
+                    SquareRootDegree.degreeTwo).natDegree := by
                 rewrite [Polynomial.Power.Gaussian.rootPolynomial_degree]
-                exact Riemann.RootContinuation.SquareRootDegree.degreeTwo.positive
+                exact SquareRootDegree.degreeTwo.positive
               checkTrack track
               checkPoint degreePositive track current
               checkPair degreePositive track current
@@ -610,9 +612,9 @@ public def run : IO Unit := do
                   let current := Persistent.State.initial track.initial
                   have degreePositive : 0 <
                       (Polynomial.Power.Gaussian.rootPolynomial _
-                        Riemann.RootContinuation.SquareRootDegree.degreeTwo).natDegree := by
+                        SquareRootDegree.degreeTwo).natDegree := by
                     rewrite [Polynomial.Power.Gaussian.rootPolynomial_degree]
-                    exact Riemann.RootContinuation.SquareRootDegree.degreeTwo.positive
+                    exact SquareRootDegree.degreeTwo.positive
                   checkPoint degreePositive track current
                   checkPair degreePositive track current
               | _, _ => throw (IO.userError "prepared mesh trace lost its original isolation/preparation tags")

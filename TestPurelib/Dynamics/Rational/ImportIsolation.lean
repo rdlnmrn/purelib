@@ -8,7 +8,7 @@ import Purelib.Dynamics.Rational
 
 Asserts at elaboration time that the complete transitive import closure of
 `Purelib.Dynamics.Rational` (including `QuadraticWindow`) and `Purelib.Dynamics.Affine`
-contains no `Purelib.Approximation`, `Purelib.RootIsolation`, `Purelib.Integration`,
+contains no `Purelib.Approximation`, `Purelib.Roots`, `Purelib.Integration`,
 `Purelib.CCL`, or `CoherentNamed` module.
 -/
 
@@ -20,7 +20,7 @@ meta section
 private def isForbiddenImport (modName : Lean.Name) : Bool :=
   let s := modName.toString
   s.startsWith "Purelib.Approximation" ||
-    s.startsWith "Purelib.RootIsolation" ||
+    s.startsWith "Purelib.Roots" ||
     s.startsWith "Purelib.Integration" ||
     s.startsWith "Purelib.CCL" ||
     s.startsWith "Purelib.Polynomial.Approximation" ||

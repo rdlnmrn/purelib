@@ -27,7 +27,6 @@ open Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local
 
 open Purelib.Approximation.Gaussian.Name.Sampling
 
-
 open Purelib.Data.Rat
 
 section

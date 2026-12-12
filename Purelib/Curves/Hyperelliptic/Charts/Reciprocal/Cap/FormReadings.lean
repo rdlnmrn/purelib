@@ -7,8 +7,8 @@ public import Purelib.Approximation.Gaussian.Equivalence.Observation
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
-public import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootChannels.Sampling
+public import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootChannels.Sampling
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Power
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
@@ -18,6 +18,8 @@ import Purelib.Data.Gaussian.Field
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Semiring.Normalization
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Finite observations of the actual cap-form coefficient
@@ -38,7 +40,7 @@ open Purelib.Algebra.Field
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
-open Purelib.Riemann.Normalization.InverseModelRootChannels
+open Purelib.Integration.InverseModel.InverseModelRootChannels
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
@@ -164,7 +166,7 @@ namespace Preparation
 
 /-- Read the same actual affine root certificate from the supplied two-scale presentation. -/
 @[expose] def certificate (prepared : Preparation cap parameter inside factor) :
-    Riemann.RootContinuation.CertifiedSquareRoot.Certificate
+    CertifiedSquareRoot.Certificate
       (curve.polynomial.eval (Primitives.point curve parameter)⁻¹) := prepared.affine.certificate
 
 end Preparation

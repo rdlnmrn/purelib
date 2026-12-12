@@ -1,5 +1,6 @@
 module
 
+import Purelib.Approximation.Matrix.Operational.Named
 public import Purelib.Approximation.Gaussian.Logarithm.Local.Polynomial
 public import Purelib.Integration.Polynomial.Gaussian.Cell.Spatial
 public import Purelib.Integration.Path.Primitive.Polynomial
@@ -21,6 +22,9 @@ import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 
 public import Purelib.Integration.Program.Gaussian.Admission
+
+open Purelib.Approximation.Matrix
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Primitive models of the original local logarithm program
@@ -46,7 +50,6 @@ open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
-open Purelib.Riemann.Periods
 
 /-- The original finite Horner polynomial in the existing dense Gaussian coefficient representation. -/
 @[expose] def dense (depth : Nat) : Dense.Basic.DensePolynomial Basic.Canonical :=
@@ -292,7 +295,7 @@ end Stage
 
 /-- The actual original local source at a retained zero argument is operationally exact zero. -/
 def source_zero {point : Basic.Canonical} (bound : Norm.Basic.normSq point ≤ 1 / 9) (zero : point = 0) :
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed (source point bound)).name
+    Equivalence.NamedEquivalent (geometricNamed (source point bound)).name
       (Name.Coherent.CoherentNamed.Coherence.exact 0).name := by
   have samples := Sequence.Name.Equivalence.approximationEquivalent_toNamed
     (Sequence.Equivalence.approximationEquivalentOfSamplesEq
@@ -387,8 +390,8 @@ def primitiveEdge {start finish : Basic.Canonical} {coordinate : Spatial.Coordin
     (stages : ∀ depth, Stage coordinate depth)
     (startBound : Norm.Basic.normSq start ≤ 1 / 9) (finishBound : Norm.Basic.normSq finish ≤ 1 / 9) :
     Integration.Path.Primitive.PrimitiveEdge
-      (PeriodMatrix.geometricNamed (source start startBound))
-      (PeriodMatrix.geometricNamed (source finish finishBound)) :=
+      (geometricNamed (source start startBound))
+      (geometricNamed (source finish finishBound)) :=
   Integration.Path.Primitive.PrimitiveEdge.ofSampleComparison
     (source start startBound) (source finish finishBound) (program stages startBound finishBound) 0 (by decide)
     (by
@@ -420,10 +423,10 @@ def output_equivalent_source_ofObservations {finish : Basic.Canonical}
     (endpoint : GeometricApproximation) (endpointOriginal : endpoint = source finish finishBound)
     (output : Name.Coherent.CoherentNamed) (geometric : GeometricApproximation)
     (outputOriginal : output = actual.output) (geometricOriginal : geometric = actual.geometric)
-    (comparison : Equivalence.NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name)
+    (comparison : Equivalence.NamedEquivalent output.name (geometricNamed geometric).name)
     (_comparisonOriginal : comparison = Integration.Program.Comparison.output_equivalent_geometric_ofObservations
       actual output geometric outputOriginal geometricOriginal) :
-    Equivalence.NamedEquivalent output.name (PeriodMatrix.geometricNamed endpoint).name := by
+    Equivalence.NamedEquivalent output.name (geometricNamed endpoint).name := by
   have samples (depth : Nat) : geometric.sample depth = endpoint.sample depth := by
     have original := congrArg (fun value : RefinementProgram => (value.model depth).integralSample) actualOriginal
     have primitive := original.trans (program_integralSample stages (by decide) finishBound depth)
@@ -434,7 +437,7 @@ def output_equivalent_source_ofObservations {finish : Basic.Canonical}
     have endpointSample := congrArg (fun value : GeometricApproximation => value.sample depth) endpointOriginal
     rewrite [geometricOriginal, RefinementProgram.geometric_sample]
     exact primitive.trans endpointSample.symm
-  exact comparison.trans (PeriodMatrix.ScaledInverseCertificate.geometricNamed_equivalent_of_samples
+  exact comparison.trans (Operational.Named.ScaledInverseCertificate.geometricNamed_equivalent_of_samples
     geometric endpoint samples)
 
 end Purelib.Approximation.Gaussian.Logarithm.Local.Primitive

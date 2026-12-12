@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Curves.Superelliptic.Differentials.FacePrimitives.Energy.Leaf
-public import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint
-import Purelib.RootIsolation.Power.MeshCoords
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint
+import Purelib.Roots.Power.MeshCoords
 
 /-! # The retained paid triangle on the real refined mesh footprint -/
 
@@ -17,12 +17,11 @@ open Purelib.Polynomial
 open Dense.Gaussian
 open Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Primitive.Certificate (DensePrimitive)
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
-open Purelib.Riemann.Normalization
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector NonzeroGaussianVector)
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}

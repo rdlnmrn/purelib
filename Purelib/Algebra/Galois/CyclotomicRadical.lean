@@ -1453,7 +1453,6 @@ def primitiveRootModPrime {p : Nat} (hp : NumberTheory.Prime p) :
 
 end ZModField
 
-
 section CyclotomicIrred
 
 /-- Constructive binomial coefficient `C(n, k)` via Pascal's recurrence. -/

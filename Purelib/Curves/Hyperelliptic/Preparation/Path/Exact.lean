@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.Clearance
-public import Purelib.RootIsolation.Residual.Multiplicity.Clearance.Coordinate.Affine
+public import Purelib.Roots.Residual.Multiplicity.Clearance.Coordinate.Affine
 
 /-! # Exact regularity of a hyperelliptic family along an affine leg
 
@@ -19,7 +19,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian.Path.Bounds.Basic (Data)
-open Purelib.RootIsolation.Residual.Multiplicity.Clearance.Coordinate (AffineObstruction inspectAffine)
+open Purelib.Roots.Residual.Multiplicity.Clearance.Coordinate (AffineObstruction inspectAffine)
 
 namespace Prepared
 

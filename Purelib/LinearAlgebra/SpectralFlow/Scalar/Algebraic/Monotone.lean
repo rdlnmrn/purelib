@@ -1,8 +1,8 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Scalar.Algebraic
-import Purelib.RootIsolation.Sturm.Count.Localization
-import Purelib.RootIsolation.Sturm.Count.Comparison
+import Purelib.Roots.Sturm.Count.Localization
+import Purelib.Roots.Sturm.Count.Comparison
 import Purelib.Tactic.QuotientFreeOmega
 
 /-! Counting the distinct zeros of a monotone rational polynomial on a sign-changing interval. -/
@@ -17,8 +17,8 @@ open Fraction (Rational)
 open Fraction.Order.Arithmetic (neg_le_neg_direct)
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
-open Purelib.RootIsolation.Sturm.Count
-open Purelib.RootIsolation.Sturm.Count.Basic (cellCount2)
+open Purelib.Roots.Sturm.Count
+open Purelib.Roots.Sturm.Count.Basic (cellCount2)
 open Sign.Basic (sign_of_neg sign_of_pos)
 
 /-- An isolated algebraic zero of a polynomial bounded by its endpoint values on the cut

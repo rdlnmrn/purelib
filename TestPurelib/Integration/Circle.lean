@@ -12,7 +12,6 @@ import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Integration.Program.Gaussian.Approximation
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Path.Dyadic.DyadicRequestCursor
-import Purelib.Riemann.Branches.ClearSheetContinuation
 
 /-! # Stored rational-circle quarters and their actual integral normalizer -/
 
@@ -29,7 +28,7 @@ open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Integration.Path.Dyadic
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 /-- The displayed nonzero starting point of the actual four-quarter circle. -/
 private def base : Canonical := ⟨1, 0⟩

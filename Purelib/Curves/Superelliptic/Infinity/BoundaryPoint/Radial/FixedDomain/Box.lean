@@ -13,7 +13,7 @@ open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
   {charts : ComponentCoordinates products} {coefficients : GaussianVector curve.differentialDimension}

@@ -29,7 +29,7 @@ open Multiplication (scaleIdentity scaleIdentity_apply)
 open Hermitian
 open Purelib.LinearAlgebra.Gaussian
 open Purelib.LinearAlgebra.SpectralFlow.Algebra
-open Purelib.RootIsolation.Sturm.Cut
+open Purelib.Roots.Sturm.Cut
 
 /-! ## 1. Isometric pullbacks and inertia inequalities -/
 

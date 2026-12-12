@@ -3,9 +3,11 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Approximation.Gaussian.Equivalence
-public import Purelib.RootIsolation.SquareRoot.Owner.Transport
+public import Purelib.Roots.SquareRoot.Owner.Transport
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # The two oriented banks of the original Legendre waist
@@ -32,9 +34,8 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle
 open Purelib.Geometry.Gaussian.UnitCircle.Basic (UnitVertex)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.RootIsolation
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Roots
 
 /-- The two consecutive quarters of the bank from the moving branch to the fixed branch. -/
 inductive Half

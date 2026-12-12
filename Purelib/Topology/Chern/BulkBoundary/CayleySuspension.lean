@@ -14,7 +14,6 @@ public import Purelib.LinearAlgebra.Matrix.Hermitian.SignIteration
 public import Purelib.LinearAlgebra.Matrix.Multiplication
 public import Purelib.Polynomial.Laurent.Basic
 public import Purelib.Polynomial.Laurent.Matrix.Basic
-public import Purelib.Polynomial.Laurent.Matrix.Toeplitz
 public import Purelib.Topology.Chern.BlochSymbol
 public import Purelib.Topology.Chern.DiscreteChern
 public import Purelib.Topology.Chern.Prepare
@@ -78,7 +77,7 @@ open Purelib.LinearAlgebra.Matrix.Multiplication
 open Purelib.LinearAlgebra.Matrix.Multiplication renaming
   mul_apply → matMul_apply, mul_assoc → matMul_assoc
 open Purelib.Polynomial.Laurent.Basic (LaurentPolynomial)
-open Purelib.Polynomial.Laurent.Matrix (MatrixLaurent MatrixComparison)
+open Purelib.Polynomial.Laurent.Matrix (MatrixLaurent)
 open Purelib.Topology.Chern.BlochSymbol
 open Purelib.Topology.Chern.DiscreteChern
 open Purelib.Topology.Chern.Prepare
@@ -626,7 +625,7 @@ theorem rationalCayley_det_unit_circle {n : Nat} (H : SquareMatrix Canonical n) 
   ⟨[⟨c1, .nonnegative 1⟩, ⟨c0, .nonnegative 0⟩, ⟨cm1, .negative 0⟩]⟩
 
 /-- Direct non-diagonalized `n × n` matrix-Laurent suspension symbol `S_{A, B}(z)`,
-built directly in `Purelib.Polynomial.Laurent.Matrix.Toeplitz` with zero transcendental imports. -/
+with exact Gaussian rational coefficients. -/
 @[expose] def rationalSuspensionSymbol {n : Nat} (A B : SquareMatrix Canonical n) :
     MatrixLaurent n :=
   ⟨matrixOfFn (rationalSuspensionEntry A B)⟩
@@ -686,13 +685,6 @@ theorem rationalSuspension_eval_unit {n : Nat} (A B : SquareMatrix Canonical n)
         _ = (1 / 4 * 2 - 0 * 0) * (zi - -zi) + (1 / 4 * 0 + 0 * 2) * (zr - zr) := by ring0
   rw [hSplit1, hSplit2, hSplit3]
   ring0
-
-/-- Exact matrix-Toeplitz index theorem for `rationalSuspensionSymbol A B`:
-`comp.index = -comp.detWinding` (zero transcendental imports!). -/
-theorem rationalSuspension_index_eq_neg_winding {n : Nat} {A B : SquareMatrix Canonical n}
-    (comp : MatrixComparison (rationalSuspensionSymbol A B)) :
-    comp.index = -comp.detWinding :=
-  comp.index_eq_neg_winding_det
 
 /-! ## Section 3: Fully rational multi-band bulk–boundary theorem (zero exponentials!) -/
 

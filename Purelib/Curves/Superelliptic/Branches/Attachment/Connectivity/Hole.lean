@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Branches.Attachment
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.SourceEdges.Side
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Partition
-import Purelib.RootIsolation.Power.MeshCoords.Sides
+import Purelib.Roots.Power.MeshCoords.Sides
 import Purelib.Topology.Polygon.Stokes.Occurrences
 import Purelib.Topology.Surface.Sewing.SewingProjection
 import Purelib.Data.List.Map
@@ -19,7 +19,7 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Data.List
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Topology.Mesh.DualWalks
 open Purelib.Topology.Polygon

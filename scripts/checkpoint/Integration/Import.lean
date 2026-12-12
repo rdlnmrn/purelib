@@ -18,7 +18,7 @@ import Init.Prelude
 import Init.System.FilePath
 import Init.System.IO
 import Init.System.IOError
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic

@@ -6,7 +6,7 @@ public import Purelib.Approximation.Rational.Budget.Aggregate
 public import Purelib.Approximation.Rational.Budget.Weighted
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-public import Purelib.Riemann.Normalization.InverseRootPolynomial
+public import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -15,6 +15,10 @@ import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -25,7 +29,6 @@ Its slope ceiling and geometry are fixed before numerical refinement. -/
 
 namespace Purelib.Integration.Polynomial.Rectangle
 
-open Purelib.Riemann.Normalization in
 /-- A positive error cap paying for the exact rectangular seam-and-corner shape weight.
 
 The retained cap is at most one, and its product with the explicit count-and-slope weight is bounded by the original
@@ -49,10 +52,9 @@ end Purelib.Integration.Polynomial.Rectangle
 
 namespace Purelib.Integration.Polynomial.Rectangle.ClippedExteriorTolerance
 
-variable {columns rows : Nat} {slope target : Riemann.Normalization.InverseRootPolynomial.Coordinate}
+variable {columns rows : Nat} {slope target : InverseRootPolynomial.Coordinate}
 
 open Purelib.Data.Rat in
-open Purelib.Riemann.Normalization in
 /-- The rectangular seam-count shape factor is nonnegative.
 
 Both summands multiply squares of the retained column and row coordinates.
@@ -69,7 +71,6 @@ open Purelib in
 open Purelib.Approximation.Rational in
 open Purelib.Data.Rat in
 open Purelib.Integration.Polynomial.Rectangle in
-open Purelib.Riemann.Normalization in
 /-- Construct a positive cap by clipping the weighted target allowance at one.
 
 The exact column, row and slope weight is retained with its defining equation and payment certificate. -/
@@ -105,7 +106,6 @@ The exact column, row and slope weight is retained with its defining equation an
 open Purelib in
 open Purelib.Data.Rat in
 open Purelib.Integration.Polynomial.Rectangle in
-open Purelib.Riemann.Normalization in
 /-- Two capped error bounds and two bounded slopes satisfy the full seam-and-corner target estimate.
 
 The calculation retains both error and slope maxima, then pays them through the original rectangular shape weight. -/

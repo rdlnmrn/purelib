@@ -2,8 +2,8 @@ module
 
 public import Purelib.Curves.Superelliptic.Branches.MeshBoundary.FibreGrid.MovesTrace.AtProgram
 public import Purelib.Curves.Superelliptic.Branches.MeshBoundary.FibreGrid.MovesTrace.Name
-import Purelib.Riemann.RootContinuation.PowerTraversal.ReversedClocks.Trace.Refinement.Endpoints
-public import Purelib.Riemann.RootContinuation.PowerTraversal.ReversedClocks.Polynomial
+import Purelib.Roots.Power.PowerTraversal.ReversedClocks.Trace.Refinement.Endpoints
+public import Purelib.Roots.Power.PowerTraversal.ReversedClocks.Polynomial
 
 /-! # The retained numerical row matching on an original reverse move -/
 
@@ -16,25 +16,25 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Nat.Positive (RootDegree)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Geometry.Gaussian.UnitCircle.Basic (UnitVertex)
-open Purelib.RootIsolation.Progressive.Power
-open Purelib.RootIsolation.Power.Unit.Move.Budget (UnitMoveSmall)
-open Purelib.Riemann.RootContinuation.CoherentRoot.Chamber.Power.Interior
-open Purelib.Riemann.RootContinuation.CoherentRoot.Chamber.Power.Interior.MovePointPath (reverseParameter)
+open Purelib.Roots.Progressive.Power
+open Purelib.Roots.Power.Unit.Move.Budget (UnitMoveSmall)
+open Purelib.Roots.Coherent.CoherentRoot.Chamber.Power.Interior
+open Purelib.Roots.Coherent.CoherentRoot.Chamber.Power.Interior.MovePointPath (reverseParameter)
 
 variable {source target : UnitVertex} {degree : RootDegree} {degreeTwo : 2 ≤ degree.value}
   {small : UnitMoveSmall source.unit target.unit degree degreeTwo}
   {first : UnitVertex.Prepared source degree degreeTwo} {last : UnitVertex.Prepared target degree degreeTwo}
   {move : Unit.Move.Path.Preparation.Prepared source.unit target.unit degree degreeTwo small
     first.frame last.canonical last.frame}
-  {roots : Unit.Move.Path.Preparation.Prepared.Roots move last.roots}
+  {roots : Unit.Move.Path.Preparation.Prepared.RootFamily move last.roots}
   {label : Fin degree.value} {leftStart rightStart : Nat}
   {packet : EdgeMoveEndpoints first last move roots label leftStart rightStart}
   {denominator : CoherentNamed} {apart : Named.Apart denominator.name} {anchor : CoherentNamed}

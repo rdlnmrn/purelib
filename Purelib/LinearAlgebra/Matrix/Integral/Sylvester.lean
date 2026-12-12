@@ -910,7 +910,6 @@ theorem matrixSignature_neg {k : Nat} (A : IntMat k) (hSym : IsSymmetric A) :
   dsimp only
   omega0
 
-
 /-! ## Sylvester inertia sum, parity, nullity, and Murasugi genus inequalities -/
 
 /-- Exact rank-nullity sum law for Sylvester inertia: `pos + neg + nullity = k`. -/
@@ -976,7 +975,6 @@ theorem abs_signature_add_nullity_le {k : Nat} (A : IntMat k) :
         change q - p ≤ p + q
         omega0
   exact Nat.le_trans (Nat.add_le_add_right hAbs (sylvesterInertia A).nullity) (Nat.le_of_eq hSum)
-
 
 /-! ### Predicate filtering on `Fin k` for Sylvester dimension counting -/
 
@@ -2841,7 +2839,6 @@ theorem sylvesterInertia_singleton (c : Int) :
       have hEq : IntMat.singleton 0 = IntMat.zero 1 := IntMat.ext (fun _ _ => by
         rw [IntMat.get_zero]; exact IntMat.get_ofFn _ _ _)
       rw [hEq, sylvesterInertia_zero]
-
 
 end
 

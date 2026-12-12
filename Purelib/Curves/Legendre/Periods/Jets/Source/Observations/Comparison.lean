@@ -26,7 +26,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedCell)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 
 variable {parameter : Canonical} {count : Nat}
     {patch : ContinuedNeighborhood (Paths.polynomial parameter) count}

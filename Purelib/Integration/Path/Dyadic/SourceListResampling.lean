@@ -6,8 +6,8 @@ import Purelib.Data.List.OfFn.Basic
 public import Purelib.Integration.Path.CenteredPathIncrements
 public import Purelib.Integration.Path.Dyadic.SourceResampling
 import Purelib.Integration.Path.PairedAreaBlocks
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Gaussian.Basic
@@ -27,8 +27,8 @@ open Purelib.Topology.Polygon
 open Purelib.Data.List
 open Purelib.Integration.Path
 open Purelib.Data.Gaussian
-open Purelib.Riemann.Readings
 
+open Purelib.Topology.Surface.Boundary
 open Purelib.Data.Rat
 
 open Purelib.Integration.Path.Dyadic.SourceResampling (Coordinate Chain widths rawArea resampling_bound)

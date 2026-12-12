@@ -9,8 +9,8 @@ import Purelib.Geometry.Rational.Box.Content
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
-import Purelib.Riemann.Integration.RectangularOwnedTriangulation
-import Purelib.Riemann.Normalization.RectangularInverseModels
+import Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
+import Purelib.Integration.InverseModel.RectangularInverseModels
 import Purelib.Topology.Mesh.CoordinateTriangulation
 public import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 public import Purelib.Geometry.Rectangle.Partition.RectangularMeshRefinement
@@ -20,8 +20,10 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.InverseModel
 
 public section
 
@@ -49,11 +51,8 @@ open Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 
 open Purelib.Geometry.Rectangle.Partition.RectangularMeshRefinement
 
-open Purelib.Riemann.Integration
+open Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
 
-open Purelib.Riemann.Integration.RectangularOwnedTriangulation
-
-open Purelib.Riemann.Normalization
 
 open Purelib.Topology.Mesh
 
@@ -103,16 +102,16 @@ end CoordinateTriangulation
 
 namespace RectangularInverseModels
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Box Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Box Gaussian Coordinate)
 open _root_.Purelib.Topology.Mesh (CoordinateTriangulation)
 open _root_.Purelib.Topology.Mesh.CoordinateTriangulation (triangleVertices CoordinateTriangle VertexLookup
   lookupVertex)
-open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry)
-open Purelib.Riemann.Integration.RectangularOwnedTriangulation (ModelTriangle OwnedTriangulation)
+open Purelib.Integration.InverseModel.RectangularInverseModels (Geometry)
+open Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation (ModelTriangle OwnedTriangulation)
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions (sumCells)
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation (boxTriangles sumTriangleAreas)
 
-variable {columns rows : Nat} {geometry : Purelib.Riemann.Normalization.RectangularInverseModels.Geometry columns rows}
+variable {columns rows : Nat} {geometry : RectangularInverseModels.Geometry columns rows}
   {points : List Purelib.Data.Gaussian.Basic.Canonical}
 
 /-- All new geometry for one cell is retained separately from its fixed coarse inverse model. Generated triangulations
@@ -208,7 +207,7 @@ constructive_injectivity CutCells
 namespace CutCells
 
 /-- Build a cached cut cell for each selected coarse index pair, preserving order. -/
-@[expose] def build (geometry : Purelib.Riemann.Normalization.RectangularInverseModels.Geometry columns rows) (points :
+@[expose] def build (geometry : RectangularInverseModels.Geometry columns rows) (points :
   List Purelib.Data.Gaussian.Basic.Canonical) :
     (selection : List (Fin (columns + 1) × Fin (rows + 1))) →
       CutCells geometry points

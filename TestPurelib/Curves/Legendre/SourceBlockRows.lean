@@ -8,10 +8,10 @@ import Purelib.Integration.Program.Gaussian.Name
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
 import Purelib.Integration.Path.Primitive.Cells.Targets
 
 /-! # One retained global source bank at the original covered-block boundaries
@@ -31,20 +31,20 @@ open Purelib.Curves.Legendre.Periods
 open Purelib.Curves.Legendre.Periods.Jets
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath (Blocks)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath (Blocks)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Source.Cell (PreparedParents)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 variable {parameter : Canonical} {frame : Curves.Legendre.Paths.Frame parameter} {basis : Differential 1}
 variable {sheet : Fin 2} {start finish : Canonical}

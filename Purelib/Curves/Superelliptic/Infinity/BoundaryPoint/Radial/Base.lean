@@ -14,7 +14,6 @@ import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
 import Purelib.Data.Gaussian.Scale
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
 
 /-! # Exact affine base images of native radial points inside the infinity disk -/
 
@@ -35,7 +34,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   {charts : ComponentCoordinates prepared} {coefficients : GaussianVector curve.differentialDimension}

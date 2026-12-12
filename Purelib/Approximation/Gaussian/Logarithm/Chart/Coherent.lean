@@ -12,7 +12,6 @@ public import Purelib.Approximation.Gaussian.Process.Coherence.Addition
 import Purelib.Approximation.Gaussian.Process.Coherence.Basic
 public import Purelib.Approximation.Gaussian.Process.Coherence.Division
 
-
 open Purelib.Approximation.Gaussian.Process.Coherence.Basic
 
 open Purelib.Approximation.Gaussian.Logarithm (Chart)

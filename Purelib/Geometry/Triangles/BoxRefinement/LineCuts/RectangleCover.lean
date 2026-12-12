@@ -188,7 +188,6 @@ public def verify (scan : TriangleScan source original) : Outcome scan :=
 
 end TriangleScan
 
-
 /-- The exact target half and all of its retained cut children, with their actual source decisions. -/
 public structure HalfScan (source : Fin count → CoordinateTriangle) (target : Box) (upper : Bool) where
   /-- The two-dimensional cut work uses the exact original source supporting lines. -/

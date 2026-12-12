@@ -33,15 +33,13 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalRootChannels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 public import Purelib.Integration.Path.IncrementRestoration
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.RootContinuation.RootRadialBoundary
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialBoundary
+import Purelib.Integration.Rectangular.RootRadialGeometry
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.JunctionRequests
 import Purelib.Integration.Path.HomogeneousIncrementRestoration
 import Mathlib.Algebra.Ring.Defs
@@ -55,15 +53,20 @@ import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -81,7 +84,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -91,7 +94,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.RestorationJ
 
 open Purelib.Data.Gaussian.Basic.Canonical
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
   Differentials.Basic.Differential genus}
@@ -103,12 +106,12 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
   {lastCount : Nat} {lastParent : Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {lastPatch : Branches.UniformPrimitiveSheetCompatibility.PreparedPatch lastParent} {lastSource :
     UniformReciprocalModels.Data lastPatch lastCount}
-  {firstEdge lastEdge : Branches.ClearSheetContinuation.Subdivision.ParameterEdge}
+  {firstEdge lastEdge : ClearSheetContinuation.Subdivision.ParameterEdge}
   {firstCell : UniformReciprocalCover.Cell source firstEdge} {lastCell :
     UniformReciprocalCover.Cell lastSource lastEdge}
   {firstModel : UniformReciprocalRootChannels.RootModel firstCell} {lastModel :
     UniformReciprocalRootChannels.RootModel lastCell}
-  {firstParameter lastParameter : Normalization.InverseRootPolynomial.Coordinate} {first :
+  {firstParameter lastParameter : InverseRootPolynomial.Coordinate} {first :
     ArcOwners.Point cap firstModel firstParameter} {last :
     ArcOwners.Point cap lastModel lastParameter}
   {regular : RegularBounds.Data cap}
@@ -120,10 +123,10 @@ variable {bounds : ReciprocalPaddedInverse.UniformBounds regular.padded}
 /-- Positivity, caching specification equalities and endpoint budget payment for a basis restoration request. -/
 structure BasisRestorationRequestLaws (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
     (joined : ArcOwners.Join first last)
-    (target : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat)
-    (endpointTarget : Normalization.InverseRootPolynomial.Coordinate)
+    (target : InverseRootPolynomial.Coordinate) (floor : Nat)
+    (endpointTarget : InverseRootPolynomial.Coordinate)
     (radial : JunctionRequests.BasisRequest basis joined target floor)
-    (scale budget : Normalization.InverseRootPolynomial.Coordinate)
+    (scale budget : InverseRootPolynomial.Coordinate)
     (comparison : Gaussian.Equivalence.Comparison
       (Gaussian.Name.Sampling.approximation first.coordinates.coordinate.prepared.denominator.name)
       (Gaussian.Name.Sampling.approximation last.coordinates.coordinate.prepared.denominator.name)
@@ -147,15 +150,15 @@ structure BasisRestorationRequestLaws (basis : ReciprocalPaddedBasisBounds.Basis
 It retains separate endpoint and radial allowances and one sufficient stage before coefficient-dependent evaluation. -/
 structure BasisRestorationRequest (basis : ReciprocalPaddedBasisBounds.BasisBounds
   bounds) (joined : ArcOwners.Join first last)
-    (target : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) where
+    (target : InverseRootPolynomial.Coordinate) (floor : Nat) where
   /-- The retained local endpoint-gap allowance. -/
-  endpointTarget : Normalization.InverseRootPolynomial.Coordinate
+  endpointTarget : InverseRootPolynomial.Coordinate
   /-- The actual retained homogeneous radial comparison request. -/
   radial : JunctionRequests.BasisRequest basis joined target floor
   /-- The cached endpoint comparison coefficient scale. -/
-  scale : Normalization.InverseRootPolynomial.Coordinate
+  scale : InverseRootPolynomial.Coordinate
   /-- The retained original root-coordinate comparison allowance. -/
-  budget : Normalization.InverseRootPolynomial.Coordinate
+  budget : InverseRootPolynomial.Coordinate
   /-- The actual comparison of the two original prepared denominator root names. -/
   comparison :
     Gaussian.Equivalence.Comparison
@@ -175,7 +178,7 @@ namespace BasisRestorationRequest
 /-- Prepare the original radial request and paid endpoint coordinate comparison with one shared sufficient stage. -/
 @[expose] def build (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds) (joined :
   ArcOwners.Join first last)
-    (target : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < target) (floor : Nat) :
+    (target : InverseRootPolynomial.Coordinate) (positive : 0 < target) (floor : Nat) :
       BasisRestorationRequest basis joined target floor :=
       by
   let endpointTarget := target / 16
@@ -205,7 +208,7 @@ namespace BasisRestorationRequest
 
 variable {basis : ReciprocalPaddedBasisBounds.BasisBounds bounds} {joined :
   ArcOwners.Join first last} {target :
-  Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+  InverseRootPolynomial.Coordinate} {floor : Nat}
   {index leftIndex rightIndex : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
   {left : Coordinates.Overlap.Endpoint first.coordinates capSample}
@@ -246,7 +249,7 @@ private theorem norm_nonnegative (coefficients : LinearAlgebra.Gaussian.Energy.G
   Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
   open Purelib.Algebra in FiniteSum.Fin.sumFin_zero.symm.trans_le
     (FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ : Fin genus => (0 :
-      Normalization.InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg
+      InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg
       (coefficients row)))
 
 /-- The retained endpoint allowance is at most the whole restoration target. -/
@@ -254,7 +257,7 @@ theorem endpoint_le (request : BasisRestorationRequest basis
   joined target floor) : request.endpointTarget ≤ target := by
   rw [request.endpoint_eq]
   apply (Field.div_le_iff_pos (by
-      decide : (0 : Normalization.InverseRootPolynomial.Coordinate) < 16)).mpr
+      decide : (0 : InverseRootPolynomial.Coordinate) < 16)).mpr
   exact (show target = target * 1 by ring1).trans_le
     (Arithmetic.mul_le_mul_of_nonneg_left_direct (by decide) request.positive.le)
 
@@ -284,7 +287,7 @@ theorem chart_gap (request : BasisRestorationRequest basis
     rightReading.coordinate := by
     apply Gaussian.Basic.ext <;> simp only [-eq_self, -iff_self, RootRadialGeometry.chord,
       Gaussian.Scale.scale_re, Gaussian.Scale.scale_im, Gaussian.Basic.add_re, Gaussian.Basic.add_im] <;> ring1
-  rw [atZero, atOne, show ((1 : Normalization.InverseRootPolynomial.Coordinate) - 0)^2 = 1 by decide,
+  rw [atZero, atOne, show ((1 : InverseRootPolynomial.Coordinate) - 0)^2 = 1 by decide,
     Fraction.Field.mul_one_direct] at estimate
   have close : Gaussian.Norm.Basic.normSq (rightReading.coordinate - leftReading.coordinate) < request.budget
     := by
@@ -313,7 +316,7 @@ theorem chart_gap (request : BasisRestorationRequest basis
 retained direct endpoints; no equality of independently sampled roots is used. -/
 theorem direct_gap (request : BasisRestorationRequest basis
   joined target floor)
-    {firstChart lastChart firstDirect lastDirect : Normalization.InverseRootPolynomial.Gaussian} (coefficients :
+    {firstChart lastChart firstDirect lastDirect : InverseRootPolynomial.Gaussian} (coefficients :
       LinearAlgebra.Gaussian.Energy.GaussianVector genus)
     (firstClose : Gaussian.Norm.Basic.normSq (firstDirect - firstChart) ≤ request.endpointTarget *
       Readings.PreparedObservationCoercivity.coefficientNormSq coefficients)
@@ -337,7 +340,7 @@ theorem direct_gap (request : BasisRestorationRequest basis
     rw [request.endpoint_eq]
     exact (Field.div_pos_direct request.positive (by decide)).le
   have factor := Arithmetic.mul_le_mul_of_nonneg_right_direct (by
-      decide : (10 : Normalization.InverseRootPolynomial.Coordinate) ≤ 16)
+      decide : (10 : InverseRootPolynomial.Coordinate) ≤ 16)
     (Arithmetic.mul_nonneg_direct endpointNonnegative
       (norm_nonnegative
       coefficients))
@@ -364,7 +367,7 @@ theorem potential_accurate (request :
     (leftInside : regular.padded.Contains (leftReading.coordinate * leftReading.coordinate))
     (rightInside : regular.padded.Contains (rightReading.coordinate * rightReading.coordinate))
     (leftLater : request.index ≤ leftIndex) (rightLater : request.index ≤ rightIndex) (depth : Nat)
-    (firstDirect lastDirect : Normalization.InverseRootPolynomial.Gaussian)
+    (firstDirect lastDirect : InverseRootPolynomial.Gaussian)
     (firstClose : Gaussian.Norm.Basic.normSq (firstDirect - polynomials.value coefficients
       leftReading.coordinate) ≤ request.endpointTarget * Readings.PreparedObservationCoercivity.coefficientNormSq
       coefficients)

@@ -5,14 +5,14 @@ import Purelib.Data.Gaussian.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-public import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+public import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes
@@ -24,13 +24,13 @@ import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.GridLiftedFaceLocations
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaceLocations
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshFaceEntries
 
@@ -38,7 +38,7 @@ open Purelib
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 
-open Purelib.Riemann.Meshes.GridLiftedMesh
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
 
 @[expose] public section
 
@@ -50,24 +50,25 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.LiftedEntries
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank (FaceModels)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh)
 
-variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
-  Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
-  {higher : 1 < curve.polynomial.natDegree} {original : Purelib.Curves.Hyperelliptic.Branches.BranchCellBank curve
+variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
+  Hyperelliptic.Branches.BranchIsolation.Data curve}
+  {higher : 1 < curve.polynomial.natDegree} {original : Hyperelliptic.Branches.BranchCellBank curve
     branches higher}
-  {preparation : Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonPreparation original} {target
+  {preparation : RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonPreparation original} {target
     radius : Purelib.Data.Rat.Fraction.Rational}
-  {grid : Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonGrid preparation target radius}
-    {frames : RootIsolation.SquareRoot.Grid.RootFrames grid.shrunk.prepared.grid}
-  {domains : Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks.FaceDomainBank frames
+  {grid : Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonGrid preparation target
+    radius}
+    {frames : Roots.SquareRoot.Grid.RootFrames grid.shrunk.prepared.grid}
+  {domains : Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks.FaceDomainBank frames
     grid.faces.regulars}
-  {vertices : Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank grid.shrunk.prepared.grid} {edges :
-    Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
-  {mesh : Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh vertices edges grid.faces}
+  {vertices : Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank grid.shrunk.prepared.grid} {edges :
+    Purelib.Roots.SquareRoot.Grid.RootEdgeBank frames}
+  {mesh : Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh vertices edges grid.faces}
   {first last : Fin grid.faces.regulars.length} {sheet : Fin 2}
 
 namespace HorizontalContact
@@ -93,7 +94,7 @@ def lastEntry
       (grid.faces.regulars[last.val]'last.isLt).cell.box.yLower) :
     FaceModels.Entry (domains.get last).models (vertices.coordinate source.lifted.quad.fourth)
       (vertices.owner frames source.lifted.quad.fourth) := by
-  let destination := Curves.Hyperelliptic.Meshes.Newton.Surface.LiftedEntries.HorizontalContact.next (last := last)
+  let destination := Hyperelliptic.Meshes.Newton.Surface.LiftedEntries.HorizontalContact.next (last := last)
     source
   refine ⟨destination.sheet, ?_⟩
   have reached := (destination.located.lifted.edge_endpoints_reached (domains.get last).models .bottom).1
@@ -129,7 +130,7 @@ def lastEntry
       (grid.faces.regulars[last.val]'last.isLt).cell.box.xLower) :
     FaceModels.Entry (domains.get last).models (vertices.coordinate source.lifted.quad.second)
       (vertices.owner frames source.lifted.quad.second) := by
-  let destination := Curves.Hyperelliptic.Meshes.Newton.Surface.LiftedEntries.VerticalContact.next (last := last) source
+  let destination := Hyperelliptic.Meshes.Newton.Surface.LiftedEntries.VerticalContact.next (last := last) source
   refine ⟨destination.sheet, ?_⟩
   have reached := (destination.located.lifted.edge_endpoints_reached (domains.get last).models .left).2
   have reversed := LiftedMesh.opposite_sides source .right .left destination

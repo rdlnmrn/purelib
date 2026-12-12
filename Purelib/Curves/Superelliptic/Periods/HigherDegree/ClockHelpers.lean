@@ -17,6 +17,11 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Monotone clock, finite minimum, rational scaling, and chart-source helpers -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -35,8 +40,7 @@ open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Polygon.Stokes (OrientedTriangle)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps.DiskClosure.NativePath (ChartSourceFamily)
 open Purelib.Topology.Surface.Cut.Patch (CutPatch)

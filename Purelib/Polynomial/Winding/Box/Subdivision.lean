@@ -35,14 +35,14 @@ reversal and rectangular subdivision are exact integer identities.  No
 polynomial extensionality, root set, or infinite carrier is used.
 -/
 
-namespace Purelib.RootIsolation.Winding
+namespace Purelib.Roots.Winding
 
-end Purelib.RootIsolation.Winding
+end Purelib.Roots.Winding
 
 section
 namespace Purelib.Polynomial.Winding.Box.Subdivision
 
-open _root_.Purelib.RootIsolation.Winding
+open _root_.Purelib.Roots.Winding
 /-- Adjacent horizontal edge restrictions have additive doubled winding. -/
 private theorem horizontal_add (p :
   CoefficientPolynomial)

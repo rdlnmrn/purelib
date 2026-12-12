@@ -10,8 +10,8 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Vector.Basic
 
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-public import Purelib.Riemann.Normalization.RectangularInverseModels
+import Purelib.Approximation.InverseRootPolynomial
+public import Purelib.Integration.InverseModel.RectangularInverseModels
 import Init.Data.Fin.Basic
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
@@ -29,6 +29,12 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Integration.InverseModel
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Uniform rectangular coordinates from an actual cleared box
@@ -45,10 +51,9 @@ namespace Purelib.Geometry.Rectangle.Partition.RectangularUniformGeometry
 
 open Purelib
 open Purelib.Data.Rat
-open Purelib.Riemann.Normalization
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial
-open Purelib.Riemann.Normalization.RectangularInverseModels (Axis Geometry)
+open Purelib.Approximation.InverseRootPolynomial
+open Purelib.Integration.InverseModel.RectangularInverseModels (Axis Geometry)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
 namespace Axis
@@ -151,8 +156,8 @@ constructive_injectivity Located
 
 The retained lower bound and last-coordinate upper bound ensure a containing interval is returned with its original
 finite index. -/
-@[expose] def locatePrefix {steps : Nat} (axis : Purelib.Riemann.Normalization.RectangularInverseModels.Axis steps)
-  (point : Purelib.Riemann.Normalization.InverseRootPolynomial.Coordinate)
+@[expose] def locatePrefix {steps : Nat} (axis : RectangularInverseModels.Axis steps)
+  (point : InverseRootPolynomial.Coordinate)
     (lower : axis.coordinates 0 ≤ point) :
     (last : Nat) → (bounded : last ≤ steps) →
     point ≤ axis.coordinates ⟨last + 1, by omega⟩ →

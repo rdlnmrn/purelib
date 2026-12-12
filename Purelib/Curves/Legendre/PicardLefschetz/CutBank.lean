@@ -14,7 +14,7 @@ open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 open Purelib.Curves.Legendre.Periods.Fibre
 open Purelib.Curves.Legendre.Periods.Fibre.BranchLabels
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Sewing.CutIntersection.CutBoundaryWord.IntegralPairing
 open Purelib.Curves.Legendre.Degeneration (fixedLabel)

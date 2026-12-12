@@ -37,7 +37,7 @@ open Paired.PeriodCoordinates (CutBank ClosedCoordinates)
 open Paired.ReferenceIntersections.CutBank (ReferenceReduction)
 open Purelib.Curves.Legendre.Degeneration
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Sewing.CutIntersection.CutBoundaryWord.IntegralPairing
 

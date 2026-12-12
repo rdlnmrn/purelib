@@ -1,24 +1,23 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeWalks
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks
-public import Purelib.Riemann.Paths.ClearBoxPathWinding
+public import Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Polynomial.Dense.Basic
@@ -59,23 +58,23 @@ open _root_.Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
 open Purelib.Topology.Mesh.IndexedQuadrilaterals (IndexedQuadrilateral)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
 open Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness.RectangleEdge (Kind)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedFaces LiftedMesh)
-open Purelib.Riemann.Meshes.GridLiftedMesh.LiftedFaces (EdgeLocation)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedFaces LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedFaces (EdgeLocation)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks (EdgeRoute)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {vertices :
-    Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
-    Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {vertices :
+    Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
+    Purelib.Roots.SquareRoot.Grid.RootEdgeBank frames}
 
-namespace Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
 
 /-- Every retained lifted rectangle edge has both actual vertex coordinates inside the original face rectangle. -/
 theorem edge_endpoints_inside {face :
@@ -103,9 +102,9 @@ theorem edge_endpoints_inside {face :
   | upDiagonal => exact ⟨first, third⟩
   | downDiagonal => exact ⟨third, first⟩
 
-end Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
 
-namespace Purelib.Riemann.Meshes.GridLiftedMesh.LiftedFaces.EdgeLocation
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedFaces.EdgeLocation
 
 /-- The selected original face contains both actual endpoints of the retained oriented edge occurrence. -/
 theorem endpoints_inside {faces : List
@@ -119,7 +118,7 @@ theorem endpoints_inside {faces : List
     location.face.cell.box.Contains (vertices.coordinate edge.start) ∧
       location.face.cell.box.Contains (vertices.coordinate edge.finish)) location.edge_eq).mp inside
 
-end Purelib.Riemann.Meshes.GridLiftedMesh.LiftedFaces.EdgeLocation
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedFaces.EdgeLocation
 
 section
 
@@ -182,7 +181,7 @@ end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks.EdgeRoute
 
 end
 
-namespace Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh
 
 /-- A stored lifted occurrence locates the original segment. No path or root-owner preparation is contained in this
 geometric cache. -/
@@ -197,11 +196,11 @@ structure SegmentFace (mesh : LiftedMesh vertices edges faces)
   /-- The original segment finish equals the retained indexed finish coordinate. -/ finish_eq : vertices.coordinate
     indexed.finish = finish
 
-constructive_injectivity Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh.SegmentFace
+constructive_injectivity Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh.SegmentFace
 
-end Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh
 
-open Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh (SegmentFace)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh (SegmentFace)
 
 section
 
@@ -209,7 +208,7 @@ variable {ambient : Purelib.Geometry.Rational.Box} {start finish :
   Purelib.Data.Gaussian.Basic.Canonical}
   {segment : ClearSegment curve.polynomial ambient start finish}
 
-namespace Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh.SegmentFace
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh.SegmentFace
 
 /-- Read the original regular face retained by this oriented edge route or segment placement. -/
 @[expose] def face (placement : SegmentFace mesh
@@ -235,11 +234,11 @@ theorem finish_onGrid (placement : SegmentFace mesh
   rw [← placement.finish_eq]
   exact vertices.coordinate_onGrid _
 
-end Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh.SegmentFace
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh.SegmentFace
 
 end
 
-namespace Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh
 
 /-- One selected face per original segment, preserving every repetition. -/
 inductive PathFaces (mesh : LiftedMesh vertices edges faces)
@@ -253,9 +252,9 @@ inductive PathFaces (mesh : LiftedMesh vertices edges faces)
       {tail : Polynomial.Geometry.ClearPath curve.polynomial ambient middle finish}
       (first : SegmentFace mesh head) (remaining : PathFaces mesh tail) : PathFaces mesh (.cons head tail)
 
-constructive_injectivity Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh.PathFaces
+constructive_injectivity Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh.PathFaces
 
-end Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh
 
 end
 end

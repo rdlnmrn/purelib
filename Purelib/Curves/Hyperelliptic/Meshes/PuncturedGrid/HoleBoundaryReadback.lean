@@ -4,9 +4,9 @@ import Purelib.Topology.Chain.PathBoundary
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleAdjacentFaces
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleRootedCorrection
 import Init.Prelude
@@ -22,25 +22,24 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
-import Purelib.Riemann.Meshes.GridLiftedFaceLocations
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.PuncturedGridBoundary
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.RootContinuation.RootPathTransport
-import Purelib.RootIsolation.SquareRoot.Grid.Boundary.Values
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdges
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaceLocations
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridBoundary
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.Continuation.RootPathTransport
+import Purelib.Roots.SquareRoot.Grid.Boundary.Values
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootEdges
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 
 open Purelib
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 
-open Purelib.Riemann.Meshes.GridLiftedDualSteps
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps
 
 open Purelib.Topology.Chain
 
@@ -55,8 +54,8 @@ with the intermediate root-sheet transports and clockwise order retained. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleBoundaryReadback
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleRootedCorrection (HoleSideLifts)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge PrimitivePoint edgeListArea)
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 

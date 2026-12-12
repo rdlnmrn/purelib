@@ -19,7 +19,7 @@ open Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece CoefficientHermitian)
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
 open Purelib.Polynomial.Clearance.Box.Boundary.Basic (BoundaryClearance)
 

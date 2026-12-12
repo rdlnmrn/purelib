@@ -10,9 +10,14 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Preparation.Polynomial
-import Purelib.Riemann.Readings.BoundedPreparedBanks
-import Purelib.Riemann.Readings.BoundedPreparedSource
-import Purelib.Riemann.RootContinuation.SquareRootOwnerFamily
+import Purelib.Curves.Hyperelliptic.Readings.BoundedPreparedBanks
+import Purelib.Roots.Continuation.BoundedPreparedSource
+import Purelib.Roots.SquareRoot.Continuation.SquareRootOwnerFamily
+
+open Purelib.Roots
+open Purelib.Roots.Continuation
+
+open Purelib.Roots.SquareRoot.Continuation
 
 set_option backward.match.sparseCases false
 
@@ -32,15 +37,13 @@ open Purelib.Curves.Hyperelliptic.Preparation
 open Purelib.Data.Task
 open Purelib.Geometry
 open Purelib.Polynomial.Geometry
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Readings
-open Purelib.Riemann.Readings.BoundedPreparedBanks
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Readings
+open Purelib.Curves.Hyperelliptic.Readings.BoundedPreparedBanks
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients renaming CoefficientPolynomial ->
   GaussianPolynomial
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
-open Purelib.Riemann.Branches.PreparedSheetContinuation (Endpoint StepRequest)
+open Purelib.Roots.PreparedSheetContinuation (Endpoint StepRequest)
 
 /-- The repeated-factor Gaussian polynomial `x²(x³+1)`. -/
 def polynomial : GaussianPolynomial := ⟨[1, 0, 0, 1, 0, 0]⟩

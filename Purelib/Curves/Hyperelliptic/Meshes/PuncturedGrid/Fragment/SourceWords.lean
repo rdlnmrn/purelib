@@ -8,34 +8,33 @@ import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 
-import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RootedWords
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.PreparedSwitchedRefinements
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Paths.PreparedPathSources
-import Purelib.Riemann.Paths.PreparedSegmentSources
-import Purelib.Riemann.Readings.PreparedBoundaryClosure
-import Purelib.Riemann.Topology.PreparedRefinementRootChains
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSwitchedRefinements
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathSources
+import Purelib.Curves.Hyperelliptic.Paths.PreparedSegmentSources
+import Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryClosure
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.ParentGroups
-public import Purelib.Riemann.Paths.PreparedTourSources
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedTourSources
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Readings.PreparedBoundaryGluing
-import Purelib.Riemann.Topology.PreparedCycleModels
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryGluing
+import Purelib.Curves.Hyperelliptic.Topology.PreparedCycleModels
+import Purelib.Roots.State.WindingOne.Basic
 
 open Purelib
 
@@ -51,15 +50,15 @@ open Purelib.Geometry
 
 open Purelib.Polynomial.Geometry
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Integration.PreparedSwitchedRefinements
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSwitchedRefinements
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Topology
 
 @[expose] public section
 
@@ -80,28 +79,28 @@ open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
 open _root_.Purelib.Polynomial.Geometry (ClearPath)
 open _root_.Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits (PrimitiveAxes)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RootedWords (LiftedFragment ParentCoordinates)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RootedWords.LiftedFragment (RootedWord ParentGroups)
-open Purelib.Riemann.Readings.PreparedBoundaryClosure (ClosedBoundaryDoublePath)
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (RootChain)
-open Purelib.Riemann.Paths.PreparedSegmentSources (SegmentSource)
-open Purelib.Riemann.Paths.PreparedPathSources (PathSources)
-open Purelib.Riemann.Paths.PreparedTourSources (TourSources)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryClosure (ClosedBoundaryDoublePath)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (RootChain)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedSegmentSources (SegmentSource)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathSources (PathSources)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedTourSources (TourSources)
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {base : FramedPuncturedGrid curve branches higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames base.bank.grid} {vertices :
-    RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank base.bank.grid} {edges :
-    RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
+  {frames : Roots.SquareRoot.Grid.RootFrames base.bank.grid} {vertices :
+    Roots.SquareRoot.Grid.LiftedVertices.VertexBank base.bank.grid} {edges :
+    Roots.SquareRoot.Grid.RootEdgeBank frames}
   {source : Differential genus} {axes :
     PrimitiveAxes base.bank.grid}
   {domains : FaceDomainBank frames

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Values.Sampling
-public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Product.Request
+public import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling.Product.Request
 import Purelib.Data.Fin.Two
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -21,8 +21,8 @@ open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Rational
-open Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 /-- The same original signed-square full-product norm floor. -/
 @[expose] def floor (radiusSq : Fraction.Rational) := radiusSq / 4
@@ -193,7 +193,6 @@ theorem movement_le (positive : 0 < radiusSq)
           rewrite [show ((16 : Fraction.Rational)⁻¹ + (16 : Fraction.Rational)⁻¹ + (8 : Fraction.Rational)⁻¹) =
             (4 : Fraction.Rational)⁻¹ by decide +kernel]
           rfl)
-
 
 /-- The common visible-radius request for both actual product and prepared-root observations. -/
 @[expose] def radiusOutput (radiusSq : Rational) (positive : 0 < radiusSq) : AccuracyRequest :=

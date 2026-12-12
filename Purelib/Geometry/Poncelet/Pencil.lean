@@ -20,7 +20,6 @@ Commutativity** (`T_{P₂} ∘ T_{P₁} ≃ T_{P₁} ∘ T_{P₂}`) and **Poncel
 Theorem** (`pencilWalk steps s ≃ s ↔ ∑ P_{λ_i} = 𝒪`).
 -/
 
-
 namespace Purelib.Geometry.Poncelet
 
 open Purelib.Algebra.Field (ExplicitField)
@@ -37,7 +36,6 @@ attribute [local instance high] SubNegMonoid.toNeg
 public section
 
 variable {K : Type*} [ExplicitField K]
-
 
 /-! ## Orientation-exact tangent step `pencilStep`, Commutativity, and General Pencil Closure -/
 

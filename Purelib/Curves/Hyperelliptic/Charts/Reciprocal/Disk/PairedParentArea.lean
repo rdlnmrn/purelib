@@ -17,12 +17,12 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
-import Purelib.Integration.Path.PairedIncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Integration.Path.PairedIncrementComparison
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.Riemann.Topology.PreparedRefinementRootChains
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentSigns
 import Init.Prelude
@@ -50,10 +50,10 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Path.Gaussian
 open Purelib.Integration.Path
 open Purelib.Integration.Path.Dyadic
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+open Purelib.Curves.Hyperelliptic.Topology
 open Purelib.Topology.Polygon
 
 /-! The complete parent-total polygon is paid using the retained common root
@@ -61,12 +61,12 @@ sign and the same cached summaries as the internal parent-area comparison. -/
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest.Request
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (DirectPathChain)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (DirectPathChain)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest (Request Plan)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest.Request (Entry Evaluation)
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (RootChain)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (RootChain)
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Integration.Path.PairedIncrementArea (area)

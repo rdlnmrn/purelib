@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
-public import Purelib.RootIsolation.Grid.Branch.Preparation
+public import Purelib.Roots.Grid.Branch.Preparation
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -17,14 +17,14 @@ open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.RootIsolation.Grid.Branch
+open Purelib.Roots.Grid.Branch
 
 public section
 
 /-!
 # Executable classification of every retained grid face
 
-Specializes the shared anchor-scan classifier `RootIsolation.Grid.Branch.Preparation`
+Specializes the shared anchor-scan classifier `Roots.Grid.Branch.Preparation`
 to a hyperelliptic `BranchCellBank`, retaining its `m = 2` winding readback
 equations without duplicating the inductive classification structures.
 -/
@@ -49,7 +49,7 @@ theorem placement (bank : BranchCellBank curve branches higher) :
 
 /-- One actual branch index, or proof that none of the finite branch sites belongs to this face.
 
-Aliases the shared `RootIsolation.Grid.Branch.Preparation.FaceKind` owner on `bank.cell`. -/
+Aliases the shared `Roots.Grid.Branch.Preparation.FaceKind` owner on `bank.cell`. -/
 abbrev FaceKind (bank : BranchCellBank curve branches higher)
     (cell : Cell curve.polynomial (Cuts.Ambient curve)) :=
   Preparation.FaceKind bank.cell cell
@@ -112,7 +112,7 @@ theorem classify_selected (bank : BranchCellBank curve branches higher) (index :
 
 /-- One materialized face together with its branch classification.
 
-Aliases the shared `RootIsolation.Grid.Branch.Preparation.Face` owner on `bank.grid` and `bank.cell`. -/
+Aliases the shared `Roots.Grid.Branch.Preparation.Face` owner on `bank.grid` and `bank.cell`. -/
 abbrev ClassifiedFace (bank : BranchCellBank curve branches higher) :=
   Preparation.Face bank.grid bank.cell
 

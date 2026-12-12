@@ -211,7 +211,6 @@ public def contribution (saved : SignedPreimage system box) (positiveRay : Bool)
 
 end SignedPreimage
 
-
 /-- A strict sign excludes an original equation on the whole original box. -/
 public inductive Exclusion {equation : Sparse Rational 3} {ray : Point Rational}
     (system : NormalEquations equation ray) (box : Box) where

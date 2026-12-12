@@ -1,5 +1,5 @@
 module
-import Purelib.CCL.Progressive.IntegrationPrograms
+import Purelib.Integration.CCL.Programs
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.CCL.Transducer.Machine.Basic
 import Purelib.Data.CCL.Transducer.Machine.Semantics.Basic
@@ -7,7 +7,7 @@ public import Purelib.Examples.Integration.Polynomial.Gaussian.Partition.WorkedE
 import Purelib.Integration.CertifiedProgram
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Record
 public import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Replay
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Data.List.Basic
@@ -38,9 +38,9 @@ open Purelib.Examples
 open Purelib.Integration
 open Purelib.Polynomial
 open Purelib.Integration.CertifiedProgram (Request InvalidRequest)
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
   (CachedProgram CachedModel Control control selectedIndex refinedName)
-open Purelib.CCL.Progressive.IntegrationPrograms (polynomialProgram polynomialProgram_sample)
+open Purelib.Integration.CCL.Programs (polynomialProgram polynomialProgram_sample)
 
 /-- The cached complex-polynomial integration program on the repeated path with alternating partition policy. -/
 def polynomial : CachedProgram :=

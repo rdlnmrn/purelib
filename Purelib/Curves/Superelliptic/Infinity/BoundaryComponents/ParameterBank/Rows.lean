@@ -4,7 +4,7 @@ public import Purelib.Curves.Superelliptic.Infinity.BoundaryComponents.Parameter
 public import Purelib.Curves.Superelliptic.Infinity.Parameters
 public import Purelib.Curves.Superelliptic.Infinity.FibreMatching.HigherPower
 public import Purelib.Curves.Superelliptic.Infinity.FibreMatching.Reciprocal
-public import Purelib.RootIsolation.Power.Frame.Preparation.Budget
+public import Purelib.Roots.Power.Frame.Preparation.Budget
 import Purelib.Curves.Superelliptic.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
@@ -28,7 +28,7 @@ open Purelib.Data
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open OuterRadius
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 universe u

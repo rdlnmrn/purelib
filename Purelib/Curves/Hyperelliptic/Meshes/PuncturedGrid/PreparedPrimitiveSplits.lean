@@ -10,16 +10,15 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
-import Purelib.Data.List.Map
 import Purelib.Geometry.Rational.Box.Basic
 
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Paths.PreparedPrimitivePaths
-public import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-import Purelib.Riemann.Readings.UniformPreparedRequests
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPrimitivePaths
+public import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
 public import Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -30,11 +29,11 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.InverseRootPrimitive
-import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive
+import Purelib.Integration.Readings.PreparedPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Gaussian.Norm.Sum
@@ -67,17 +66,17 @@ open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.ClearGrid
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration
 open _root_.Purelib.Geometry.Rectangle renaming AxisPartition -> Partition
-open Purelib.Riemann.Readings.UniformPreparedRequests (RequestedParents LocalRequest)
-open Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests (ControlledSumRequest)
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (RequestedParents LocalRequest)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests (ControlledSumRequest)
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Curves.Hyperelliptic.Paths
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open _root_.Purelib.Polynomial.Geometry.Grid.ClearGrid (VerticalLine HorizontalLine)
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)

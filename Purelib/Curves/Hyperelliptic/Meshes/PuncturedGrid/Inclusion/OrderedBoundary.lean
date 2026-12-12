@@ -1,10 +1,9 @@
 module
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
+import Purelib.Roots.SquareRoot.Grid.Walk
 import Purelib.Data.Gaussian.Basic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -13,18 +12,18 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.Paired
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Integration.Path.Paired.Increments
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Extension
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.Walk.ChainComparison
 import Purelib.Topology.Mesh.RetracingWords
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewingRetraction
@@ -41,10 +40,10 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.RowCircuitOrder
 import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -71,11 +70,11 @@ open Purelib.Integration.Path.Paired
 
 open Purelib.Polynomial.Geometry.Grid
 
-open Purelib.RootIsolation.SquareRoot.Grid.EdgeBank
+open Purelib.Roots.SquareRoot.Grid.EdgeBank
 
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
 
-open Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+open Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 open Purelib.Topology.Mesh
 
@@ -101,7 +100,7 @@ open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Sewing.SewingRetraction (wordValue)
 open Purelib.Integration.Path.BoundaryRibbon (area)
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid (BasedBranchBank)
@@ -122,11 +121,11 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     sheet} {grid : Polynomial.Geometry.Grid.ClearGrid curve.polynomial
     (Ambient curve)}
   (included : Purelib.Polynomial.Geometry.Grid.Extension.CoordinateInclusion base.bank.grid grid)
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames grid} (edges :
-    Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames) (vertices :
-    Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank grid)
+  {frames : Roots.SquareRoot.Grid.RootFrames grid} (edges :
+    Purelib.Roots.SquareRoot.Grid.RootEdgeBank frames) (vertices :
+    Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank grid)
   (reference : ∀ point, Polynomial.Geometry.Grid.FromStates.ContainsVertex grid point →
-    Purelib.Riemann.Paths.OwnerLoopMonodromy.WindingOneLoop curve.polynomial point)
+    Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy.WindingOneLoop curve.polynomial point)
 
 include reference
 

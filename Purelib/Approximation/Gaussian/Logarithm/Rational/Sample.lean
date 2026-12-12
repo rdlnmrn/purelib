@@ -29,7 +29,6 @@ open Purelib.Approximation.Rat.Logarithm
 
 open Purelib.Approximation.Rat.Logarithm.Horner
 
-
 open Purelib.Data.Gaussian
 
 open Purelib.Data.Gaussian.RationalEmbedding

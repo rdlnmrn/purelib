@@ -1,12 +1,12 @@
 module
 
-public import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Lift
+public import Purelib.Roots.Progressive.Power.Unit.Circuit.Loop.Lift
 
 public import Purelib.Curves.Superelliptic.Infinity.FibreMatching
-public import Purelib.RootIsolation.Progressive.Power.Frame.Preparation.Products.Unit
+public import Purelib.Roots.Progressive.Power.Frame.Preparation.Products.Unit
 import Purelib.Curves.Superelliptic.Ramification
 import Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts
-import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Preparation
+import Purelib.Roots.Progressive.Power.Unit.Circuit.Loop.Preparation
 import Purelib.Approximation.Gaussian.Geometric.Power
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Power
 import Purelib.Geometry.Rational.Polygon.Chain
@@ -40,10 +40,10 @@ open Purelib.Data.Fin.Cyclic
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Unit.Chain.Basic
-open Purelib.RootIsolation.Progressive.Power.Frame.Preparation (Prepared)
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
+open Purelib.Roots
+open Purelib.Roots.Power.Unit.Chain.Basic
+open Purelib.Roots.Progressive.Power.Frame.Preparation (Prepared)
+open Purelib.Roots.Progressive.Power.Unit.Circuit
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name
@@ -148,7 +148,7 @@ def normalized_power_readings (phase : ParameterPhase prepared) (index : Fin cur
 section Endpoints
 
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Prepared.NormalizedOutput (ReferenceChain)
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop.Prepared.NormalizedOutput (ReferenceChain)
 open Purelib.Approximation.Gaussian.Equivalence (Comparison)
 
 /-- One paid scalar-power comparison and its actual normalized reference endpoint.

@@ -14,6 +14,11 @@ import Purelib.Curves.Superelliptic.Branches.OrdinarySeams.SourceContacts.CrossC
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts.SourceSides
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Paid mismatch of every actual ordinary cut seam -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -27,9 +32,8 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Cut.Patch (CutPatch)
 open Purelib.Topology.Surface.Sewing

@@ -5,7 +5,7 @@ public import Purelib.Topology.Surface.Cut.ClosedCycles.Spanning
 import Purelib.Topology.Surface.Boundary.BoundaryCoordinates
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.List.Membership
-import Purelib.Riemann.Periods.CutPeriodCompleteness
+import Purelib.Topology.Surface.Cut.CutPeriodCompleteness
 
 /-! # The retained geometric walk span on the same compact face occurrences -/
 
@@ -14,7 +14,7 @@ namespace Purelib.Topology.Surface.Boundary.BoundaryCaps.DiskClosure
 open Purelib.Algebra.FiniteSum.Fin (sumFin_congr)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.List
-open Purelib.Riemann.Periods
+open Purelib.Topology.Surface.Cut
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Topology.Surface.Boundary.BoundaryCoordinates (WordCoordinates)
 open Purelib.Topology.Surface.Cut.BoundaryWord (ClosedCutWord)

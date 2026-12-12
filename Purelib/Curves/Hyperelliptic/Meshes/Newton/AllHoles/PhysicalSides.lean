@@ -6,7 +6,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Data.List.Map
 import Purelib.Data.List.OfFn.Basic
 
@@ -20,9 +20,9 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleSideSelection
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.PairedAnnuli
 import Init.Prelude
@@ -37,11 +37,11 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonPathBudget
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Roots.Newton.NewtonPathBudget
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewingConnected
@@ -62,7 +62,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.PrimitiveComparison.New
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 open Purelib.Data.List
-open Purelib.Riemann.Meshes.PuncturedGridFaces
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 open Purelib.Topology.Surface.Sewing
 open Purelib.Data.Rat
 
@@ -73,9 +73,9 @@ open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Approximation.Rational.Budget.Aggregate (perTerm)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (BranchHole)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank
+open Purelib.Curves.Hyperelliptic.Meshes (LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (BranchHole)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank
     (NewtonPreparation NewtonGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.Excision (AllHoleExcision)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.PrimitiveComparison.NewtonPreparation (FamilyAreaRequest)
@@ -89,7 +89,7 @@ open
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData (FacePrimitiveBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings (TriangleReadings)
-open Purelib.Riemann.Periods.PeriodMatrix (standardDifferential)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (standardDifferential)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples (CachedSample)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
@@ -114,9 +114,9 @@ section PairedComparison
 
 variable {stage : Nat}
   {firstBank : FacePrimitiveBank
-    (Purelib.Riemann.Periods.PeriodMatrix.standardDifferential first) stage domains}
+    (Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix.standardDifferential first) stage domains}
   {secondBank : FacePrimitiveBank
-    (Purelib.Riemann.Periods.PeriodMatrix.standardDifferential second) stage domains}
+    (Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix.standardDifferential second) stage domains}
   {left : TriangleReadings firstBank
     lifted.mesh} {right : TriangleReadings
     secondBank lifted.mesh}

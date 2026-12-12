@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.Radial.BottomQuarter.HeldStrip.Columns
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Interpolation.Words
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Interpolation.Words
 
 /-! # Original bottom-right parameter at the first moving suffix edge -/
 
@@ -17,9 +17,9 @@ open Purelib.Geometry.Gaussian.UnitCircle
 open Purelib.Geometry.Rational
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Progressive.Power.Unit.Circuit
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 open BoundaryPreparation.FrameSources
 open SourceOccurrences.ReciprocalChordSampling.HomotopyPayment

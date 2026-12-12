@@ -3,9 +3,14 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterSchedule
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Circuit.Sources
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Reading.Time
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
 import Purelib.Data.Nat.Order
+
+open Purelib.Roots.SquareRoot
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.Continuation
 
 /-! # Authentic fine inputs on the retained original radial circuit
 
@@ -36,11 +41,11 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName ownerRootName_castOwnerParameter)
-open Purelib.RootIsolation.SquareRoot.Owner.Transport (castOwnerParameter castOwnerParameter_heq)
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Curves.Hyperelliptic.RootContinuation
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName ownerRootName_castOwnerParameter)
+open Purelib.Roots.SquareRoot.Owner.Transport (castOwnerParameter castOwnerParameter_heq)
 
 variable {site : Fin 2} {parameter : Canonical}
 
@@ -117,8 +122,8 @@ end Depth
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Coherent.CoherentRoot.StateCache (Entry)
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 attribute [local irreducible]
   Purelib.Curves.Legendre.Paths.polynomial
@@ -180,8 +185,8 @@ end FineInputs
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Coherent.CoherentRoot.StateCache (Entry)
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 attribute [local irreducible]
   Purelib.Curves.Legendre.Paths.polynomial
@@ -566,8 +571,8 @@ end InitialSource
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Coherent.CoherentRoot.StateCache (Entry)
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 attribute [local irreducible]
   Purelib.Curves.Legendre.Paths.polynomial
@@ -628,8 +633,8 @@ end FineInputs
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Coherent.CoherentRoot.StateCache (Entry)
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 attribute [local irreducible]
   Purelib.Curves.Legendre.Paths.polynomial
@@ -759,8 +764,8 @@ def sourceAgreement (sourceFactories : FineInputs.SourceFactories circuit)
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Coherent.CoherentRoot.StateCache (Entry)
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 attribute [local irreducible]
   Purelib.Curves.Legendre.Paths.polynomial

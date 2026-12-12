@@ -67,7 +67,6 @@ public theorem boundaryParameters_eq
   exact ⟨firstRead.trans (congrArg point (Canonical.ext (read.start_weights 1) (read.start_weights 2))),
     lastRead.trans (congrArg point (Canonical.ext (read.finish_weights 1) (read.finish_weights 2)))⟩
 
-
 /-- The displacement of edge weights scales the same original full-side difference. -/
 private theorem edgeWeight_delta (edge coordinate : Fin 3) (first last : Rational) :
     edgeWeights edge last coordinate - edgeWeights edge first coordinate =

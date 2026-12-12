@@ -10,6 +10,11 @@ public import Purelib.Topology.Surface.Cut.BoundaryWord
 public import Purelib.Topology.Surface.Sewing.SewingConnected
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Packaged chart-source, linear-combination, loss, and stage helpers on the higher-degree closed cut -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -17,7 +22,7 @@ namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
 open Purelib
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (Disk)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps.DiskClosure.NativePath (ChartSourceFamily)
@@ -75,10 +80,10 @@ set_option cleanup.letToHave false in
     {collars : Collars (domains := frame.domains) realized 3 1 squareAt}
     {fine : collars.Refinement}
     {poly : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
-    {consts : Riemann.Normalization.InverseRootComparison.Power.MismatchConstants
+    {consts : InverseRootComparison.Power.MismatchConstants
       ⟨sheets, neighborhoods.sheetsPositive⟩}
     {ceil : {v : Rational //
-      v = Riemann.Normalization.InverseRootPolynomial.Power.threshold
+      v = InverseRootPolynomial.Power.threshold
         ⟨sheets, neighborhoods.sheetsPositive⟩ ∧ 0 < v}}
     {sources : InverseSources prepared.cells poly consts ceil}
     (fineOrdered : sources.depth ≤ prepared.cells.depth + fine.1)
@@ -179,10 +184,10 @@ set_option cleanup.letToHave false in
     {collars : Collars (domains := frame.domains) realized 3 1 squareAt}
     {fine : collars.Refinement}
     {poly : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
-    {consts : Riemann.Normalization.InverseRootComparison.Power.MismatchConstants
+    {consts : InverseRootComparison.Power.MismatchConstants
       ⟨sheets, neighborhoods.sheetsPositive⟩}
     {ceil : {v : Rational //
-      v = Riemann.Normalization.InverseRootPolynomial.Power.threshold
+      v = InverseRootPolynomial.Power.threshold
         ⟨sheets, neighborhoods.sheetsPositive⟩ ∧ 0 < v}}
     {sources : InverseSources prepared.cells poly consts ceil}
     {fineRealized : prepared.VertexPreparation ⟨prepared.cells.depth + fine.1, fine.2.val⟩}
@@ -339,10 +344,10 @@ set_option cleanup.letToHave false in
     (collars : Collars (domains := frame.domains) realized 3 1 squareAt)
     {fine : collars.Refinement}
     {poly : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
-    {consts : Riemann.Normalization.InverseRootComparison.Power.MismatchConstants
+    {consts : InverseRootComparison.Power.MismatchConstants
       ⟨sheets, neighborhoods.sheetsPositive⟩}
     {ceil : {v : Rational //
-      v = Riemann.Normalization.InverseRootPolynomial.Power.threshold
+      v = InverseRootPolynomial.Power.threshold
         ⟨sheets, neighborhoods.sheetsPositive⟩ ∧ 0 < v}}
     {sources : InverseSources prepared.cells poly consts ceil}
     {fineRealized : prepared.VertexPreparation ⟨prepared.cells.depth + fine.1, fine.2.val⟩}

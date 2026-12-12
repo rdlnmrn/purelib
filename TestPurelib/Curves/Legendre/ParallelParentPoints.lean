@@ -1,8 +1,8 @@
 module
 
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.OwnerTrace
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Request
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.Primitive.Request
 import Purelib.Curves.Legendre.Periods.Fibre
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport
@@ -14,7 +14,7 @@ import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Integration.Path.Dyadic.DyadicSteps
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Requested roots on the actual retained spatial-parent Point banks
@@ -41,9 +41,9 @@ open Parallel
 open OwnerMoves
 open Purelib.Curves.Legendre
 open Periods
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood (Point)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood (Point)
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {leg : Leg site parameter quarter} {coarse : Leg.TraceBudget leg}

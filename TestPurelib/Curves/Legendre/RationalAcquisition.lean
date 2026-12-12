@@ -5,6 +5,8 @@ import Purelib.Curves.Legendre.Acquisition.Words
 import Purelib.Approximation.Gaussian.Acquisition.Annotated.Basic
 import Purelib.Topology.Knot.Braid.Word.Basic
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-!
 # Exact rational word acquisition preserves the original retained state
 
@@ -19,7 +21,6 @@ open Purelib.Curves.Legendre.Acquisition
 open Purelib.Approximation.Gaussian.Acquisition (Annotated)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Topology.Knot
-open Purelib.Riemann.RootContinuation
 open Purelib.Approximation.Gaussian.Acquisition (Provenance)
 
 example {channel : CoherentNamed} (root : SquareRootSidecar.Sidecar channel) (zero : root.parameter = 0) :

@@ -22,11 +22,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PeriodFamilies
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PeriodPrimitiveComparison
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.WordErrors
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.BoundaryContactSources
 import Purelib.Topology.Surface.Cut.BoundaryWord
@@ -59,12 +59,12 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveChargeBounds
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.CutCycleChains
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
@@ -92,11 +92,11 @@ open Purelib.Data.List
 
 open Purelib.LinearAlgebra.Alternating
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Topology.Polygon
 
@@ -144,9 +144,9 @@ open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
 open Purelib.Topology.Surface.Boundary.BoundaryContactSources (paired_boundary_members)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryPrograms.LiftedPuncturedGrid (BoundaryProgram)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryContacts (BoundaryContactPreparations)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryPrimitiveReferences (BoundaryReference)
@@ -159,14 +159,14 @@ open Purelib.Topology.Surface.Word.ProjectedEdgePairs (ProjectedEdgePairing)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PeriodFamilies (PrimitiveFamily)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PeriodFamilies.PrimitiveFamily (Requested)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.WordRequests (WordBudget)
-open Purelib.Riemann.Periods.PeriodMatrix (standardDifferential)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (standardDifferential)
 open _root_.Purelib.Topology.Surface.Cut.IntegralPairing renaming CutBoundaryWord -> IntegralPairing
 open Purelib.Topology.Surface.Cut.BoundaryWord.ProjectedEdgePairing (boundaryWord boundaryWord_provenance)
 open Purelib.Topology.Surface.Sewing.CenteredSewnSamples (Centered)
 open _root_.Purelib.Topology.Surface.Boundary (NormalFormArea)
 open Purelib.Topology.Surface.Cut.WordAreaBounds.CutWordArea (areaWeight areaWeight_nonnegative)
 open Purelib.Topology.Surface.Cut.BoundaryWord (CutWordEntry)
-open Purelib.Riemann.Readings.PrimitiveAreaBounds.PrimitivePoint (Bounded bounded_of_conjugate)
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds.PrimitivePoint (Bounded bounded_of_conjugate)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.LinearAlgebra.Alternating.Handle.Basic (PivotIndices)
 open _root_.Purelib.LinearAlgebra.Alternating (NormalForm)

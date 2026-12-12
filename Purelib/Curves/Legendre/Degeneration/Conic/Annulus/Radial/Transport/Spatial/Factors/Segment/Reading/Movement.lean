@@ -7,6 +7,8 @@ import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Geometry.Rational.Box.Square.Centered.Separation
 import Purelib.Curves.Legendre.Degeneration.UnitRoot.Transport
 
+open Purelib.Roots.Continuation
+
 /-! # Paid movement of actual retained physical factor products
 
 Two actual spatial-factor queries, including queries from separate physical
@@ -31,8 +33,7 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Rational
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling
+open Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}

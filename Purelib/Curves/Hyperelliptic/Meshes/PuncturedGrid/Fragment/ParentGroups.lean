@@ -15,16 +15,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RegularFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.Riemann.Topology.PreparedRefinementRootChains
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RootedWords
-public import Purelib.Riemann.Paths.PreparedSegmentSources
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedSegmentSources
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -34,8 +34,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SheetEntries
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 
 /-!
 # Parent grouping of the actual flattened fragment word
@@ -45,7 +45,7 @@ coordinate and root endpoints. Splitting at a parent boundary preserves the
 same pieces and root chain; no path preparation or owner query is repeated.
 -/
 
-namespace Purelib.Riemann.Topology.PreparedRefinementRootChains.RootChain
+namespace Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains.RootChain
 
 public section
 
@@ -69,21 +69,21 @@ open Purelib.Geometry.Rectangle.Partition
 
 open Purelib.Polynomial.Geometry
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Topology
 
 open Purelib.Data.List
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (RootChain Named)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (RootChain Named)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {source :
   Differential genus}
@@ -101,7 +101,7 @@ theorem split : ∀ (before : List (CenteredEdge curve source))
       exact ⟨middle, ⟨.cons parent entry left⟩, ⟨right⟩⟩
 
 end
-end Purelib.Riemann.Topology.PreparedRefinementRootChains.RootChain
+end Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains.RootChain
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RootedWords
 
@@ -127,13 +127,13 @@ open Purelib.Geometry.Rectangle.Partition
 
 open Purelib.Polynomial.Geometry
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Topology
 
 open Purelib.Data.List
 
@@ -141,16 +141,16 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open _root_.Purelib.Geometry.Rectangle renaming AxisPartition -> Partition
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest RequestedParents)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest RequestedParents)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits (PrimitiveAxes PrimitiveSplits)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RegularFaces (RegularPrimitiveFragments
   RegularPrimitiveSplits)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh)
 open
   PuncturedGrid.Fragment.LiftedReadings.ClearGrid.RegularPrimitiveFragments.SheetEntries
   (LiftedSources)
@@ -158,15 +158,15 @@ open
   PuncturedGrid.Fragment.LiftedReadings.ClearGrid.RegularPrimitiveSplits.SheetEntries
   (LiftedSources)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RootedWords (LiftedFragment)
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (RootChain)
-open Purelib.Riemann.Paths.PreparedSegmentSources (SegmentSource)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (RootChain)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedSegmentSources (SegmentSource)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {base : FramedPuncturedGrid curve branches higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames base.bank.grid} {vertices :
-    RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank base.bank.grid} {edges :
-    RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
+  {frames : Roots.SquareRoot.Grid.RootFrames base.bank.grid} {vertices :
+    Roots.SquareRoot.Grid.LiftedVertices.VertexBank base.bank.grid} {edges :
+    Roots.SquareRoot.Grid.RootEdgeBank frames}
   {source : Differential genus} {axes :
     PrimitiveAxes base.bank.grid}
   {domains : FaceDomainBank frames

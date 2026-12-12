@@ -12,12 +12,12 @@ import Purelib.Tactic.Ring
 namespace Purelib.Topology.Surface.Sewing.Bilinear.Samples
 
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
-open Purelib.Riemann.Readings.WeightedRowBudgets (CoefficientRows)
+open Purelib.Topology.Surface.Boundary.WeightedRowBudgets (CoefficientRows)
 open Purelib.Approximation.Rational.Budget
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Gaussian.Norm.Bounds (normSq_sub_lt_of_quarter_bounds)
 open Purelib.Data.Rat.Fraction.Order
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 open Purelib.Topology.Polygon.Stokes (OrientedTriangle PrimitivePoint triangleWedgeArea)
 open Purelib.Topology.Surface.Boundary
 open BoundaryContactErrors (BoundaryContactRequest)

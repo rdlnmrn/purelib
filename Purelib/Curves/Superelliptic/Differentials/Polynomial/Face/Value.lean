@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Superelliptic.Differentials.Polynomial.Face.Sampling
 public import Purelib.Curves.Superelliptic.Differentials.Combination
-public import Purelib.RootIsolation.Power.MeshCoords.Value
+public import Purelib.Roots.Power.MeshCoords.Value
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Geometric
 import Purelib.Approximation.Gaussian.Name.Coherent.Power
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
@@ -33,7 +33,7 @@ open Purelib.Approximation.Gaussian.Name.Basic
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector NonzeroGaussianVector)

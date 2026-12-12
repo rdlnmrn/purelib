@@ -2,8 +2,8 @@ module
 
 public import Purelib.Polynomial.Geometry.Grid.Walks
 public import Purelib.Data.List.Attach
-import Purelib.Data.List.Flatten
-import Purelib.Data.List.Map
+public import Purelib.Data.List.Flatten
+public import Purelib.Data.List.Map
 import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Components.Basic
 meta import Purelib.Elab.ConstructiveInjectivity

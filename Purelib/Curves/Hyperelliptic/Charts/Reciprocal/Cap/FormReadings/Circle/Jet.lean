@@ -45,9 +45,9 @@ open Primitives.OddPower (clearingDegree jetOrder)
 open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.RationalFunctions.Curve.Canonical.Circle
 open Purelib.RationalFunctions.Curve.Canonical.Circle.Integral
-open Purelib.Riemann.Branches.ClearSheetContinuation
-open Purelib.Riemann.RootContinuation.CertifiedSquareRoot (Certificate)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
+open Purelib.Polynomial.ClearSheetContinuation
+open Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot (Certificate)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Approximation.Gaussian

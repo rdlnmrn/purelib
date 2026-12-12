@@ -21,6 +21,11 @@ import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Tactic.Ring
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Single-differential per-step pullback bound along a dyadic subinterval of a `RefinedEntry` -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -39,10 +44,10 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseLipschitzBound)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid
@@ -391,7 +396,6 @@ public theorem refinedEntry_single_step_le
         (Arithmetic.pow_nonneg_direct (by decide : (0 : Rational) ≤ 1 / 4) d))
       (Arithmetic.mul_le_mul_of_nonneg_right_direct hQuad (Arithmetic.sq_nonneg_direct _)))
     hRes
-
 
 end OuterFanRefinedWedge
 

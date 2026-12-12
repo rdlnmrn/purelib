@@ -3,8 +3,12 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Realization.Sources
 public import Purelib.Curves.Legendre.Degeneration.Radial.DifferentialSources.Occurrence
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Observation.Source.Assembly
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
 import Purelib.Data.List.Flatten.Occurrence
+
+open Purelib.Roots.SquareRoot
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Literal Block occurrence descent through both actual retained quarter source families
 
@@ -27,13 +31,13 @@ open Purelib.Curves.Legendre.Periods.Jets.Source.Cell
 open Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Trace.Physical
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.List
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
-open Purelib.Riemann.Meshes
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Curves.Hyperelliptic.Meshes
 open Steps.Acquisition.Observation
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial
   renaming Acquisition → LayerAcquisition
 
@@ -45,7 +49,7 @@ variable {sourceTargets : CellEndpoints.Targets sourcePath stage}
 
 attribute [local irreducible] coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 namespace Sources
 

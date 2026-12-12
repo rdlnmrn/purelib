@@ -5,13 +5,12 @@ public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Realization
 import Purelib.Curves.Superelliptic.Infinity.Coordinates
 import Purelib.Curves.Superelliptic.Basic
 import Purelib.Curves.Superelliptic.Branches.MeshCoords
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.RootIsolation.Power.Frame
+import Purelib.Roots.Power.Frame
 import Purelib.Data.Nat.Positive
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -37,10 +36,10 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.RootIsolation.Power (Frame)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Roots.Power (Frame)
 
 section PointSetup
 

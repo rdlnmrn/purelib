@@ -10,10 +10,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.JunctionRequests
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcOwners
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcSamples
@@ -21,9 +20,14 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Approximation
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
+
 open Purelib.Curves
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
@@ -50,8 +54,8 @@ requests. -/
 def BasisJunctionRequests {bounds : ReciprocalPaddedInverse.UniformBounds
   regular.padded}
     (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds) (target :
-      Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) :
-    {edges : List Branches.ClearSheetContinuation.Subdivision.ParameterEdge} → {bank :
+      InverseRootPolynomial.Coordinate) (floor : Nat) :
+    {edges : List ClearSheetContinuation.Subdivision.ParameterEdge} → {bank :
       ParentBank.Bank regular data edges} → (owners :
       ParentOwners.Owners bank) →
       ParentOwners.Owners.Links owners → Type
@@ -70,8 +74,8 @@ variable {bounds : ReciprocalPaddedInverse.UniformBounds regular.padded}
 /-- Prepare a homogeneous comparison on every original adjacent cell-owner link using the shared positive target and
 reading floor. -/
 def build (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds) (target :
-  Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < target) (floor : Nat) :
-    {edges : List Branches.ClearSheetContinuation.Subdivision.ParameterEdge} → {bank :
+  InverseRootPolynomial.Coordinate) (positive : 0 < target) (floor : Nat) :
+    {edges : List ClearSheetContinuation.Subdivision.ParameterEdge} → {bank :
       ParentBank.Bank regular data edges} → (owners :
       ParentOwners.Owners bank) →
       (links : ParentOwners.Owners.Links owners) →
@@ -85,10 +89,10 @@ def build (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds) (target :
           target positive floor (.cons (comparison := nextComparison) next remaining) links.tail⟩
 
 variable {basis : ReciprocalPaddedBasisBounds.BasisBounds bounds} {target :
-  Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+  InverseRootPolynomial.Coordinate} {floor : Nat}
 
 /-- The finite maximum of all retained joining stages together with the original floor. -/
-def maximum : {edges : List Branches.ClearSheetContinuation.Subdivision.ParameterEdge} → {bank :
+def maximum : {edges : List ClearSheetContinuation.Subdivision.ParameterEdge} → {bank :
   ParentBank.Bank regular data edges} → {owners :
   ParentOwners.Owners bank} →
     {links : ParentOwners.Owners.Links owners} →

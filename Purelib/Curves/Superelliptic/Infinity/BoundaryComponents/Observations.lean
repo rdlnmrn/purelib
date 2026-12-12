@@ -13,7 +13,7 @@ import Purelib.Curves.Superelliptic.Infinity.BoundaryComponents.Normalization
 import Purelib.Curves.Superelliptic.Infinity.FibreMatching.HigherPower
 import Purelib.Curves.Superelliptic.Infinity.FibreMatching.AffineSelection
 import Purelib.Curves.Superelliptic.Infinity.Parameters.Realization
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.Geometric
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.Geometric
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Apart.Exact
@@ -44,7 +44,7 @@ open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}

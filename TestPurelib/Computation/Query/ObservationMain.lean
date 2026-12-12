@@ -1,10 +1,10 @@
 module
 
-import TestPurelib.RootIsolation.SquareRoot.Newton.Observation
+import TestPurelib.Roots.SquareRoot.Newton.Observation
 import TestPurelib.Integration.Algebraic.SquareFactor.CoefficientObservation
-import TestPurelib.RootIsolation.CCL.Persistent.Terminal.Observation
+import TestPurelib.Roots.CCL.Persistent.Terminal.Observation
 import TestPurelib.Integration.Replay.Expansion
-import TestPurelib.RootIsolation.SquareRoot.Newton.Search.Expansion
+import TestPurelib.Roots.SquareRoot.Newton.Search.Expansion
 import TestPurelib.Integration.Algebraic.SquareFactor.OwnedCellObservation
 import TestPurelib.Integration.Algebraic.SquareFactor.PreparationObservation
 import TestPurelib.Integration.Algebraic.SquareFactor.ProgramObservation
@@ -17,11 +17,11 @@ open TestPurelib.Integration.Algebraic
 
 /-- Run the actual root-checking and integrand callback boundaries. -/
 private def runAll : IO Unit := do
-  TestPurelib.RootIsolation.SquareRoot.Newton.Observation.run
+  TestPurelib.Roots.SquareRoot.Newton.Observation.run
   SquareFactor.CoefficientObservation.run
-  TestPurelib.RootIsolation.CCL.Persistent.Terminal.Observation.run
+  TestPurelib.Roots.CCL.Persistent.Terminal.Observation.run
   TestPurelib.Integration.Replay.Expansion.run
-  TestPurelib.RootIsolation.SquareRoot.Newton.Search.Expansion.run
+  TestPurelib.Roots.SquareRoot.Newton.Search.Expansion.run
   SquareFactor.OwnedCellObservation.run
   SquareFactor.PreparationObservation.run
   SquareFactor.ProgramObservation.run

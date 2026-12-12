@@ -20,13 +20,12 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.RootContinuation.RootRadialBoundary
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialBoundary
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartEnergyBoundary
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
@@ -46,13 +45,20 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Integration.Rectangular.RootRadialGeometry
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib
 
@@ -66,7 +72,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -92,22 +98,22 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
 /-- One cached radial endpoint reading with its sample evaluation and finite radial area. -/
 structure RadialEndpoint (sample : Cap.Primitives.Sample cap differential index box) (depth : Nat) where
   /-- The original retained root-coordinate reading. -/
-  root : Normalization.InverseRootPolynomial.Gaussian
+  root : InverseRootPolynomial.Gaussian
   /-- The original chart value at the retained root reading. -/
-  value : Normalization.InverseRootPolynomial.Gaussian
+  value : InverseRootPolynomial.Gaussian
   /-- The retained value is exactly the original sample polynomial evaluated at its root. -/
   value_eq : value = sample.primitive.value.eval root
   /-- The retained original radial area at the root and shared depth. -/
-  radial : Normalization.InverseRootPolynomial.Gaussian
+  radial : InverseRootPolynomial.Gaussian
   /-- The radial value equals its exact original finite radial-area computation. -/
-  radial_eq : radial = RootContinuation.RootRadialGeometry.radialArea sample.primitive.value.eval depth root
+  radial_eq : radial = RootRadialGeometry.radialArea sample.primitive.value.eval depth root
 
 /-- Total, energy lower-bound and residual laws for one cached odd-cap energy block. -/
-structure EnergyBlockLaws (target energyTarget : Normalization.InverseRootPolynomial.Coordinate)
+structure EnergyBlockLaws (target energyTarget : InverseRootPolynomial.Coordinate)
     {depth : Nat} (first last : RadialEndpoint sample depth)
-    {path : List Normalization.InverseRootPolynomial.Gaussian}
+    {path : List InverseRootPolynomial.Gaussian}
     (summary : Path.IncrementArea.Summary path)
-    (energy error : Normalization.InverseRootPolynomial.Gaussian) : Prop where
+    (energy error : InverseRootPolynomial.Gaussian) : Prop where
   /-- The retained path total equals the original last chart value minus the first. -/
   total_eq : summary.total = last.value - first.value
   /-- The retained imaginary fan energy divided by four is at least minus the energy target. -/
@@ -122,19 +128,19 @@ structure EnergyBlockLaws (target energyTarget : Normalization.InverseRootPolyno
 
 Keep the actual sample, depth, endpoint evaluations, finite path summary and imaginary-energy lower bound. -/
 structure EnergyBlock (sample : Cap.Primitives.Sample cap differential index box)
-    (depth : Nat) (target energyTarget : Normalization.InverseRootPolynomial.Coordinate) where
+    (depth : Nat) (target energyTarget : InverseRootPolynomial.Coordinate) where
   /-- The cached initial radial endpoint reading and evaluation. -/
   first : RadialEndpoint sample depth
   /-- The cached final radial endpoint reading and evaluation. -/
   last : RadialEndpoint sample depth
   /-- The original complete chart increment path. -/
-  path : List Normalization.InverseRootPolynomial.Gaussian
+  path : List InverseRootPolynomial.Gaussian
   /-- The finite area summary of the exact retained chart path. -/
   summary : Path.IncrementArea.Summary path
   /-- The actual retained fan energy. -/
-  energy : Normalization.InverseRootPolynomial.Gaussian
+  energy : InverseRootPolynomial.Gaussian
   /-- The retained fan-minus-boundary Gaussian residual. -/
-  error : Normalization.InverseRootPolynomial.Gaussian
+  error : InverseRootPolynomial.Gaussian
   /-- Total, imaginary-energy and residual comparison laws for the retained block. -/
   laws : EnergyBlockLaws target energyTarget first last summary energy error
 
@@ -144,36 +150,36 @@ namespace EnergyBlock
 
 section
 
-variable {depth : Nat} {target energyTarget : Normalization.InverseRootPolynomial.Coordinate}
+variable {depth : Nat} {target energyTarget : InverseRootPolynomial.Coordinate}
 
 /-- The original first retained root-coordinate reading. -/
 abbrev firstRoot (block : EnergyBlock sample depth target energyTarget) :
-    Normalization.InverseRootPolynomial.Gaussian :=
+    InverseRootPolynomial.Gaussian :=
   block.first.root
 
 /-- The original final retained root-coordinate reading. -/
 abbrev lastRoot (block : EnergyBlock sample depth target energyTarget) :
-    Normalization.InverseRootPolynomial.Gaussian :=
+    InverseRootPolynomial.Gaussian :=
   block.last.root
 
 /-- The original chart value at the retained first root reading. -/
 abbrev firstValue (block : EnergyBlock sample depth target energyTarget) :
-    Normalization.InverseRootPolynomial.Gaussian :=
+    InverseRootPolynomial.Gaussian :=
   block.first.value
 
 /-- The original chart value at the retained final root reading. -/
 abbrev lastValue (block : EnergyBlock sample depth target energyTarget) :
-    Normalization.InverseRootPolynomial.Gaussian :=
+    InverseRootPolynomial.Gaussian :=
   block.last.value
 
 /-- The retained original radial area at the first root and shared depth. -/
 abbrev firstRadial (block : EnergyBlock sample depth target energyTarget) :
-    Normalization.InverseRootPolynomial.Gaussian :=
+    InverseRootPolynomial.Gaussian :=
   block.first.radial
 
 /-- The retained original radial area at the final root and shared depth. -/
 abbrev lastRadial (block : EnergyBlock sample depth target energyTarget) :
-    Normalization.InverseRootPolynomial.Gaussian :=
+    InverseRootPolynomial.Gaussian :=
   block.last.radial
 
 /-- The retained first value is exactly the original sample polynomial evaluated at its first root. -/
@@ -189,13 +195,13 @@ theorem last_value (block : EnergyBlock sample depth target energyTarget) :
 /-- The first radial value equals its exact original finite radial-area computation. -/
 theorem first_radial (block : EnergyBlock sample depth target energyTarget) :
     block.firstRadial =
-      RootContinuation.RootRadialGeometry.radialArea sample.primitive.value.eval depth block.firstRoot :=
+      RootRadialGeometry.radialArea sample.primitive.value.eval depth block.firstRoot :=
   block.first.radial_eq
 
 /-- The final radial value equals its exact original finite radial-area computation. -/
 theorem last_radial (block : EnergyBlock sample depth target energyTarget) :
     block.lastRadial =
-      RootContinuation.RootRadialGeometry.radialArea sample.primitive.value.eval depth block.lastRoot :=
+      RootRadialGeometry.radialArea sample.primitive.value.eval depth block.lastRoot :=
   block.last.radial_eq
 
 /-- The retained path total equals the original last chart value minus the first. -/
@@ -224,12 +230,12 @@ end
 variable {count : Nat} {parent : Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : Branches.UniformPrimitiveSheetCompatibility.PreparedPatch parent} {data :
     UniformReciprocalModels.Data patch count}
-  {edge : Branches.ClearSheetContinuation.Subdivision.ParameterEdge} {cell :
+  {edge : ClearSheetContinuation.Subdivision.ParameterEdge} {cell :
     UniformReciprocalCover.Cell data edge}
   {regular : RegularBounds.Data cap} {owners :
     ParentOwners.OwnedEndpoints regular cell}
   {comparison : ArcSamples.Data regular cell} {target energyTarget :
-    Normalization.InverseRootPolynomial.Coordinate} {floor energyFloor : Nat}
+    InverseRootPolynomial.Coordinate} {floor energyFloor : Nat}
   {depth stage minimum energyDepth : Nat} {source :
     UniformReciprocalPrimitives.SourcePrimitive data index}
   {request : ChartAreaRequest.AreaRequest comparison owners target floor} {charts :
@@ -244,9 +250,9 @@ variable {count : Nat} {parent : Integration.PreparedSubdivisionModelCore.Center
     (branch : HyperellipticReciprocal.originOrder curve = 1) (sameDepth :
       energy.request.depth = energyDepth) :
     EnergyBlock sample energyDepth target energyTarget := by
-  let firstRadial := RootContinuation.RootRadialGeometry.radialArea sample.primitive.value.eval energyDepth
+  let firstRadial := RootRadialGeometry.radialArea sample.primitive.value.eval energyDepth
     evaluated.vertices.first.root.coordinate
-  let terminalRadial := RootContinuation.RootRadialGeometry.radialArea sample.primitive.value.eval energyDepth
+  let terminalRadial := RootRadialGeometry.radialArea sample.primitive.value.eval energyDepth
     evaluated.vertices.last.root.coordinate
   let error := energy.area - (-evaluated.vertices.path.chart.area - Path.BoundaryRibbon.area
     evaluated.vertices.first.chartValue evaluated.vertices.last.chartValue +

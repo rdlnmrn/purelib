@@ -2,18 +2,20 @@ module
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Vector.Basic
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularPointReadings
-import Purelib.Riemann.Integration.RectangularOwnedTriangulation
-import Purelib.Riemann.Integration.RectangularPrimitiveGluing
-import Purelib.Riemann.Integration.RectangularPrimitiveModels
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
+import Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
+import Purelib.Integration.Rectangular.RectangularPrimitiveGluing
+import Purelib.Integration.Rectangular.RectangularPrimitiveModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.SurfacePeriods
+
+open Purelib.Approximation.Budget
 
 namespace TestPurelib.Curves.Hyperelliptic.CanonicalWordReadings
 
@@ -26,17 +28,17 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPu
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank
 open Purelib.Data
 open Purelib.Data.Rat.Fraction
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib.Topology.Surface.Sewing
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData (DomainPrimitives)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods (PeriodDomain)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners
-open Purelib.Riemann.Branches.RectangularSheetGauge
-open Purelib.Riemann.Integration.RectangularPrimitiveModels (Primitives)
-open Purelib.Riemann.Integration.RectangularPrimitiveGluing (PrimitiveAnchors)
-open Purelib.Riemann.Integration.RectangularOwnedTriangulation (OwnedVertex)
-open Purelib.Riemann.Readings
-open Purelib.Riemann.Readings.RectangularPointReadings (PointReadings)
+open Purelib.Integration.Rectangular.RectangularSheetGauge
+open Purelib.Integration.Rectangular.RectangularPrimitiveModels (Primitives)
+open Purelib.Integration.Rectangular.RectangularPrimitiveGluing (PrimitiveAnchors)
+open Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation (OwnedVertex)
+open Purelib.Curves.Hyperelliptic.Readings
+open Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings (PointReadings)
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus}
   {branches : Branches.BranchIsolation.Data curve}
@@ -65,8 +67,8 @@ private theorem supplied_bank_word (budget : SurfaceBudget prepared domains diff
     (row : PeriodCoordinates.ClosedCoordinates word cut.integral) :
     let request := budget.requestWith later numerics minimumStage
     let coordinates := SpanningRows.BasisCoordinates.build cut row
-    let aCoefficients := Periods.WeightedPeriods.Coefficients.build coordinates.a
-    let bCoefficients := Periods.WeightedPeriods.Coefficients.build coordinates.b
+    let aCoefficients := WeightedPeriods.Coefficients.build coordinates.a
+    let bCoefficients := WeightedPeriods.Coefficients.build coordinates.b
     let stage := request.family.requested.stage
     Gaussian.Norm.Basic.normSq (SewingRetraction.wordValue request.value word -
       (aCoefficients.combine (fun index =>
@@ -77,8 +79,8 @@ private theorem supplied_bank_word (budget : SurfaceBudget prepared domains diff
       2 * (aCoefficients.charge (fun _ => target) + bCoefficients.charge (fun _ => target)) := by
   let request := budget.requestWith later numerics minimumStage
   let coordinates := SpanningRows.BasisCoordinates.build cut row
-  let aCoefficients := Periods.WeightedPeriods.Coefficients.build coordinates.a
-  let bCoefficients := Periods.WeightedPeriods.Coefficients.build coordinates.b
+  let aCoefficients := WeightedPeriods.Coefficients.build coordinates.a
+  let bCoefficients := WeightedPeriods.Coefficients.build coordinates.b
   exact request.word_accurate coordinates aCoefficients bCoefficients _ (Nat.le_refl _)
 
 /-- The same client retains the whole supplied bank, including its indexed primitive and corner caches. -/

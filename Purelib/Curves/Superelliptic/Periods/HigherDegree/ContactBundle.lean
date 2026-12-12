@@ -12,6 +12,11 @@ public import Purelib.Curves.Superelliptic.Periods.HigherDegree.RimVal
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Vector.Basic
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Contact-mismatch proof bundle on the higher-degree closed cut -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -21,9 +26,8 @@ open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonne
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Vector.Basic (vectorOfFn)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots
 open Purelib.Topology.Surface.Boundary.BoundaryContactSources (BoundaryContactBank)
 open Purelib.Topology.Surface.Sewing (SewingForest)
 open Purelib.Topology.Surface.Sewing.SewingConnected.SewingForest (SinglePolygon)

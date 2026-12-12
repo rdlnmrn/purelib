@@ -10,6 +10,11 @@ public import Purelib.Topology.Surface.Boundary.BoundaryContactSources
 public import Purelib.Curves.Superelliptic.Branches.Caps.CornerTables.Contacts.FixedSlope
 import Purelib.Topology.Surface.DiskClosure.Extend.Contacts
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Exposed closed-cut payments for the original fixed-slope cap tables -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -17,8 +22,7 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open Purelib.Data
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational (Box)
 open Gaussian.Basic (Canonical)
 open Rat.Fraction (Rational)

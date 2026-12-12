@@ -16,17 +16,17 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.FaceBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFaceSegments
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveChargeBounds
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
@@ -52,13 +52,13 @@ import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedRefinementProgramCore
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.Periods.PreparedPeriodPrimitiveRequests
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.Riemann.Topology.PreparedBankRootChains
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementProgramCore
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.Periods.PreparedPeriodPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Curves.Hyperelliptic.Topology.PreparedBankRootChains
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.CutCycleChains
@@ -66,6 +66,8 @@ import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Topology.Surface.Sewing.VertexSewing
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Curves
 
@@ -75,9 +77,9 @@ open Purelib.Geometry
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 open Purelib
 
@@ -107,7 +109,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 /-- Read the original ordered and oriented triangle-edge occurrences from the retained segment assignment. -/
 @[expose] def sourceEdges : ∀ {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath
   curve.polynomial ambient start finish}
-    {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+    {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
       Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
       Paths.PreparedPathDecomposition.PreparedPath.CoveredSegments prepared},
     PreparedFaceSegments.AssignedSegments mesh pieces → List
@@ -119,7 +121,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 /-- Projecting the retained triangle-edge occurrences gives the exact original assigned edge list. -/
 theorem sourceEdges_project : ∀ {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath
   curve.polynomial ambient start finish}
-    {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+    {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
       Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
       Paths.PreparedPathDecomposition.PreparedPath.CoveredSegments prepared}
     (assigned : PreparedFaceSegments.AssignedSegments mesh pieces),
@@ -138,7 +140,7 @@ theorem sourceEdges_increments {domains : Face.DomainBanks.FaceDomainBank frames
       (readings : TrianglePrimitiveReadings.TriangleReadings shared mesh) :
     ∀ {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath curve.polynomial ambient start
       finish}
-      {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+      {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
         Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
         Paths.PreparedPathDecomposition.PreparedPath.CoveredSegments prepared}
       (assigned : PreparedFaceSegments.AssignedSegments mesh pieces),

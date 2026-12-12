@@ -2,14 +2,14 @@ module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Branches.Inertia
 public import Purelib.LinearAlgebra.SpectralFlow.Algebraic.Piece
-public import Purelib.RootIsolation.Sturm.Cut.Relation
+public import Purelib.Roots.Sturm.Cut.Relation
 import Purelib.LinearAlgebra.SpectralFlow.Scalar.Algebraic.Degree
 import Purelib.LinearAlgebra.SpectralFlow.Branches.InertiaShift
 import Purelib.LinearAlgebra.SpectralFlow.Crossings.Clearance
 import Purelib.LinearAlgebra.SpectralFlow.Algebraic.GapConstancy
 import Purelib.LinearAlgebra.SpectralFlow.Algebraic.MultiplicityBound
 import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia.ActionGap
-import Purelib.RootIsolation.Sturm.Count.RationalRoot
+import Purelib.Roots.Sturm.Count.RationalRoot
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Coefficients
 import Purelib.LinearAlgebra.PolynomialMatrix.Pencil
@@ -33,7 +33,7 @@ open Purelib.LinearAlgebra.Matrix.Hermitian
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.LinearAlgebra.PolynomialMatrix
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.RootIsolation.Sturm.Cut
+open Purelib.Roots.Sturm.Cut
 open Purelib.Data.List.Map
 open Algebraic
 
@@ -206,7 +206,7 @@ theorem jump_eq_neg_order {e : MatrixEvent (spectralPencil H) (spectralPencil.he
   apply tight inv.events _ m
   rw [total_jump H h, orders H h, sum_eq H h]
 
-open Purelib.RootIsolation.Sturm
+open Purelib.Roots.Sturm
 open Purelib.Algebra.Galois
 
 private theorem neg_eq_on_gap {a b : Rational} (ab : a ≤ b)

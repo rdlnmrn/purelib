@@ -1,13 +1,12 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.OrbitAnchor.PaidSample
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 import Purelib.Curves.Superelliptic.Infinity.OrbitAnchor.Preparation
 public import Purelib.Curves.Superelliptic.Infinity.BottomRight.Selection.Readings
 public import Purelib.Curves.Superelliptic.Infinity.OrbitAnchor.FramePayments
 import Purelib.Curves.Superelliptic.Infinity.BottomRight.Selection
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.ParameterFrames.Selection
-
 
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Polynomial.Dense.Gaussian.Basic
@@ -15,12 +14,11 @@ import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 
 import Purelib.Curves.Superelliptic.Infinity.Boundary
 import Purelib.Curves.Superelliptic.Charts.Infinity.ComponentSeam
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Frame
 import Purelib.Curves.Superelliptic.Branches.Mesh
 import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
 import Purelib.Curves.Superelliptic.Infinity.Parameters.Radius
-import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Intervals
+import Purelib.Roots.Progressive.Power.Unit.Circuit.Loop.Intervals
 import Purelib.Curves.Superelliptic.Ramification
 import Purelib.Curves.Superelliptic.Charts.Infinity.Components
 import Purelib.Curves.Superelliptic.Infinity.Coordinates
@@ -35,7 +33,7 @@ import Purelib.Data.Nat.Order
 
 open Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts.ComponentCoordinates.ReciprocalPreparation.OuterRadius
 open Purelib.Polynomial
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
 
 /-!
 # Finite component payments on original signed boundary sources
@@ -64,16 +62,15 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq normSq_nonneg)
 open Purelib.Data.Gaussian.Power.Bounds
 open Purelib.Geometry.Rational
-open Purelib.Riemann.RootContinuation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseLipschitzBound denseLipschitzBound_pos)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.RootIsolation.Power (Frame)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Roots.Power (Frame)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison (PowerRealization)
@@ -82,7 +79,7 @@ open Purelib.Approximation.Gaussian.Equivalence (Equivalent NamedEquivalent Comp
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Data.Rat.Geometric.QuarterRadius
   (quarterRadius quarterRadius_antitone quarterRadius_eq_mul_pow)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 open SourceComponentSampling (BranchPayments)
@@ -109,13 +106,13 @@ namespace Radial
 
 variable {sheets : Nat}
 
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
+open Purelib.Roots.Progressive.Power.Unit.Circuit
 open Purelib.Geometry.Gaussian.UnitCircle
 open Purelib.Data.Nat.Coprime.Basic (CoprimeCertificate)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 
-open Purelib.RootIsolation.Power
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
+open Purelib.Roots.Power
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
 
 /-- Keep the original loop and anchored correspondence, with the same orbit inputs and separation.
 

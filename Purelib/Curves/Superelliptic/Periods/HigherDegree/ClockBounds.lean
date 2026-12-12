@@ -4,6 +4,11 @@ public import Purelib.Curves.Superelliptic.Periods.HigherDegree.ContactClocks
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.SurfaceCuts
 import Purelib.Data.Nat.Order
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Dominance lemmas for the higher-degree monotone basis contact clocks -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -11,9 +16,8 @@ namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
 open Purelib
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid (LiftedMeshes)

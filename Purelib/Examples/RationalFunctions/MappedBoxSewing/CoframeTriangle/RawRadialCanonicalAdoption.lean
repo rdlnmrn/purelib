@@ -1,4 +1,5 @@
 module
+public import Purelib.Approximation.Matrix.Operational.Named
 
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Coframe.Triangle.Raw
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.CoframeTriangle.RawNormalized
@@ -52,6 +53,8 @@ parameter map and frame there without asserting a positive global extension.
 The retained scalar, map and frame caches are built once outside readers.
 -/
 open Purelib.Data.Rat.Fraction.Cast.Order (natCast_pos_direct)
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 namespace Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain
 
@@ -173,7 +176,7 @@ open Purelib.Topology.Surface.Triangulation (Corner)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
 open Purelib.Approximation.Gaussian.Coherent.Additive
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Jacobian.Boundary
 open Traces.Sources
 
@@ -209,8 +212,8 @@ folds remain separate operands even on the same positive-cut ray.
 -/
 private def endpointReadings
     (initial terminal : Endpoint.Observation canonical period (Direction.one : Direction 1))
-    (initialCompared : NamedEquivalent initial.fold.1.name (PeriodMatrix.geometricNamed initial.fold.2).name)
-    (terminalCompared : NamedEquivalent terminal.fold.1.name (PeriodMatrix.geometricNamed terminal.fold.2).name) :
+    (initialCompared : NamedEquivalent initial.fold.1.name (geometricNamed initial.fold.2).name)
+    (terminalCompared : NamedEquivalent terminal.fold.1.name (geometricNamed terminal.fold.2).name) :
     Endpoint.Reading folds.1 initial.fold.1 terminal.fold.1 period.1
       (Primitive.wordCrossings Normalized.scans word) :=
   Primitive.word_output_equivalent_ofObservations canonical periodProgram rfl point
@@ -225,8 +228,8 @@ private def endpointReadings
 /-- The paid original coframe reading uses the independently derived crossing one and retains both endpoint folds. -/
 public def endpointReadings_count
     (initial terminal : Endpoint.Observation canonical period (Direction.one : Direction 1))
-    (initialCompared : NamedEquivalent initial.fold.1.name (PeriodMatrix.geometricNamed initial.fold.2).name)
-    (terminalCompared : NamedEquivalent terminal.fold.1.name (PeriodMatrix.geometricNamed terminal.fold.2).name) :
+    (initialCompared : NamedEquivalent initial.fold.1.name (geometricNamed initial.fold.2).name)
+    (terminalCompared : NamedEquivalent terminal.fold.1.name (geometricNamed terminal.fold.2).name) :
     Endpoint.Reading folds.1 initial.fold.1 terminal.fold.1 period.1 1 :=
   Eq.ndrec (motive := fun count => Endpoint.Reading folds.1 initial.fold.1 terminal.fold.1 period.1 count)
     (endpointReadings initial terminal initialCompared terminalCompared) crossings
@@ -249,7 +252,7 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Coherent.Additive
 open Purelib.Approximation.Gaussian.Arithmetic
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Jacobian.Boundary
 open Jacobian.Boundary.PhysicalSources
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
@@ -291,15 +294,15 @@ private theorem east_fold : east.fold = (Relative.Scans.firstAnchors.get 0).fold
   Endpoint.Observation.cast_fold _ _
 
 /-- The old completed East controller is transported through only the exact retained-fold equation. -/
-public def eastCompared : NamedEquivalent east.fold.1.name (PeriodMatrix.geometricNamed east.fold.2).name :=
+public def eastCompared : NamedEquivalent east.fold.1.name (geometricNamed east.fold.2).name :=
   Eq.mp (congrArg (fun pair : CoherentNamed × GeometricApproximation =>
-    NamedEquivalent pair.1.name (PeriodMatrix.geometricNamed pair.2).name) east_fold.symm)
+    NamedEquivalent pair.1.name (geometricNamed pair.2).name) east_fold.symm)
     ComponentSources.relativeAnchorCompared
 
 /-- The complete adopted controller remains the original saved factor with only its fold index transported. -/
 private theorem eastCompared_original : eastCompared =
     Eq.mp (congrArg (fun pair : CoherentNamed × GeometricApproximation =>
-      NamedEquivalent pair.1.name (PeriodMatrix.geometricNamed pair.2).name) east_fold.symm)
+      NamedEquivalent pair.1.name (geometricNamed pair.2).name) east_fold.symm)
       ComponentSources.relativeAnchorCompared := by rfl
 
 /-- Both actual endpoint slots consume the same complete retained endpoint and controller. -/

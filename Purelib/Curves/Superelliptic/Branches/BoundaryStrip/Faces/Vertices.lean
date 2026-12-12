@@ -17,7 +17,6 @@ import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Data.Fin
 import Purelib.Data.Fin.Product.Code
 import Purelib.Data.Rat.Fraction
-import Purelib.Riemann.Branches.ClearSheetContinuation
 
 /-! The retained old vertex images and original saved new outer-point
 images give one total label assignment on the same refined strip bank.
@@ -33,9 +32,9 @@ open Purelib.Data.Fin.Product
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Mesh
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 open Framed (ChartDomains)
 
 variable {sheets : Nat}

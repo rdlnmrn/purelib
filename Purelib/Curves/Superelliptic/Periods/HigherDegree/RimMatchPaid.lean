@@ -10,6 +10,11 @@ public import Purelib.Curves.Superelliptic.Periods.HigherDegree.RimRequirements
 public import Purelib.Curves.Superelliptic.Branches.Perimeter.Components.OrdinaryHosts
 import Purelib.Data.Fin.Cyclic.Successor
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Paid rim-edge mismatch theorem on the closed cut -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -20,9 +25,8 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid (LiftedMeshes)

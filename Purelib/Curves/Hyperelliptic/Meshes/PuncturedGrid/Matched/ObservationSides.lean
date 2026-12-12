@@ -7,9 +7,9 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-public import Purelib.Riemann.Readings.RectangularMatchedObservationSides
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+public import Purelib.Integration.Readings.RectangularMatchedObservationSides
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
@@ -24,16 +24,18 @@ import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.RectangularObservationMesh
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Integration.Readings
 
 open Purelib.Curves
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 @[expose] public section
 
@@ -44,7 +46,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.ObservationS
 variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
   Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : Hyperelliptic.Branches.BranchCellBank curve branches higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {faces : List (Meshes.PuncturedGridFaces.RegularFace
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {faces : List (Meshes.PuncturedGridFaces.RegularFace
       bank)}
     {domains : Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks.FaceDomainBank frames faces}
   {cuts : Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes.RegularMeshes.CommonCuts domains} {coarseDepth : Nat}
@@ -71,10 +73,10 @@ def matchedHorizontalSide (firstSheet lastSheet : Fin 2) (first last : Fin faces
     (lastInside : ((request.entries.get lastSheet).meshes.entries.get last).partition.y.intervals[lastRow].lower ≤
       height ∧
       height ≤ ((request.entries.get lastSheet).meshes.entries.get last).partition.y.intervals[lastRow].upper) :
-    Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide ((request.entries.get
+    RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide ((request.entries.get
       firstSheet).meshes.entries.get first)
       ((request.entries.get lastSheet).meshes.entries.get last) firstRow lastRow height :=
-  Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide.build _ _ firstRow lastRow height
+  RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide.build _ _ firstRow lastRow height
     (request.shared_x_mesh firstSheet lastSheet first last lowerEq upperEq).1 firstInside lastInside
 
 /-- Construct a vertical side match directly from the original common-cut request and supplied retained column bounds.
@@ -93,10 +95,10 @@ def matchedVerticalSide (firstSheet lastSheet : Fin 2) (first last : Fin faces.l
     (lastInside : ((request.entries.get lastSheet).meshes.entries.get last).partition.x.intervals[lastColumn].lower ≤
       horizontal ∧
       horizontal ≤ ((request.entries.get lastSheet).meshes.entries.get last).partition.x.intervals[lastColumn].upper) :
-    Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide ((request.entries.get
+    RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide ((request.entries.get
       firstSheet).meshes.entries.get first)
       ((request.entries.get lastSheet).meshes.entries.get last) firstColumn lastColumn horizontal :=
-  Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide.build _ _ firstColumn lastColumn
+  RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide.build _ _ firstColumn lastColumn
     horizontal
     (request.shared_y_mesh firstSheet lastSheet first last lowerEq upperEq).1 firstInside lastInside
 

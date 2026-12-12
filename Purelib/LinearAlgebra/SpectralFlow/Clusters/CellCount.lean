@@ -17,7 +17,7 @@ open Purelib.LinearAlgebra.Matrix.Hermitian
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial
 open Dense.Gaussian.Squarefree.Decomposition
 open Clearance.Box.Boundary.Basic (BoundaryClearance)

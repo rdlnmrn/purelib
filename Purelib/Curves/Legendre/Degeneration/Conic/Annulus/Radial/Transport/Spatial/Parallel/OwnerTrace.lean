@@ -3,9 +3,9 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.OwnerTrace.ScalarModels
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
 import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathParentCaches
+import Purelib.Roots.OwnerTracePath
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
 import Purelib.Curves.Legendre.Periods.Fibre
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
@@ -16,10 +16,14 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Data.List.DependentProduct
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Owner.Transport
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Paid original owner traces on retained parallel chart banks
@@ -42,7 +46,7 @@ namespace Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Sp
 open Purelib.Approximation.Rational
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Bounds renaming Data → WaistBounds
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds (PointRadius)
+open Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods.Bounds (PointRadius)
 
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Rat.Fraction.Cast.Order (natCast_pos_direct natCast_le_direct)
@@ -54,17 +58,17 @@ open Purelib.Data.Gaussian.Basic.Canonical (normSq)
 open Purelib.Data.Rat
 open Purelib.Data.List (DependentProduct)
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath OwnerLink)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.OwnerTraceReadings (OwnerTail OwnerJoin ownerApproximation)
-open Purelib.Riemann.Branches.PreparedSheetContinuation (StepRequest CachedSource)
+open Purelib.Curves.Hyperelliptic.RootContinuation
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Roots.OwnerTracePath (OwnerPath OwnerLink)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Roots.OwnerTraceReadings (OwnerTail OwnerJoin ownerApproximation)
+open Purelib.Roots.PreparedSheetContinuation (StepRequest CachedSource)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
 open Purelib.Approximation
-open Purelib.RootIsolation.SquareRoot.Owner
+open Purelib.Roots.SquareRoot.Owner
 open Purelib.Integration.Path.Dyadic
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
@@ -129,8 +133,8 @@ variable {budget : OwnerBudget leg coarse limit}
 section
 
 attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Fraction.mul Fraction.add Fraction.div
 
@@ -391,7 +395,7 @@ no owner, preparation, residual observation or comparison is produced here.
   | next :: times => fun {_} {_} {_} {_} {_} {_} {_} {_} {_} {_} {_} {_} moves =>
       agreement (first := next) (times := times) moves.2)
 
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
 open Purelib.Curves.Legendre.Periods
 
 section ChainEntries
@@ -566,8 +570,8 @@ open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Curves.Legendre.Periods.Jets.Source.Cell
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath.Blocks
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath.Blocks
 
 variable {Value : Type u}
   (frame : Paths.Frame parameter) (differential : Differential 1) (sheet : Fin 2)
@@ -575,7 +579,8 @@ variable {Value : Type u}
     CoveredParents 1 parents → Type v)
   (divide : ∀ {first last : List (CenteredEdge (Fibre.frameCurve frame) differential)}
     (firstCover : CoveredParents 1 first) (lastCover : CoveredParents 1 last),
-    family (first ++ last) (Riemann.Integration.PreparedCoveredParentLists.CoveredParents.append firstCover lastCover) →
+    family (first ++ last) (Curves.Hyperelliptic.Integration.PreparedCoveredParentLists.CoveredParents.append firstCover
+      lastCover) →
       family first firstCover × family last lastCover)
   (read : ∀ {start finish : Canonical} {ambient : Geometry.Rational.Box}
     {path : Polynomial.Geometry.ClearPath (Fibre.frameCurve frame).polynomial ambient start finish}
@@ -1040,8 +1045,8 @@ section
 
 attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
   DyadicTrace.tail
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Fraction.mul Fraction.add Fraction.div
 

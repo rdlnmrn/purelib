@@ -17,7 +17,7 @@ import Purelib.Approximation.Gaussian.Division.Search.State
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.GapDecision
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.Zero
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs

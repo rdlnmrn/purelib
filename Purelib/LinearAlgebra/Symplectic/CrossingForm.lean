@@ -5,7 +5,7 @@ public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Chain
 public import Purelib.LinearAlgebra.PolynomialMatrix.AdjointProduct
 import Purelib.Polynomial.Dense.Derivative
 public import Purelib.LinearAlgebra.SpectralFlow.Algebraic.Determinant
-public import Purelib.RootIsolation.Sturm.Count.Basic
+public import Purelib.Roots.Sturm.Count.Basic
 public import Purelib.LinearAlgebra.Gaussian.Norm
 import Purelib.LinearAlgebra.SpectralFlow.Algebraic.GapConstancy
 import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Coefficients
@@ -40,7 +40,7 @@ open Purelib.Polynomial.Dense.Gaussian.Conjugate renaming polynomial → conjPol
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 open Purelib.LinearAlgebra.Matrix.Determinant.Laplace
 open Purelib.LinearAlgebra.Gaussian
-open Purelib.RootIsolation.Sturm.Count
+open Purelib.Roots.Sturm.Count
 open Rat.Fraction.Order.Arithmetic
 open Rat.Fraction.Order.Field
 

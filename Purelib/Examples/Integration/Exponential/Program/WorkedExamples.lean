@@ -20,7 +20,7 @@ import Purelib.Integration.Exponential.Uniform
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.CCL.Progressive.IntegrationPrograms
+import Purelib.Integration.CCL.Programs
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic

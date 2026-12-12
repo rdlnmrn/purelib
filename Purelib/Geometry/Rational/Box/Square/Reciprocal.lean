@@ -365,7 +365,6 @@ theorem edgePoint_weights (radius : Rational) (side : Fin 4) (time : Rational) :
     (edgePoint_coordinates radius 3 time).2
   exact ⟨(congrArg Neg.neg fixed).trans (by ring1), (congrArg Neg.neg turning).trans (by ring1)⟩
 
-
 /-- An exterior point retains an original side occurrence and its two paid rational clocks.
 
 The radial clock is positive and at most one. The unit edge clock follows

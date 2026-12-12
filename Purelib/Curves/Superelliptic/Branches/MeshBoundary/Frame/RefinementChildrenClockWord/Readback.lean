@@ -2,7 +2,7 @@ module
 
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Frame.RefinementChildren.ClockWord
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary.Walk.Subdivision
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Interpolation.Words
+public import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Interpolation.Words
 import Purelib.Data.List.Flatten.Index
 import Purelib.Data.List.Map
 
@@ -12,7 +12,7 @@ namespace Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
 
 open Purelib.Data.List
 open Purelib.Geometry.Rational.Affine (line)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (ParameterEdge dyadicEdges dyadicEdges_length)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (ParameterEdge dyadicEdges dyadicEdges_length)
 
 /-- The exact row and child indices recover the original two affine clock coordinates.
 

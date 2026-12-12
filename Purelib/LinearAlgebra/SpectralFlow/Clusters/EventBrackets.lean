@@ -3,7 +3,7 @@ module
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Piece
 public import Purelib.Polynomial.Dense.Gaussian.Conjugation.NormPolynomial
 public import Purelib.Polynomial.Dense.Rational.CauchyIndex.EventPartition.Subdivision
-public import Purelib.RootIsolation.Sturm.Count.Basic
+public import Purelib.Roots.Sturm.Count.Basic
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.Data.Gaussian.Norm.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -23,7 +23,7 @@ open Purelib.LinearAlgebra.Matrix.Determinant.Laplace (scalarDeterminant)
 open Purelib.Polynomial.Dense
 open Gaussian.Conjugation
 open Rational.CauchyIndex.EventPartition (Subdivision)
-open Purelib.RootIsolation.Sturm.Count.Basic (cellCount2)
+open Purelib.Roots.Sturm.Count.Basic (cellCount2)
 
 /-- The real polynomial retaining exactly the determinant's real zero set. -/
 @[expose] def realEventPolynomial {n : Nat} (piece : RawPiece n) : Rational.Basic.CoordinatePolynomial :=

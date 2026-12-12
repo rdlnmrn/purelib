@@ -3,11 +3,16 @@ module
 import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Uniform.Payment
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Uniform.Payment.Request
 import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.Sum
-public import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.LossAllocation
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.LossAllocation
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Source
 import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Source.Native
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Vector.Dependent
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Original cell loss payments on the complete assembled ordinary index family -/
 
@@ -21,9 +26,9 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 open PrimitiveSewing (PrimitiveValues)
@@ -56,7 +61,7 @@ open Purelib.Algebra.FiniteSum.Rational.Order.Positivity (sumFin_mono)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy (PreparedTriangle)
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy (PreparedTriangle)
 open InverseModelDerivativeBounds (DerivativeBounds)
 open Curve.RowPolynomials (BoundaryPrimitive)
 

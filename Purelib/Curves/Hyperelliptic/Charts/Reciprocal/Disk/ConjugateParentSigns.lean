@@ -17,16 +17,18 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 public import Purelib.Integration.Path.ConjugateIncrementComparison
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Integration.Path.PairedAreaBlocks
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Topology.PreparedRefinementRootChains
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentSigns
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonAreaRequest
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonBlockArea
 import Purelib.Data.Gaussian.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial.Dense.Gaussian
 
 public section
 
@@ -40,8 +42,8 @@ open Purelib.Integration.Path
 open Purelib.Integration.Path.Dyadic
 open Purelib.Polynomial.Dense.Basic
 open _root_.Purelib.Polynomial.Dense.Basic renaming CoefficientPolynomial -> Dense
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Topology
 open Purelib.Topology.Polygon
 open Purelib.Topology.Polygon.Stokes
 
@@ -50,15 +52,15 @@ of all cached parent totals. -/
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConjugateParentSigns
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Normalization
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest (Request)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest.Request (Entry Evaluation)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRibbonFamily.CommonRibbonRequest (capValues)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (DirectPathChain)
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (RootChain)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (DirectPathChain)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (RootChain)
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint edgeArea)
 variable {genus : Nat} {curve : HyperellipticCurve genus} {differential other :
   Differential genus}

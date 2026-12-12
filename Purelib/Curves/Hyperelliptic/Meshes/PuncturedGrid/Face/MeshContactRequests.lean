@@ -1,5 +1,5 @@
 module
-import Purelib.Riemann.Integration.RectangularSharedPrimitives
+import Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Curves.Hyperelliptic.Basic
@@ -14,12 +14,12 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PointContacts
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.CommonMeshes
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -32,17 +32,23 @@ import Purelib.Geometry.Rectangle.Partition.RectangularCommonMesh
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularExteriorBoundary
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.RectangularExteriorBoundary
+import Purelib.Roots.Continuation.RootOwnerFrames
 import Purelib.Tactic.Ring
 
-open Purelib.Riemann.Readings.RectangularPrimitiveBoundary
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.SquareRoot.Continuation
+
+open Purelib.Curves.Hyperelliptic.Readings.RectangularPrimitiveBoundary
 
 open Purelib.Curves
 
@@ -52,9 +58,9 @@ open Purelib.Geometry
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 @[expose] public section
 
@@ -66,7 +72,7 @@ Both meshes consume the same common-path comparison, so differences of
 chart transitions are controlled even when neither endpoint is a corner.
 -/
 
-open Purelib.Riemann.Integration.RectangularSharedPrimitives renaming SharedPrimitiveValues -> SharedValues
+open Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives renaming SharedPrimitiveValues -> SharedValues
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MeshContactRequests.EnteredPath
 
@@ -76,7 +82,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {frames : SquareRoot.Grid.RootFrames bank.grid} {face : Meshes.PuncturedGridFaces.RegularFace bank}
       {models
     : InverseModels.BranchCellBank.FaceModels frames face}
-  {start finish : Gaussian.Basic.Canonical} {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval
+  {start finish : Gaussian.Basic.Canonical} {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval
     start)} {ambient : Rational.Box}
   {path : Geometry.ClearPath curve.polynomial ambient start finish} {prepared :
     Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath path owner}
@@ -108,7 +114,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     bank}
   {firstModels : InverseModels.BranchCellBank.FaceModels frames firstFace}
     {lastModels : InverseModels.BranchCellBank.FaceModels frames lastFace}
-  {start finish : Gaussian.Basic.Canonical} {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval
+  {start finish : Gaussian.Basic.Canonical} {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval
     start)} {ambient : Rational.Box}
   {path : Geometry.ClearPath curve.polynomial ambient start finish} {prepared :
     Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath path owner}
@@ -116,11 +122,11 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {first : EnteredPaths.EnteredPath firstModels prepared differential
     parentSheet}
   {last : EnteredPaths.EnteredPath lastModels prepared differential parentSheet}
-    {target : Normalization.InverseRootPolynomial.Coordinate} {index : Nat}
+    {target : InverseRootPolynomial.Coordinate} {index : Nat}
   {leftData : PrimitiveData.DomainPrimitives first.domain differential index}
     {rightData : PrimitiveData.DomainPrimitives last.domain differential index}
   {leftPoints rightPoints : List Gaussian.Basic.Canonical} {leftTolerance rightTolerance :
-    Normalization.InverseRootPolynomial.Coordinate}
+    InverseRootPolynomial.Coordinate}
   {leftBudget : CommonMeshes.DomainMeshBudget first.domain differential
     leftPoints leftTolerance}
   {rightBudget : CommonMeshes.DomainMeshBudget last.domain differential

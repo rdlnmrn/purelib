@@ -24,11 +24,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisEnergy
 import Init.Prelude
 import Mathlib.Algebra.GroupWithZero.Defs
@@ -50,9 +48,14 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
+import Purelib.Integration.Rectangular.RootRadialGeometry
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Approximation
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib
 
@@ -68,11 +71,11 @@ open Purelib.Data.Rat
 
 open Purelib.LinearAlgebra.Gaussian.Energy
 
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Branches
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
 @[expose] public section
 
@@ -81,13 +84,13 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisSamples
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (ParameterEdge)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (ParameterEdge)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy (RegularBasisPolynomials)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisBounds (RegularBasisBounds)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisRequest (RegularBasisRequest)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisRequest.AreaRequest.Evaluation (RequestedBasisEnergy)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives (SourcePrimitive)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBank (Bank)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentOwners (Owners)
@@ -99,20 +102,20 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisEnergy (Basi
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Rat.Fraction.Compatibility
-open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity (coefficientNormSq)
 
 variable {genus count index depth readingIndex floor minimum : Nat} {curve :
   HyperellipticCurve genus}
   {differential : Differential genus} {collar :
-    Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar.Data curve}
-  {cap : Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse.Data curve collar} {parent :
-    Purelib.Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
+    Reciprocal.ReciprocalExteriorCollar.Data curve}
+  {cap : Reciprocal.ReciprocalInnerInverse.Data curve collar} {parent :
+    Hyperelliptic.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : PreparedPatch parent} {data :
-    Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels.Data patch count}
-  {regular : Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds.Data cap} {source :
+    Reciprocal.UniformReciprocalModels.Data patch count}
+  {regular : Reciprocal.Disk.RegularBounds.Data cap} {source :
     SourcePrimitive data index}
   {box : Purelib.Geometry.Rational.Box} {capSample :
-    Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Sample cap differential index box}
+    Reciprocal.Cap.Primitives.Sample cap differential index box}
   {target : Coordinate}
   {polynomials : RegularBasisPolynomials cap
     index box}
@@ -192,7 +195,7 @@ structure Sample (preparation : ParentBasisEnergy.BasisEnergyPreparation plans c
   /-- The cached coefficient-evaluated areas of every actual original cell. -/ values : List
     InverseRootPolynomial.Gaussian
   /-- The cached cell values are exactly the coefficient-evaluated areas on the original retained cell spine. -/
-    values_eq : values = Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisSamples.BasisEnergyData.values
+    values_eq : values = Reciprocal.Disk.ParentBasisSamples.BasisEnergyData.values
     coefficients plans cells evaluated energies
   /-- The cached Gaussian sum of all actual retained cell areas. -/ area : InverseRootPolynomial.Gaussian
   /-- The area cache is exactly the sum of the retained cell value list. -/ area_eq : area =
@@ -211,7 +214,7 @@ def sample (preparation : ParentBasisEnergy.BasisEnergyPreparation plans cells e
     (coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus) :
       Sample preparation energies
       coefficients := by
-  let values := Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisSamples.BasisEnergyData.values coefficients plans
+  let values := Reciprocal.Disk.ParentBasisSamples.BasisEnergyData.values coefficients plans
     cells evaluated energies
   let area := Data.Gaussian.Norm.Sum.Basic.gaussianSum values
   have nonnegative : 0 ≤ PreparedObservationCoercivity.coefficientNormSq coefficients := by
@@ -223,7 +226,7 @@ def sample (preparation : ParentBasisEnergy.BasisEnergyPreparation plans cells e
   have lower : -(PreparedObservationCoercivity.coefficientNormSq coefficients * energyTarget) ≤ area.im / 4 :=
     (Fraction.Order.Arithmetic.neg_le_neg_direct (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
       preparation.allowance_paid.le nonnegative)).trans
-      (Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisSamples.BasisEnergyData.lower coefficients plans cells
+      (Reciprocal.Disk.ParentBasisSamples.BasisEnergyData.lower coefficients plans cells
         evaluated energies)
   exact ⟨values, rfl, area, rfl, lower⟩
 

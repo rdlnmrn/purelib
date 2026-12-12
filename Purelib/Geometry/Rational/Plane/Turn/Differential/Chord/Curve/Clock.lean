@@ -49,7 +49,6 @@ private def chordFloor (first last : Pair Rational 1) (saved : Comparison (Compa
   if positive : 0 < floor then ⟨floor, positive, chordDotFloor_le first last⟩
   else originalFloor first last saved
 
-
 /-- The unit clock integrand reads this exact affine path and its constant derivative. -/
 private def kernel (first last : Pair Rational 1) (time : Rational) : Rational :=
   eta (chordPoint first last time) (chordIncrement first last)

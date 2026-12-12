@@ -1,12 +1,14 @@
 module
 
 import Purelib.Curves.Legendre.Acquisition.Words
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 meta import Purelib.Curves.Legendre.Acquisition.Words
-meta import Purelib.Riemann.RootContinuation.SquareRootSidecar
+meta import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 meta import Purelib.Topology.Knot.Braid.Basic
 meta import Purelib.Data.Gaussian.Field
 meta import Purelib.Data.Rat.Fraction
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Rational-square roots use exact ordered word domains and cached resume
@@ -21,7 +23,6 @@ namespace TestPurelib.Curves.Legendre.RationalSquareAcquisition
 
 open Purelib.Curves.Legendre.Acquisition
 open Purelib.Approximation.Gaussian.Acquisition (Annotated Provenance)
-open Purelib.Riemann.RootContinuation
 open Purelib.Topology.Knot
 open Purelib.Data.Gaussian.Basic (Canonical)
 

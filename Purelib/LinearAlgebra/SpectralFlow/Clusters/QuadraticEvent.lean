@@ -17,7 +17,7 @@ open Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian.Squarefree
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.LinearAlgebra.Matrix.Determinant.Coherent (Reading)
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic (CoefficientCache SpectralSlice)

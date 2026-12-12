@@ -3,7 +3,9 @@ module
 import Purelib.Algebra.Quadratic.Pair.Gaussian.Realization.Rational
 import Purelib.Algebra.Quadratic.Pair.Gaussian.Realization.Sidecar
 import Purelib.Approximation.Gaussian.Division.Prepared.Decision.Laws
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Unique coordinates and cached actual reciprocals at an admitted realization
@@ -26,7 +28,6 @@ open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Approximation.Gaussian.Division.Prepared
-open Purelib.Riemann.RootContinuation
 
 /-- Realize the original parameter-minus-two pair ring at an actual supplied generator equation. -/
 private def realized (generator : CoherentNamed)

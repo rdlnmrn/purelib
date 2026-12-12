@@ -12,25 +12,24 @@ import Purelib.Data.List.Map
 import Purelib.Data.List.Nodup
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
 public import Purelib.Polynomial.Geometry.Grid.RowCircuitOrder
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Polynomial.Geometry.Grid.WindowAxes
 public import Purelib.Polynomial.Geometry.Grid.WindowBoundary
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
+import Purelib.Roots.SquareRoot.Grid.Walk.ChainComparison
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 
 open Purelib.Data.Gaussian.Components
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid
 
 public section
 
@@ -300,7 +299,7 @@ theorem comparison {frames : RootFrames grid} {vertices :
   LiftedVertices.VertexBank grid} {edges :
   RootEdgeBank frames}
     (reference : ∀ point, FromStates.ContainsVertex grid point →
-      Riemann.Paths.OwnerLoopMonodromy.WindingOneLoop polynomial point) :
+      Curves.Hyperelliptic.Paths.OwnerLoopMonodromy.WindingOneLoop polynomial point) :
     {bottom top : Fraction.Rational} → (y : AxisWalks.IncreasingWalk grid.yIntervals bottom top) →
     (bottomLine : AxisWalks.Lookup (key := ClearGrid.HorizontalLine.coordinate)
       grid.horizontal bottom) →
@@ -398,7 +397,7 @@ theorem circuits_comparison {frames : RootFrames grid} {vertices :
   LiftedVertices.VertexBank grid} {edges :
   RootEdgeBank frames}
     (reference : ∀ point, FromStates.ContainsVertex grid point →
-      Riemann.Paths.OwnerLoopMonodromy.WindingOneLoop polynomial point) :
+      Curves.Hyperelliptic.Paths.OwnerLoopMonodromy.WindingOneLoop polynomial point) :
     RootEdgeBank.ChainComparison edges vertices
       window.circuits.product window.boundary :=
   WindowCircuitOrder.WindowCircuits.comparison window.x window.left window.right reference window.y
@@ -490,7 +489,7 @@ def prepareCircuits {frames : RootFrames grid} (edges :
   RootEdgeBank frames) (vertices :
   LiftedVertices.VertexBank grid)
     (reference : ∀ point, FromStates.ContainsVertex grid point →
-      Riemann.Paths.OwnerLoopMonodromy.WindingOneLoop polynomial point) :
+      Curves.Hyperelliptic.Paths.OwnerLoopMonodromy.WindingOneLoop polynomial point) :
     CircuitOrder window edges vertices :=
   let tree := window.circuits
   ⟨tree, rfl, tree.cells, rfl, window.circuits_cells, fun _ => window.circuits_member,

@@ -5,8 +5,8 @@ import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Residual
 import Purelib.Polynomial.Dense.Gaussian.Degree
 import Purelib.Polynomial.Elimination.Axis.Separated
 import Purelib.Polynomial.Winding.Box.Residual
-import Purelib.RootIsolation.State.Raw
-import Purelib.RootIsolation.Subdivision.Raw.Request
+import Purelib.Roots.State.Raw
+import Purelib.Roots.Subdivision.Raw.Request
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -47,7 +47,7 @@ theorem winding_zero (clearance :
   · exact zero
   · let elimination := Elimination.Axis.Separated.separatedAxisEliminationCertificate p
       (Dense.Gaussian.Degree.Global.isZero_false_of_natDegree_pos degreePositive) degreePositive
-    let state : RootIsolation.State.Raw.RawWindingState p box :=
+    let state : Roots.State.Raw.RawWindingState p box :=
       ⟨box, Box.refines_refl box, proper, clearance.toBoundaryClearance, zero⟩
     let slope := Dense.Gaussian.Bounds.Box.denseLipschitzBound p box
     have slopePositive : 0 < slope := Dense.Gaussian.Bounds.Box.denseLipschitzBound_pos p box
@@ -55,10 +55,10 @@ theorem winding_zero (clearance :
     have halfPositive : 0 < clearance.bound / 2 :=
       Fraction.Order.Field.div_pos_direct clearance.positive (by decide)
     have targetPositive : 0 < target := Fraction.Order.Field.div_pos_direct halfPositive slopePositive
-    let small := RootIsolation.Subdivision.Raw.Request.refineTo elimination state target
+    let small := Roots.Subdivision.Raw.Request.refineTo elimination state target
     have residual := Winding.Box.Residual.anchor_residual_le_of_quadrupledBoxWinding_ne_zero
       p degreePositive small.refinesAmbient small.proper small.rawWinding_ne
-    have width := RootIsolation.Subdivision.Raw.Request.refineTo_diagonalSq_le elimination state targetPositive
+    have width := Roots.Subdivision.Raw.Request.refineTo_diagonalSq_le elimination state targetPositive
     have upper : Dense.Gaussian.Bounds.Box.Residual.anchorResidualBound p box small.box ≤ clearance.bound / 2 := by
       change slope * small.box.diagonalSq ≤ _
       calc

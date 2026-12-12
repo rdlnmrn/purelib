@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Grid
 public import Purelib.Integration.Box.Common
-public import Purelib.CCL.Progressive.IntegrationPrograms
+public import Purelib.Integration.CCL.Programs
 import Purelib.Integration.Partition.Uniform.Grid
 public import Purelib.Data.List.GetD
 import Purelib.Data.List.OfFn.Basic
@@ -29,11 +29,11 @@ open Purelib.Data.List
 open Purelib.Integration.Partition
 open Purelib.Integration.Partition.Unit
 open Purelib.Integration.Partition.Uniform
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 
 /-- The original positive grid's normalized coordinate partition. -/
 @[expose] def coordinatePartition (n : Nat) : Normalized :=
-  Normalized.ofRequest (IntegrationPrograms.uniformCuts (n - 1))
+  Normalized.ofRequest (Programs.uniformCuts (n - 1))
 
 /-- Both Cartesian axes use the actual original coordinate partition. -/
 @[expose] def productPartition (n : Nat) : Integration.Box.Common.ProductPartition :=
@@ -83,7 +83,7 @@ theorem coordinatePartition_read {n : Nat} (positive : 0 < n) (index : Fin n) :
   | zero => exact (Nat.not_lt_zero 0 positive).elim
   | succ extra =>
       change Purelib.Data.List.getElem?
-        (Normalized.ofRequest (IntegrationPrograms.uniformCuts extra)).intervals index.val = _
+        (Normalized.ofRequest (Programs.uniformCuts extra)).intervals index.val = _
       rw [Uniform.Grid.uniform_intervals, Nat.zero_add]
       have result := consecutive_read (extra + 1) extra 0 index.val (Nat.le_of_lt_succ index.isLt)
       rw [Nat.zero_add, Nat.zero_add] at result
@@ -101,7 +101,7 @@ theorem coordinatePartition_length {n : Nat} (positive : 0 < n) :
   cases n with
   | zero => exact (Nat.not_lt_zero 0 positive).elim
   | succ extra =>
-      change (Normalized.ofRequest (IntegrationPrograms.uniformCuts extra)).intervals.length = extra + 1
+      change (Normalized.ofRequest (Programs.uniformCuts extra)).intervals.length = extra + 1
       rw [Uniform.Grid.uniform_intervals, Interval.intervalsBetween_length, Rat.Grid.Uniform.nodes_length]
 
 /-- The retained coordinate partition is the ordered table of all original coordinate intervals. -/

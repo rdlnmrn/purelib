@@ -10,7 +10,7 @@ namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
 
 open Purelib
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle Triangulation)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (DiskClosure)

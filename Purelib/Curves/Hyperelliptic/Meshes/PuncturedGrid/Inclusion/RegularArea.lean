@@ -1,24 +1,23 @@
 module
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
+import Purelib.Roots.SquareRoot.Grid.Walk
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.Polynomial.Geometry.Grid.FromStates
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-public import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+public import Purelib.Roots.SquareRoot.Grid.Walk.ChainComparison
 import Purelib.Topology.Mesh.RetracingWords
-import Purelib.RootIsolation.SquareRoot.Grid.Inclusion.Reverse
+import Purelib.Roots.SquareRoot.Grid.Inclusion.Reverse
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -26,11 +25,11 @@ import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
-import Purelib.Riemann.Meshes.PuncturedGridBoundary
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridBoundary
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.Reversal
+import Purelib.Roots.SquareRoot.Grid.Walk.Reversal
 
 open Purelib
 
@@ -40,10 +39,10 @@ open Purelib.Integration.Path
 
 open Purelib.Polynomial.Geometry.Grid.Walks
 
-open Purelib.RootIsolation.SquareRoot.Grid.EdgeBank
+open Purelib.Roots.SquareRoot.Grid.EdgeBank
 
-open Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-open Purelib.RootIsolation.SquareRoot.Grid (RootEdgeBank)
+open Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+open Purelib.Roots.SquareRoot.Grid (RootEdgeBank)
 
 open Purelib.Topology.Mesh
 
@@ -53,7 +52,7 @@ open Purelib.Topology.Mesh
 ordered exterior decomposition retains these cells as area corrections;
 their full subdivided boundaries and connector cross terms must survive. -/
 
-namespace Purelib.Riemann.Meshes.PuncturedGridFaces.RegularFace
+namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.RegularFace
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
@@ -61,7 +60,7 @@ open Purelib.Curves.Hyperelliptic.Branches.Cuts (Ambient)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Sewing.SewingRetraction (wordValue)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
@@ -71,11 +70,11 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   (face : RegularFace bank) {grid : Polynomial.Geometry.Grid.ClearGrid curve.polynomial
     (Ambient curve)}
   (included : Purelib.Polynomial.Geometry.Grid.Extension.CoordinateInclusion bank.grid grid)
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames grid} (edges :
+  {frames : Roots.SquareRoot.Grid.RootFrames grid} (edges :
     RootEdgeBank frames) (vertices :
-    Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank grid)
+    Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank grid)
   (reference : ∀ point, Polynomial.Geometry.Grid.FromStates.ContainsVertex grid point →
-    Purelib.Riemann.Paths.OwnerLoopMonodromy.WindingOneLoop curve.polynomial point)
+    Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy.WindingOneLoop curve.polynomial point)
 
 /-- Subdivision preserves this original regular cell's zero winding and actual sheet return, without identifying
 independently chosen root frames. -/
@@ -139,4 +138,4 @@ theorem resplit_based_area (value : OrientedEdge vertices.count → Data.Gaussia
     face.resplit_target included edges, edges.indexedEdges_reverse vertices reference]
   exact RetracingWords.wordArea_conjugate value anti _ _
 
-end Purelib.Riemann.Meshes.PuncturedGridFaces.RegularFace
+end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.RegularFace

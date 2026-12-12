@@ -24,7 +24,7 @@ public import Purelib.Polynomial.Dense.Gaussian.Reciprocal.Bounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedExteriorReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
-public import Purelib.Riemann.Paths.PreparedBoundarySegments
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Orientation
 public import Purelib.Integration.Path.Dyadic.RadialTriangles
@@ -65,9 +65,9 @@ open Purelib.Integration.Path.Dyadic
 
 open Purelib.Polynomial.Dense.Gaussian
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Topology
 
 open Purelib.Topology.Mesh
 
@@ -95,7 +95,7 @@ open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Geometry.Rational.Box.Gaussian.Corners (lowerLeft lowerRight upperRight upperLeft)
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation (lowerTriangle upperTriangle boxTriangles)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Riemann.Paths.PreparedBoundarySegments (SameSide)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments (SameSide)
 open Purelib.Integration.Path.Dyadic.RadialTriangles (unitBox)
 
 /-- Interpolation between two points on the same box side remains on the box boundary for a unit parameter. -/

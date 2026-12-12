@@ -9,7 +9,6 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-import Purelib.Riemann.Branches.ClearSheetContinuation
 
 /-! # Independent restaging of the original signed rim-to-ray primitive increment -/
 
@@ -29,7 +28,7 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Integration
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseLipschitzBound)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   {charts : ComponentCoordinates prepared} {coefficients : GaussianVector curve.differentialDimension}

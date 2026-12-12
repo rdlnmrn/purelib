@@ -15,7 +15,7 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell)
 open Purelib.Polynomial.Geometry.Grid.VertexCellSteps (IncidentCell)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}

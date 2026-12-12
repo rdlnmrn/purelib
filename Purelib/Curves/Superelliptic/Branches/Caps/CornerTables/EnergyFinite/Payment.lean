@@ -6,6 +6,11 @@ public import Purelib.Curves.Superelliptic.Branches.Caps.AnnularSecants
 public import Purelib.Curves.Superelliptic.Branches.CollarFilling.Primitive.CornerBankEnergy.Prepared
 public import Purelib.Topology.Surface.BoundaryCaps.AttachmentFamily.Primitive.Energy
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Signed energy of the actual ordinary and branch cap assembly -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -17,8 +22,7 @@ open Purelib.Polynomial
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Geometry.Rational (Box)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps.Attachment
 open FamilyPreparation (cornerEnergy)

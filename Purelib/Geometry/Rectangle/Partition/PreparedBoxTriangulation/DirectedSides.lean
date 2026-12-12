@@ -20,7 +20,7 @@ open Purelib.Data.Fin.Cyclic.Successor (cyclicSuccessor)
 open Purelib.Data.Gaussian.Basic (Canonical re im)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Gaussian.Corners
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Topology.Mesh.IndexedQuadrilaterals
 
 /-- Read an original oriented side from the ordered corners of the lower or upper rectangle triangle. -/

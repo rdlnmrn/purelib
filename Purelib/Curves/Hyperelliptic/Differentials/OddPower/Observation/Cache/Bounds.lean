@@ -8,6 +8,8 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # Fixed-box arithmetic observation ceilings
 
 The original polynomial box fold bounds the actual numerator coefficient.
@@ -30,7 +32,6 @@ open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Rational
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.Riemann.RootContinuation
 
 open Purelib.Algebra.Quadratic (Pair)
 

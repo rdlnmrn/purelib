@@ -8,15 +8,17 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-public import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
-public import Purelib.Riemann.Readings.PreparedObservationCoercivity
+public import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Integration.Surface.PreparedSurfaceCoercivity
+public import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Mathlib.Algebra.Field.Defs
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Surface
 
 @[expose] public section
 
@@ -26,11 +28,10 @@ namespace Purelib.Integration.Path.HomogeneousTraceConnection
 
 open Purelib.Integration.Path.IncrementArea (Gaussian Coordinate Summary traceArea)
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Data.Rat.Fraction.Compatibility
 
 open Purelib.Integration.Path in
 open Purelib.LinearAlgebra.Gaussian in
-open Purelib.Riemann.Readings in
+open Purelib.Curves.Hyperelliptic.Readings in
 /-- A retained increment summary and corrected trace with a coefficient-homogeneous lower energy bound.
 
 The exact path, endpoint potentials and coefficient vector remain indexed; the retained total equals the endpoint
@@ -60,7 +61,7 @@ variable {genus : Nat} {coefficients : LinearAlgebra.Gaussian.Energy.GaussianVec
 
 open Purelib.Integration.Path in
 open Purelib.LinearAlgebra.Gaussian in
-open Purelib.Riemann.Readings in
+open Purelib.Curves.Hyperelliptic.Readings in
 /-- Construct the zero-loss empty trace at the exact original endpoint and potential. -/
 def empty (coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus) (first firstPotential :
   IncrementArea.Gaussian) :
@@ -76,7 +77,7 @@ def empty (coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus) (f
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Readings in
+open Purelib.Curves.Hyperelliptic.Readings in
 /-- Concatenate two retained traces at their shared endpoint and potential, adding their exact losses.
 
 The original ordered paths, summaries and coefficient vector are reused, and the corrected trace adds without replacing
@@ -114,8 +115,7 @@ open Purelib.Algebra in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Readings in
-open Purelib.Riemann.Topology in
+open Purelib.Curves.Hyperelliptic.Readings in
 /-- A bounded potential return transfers the corrected lower bound to the negative original trace.
 
 The extra nonnegative allowance is scaled by the original coefficient norm squared, and its squared return estimate

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.Parameters.Roots
-import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
+import Purelib.Roots.Coherent.CoherentRoot.Polynomial
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Data.Gaussian.Power.Residual.Bounds
 import Purelib.Data.Gaussian.Basic
@@ -10,7 +10,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.RootIsolation.Progressive.Power.Frame.Preparation.Products
+import Purelib.Roots.Progressive.Power.Frame.Preparation.Products
 import Purelib.Curves.Superelliptic.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Curves.Superelliptic.Infinity.Reciprocal.OuterRadius.Domain
@@ -38,7 +38,7 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial.Power.Gaussian (rootPolynomial_eval)
 
 section PaidSamples
@@ -53,10 +53,9 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Track.Neighborhood (Coordinates)
-open Purelib.RootIsolation.Progressive.Power.Frame
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
+open Purelib.Roots.Power.Track.Neighborhood (Coordinates)
+open Purelib.Roots.Progressive.Power.Frame
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)

@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 public import Purelib.Approximation.Gaussian.Logarithm.Local.Primitive
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
@@ -22,6 +23,8 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
@@ -116,7 +119,6 @@ namespace Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local.Name
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Riemann.Periods
 open Purelib.Data.Gaussian.RationalEmbedding.PolynomialEmbedding (coordinate)
 
 /-- The original exact real input names the same finite Cayley source through its actual local logarithm controller.
@@ -132,7 +134,7 @@ def source_equivalent_ofExact (input : Named) (chart : Domain.Chart input) (valu
     (reducedOriginal : reduced = coordinate (Rat.Logarithm.Reduction.reducedArgument value))
     (bound : Purelib.Data.Gaussian.Norm.Basic.normSq reduced ≤ 1 / 9)
     (source : GeometricApproximation) (sourceOriginal : source = Logarithm.Local.Primitive.source reduced bound) :
-    Gaussian.Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed source).name (named input chart) := by
+    Gaussian.Equivalence.NamedEquivalent (geometricNamed source).name (named input chart) := by
   exact Gaussian.Sequence.Name.Equivalence.approximationEquivalent_toNamed
     (Gaussian.Sequence.Equivalence.approximationEquivalentOfSamplesEq
       source.toApproximation (approximation input chart)

@@ -14,7 +14,7 @@ namespace Purelib.LinearAlgebra.SpectralFlow.Clusters
 
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial)
+open Purelib.Roots.Coherent.CoherentRoot (GaussianPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Roots.Certificate (ExactRoot)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic

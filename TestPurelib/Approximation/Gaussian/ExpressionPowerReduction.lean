@@ -5,8 +5,10 @@ import Purelib.Approximation.Gaussian.Acquisition.Expression.Compile
 import Purelib.Approximation.Gaussian.Acquisition.Annotated.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 import Purelib.Approximation.Gaussian.Provenance.Power
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Reduction preserves original acquisition owners
@@ -23,7 +25,6 @@ open Purelib.Approximation.Gaussian.Acquisition.Expression.Basic
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 open Purelib.Approximation.Gaussian.Provenance.Rational.Basic (RationalSidecar)
-open Purelib.Riemann.RootContinuation
 open Purelib.Approximation.Gaussian.Acquisition
 open Purelib.Polynomial.Multivariate
 

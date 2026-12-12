@@ -9,6 +9,11 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Tactic.Ring
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # The mixed primitive corner readings of the original ordinary source faces -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -22,9 +27,8 @@ open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 open PrimitiveSewing (PrimitiveValues)

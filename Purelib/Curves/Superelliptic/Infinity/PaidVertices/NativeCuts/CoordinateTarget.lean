@@ -5,7 +5,7 @@ import Purelib.Curves.Superelliptic.Infinity.PaidVertices.InteriorCuts
 public import Purelib.Curves.Superelliptic.Infinity.PaidVertices.NativeCuts
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.TracePayment.Edges
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.NativeStep.CoordinateTarget
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace.InteriorCut
+import Purelib.Roots.Power.Frame.Preparation.Budget.Trace.InteriorCut
 
 /-! # Coordinate inverse output at an original signed interior cut -/
 
@@ -24,8 +24,8 @@ open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
 open SourceComponentSampling (BranchPayments)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}

@@ -6,7 +6,7 @@ import Init.Data.String.Search
 import Init.Data.ToString.Extra
 import Purelib.Data.Int.Decimal
 import Purelib.Data.Rat.Geometric.QuarterRadius
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 import Purelib.Integration.Algebraic.SquareFactor.Accuracy
 import Purelib.Integration.Algebraic.SquareFactor.ObservationInput
@@ -16,7 +16,7 @@ import Purelib.Integration.Algebraic.SquareFactor.PathObservation
 import Purelib.Integration.Algebraic.SquareFactor.PolynomialObservation
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Replay
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-import Purelib.Riemann.Branches.ClearSheetContinuation
+import Purelib.Polynomial.ClearSheetContinuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -30,7 +30,7 @@ open scoped Purelib.Data.Int.Decimal Purelib.Data.List
 
 namespace SquareFactorObservationHarness
 
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 open Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 open Purelib.Integration.Algebraic.SquareFactor
 open Purelib.Integration.Algebraic.SquareFactor.PathInput
@@ -39,7 +39,6 @@ open Purelib.Integration.Polynomial.Gaussian
 open Purelib.Integration.Program.Gaussian
 open Purelib.Integration.Program.Gaussian.CCL.Replay.Observation
 open Purelib.Polynomial
-open Purelib.Riemann.Branches
 
 /-- `p=x²(x³+1)`: repeated input with a positive-genus squarefree reduction. The retained nonstationary path avoids the
 removed coordinate zero. -/
@@ -146,7 +145,7 @@ def observe (count : Nat) : IO Unit := do
   let word := Purelib.Data.String.intercalate ", " (selected.word.map toString)
   report s!"square-factor: observed in {(← IO.monoMsNow) - started} ms; word=[{word}]"
   let replayed ← evaluate fun _ => Transcript.replay
-    (IntegrationReplay.control (PathObservation.program entry.source policy))
+    (Queries.control (PathObservation.program entry.source policy))
     query count observed.recorded.trace
   match replayed with
   | .error _ => throw (IO.userError "observation failed source-free replay")

@@ -9,6 +9,11 @@ public import Purelib.Geometry.Rational.Affine.Segment.Directions
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Algebra.FiniteSum.Fin.Rational
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Primitive spans of the original ordinary source corners -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -23,9 +28,9 @@ open Purelib.Algebra.FiniteSum.Fin.Rational (maximum maximum_nonnegative le_maxi
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Surface.Sewing
 open SewnPrimitiveFaces (corner)
 

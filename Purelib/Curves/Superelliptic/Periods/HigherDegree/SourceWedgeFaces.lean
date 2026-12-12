@@ -26,6 +26,11 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts.FaceReadback
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Tactic.Ring
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Generic attachment face/contact splitters and per-region face wedge readbacks -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -44,9 +49,8 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate.DensePrimitive
   (dyadicEdgeWedge dyadicTriangleBoundaryWedge)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.Topology.Polygon.Stokes
   (EdgeReordering OrientedEdge OrientedTriangle PrimitivePoint Triangulation
     triangleEdgeOccurrences triangleWedgeArea)
@@ -621,7 +625,7 @@ public theorem ordDefect_sourceOfHost
   intro ordRead ordPt oStart oEnd pairO
   let se := Coordinates.sourceOfHost refined assembly cell host
   let pos := coordinates.hostPosition cell host
-  have hEnc := RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.encode_decode
+  have hEnc := Roots.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.encode_decode
     (refined.mesh cell) (coordinates.get cell) host.owner.position
   have hPolyL : firstOrd.facePolynomial assembly se.source = (firstOrd.atHost cell host).primitive.value :=
     (congrArg (fun idx => firstOrd.facePolynomial assembly (assembly.encode cell idx)) hEnc).symm.trans

@@ -2,7 +2,7 @@ module
 
 import Purelib.Curves.Superelliptic.Infinity.VertexPayments.Clock.WordBaseObservation.Chord
 public import Purelib.Curves.Superelliptic.Infinity.VertexPayments.Clock.Word.BaseObservation
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord
+public import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord
 public import Purelib.Curves.Superelliptic.Infinity.VertexPayments.Clock.Word.Primitive
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Radial.Parameter
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -19,7 +19,7 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
   {charts : ComponentCoordinates products} {coefficients : GaussianVector curve.differentialDimension}
@@ -48,7 +48,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Affine (normSq_line_sub)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint EndpointWord dyadicEdges)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint EndpointWord dyadicEdges)
 
 /-- Widen the original inverse chord while keeping the same absolute base error. -/
 private theorem inverse_chord_budget (value original factor displacement error : Rational)

@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Occurrence
-public import Purelib.Riemann.Readings.UniformPreparedRequests.Subdivision
+public import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests.Subdivision
 
 /-! # Bounded reads of the original fragment comparison caches
 
@@ -24,14 +24,14 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits (
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rectangle (AxisPartition)
 open Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions (Interval)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces LocatedCell RegularLocation HoleLocation)
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest RequestedParents)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces LocatedCell RegularLocation HoleLocation)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest RequestedParents)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential : Differential genus}
 variable {branches : BranchIsolation.Data curve} {higher : 1 < curve.polynomial.natDegree}
 variable {bank : BranchCellBank curve branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {target : Rational} {domains : FaceDomainBank frames faces.regulars}
 
 namespace PrimitiveFragmentCell

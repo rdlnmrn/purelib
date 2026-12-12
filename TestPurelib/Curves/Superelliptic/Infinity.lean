@@ -57,29 +57,31 @@ import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Constants
 import Purelib.RationalFunctions.Winding.Box.Basic
-import Purelib.Riemann.RootContinuation.CoherentRoot
-import Purelib.RootIsolation.Owner.Local.Basic
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.Value
-import Purelib.RootIsolation.Power.Track.Neighborhood.Exact
-import Purelib.RootIsolation.Power.Unit.Circuit.Phase
-import Purelib.RootIsolation.Power.Unit.Circuit.Vertex
-import Purelib.RootIsolation.Power.Unit.Identity
-import Purelib.RootIsolation.Power.Unit.Nonidentity
-import Purelib.RootIsolation.Progressive.Chamber.Frame
-import Purelib.RootIsolation.Progressive.Chamber.Path.Transport
-import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
-import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Monodromy
-import Purelib.RootIsolation.Progressive.Power.Unit.Vertex
-import Purelib.RootIsolation.Residual.Global.Comparison
-import Purelib.RootIsolation.Residual.Global.Stability
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Track.Basic
-import Purelib.RootIsolation.Track.Inverse
+import Purelib.Roots.Coherent.CoherentRoot
+import Purelib.Roots.Owner.Local.Basic
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.Value
+import Purelib.Roots.Power.Track.Neighborhood.Exact
+import Purelib.Roots.Power.Unit.Circuit.Phase
+import Purelib.Roots.Power.Unit.Circuit.Vertex
+import Purelib.Roots.Power.Unit.Identity
+import Purelib.Roots.Power.Unit.Nonidentity
+import Purelib.Roots.Progressive.Chamber.Frame
+import Purelib.Roots.Progressive.Chamber.Path.Transport
+import Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
+import Purelib.Roots.Progressive.Power.Unit.Circuit.Monodromy
+import Purelib.Roots.Progressive.Power.Unit.Vertex
+import Purelib.Roots.Residual.Global.Comparison
+import Purelib.Roots.Residual.Global.Stability
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.Track.Basic
+import Purelib.Roots.Track.Inverse
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Sewing.VertexSewing
+
+open Purelib.Roots.Coherent
 
 open Purelib.Curves.Superelliptic.Charts
 open Purelib.Curves.Superelliptic.Charts.Infinity
@@ -97,7 +99,7 @@ open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 
 open Purelib.Geometry
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian.Name
 open Purelib.Approximation.Gaussian.Name.Basic
 open Purelib.Approximation.Gaussian.Name.Coherent
@@ -255,7 +257,7 @@ private def linear_rotated_affine_equation (sheet : Fin 3) (input : GeometricApp
 
 section
 
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 
 /-- The original quintic unit-cache preparation satisfies the same balanced polynomial equation. -/
 private def quintic_progressive_unit_prepared_equation (sheet : Fin 3) (input : GeometricApproximation)
@@ -480,7 +482,7 @@ private def quartic_phase_owners : Deck.Orbit.PhaseOwners (Charts.Infinity.Deck.
 private def quintic_phase_owner_agreement
     (bank : Deck.Orbit.PhaseOwners (Charts.Infinity.Deck.phase quinticCurve)) (index : Fin 3) :
     NamedEquivalent (Deck.Orbit.phaseValue (Charts.Infinity.Deck.phase quinticCurve) index.val).name
-      (Purelib.Riemann.RootContinuation.CoherentRoot.named (bank.ownerTrack index)).name := bank.equivalent index
+      (CoherentRoot.named (bank.ownerTrack index)).name := bank.equivalent index
 
 /-- Degree two's fixed original phase owners retain the original gap-paid anchor sample floor. -/
 private theorem quadratic_phase_owner_anchor_floor
@@ -678,18 +680,18 @@ private theorem linear_infinity_phase_permutation_cycle (sheet : Fin 3) (point :
 
 /-- Degree four constructs its identity owner and actual positive-circuit successor without supplied indices. -/
 private def quartic_infinity_circuit_phase :
-    Purelib.RootIsolation.Power.Unit.Circuit.Phase quarticCurve.rootDegree quarticCurve.sheetsAtLeastTwo :=
+    Purelib.Roots.Power.Unit.Circuit.Phase quarticCurve.rootDegree quarticCurve.sheetsAtLeastTwo :=
   Charts.Infinity.Deck.circuitPhase quarticCurve
 
 /-- Degree five's prepared phase bank retains the circuit identity's exact original owner index. -/
 private theorem quintic_infinity_circuit_identity_index
-    (prepared : Purelib.RootIsolation.Power.Unit.Circuit.Phase quinticCurve.rootDegree quinticCurve.sheetsAtLeastTwo)
+    (prepared : Purelib.Roots.Power.Unit.Circuit.Phase quinticCurve.rootDegree quinticCurve.sheetsAtLeastTwo)
     (bank : Deck.Orbit.PhaseOwners prepared.selected) :
     bank.index ⟨0, by decide⟩ = prepared.1.index := bank.index_zero_circuit prepared
 
 /-- Degree two's actual unit phase-power action agrees on every original label with the positive power circuit. -/
 private theorem quadratic_infinity_circuit_phase_agreement
-    (prepared : Purelib.RootIsolation.Power.Unit.Circuit.Phase
+    (prepared : Purelib.Roots.Power.Unit.Circuit.Phase
       quadraticCurve.rootDegree quadraticCurve.sheetsAtLeastTwo)
     (bank : Deck.Orbit.PhaseOwners prepared.selected) :
     Purelib.Data.Fin.Bijection.Same (bank.successorPermutation rfl) quadraticCurve.toCurve.powerMonodromy :=
@@ -697,13 +699,13 @@ private theorem quadratic_infinity_circuit_phase_agreement
 
 /-- Genus zero constructs the complete actual phase-owner bank using its same retained identity preparation. -/
 private def linear_infinity_circuit_phase_owners
-    (prepared : Purelib.RootIsolation.Power.Unit.Circuit.Phase linearCurve.rootDegree linearCurve.sheetsAtLeastTwo) :
+    (prepared : Purelib.Roots.Power.Unit.Circuit.Phase linearCurve.rootDegree linearCurve.sheetsAtLeastTwo) :
     Deck.Orbit.PhaseOwners prepared.selected :=
   Deck.Orbit.PhaseOwners.ofCircuit prepared
 
 section
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-- Degree four's circuit phase compares to its original robust returned-root program at arbitrary requested floors. -/
 private def quartic_infinity_returned_phase_request
@@ -729,7 +731,7 @@ private def quadratic_infinity_returned_phase_agreement
     (prepared : Power.Unit.Circuit.Phase
       quadraticCurve.rootDegree quadraticCurve.sheetsAtLeastTwo) :
     NamedEquivalent prepared.selected.value.name
-      (Purelib.Riemann.RootContinuation.CoherentRoot.named prepared.returnedTrack).name :=
+      (CoherentRoot.named prepared.returnedTrack).name :=
   prepared.returnedTrack_equivalent
 
 /-- Genus zero retains the actual returned root and its original phase comparison without extra geometry evidence. -/

@@ -29,17 +29,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedRefinementProgramCore
-import Purelib.Riemann.Integration.PreparedWeightedCoefficientBudget
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PreparedScheduledPrimitivePaths
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementProgramCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedWeightedCoefficientBudget
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.PreparedScheduledPrimitivePaths
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Integration.Surface.PreparedSurfaceCoercivity
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CommonPreparedComparison
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.ScheduledTraceRequest
 import Mathlib.Algebra.Ring.Defs
@@ -62,17 +61,23 @@ import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.PreparedSwitchedRefinements
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedWeightedTraceAllocation
-import Purelib.Riemann.Paths.PreparedWeightedTraceStage
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.Riemann.Topology.PreparedBankRootChains
-import Purelib.Riemann.Topology.PreparedRootSafeCycleStates
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSwitchedRefinements
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Roots.Continuation.PreparedWeightedTraceAllocation
+import Purelib.Curves.Hyperelliptic.Paths.PreparedWeightedTraceStage
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Curves.Hyperelliptic.Topology.PreparedBankRootChains
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRootSafeCycleStates
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Surface
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis
 
@@ -94,14 +99,14 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
 /-! Original scheduled source traces on the retained exterior component. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CommonScheduledTrace
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -135,9 +140,9 @@ and its pre-acquisition initial-value ceiling. -/
   open Purelib.Data.Rat in Hyperelliptic.Charts.Reciprocal.Disk.Basis.ScheduledTraceRequest.Samples.traceAllocation
     retained.anchors retained.sources
     errorTarget (2 + 8 * basis.coefficient) positive
-    (add_nonneg (by decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2)
+    (add_nonneg (by decide : (0 : InverseRootPolynomial.Coordinate) ≤ 2)
       (Fraction.Order.Arithmetic.mul_nonneg_direct (by
-          decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 8)
+          decide : (0 : InverseRootPolynomial.Coordinate) ≤ 8)
         basis.coefficient_nonnegative))
 
 end CommonBasisPreparation
@@ -339,7 +344,7 @@ theorem source_lower (sample : Connection.CommonBasisRequest.Sampled
       ((Arithmetic.mul_le_mul_of_nonneg_right_direct (by
           decide : (1 : InverseRootPolynomial.Coordinate) ≤ 16)
         (Arithmetic.sq_nonneg_direct _)).trans_eq (by ring1))
-  have comparison := Topology.PreparedSurfaceCoercivity.boundaryEnergy_sub_budget_le
+  have comparison := PreparedSurfaceCoercivity.boundaryEnergy_sub_budget_le
     (-trace.trace)
       (-((Sampled.sourceTraceAt
       sample comparisons periodStage)))

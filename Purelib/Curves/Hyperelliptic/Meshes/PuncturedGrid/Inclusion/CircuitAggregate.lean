@@ -13,7 +13,6 @@ import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.List.Map
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -26,15 +25,15 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.Extension
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CircuitZero
 import Mathlib.Data.Nat.Basic
@@ -47,7 +46,7 @@ import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
+import Purelib.Roots.SquareRoot.Grid.Walk.ChainComparison
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 
@@ -64,8 +63,8 @@ open Purelib.Curves
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.Riemann
-open Purelib.RootIsolation
+open Purelib.Curves.Hyperelliptic
+open Purelib.Roots
 open Purelib
 
 open Purelib.Data.List
@@ -180,8 +179,8 @@ open Purelib.Curves
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.Riemann
-open Purelib.RootIsolation
+open Purelib.Curves.Hyperelliptic
+open Purelib.Roots
 open Purelib
 open Purelib.Data.List
 

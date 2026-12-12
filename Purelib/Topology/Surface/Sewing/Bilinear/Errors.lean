@@ -5,7 +5,7 @@ import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
 import Purelib.Data.List.OfFn.Basic
 
-public import Purelib.Riemann.Readings.PrimitiveAreaBounds
+public import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewingTree
@@ -36,7 +36,7 @@ open Purelib.Data
 open Purelib.Data.Gaussian.Norm.Basic
 open Purelib.Data.Gaussian.Norm.Sum
 open Purelib.Data.List
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 open Purelib.Topology.Polygon
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Topology.Surface.Boundary.HandleAreaBounds

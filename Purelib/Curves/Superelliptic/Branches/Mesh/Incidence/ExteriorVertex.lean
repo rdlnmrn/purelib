@@ -16,7 +16,7 @@ namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.
 open Purelib.Data
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Mesh
 open Purelib.Topology.Mesh.CornerWalks
@@ -24,7 +24,7 @@ open Purelib.Topology.Mesh.DualWalks
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 
 variable {chosenDepth sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}

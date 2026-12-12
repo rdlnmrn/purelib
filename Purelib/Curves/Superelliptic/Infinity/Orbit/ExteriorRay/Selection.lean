@@ -5,7 +5,6 @@ import Purelib.Curves.Superelliptic.Infinity.SourcePerimeter.Sewing
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
 
 /-! # The original seed chart of an actual named exterior ray -/
 
@@ -18,7 +17,7 @@ open Purelib.Data.Fin.Bijection.CompleteDecomposition (Position)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open BranchGrid.PuncturedFaces.CellMeshes (Refinement)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement
 open Exteriors (Occurrence)

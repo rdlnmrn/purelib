@@ -4,7 +4,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruenc
 public import Purelib.Curves.Superelliptic.Charts.Linear.Sphere
 public import Purelib.Curves.Superelliptic.Charts.Branch.Progressive.Terminal
 import Purelib.Data.List.DependentProduct
-import Purelib.Riemann.Branches.ClearSheetContinuation
+import Purelib.Geometry.Rational.Affine.ParameterSubdivision
 import Purelib.Curves.Superelliptic.Basic
 import Purelib.Curves.Superelliptic.Charts.Linear
 import Purelib.Curves.Superelliptic.Charts.Linear.Images
@@ -723,7 +723,7 @@ def prepareContact (saved : LinearCharts curve degree) (pair : Sphere.SidePair) 
 section RadialSubdivisions
 
 open Purelib.Data.List
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 open Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts
 
 /-- Original paired contact queries retained at one complete dyadic radial subdivision.

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Topology.Surface.Sewing.SewnEnergyBoundary.PeriodMatrix.Energy
-public import Purelib.Riemann.Integration.RawEnergyTail
+public import Purelib.Integration.Rectangular.RawEnergyTail
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
@@ -13,6 +13,8 @@ import Purelib.Tactic.Ring
 
 namespace Purelib.Topology.Surface.Sewing.SewnEnergyBoundary
 
+open Purelib.Approximation.Matrix.Operational
+
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Data renaming Vector → Vec
@@ -22,9 +24,10 @@ open Purelib.Data.Rat.Fraction.Order.Field (div_pos_direct)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector unnormalizedEnergyForm)
-open Purelib.Riemann.Integration (RawEnergyTail)
-open Purelib.Riemann.Periods.PeriodMatrix (NamedMatrix sampledMatrix)
-open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
+open Purelib.Curves.Hyperelliptic.Integration (RawEnergyTail)
+open Purelib.Approximation.Matrix.Operational.Named (NamedMatrix sampledMatrix)
+open Purelib.Approximation.Matrix.Operational.Named.NamedMatrix (SampleBounds)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity (coefficientNormSq)
 open Purelib.Topology.Polygon.Stokes (OrientedTriangle)
 open Purelib.Topology.Surface.Cut.BoundaryWord (ClosedCutWord)
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)
@@ -58,7 +61,7 @@ public def prepareNamedRawEnergyTail
     (rates : Fin dimension → Fin prepared.1.word.alphabet.count → Rational)
     (names : {value : NamedMatrix dimension × NamedMatrix dimension //
       value = prepared.namedMatrices count weights models})
-    (bounds : NamedMatrix.SampleBounds (prepared.namedMatrices count weights models).1
+    (bounds : SampleBounds (prepared.namedMatrices count weights models).1
       (prepared.namedMatrices count weights models).2)
     (floor : Nat) (lower : Rational) (positive : 0 < lower)
     (surfaces : ∀ stage, EnergySurfaces patch (localValues stage))

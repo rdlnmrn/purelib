@@ -10,6 +10,11 @@ public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.CutPaymen
 public import Purelib.Curves.Superelliptic.Branches.OuterWall.Primitive.Budget.Fan
 public import Purelib.Curves.Superelliptic.Branches.Caps.CornerTables.ContactsCapFixedSlope.Native
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Closed-cut contact allowance for the original fixed-slope cap tables -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -18,8 +23,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)

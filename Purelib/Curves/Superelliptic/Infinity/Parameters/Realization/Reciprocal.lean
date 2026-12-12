@@ -1,10 +1,10 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.Parameters
-import Purelib.RootIsolation.Power.Frame
-public import Purelib.RootIsolation.Power.Frame.Preparation.Budget
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
-import Purelib.RootIsolation.Power.Track.Value
+import Purelib.Roots.Power.Frame
+public import Purelib.Roots.Power.Frame.Preparation.Budget
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Value
 import Purelib.Approximation.Gaussian.Geometric.Reciprocal
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Approximation.Gaussian.Name.Coherent.Power
@@ -26,8 +26,8 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Geometry.Rational (Box)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation (Budget)
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation (Budget)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)

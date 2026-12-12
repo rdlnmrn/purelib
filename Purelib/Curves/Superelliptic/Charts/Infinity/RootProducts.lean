@@ -16,19 +16,21 @@ import Purelib.Data.Nat.Divisibility
 
 public import Purelib.Curves.Superelliptic.Charts.Infinity
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Components
-public import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Outputs
-import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Preparation
-public import Purelib.RootIsolation.Progressive.Power.Frame.Preparation.Products
+public import Purelib.Roots.Progressive.Power.Unit.Circuit.Loop.Outputs
+import Purelib.Roots.Progressive.Power.Unit.Circuit.Loop.Preparation
+public import Purelib.Roots.Progressive.Power.Frame.Preparation.Products
 import Purelib.Data.Fin.Bijection.Search
 import Purelib.Approximation.Gaussian.Division.Cancellation
 import Purelib.Approximation.Gaussian.Name.Apart.Exact
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
-import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
+import Purelib.Roots.Coherent.CoherentRoot.Polynomial
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
 
-open Purelib.RootIsolation.Residual
+open Purelib.Roots.Coherent
+
+open Purelib.Roots.Residual
 
 /-!
 # Saved leading-root products at infinity
@@ -51,11 +53,10 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Bounds
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Progressive.Power.Frame
-open Purelib.RootIsolation.Power.Unit.Chain.Basic (UnitChain)
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
+open Purelib.Roots.Progressive.Power.Frame
+open Purelib.Roots.Power.Unit.Chain.Basic (UnitChain)
+open Purelib.Roots.Progressive.Power.Unit.Circuit
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)

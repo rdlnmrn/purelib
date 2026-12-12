@@ -13,7 +13,7 @@ namespace Purelib.Topology.Surface.Cut.WordArea.CutBoundaryWord.AreaSample
 open Purelib.Approximation.Rational.Budget
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Algebra.FiniteSum.Fin (sumFin_congr)
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 open Purelib.Topology.Surface.Word
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge PrimitivePoint edgeArea edgeListArea)

@@ -78,10 +78,10 @@ theorem check_scalar_strengthenings : True := by
   let _ := @Dense.HasRootOrder.mul.{0}
   let _ := @Dense.HasRootOrder.pow.{0}
   let _ := @Purelib.Algebra.Galois.RationalOrderedRoot.exists_distinct_root_of_cofactor_crossing
-  let _ := @Purelib.RootIsolation.Sturm.Count.endpoints_clear_of_count_zero
-  let _ := @Purelib.RootIsolation.Sturm.Count.multiplicity_pos_and_le
-  let _ := @Purelib.RootIsolation.Sturm.Count.singleton_inhabited
-  let _ := @Purelib.RootIsolation.Sturm.Count.singleton_subcell_count_cases
+  let _ := @Purelib.Roots.Sturm.Count.endpoints_clear_of_count_zero
+  let _ := @Purelib.Roots.Sturm.Count.multiplicity_pos_and_le
+  let _ := @Purelib.Roots.Sturm.Count.singleton_inhabited
+  let _ := @Purelib.Roots.Sturm.Count.singleton_subcell_count_cases
   let _ := @lowerSign_eq
   let _ := @AlgebraicEvent.jump_eq_zero_iff
   let _ := @AlgebraicEvent.jump_even
@@ -252,7 +252,7 @@ private def checkRefinedTangency (p : Poly) (outer inner : Cell) : IO Unit := do
     let inv := algebraicInventory p outer h.1 h.2
     let [e] := inv.events | throw (IO.userError "expected one algebraic tangency")
     if fits : e.cell.interval.lower ≤ inner.interval.lower ∧ inner.interval.upper ≤ e.cell.interval.upper then
-      if two : Purelib.RootIsolation.Sturm.Count.Basic.cellCount2 p inner = 2 then
+      if two : Purelib.Roots.Sturm.Count.Basic.cellCount2 p inner = 2 then
         let refined := e.refine inner fits two
         unless refined.cell.interval.lower == inner.interval.lower &&
             refined.cell.interval.upper == inner.interval.upper && refined.order == 2 && refined.jump == 0 do

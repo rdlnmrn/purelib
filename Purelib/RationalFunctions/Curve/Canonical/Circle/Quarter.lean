@@ -296,7 +296,6 @@ theorem reverseQuarter_acceleration_involutive (time : Rational) (lower : 0 ≤ 
     _ = 16 + -8 * (b * a) := congrArg₂ (fun first last : Rational => first + last) firstClear lastClear
     _ = _ := by rewrite [product]; ring1
 
-
 end ReversePayments
 
 end Purelib.RationalFunctions.Curve.Canonical.Circle

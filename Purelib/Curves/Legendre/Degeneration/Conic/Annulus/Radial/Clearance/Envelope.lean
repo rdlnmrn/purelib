@@ -7,6 +7,8 @@ import Purelib.Geometry.Rational.Box.Square.Centered.Separation.Bounds
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Parameter.Bounds
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Ordinate
 
+open Purelib.Roots.Continuation
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # One fixed coarse-block envelope for genuinely finer original Anchors
 
@@ -33,7 +35,6 @@ open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Rational.Box.Square.Centered
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
-open Purelib.Riemann.RootContinuation
 open Purelib.Polynomial.Dense.Gaussian.Bounds
 
 /-- The original coarse spatial center and twice its unchanged sharp radius determine a fixed numerator envelope. -/

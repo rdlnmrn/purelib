@@ -5,11 +5,13 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transpor
 import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial.Acquisition
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Roots.OwnerTracePath
+import Purelib.Roots.OwnerTraceReadings
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+
+open Purelib.Roots.SquareRoot
 
 /-! # The original paid realization of each actual retained quarter input
 
@@ -40,15 +42,15 @@ open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refi
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial
   renaming Acquisition → LayerAcquisition
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint finalTarget)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
-open Purelib.Riemann.Paths.ClearBoxPathWinding.ClearBoxPaths (windingPotential)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint finalTarget)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding.ClearBoxPaths (windingPotential)
 open Purelib.Polynomial.Winding.Polygon.Basic (chainRaw)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.RootIsolation.SquareRoot
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.RootContinuation.RootOwnerFrames (OwnerFrame OwnerSelection NameSelection)
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Roots.SquareRoot
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Roots.Continuation.RootOwnerFrames (OwnerFrame OwnerSelection NameSelection)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
 open Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider (AxisClearances)
 open Purelib.Polynomial.Dense.Gaussian.Bounds
@@ -327,14 +329,14 @@ variable {oldSourceOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true
 variable {oldAgreement : InitialAgreement current reading oldSourceOwner}
 
 /-- The shared producer on an old Steps input is exactly the original old Quarter factory, with no extra execution. -/
-theorem build_ofSteps (initial : current = Riemann.Meshes.UniformPrimitiveMesh.firstEndpoint) :
+theorem build_ofSteps (initial : current = UniformPrimitiveMesh.firstEndpoint) :
     build (Input.ofSteps original initial) oldSourceOwner oldAgreement =
       Quarter.build original oldSourceOwner oldAgreement := by
   unfold build
   rfl
 
 /-- The shared trace on an old Steps input is literally the original complete paid trace. -/
-theorem trace_ofSteps (initial : current = Riemann.Meshes.UniformPrimitiveMesh.firstEndpoint)
+theorem trace_ofSteps (initial : current = UniformPrimitiveMesh.firstEndpoint)
     (old : Quarter original oldSourceOwner oldAgreement) :
     trace (input := Input.ofSteps original initial) old = old.receipt.trace := by
   unfold trace

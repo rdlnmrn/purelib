@@ -98,7 +98,6 @@ public theorem tetrahedronWeightPlane_read (box : Box) (index : Fin 6) (slot : F
         (point 2 - 0) * slope 2 + weight origin := by ring1
     _ = _ := by rw [← x, ← y, ← z]; ring1
 
-
 /-- The original signed barycentric weights preserve every finite affine combination.
 
 The same original tetrahedron and vertex slot are used throughout. The

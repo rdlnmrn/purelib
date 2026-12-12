@@ -3,8 +3,8 @@ module
 import Purelib.Curves.Superelliptic.Infinity.PaidVertices.InteriorCuts.Coordinates.Displacement
 public import Purelib.Curves.Superelliptic.Infinity.PaidVertices.InteriorCuts.Coordinates
 public import Purelib.Integration.Partition.Interval.Coverage
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Refinement
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Vertices
+public import Purelib.Geometry.Rectangle.Partition.ClearSheetSubdivisionRefinement
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Vertices
 import Purelib.Data.List.GetD
 
 /-! # Whole-clock coverage of the original inverse-coordinate subdivision -/
@@ -23,8 +23,8 @@ open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open SourceComponentSampling (BranchPayments)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}

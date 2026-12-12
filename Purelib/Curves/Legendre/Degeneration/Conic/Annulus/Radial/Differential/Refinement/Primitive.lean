@@ -15,6 +15,8 @@ import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
 import Purelib.Tactic.Ring
 
+open Purelib.Roots.Continuation
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Prescribed primitive increments on actual regular parallel refinements
 
@@ -45,7 +47,6 @@ open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferen
 open Purelib.Integration.Polynomial.Gaussian.Path
 open Purelib.Approximation
 open Purelib.Approximation.Rational
-open Purelib.Riemann.RootContinuation
 
 open Purelib.Algebra.Quadratic (Pair)
 open Purelib.Polynomial

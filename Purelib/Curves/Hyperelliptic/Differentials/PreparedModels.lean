@@ -28,13 +28,13 @@ import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.SquareRootSheets
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
-public import Purelib.Riemann.Branches.PreparedSheetContinuationCore
+import Purelib.Polynomial.ClearSheetContinuation
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSheets
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Clearance.ExactQuadraticOwnerClearance
+public import Purelib.Roots.PreparedSheetContinuationCore
 public import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
@@ -53,10 +53,14 @@ import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Power.Gaussian
-import Purelib.Riemann.RootContinuation.SquareRootDegree
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.SquareRoot.Continuation.SquareRootDegree
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.Track.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Roots
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Gaussian.Norm
 
@@ -103,17 +107,11 @@ open Purelib.Polynomial.Geometry
 open Purelib.Polynomial.Geometry.ClearPath
 open _root_.Purelib.Polynomial.Geometry renaming ClearPath -> ClearPath
 
-open Purelib.Riemann.Branches
+open Purelib.Polynomial.ClearSheetContinuation
 
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Roots.PreparedSheetContinuation
 
-open Purelib.Riemann.Branches.PreparedSheetContinuation
-
-open Purelib.Riemann.RootContinuation
-
-open Purelib.Riemann.Topology
-
-open Purelib.RootIsolation.SquareRoot.Clearance
+open Purelib.Roots.SquareRoot.Clearance
 
 @[expose] public section
 
@@ -134,7 +132,7 @@ polynomials while reusing the owner-backed query machinery.
 
 namespace Purelib.Curves.Hyperelliptic.Differentials.PreparedModels
 
-open Purelib.Riemann.Curves.AlgebraicDifferentials
+open Purelib.Curves.Hyperelliptic.Curves.AlgebraicDifferentials
 open Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 
 /-- Exact rational parameters, error allowances and quantitative bounds. -/
@@ -172,7 +170,7 @@ def magnitudeDenominatorLower {polynomial : GaussianPolynomial}
 
 /-- A single positive denominator lower bound valid at every rational point of the certified coordinate line. The
 residual component preserves the original proof, while the dyadic component uses the dominant rational coordinate
-exposed by `Purelib.Riemann.Branches.SquareRootSheets.sampleNormLower`. -/
+exposed by `SquareRootSheets.sampleNormLower`. -/
 def denominatorLower {polynomial : GaussianPolynomial} {ambient :
   Box}
     {start finish : Gaussian}

@@ -6,13 +6,13 @@ import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Je
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Bounds
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Program
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Primitive
-import Purelib.Riemann.Normalization.InverseRootPrimitive
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Cells
-import Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Riemann.RootContinuation.SquareRootTrace
-import Purelib.Riemann.RootContinuation.FixedRootBoxPath
+import Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrace
+import Purelib.Roots.Continuation.FixedRootBoxPath
 import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Integration.Path.Dyadic.DyadicTrace
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
@@ -23,13 +23,13 @@ import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.Periods.Fibre
 import Purelib.Curves.Legendre.Periods.Jets.Specification
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
 import Purelib.Data.List.DependentProduct
 import Purelib.Data.List.GetD
 import Purelib.Data.Nat.List.Maximum
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Roots.SquareRoot.Owner.Transport
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.OwnerTrace
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
@@ -66,12 +66,12 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.OwnerMoves
-open Purelib.RootIsolation
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point (PrimitiveReading)
-open Purelib.Riemann.Normalization
+open Purelib.Roots
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point (PrimitiveReading)
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Polynomial.Dense.Power (OddPowers)
-open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
+open Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive (PrimitiveModel)
 
 /-- Nominal bundle retaining one coarse occurrence's edge, anchored cache, piece, precision, and source. -/
 private structure ParentPrecisionBundle.{u₁, u₂, u₃, u₄, u₅} {Edge : Type u₁} {Anchored : Edge → Type u₂}
@@ -100,10 +100,10 @@ private structure RequestedScalarRefinementBundle.{u₁, u₂, u₃} {ValuesT : 
   fine : FineT stage.val
   /-- The ordered per-parent coefficient requests on the retained common fine layer. -/
   requests : RequestT values stage fine
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Data.List (DependentProduct)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)

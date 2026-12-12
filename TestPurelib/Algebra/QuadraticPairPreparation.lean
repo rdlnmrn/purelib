@@ -3,7 +3,9 @@ module
 import Purelib.Algebra.Quadratic.Pair.Gaussian.Preparation
 import Purelib.Algebra.Quadratic.Pair.Norm.Rational
 import Purelib.Data.Gaussian.Cast
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Finite preparation and actual reciprocals on either supplied root sheet
@@ -24,7 +26,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 open Purelib.Approximation.Gaussian.Division
-open Purelib.Riemann.RootContinuation
 
 /-- Retain the sign convention of the original parameter-minus-two pair. -/
 private theorem sign : -Cast.CoordinateTaylor.ofCoordinate (-2 : Rational) = (2 : Basic.Canonical) := by

@@ -15,13 +15,12 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedDisk
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Integration.Path.Dyadic.DyadicAreaRefinement
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.AffineBasisEnergy
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-public import Purelib.Riemann.RootContinuation.RootRadialBoundary
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Readings.AffineBasisEnergy
+public import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialBoundary
+import Purelib.Integration.Rectangular.RootRadialGeometry
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedArcArea
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
@@ -31,6 +30,12 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves
 
@@ -42,7 +47,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
@@ -53,7 +58,7 @@ open Purelib.Data.Gaussian.Basic.Canonical
 
 open Purelib.Data.Rat.Fraction.Compatibility
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus}
   {collar : ReciprocalExteriorCollar.Data curve} {cap :
@@ -71,9 +76,9 @@ theorem chord_increment (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
   (polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box)
     (coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus)
     (branch : HyperellipticReciprocal.originOrder curve = 1) {first last :
-      Normalization.InverseRootPolynomial.Gaussian}
+      InverseRootPolynomial.Gaussian}
     (firstInside : data.Contains (first * first)) (lastInside : data.Contains (last * last))
-    {left right : Normalization.InverseRootPolynomial.Coordinate} (leftUnit : 0 ≤ left ∧ left ≤ 1) (rightUnit : 0 ≤
+    {left right : InverseRootPolynomial.Coordinate} (leftUnit : 0 ≤ left ∧ left ≤ 1) (rightUnit : 0 ≤
       right ∧ right ≤ 1) :
     Gaussian.Norm.Basic.normSq (polynomials.value coefficients (RootRadialGeometry.chord first
       last right) -
@@ -105,7 +110,7 @@ theorem chord_increment (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
     exact bound.trans_eq (by rw [basis.coefficient_eq]; ring1)
   have nonnegative : 0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
     FiniteSum.Fin.sumFin_zero.symm.trans_le (FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ => (0 :
-      Normalization.InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg
+      InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg
       (coefficients row)))
   rw [readback]
   exact (budget.bound coefficients).trans ((Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct scale
@@ -117,7 +122,7 @@ theorem arc_refinement (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
   (polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box)
     (coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus)
     (branch : HyperellipticReciprocal.originOrder curve = 1) {first last :
-      Normalization.InverseRootPolynomial.Gaussian}
+      InverseRootPolynomial.Gaussian}
     (firstInside : data.Contains (first * first)) (lastInside : data.Contains (last * last)) (depth : Nat) :
     Gaussian.Norm.Basic.normSq (RootRadialGeometry.arcArea (polynomials.value coefficients)
       depth first last -
@@ -129,7 +134,7 @@ theorem arc_refinement (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
     Gaussian.Norm.Basic.normSq (last - first))
   have coefficientNonnegative : 0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
     FiniteSum.Fin.sumFin_zero.symm.trans_le (FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ => (0 :
-      Normalization.InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg
+      InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg
       (coefficients row)))
   have nonnegative : 0 ≤ slope := Fraction.Order.Arithmetic.mul_nonneg_direct coefficientNonnegative
     (Fraction.Order.Arithmetic.mul_nonneg_direct (Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
@@ -150,7 +155,7 @@ theorem arc_refinement (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
   exact estimate.trans_eq (by
     dsimp only [slope];
     rw [
-      show ((1 : Normalization.InverseRootPolynomial.Coordinate) - 0)^4 = 1 by decide];
+      show ((1 : InverseRootPolynomial.Coordinate) - 0)^4 = 1 by decide];
     ring1)
 
 end BasisBounds

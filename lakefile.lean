@@ -9,7 +9,7 @@ import Std.Sync.Semaphore
 open System Lake DSL
 
 package purelib where
-  version := v!"4.1.2"
+  version := v!"4.1.3"
   builtinLint? := true
   -- These weak options apply to project modules, including Core-only sources.
   -- See docs/linting.md for the selected policies and intentional exclusions.
@@ -53,14 +53,14 @@ lean_lib TestPurelib where
 @[default_target]
 lean_lib Purelib where
   roots :=
-  #[`Purelib.Library, `Purelib.Measure, `Purelib.Riemann, `Purelib.Geometry.Rotations, `Purelib.Geometry,
+  #[`Purelib.Library, `Purelib.Measure, `Purelib.Geometry.Rotations, `Purelib.Geometry,
     `Purelib.Curves]
   globs :=
-  #[`Purelib.Approximation.+, `Purelib.Riemann.+, `Purelib.Curves.+, `Purelib.Geometry.+,
-    `Purelib.RationalFunctions.+, `Purelib.Library, `Purelib.Measure, `Purelib.Riemann,
-    `Purelib.Geometry.Rotations, `Purelib.Geometry, `Purelib.Curves, `Purelib.Algebra.+, `Purelib.CCL.+,
+  #[`Purelib.Approximation.+, `Purelib.Curves.+, `Purelib.Geometry.+,
+    `Purelib.RationalFunctions.+, `Purelib.Library, `Purelib.Measure,
+    `Purelib.Geometry.Rotations, `Purelib.Geometry, `Purelib.Curves, `Purelib.Algebra.+,
     `Purelib.Data.+, `Purelib.Dynamics.+, `Purelib.GameTheory.+, `Purelib.Elab.+, `Purelib.Integration.+, `Purelib.LinearAlgebra.+,
-    `Purelib.Measure.+, `Purelib.NumberTheory.+, `Purelib.Polynomial.+, `Purelib.RootIsolation.+,
+    `Purelib.Measure.+, `Purelib.NumberTheory.+, `Purelib.Polynomial.+, `Purelib.Roots.+,
     `Purelib.Tactic.+, `Purelib.Topology.+, `Purelib.Calculus.+, `Purelib.Computation.+, `Purelib.Control.+,
     `Purelib.System.IO, `Purelib.System.FilePath, `Purelib.Logic.+, `Purelib.Physics.+]
 
@@ -137,7 +137,7 @@ lean_lib SquareRootFamilyCheckpointIO where
 
 lean_exe canonical_isolation_checkpoint_harness where
   root :=
-  `TestPurelib.RootIsolation.Checkpoint.Main
+  `TestPurelib.Roots.Checkpoint.Main
 
 @[default_target]
 lean_exe fraction_regression where
@@ -211,7 +211,7 @@ lean_exe observer_coverage_regression where
 @[default_target]
 lean_exe terminal_refinement_regression where
   root :=
-  `TestPurelib.RootIsolation.CCL.Persistent.Terminal.ObservationMain
+  `TestPurelib.Roots.CCL.Persistent.Terminal.ObservationMain
 
 lean_exe legendre_unit_root_regression where
   root := `TestPurelib.Curves.Legendre.UnitRootMain
@@ -233,14 +233,14 @@ lean_exe initial_isolation_harness where
   root := `scripts.observations.InitialIsolation
 
 lean_exe accelerated_root_harness where
-  root := `TestPurelib.Riemann.AcceleratedRootMain
+  root := `TestPurelib.Roots.AcceleratedRootMain
 
 lean_exe subdivision_checkpoint_harness where
   root :=
-  `TestPurelib.RootIsolation.Checkpoint.Subdivision
+  `TestPurelib.Roots.Checkpoint.Subdivision
 
 lean_exe dyadic_checkpoint_harness where
-  root := `TestPurelib.RootIsolation.Checkpoint.Dyadic
+  root := `TestPurelib.Roots.Checkpoint.Dyadic
 
 lean_exe algebraic_root_execution_harness where
   root :=
@@ -265,7 +265,7 @@ lean_exe hyperelliptic_differential_harness where
   `TestPurelib.Curves.Hyperelliptic.DifferentialReductionMain
 
 lean_exe proposed_box_admission where
-  root := `TestPurelib.RootIsolation.ProposedBoxAdmission
+  root := `TestPurelib.Roots.ProposedBoxAdmission
 
 lean_exe operational_equivalence_harness where
   root :=
@@ -273,7 +273,7 @@ lean_exe operational_equivalence_harness where
 
 lean_exe adaptive_prepared_banks_harness where
   root :=
-  `TestPurelib.RootIsolation.SquareRoot.Preparation.Bank.AdaptiveRun
+  `TestPurelib.Roots.SquareRoot.Preparation.Bank.AdaptiveRun
 
 lean_exe canonical_period_preparation_harness where
   root :=
@@ -308,7 +308,7 @@ lean_exe spectral_flow_branches_regression where
 
 @[default_target]
 lean_exe sturm_cuts_regression where
-  root := `TestPurelib.RootIsolation.SturmCuts
+  root := `TestPurelib.Roots.SturmCuts
 
 @[default_target]
 lean_exe rational_dynamics_regression where
@@ -320,7 +320,7 @@ lean_exe rational_primitive_regression where
 
 @[default_target]
 lean_exe riemann_periods_regression where
-  root := `TestPurelib.Riemann.FastPeriodsMain
+  root := `TestPurelib.Curves.Hyperelliptic.FastPeriodsMain
 
 lean_exe laurent_extensions_regression where
   root := `TestPurelib.Polynomial.Laurent.ExtensionsMain
@@ -921,10 +921,10 @@ private def checkMarker (output : FilePath) (kind : String) (key : String) (chec
 
 /-- The two prepared traversals, indexed by the actual consumer module. -/
 private def projectionOwner (consumer : Lean.Name) : Option (Lean.Name × String) :=
-  if consumer == `TestPurelib.Riemann.Prepared.SubdivisionProjections then
-    some (`Purelib.Riemann.Branches.PreparedSheetContinuation, "subdivision")
-  else if consumer == `TestPurelib.Riemann.Prepared.ModelProjections then
-    some (`Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPaths, "centered")
+  if consumer == `TestPurelib.Roots.Prepared.SubdivisionProjections then
+    some (`Purelib.Roots.PreparedSheetContinuation, "subdivision")
+  else if consumer == `TestPurelib.Curves.Hyperelliptic.Prepared.ModelProjections then
+    some (`Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements.CenteredPaths, "centered")
   else
     none
 

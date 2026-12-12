@@ -9,7 +9,7 @@ import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 public import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.RootContinuation.CoherentRoot
+import Purelib.Roots.Coherent.CoherentRoot
 public import Init.Data.Fin.Lemmas
 import Init.Prelude
 import Mathlib.Order.Defs.PartialOrder
@@ -19,13 +19,14 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.Track.Basic
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Roots.Coherent
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
-
 
 open Purelib.Curves
 
@@ -41,8 +42,6 @@ open Purelib.Polynomial.Geometry
 
 open Purelib.Polynomial.Geometry.ClearPath
 open _root_.Purelib.Polynomial.Geometry renaming ClearPath -> ClearPath
-
-open Purelib.Riemann.RootContinuation
 
 section
 @[expose] public section

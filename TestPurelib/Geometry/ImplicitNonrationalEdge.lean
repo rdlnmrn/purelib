@@ -221,5 +221,4 @@ private def checksOriginalBracket : Bool :=
 
 #guard checksOriginalBracket
 
-
 end TestPurelib.Geometry.ImplicitNonrationalEdge

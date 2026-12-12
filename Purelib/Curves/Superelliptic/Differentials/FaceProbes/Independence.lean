@@ -2,9 +2,9 @@ module
 
 public import Purelib.Curves.Superelliptic.Differentials.Combination
 import Purelib.Curves.Superelliptic.Differentials.FaceProbes.Interpolation
-public import Purelib.RootIsolation.Power.MeshCoords.Evaluation.Probes
+public import Purelib.Roots.Power.MeshCoords.Evaluation.Probes
 public import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
-public import Purelib.RootIsolation.Power.MeshCoords.Value
+public import Purelib.Roots.Power.MeshCoords.Value
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Geometric
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Approximation.Gaussian.Geometric.Equivalence
@@ -39,7 +39,7 @@ open Energy (GaussianVector)
 open Purelib.Polynomial
 open Purelib.Polynomial.Approximation.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
 open Region.Budget.Mesh.Coordinates (ProbeQueries)

@@ -3,9 +3,11 @@ module
 import Purelib.Curves.Superelliptic.Infinity.Radial.BottomQuarter.HeldStripMovingStartColumn.Terminal
 public import Purelib.Curves.Superelliptic.Infinity.Radial.BottomQuarter.HeldStripMovingStartParameter.Suffix
 public import Purelib.Approximation.Gaussian.Provenance.Power
-public import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Transport.Named
+public import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.Power.Frame.Preparation.Budget.Transport.Named
 import Purelib.Data.Gaussian.Norm.Basic
+
+open Purelib.Roots.Continuation
 
 /-! # The selected carried product and its same retained suffix terminal fibre -/
 
@@ -23,12 +25,11 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Progressive.Power.Unit.Circuit
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 open BoundaryPreparation.FrameSources
 open SourceOccurrences (ReciprocalReflection)

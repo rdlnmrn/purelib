@@ -4,18 +4,20 @@ public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Query
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Observations.Channels
 public import Purelib.Data.Vector.Dependent
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Uniform
-public import Purelib.Riemann.Paths.OwnerTraceReadings
+public import Purelib.Roots.OwnerTraceReadings
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.Periods.Fibre
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
 import Purelib.Curves.Legendre.Periods.Jets.Specification.Table
+
+open Purelib.Roots.Coherent
 
 /-! # Actual source-query roots on their original affine prepared parent
 
@@ -38,11 +40,11 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Integration.PreparedConstantModels (PreparedEdge)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels (PreparedEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {parent : CenteredEdge (Fibre.frameCurve frame) basis} {patch : PreparedPatch parent} {count floor : Nat}
@@ -62,11 +64,11 @@ open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 
 attribute [local irreducible] PreparedParent.preparation
   Paths.polynomial
-  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
   Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
   Purelib.Data.Rat.Fraction.square
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 

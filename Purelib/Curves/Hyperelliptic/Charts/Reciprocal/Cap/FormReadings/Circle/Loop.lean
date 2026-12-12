@@ -6,6 +6,8 @@ public import Purelib.Integration.CertifiedProgram.Arithmetic
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Laurent.Program
 import Purelib.Data.List.DependentProduct
 
+open Purelib.Integration.InverseModel
+
 /-! # The actual four-quarter total-form integration programme on the retained cap model -/
 
 public section
@@ -22,8 +24,8 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.RationalFunctions.Curve.Canonical.Circle
 open Purelib.Geometry.Gaussian.UnitCircle
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
-open Purelib.Riemann.Normalization
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Integration

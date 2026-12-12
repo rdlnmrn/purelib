@@ -26,12 +26,12 @@ import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Compute
 import Purelib.Polynomial.Multivariate.Gaussian.Avoidance
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Polynomial.Winding.Box.Residual
-import Purelib.RootIsolation.FTA.Squarefree.Basic
-import Purelib.RootIsolation.FTA.Squarefree.Build
-import Purelib.RootIsolation.FTA.Squarefree.Input
-import Purelib.RootIsolation.Power.Isolation
-import Purelib.RootIsolation.State.WindingOne.Raw
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.FTA.Squarefree.Basic
+import Purelib.Roots.FTA.Squarefree.Build
+import Purelib.Roots.FTA.Squarefree.Input
+import Purelib.Roots.Power.Isolation
+import Purelib.Roots.State.WindingOne.Raw
+import Purelib.Roots.Track.Basic
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 public import Purelib.Algebra.Radical.BallValue
@@ -101,10 +101,10 @@ open Purelib.Polynomial.Multivariate.Gaussian.Avoidance (descendingCoeffs powerS
 open Purelib.Polynomial.Power.Gaussian (rootPolynomial rootPolynomial_eval rootPolynomial_degree)
 open Purelib.Polynomial.Vieta (vietaCoeffs vietaStep monicPoly monicCoeff eval_monicPoly)
 open Purelib.Polynomial.Winding.Box.Residual (anchor_residual_le_of_quadrupledBoxWinding_ne_zero)
-open Purelib.RootIsolation.FTA.Squarefree (AdapterResult)
-open Purelib.RootIsolation.FTA.Squarefree.Build.Box (prove)
-open Purelib.RootIsolation.Power.Isolation (isolationResult)
-open Purelib.RootIsolation.Track.Basic (WindingOneTrack)
+open Purelib.Roots.FTA.Squarefree (AdapterResult)
+open Purelib.Roots.FTA.Squarefree.Build.Box (prove)
+open Purelib.Roots.Power.Isolation (isolationResult)
+open Purelib.Roots.Track.Basic (WindingOneTrack)
 
 attribute [local irreducible] ceilLog4
 

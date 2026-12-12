@@ -26,18 +26,18 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 import Purelib.Data.Vector.Dependent
-public import Purelib.Riemann.Branches.NewtonSharedExteriorCuts
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
-import Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary
-import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
-import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
-import Purelib.Riemann.Topology.NewtonGlobalSurfaceEnergy
-public import Purelib.Riemann.RootContinuation.NewtonGlobalContactRequest
+public import Purelib.Curves.Hyperelliptic.Branches.NewtonSharedExteriorCuts
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonGlobalSurfaceBoundary
+import Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonSynchronizedSurfaceRequests
+import Purelib.Curves.Hyperelliptic.Topology.NewtonGlobalSurfaceEnergy
+public import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalContactRequest
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.BandBoundary
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.SurfaceAcquisition
@@ -50,13 +50,17 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -68,7 +72,7 @@ open Purelib
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 /-- Nominal six-component coercivity schedule payload, parameterized abstractly so structure generation does not
 duplicate the ambient hyperelliptic telescope. -/

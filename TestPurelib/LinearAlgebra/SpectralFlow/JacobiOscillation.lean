@@ -19,7 +19,7 @@ open Purelib.LinearAlgebra.Matrix.Hermitian (IsHermitian)
 open Purelib.LinearAlgebra.SpectralFlow.Branches
 open Purelib.LinearAlgebra.SpectralFlow.Maslov (jacobiMatrix jacobiMatrix_hermitian)
 open Purelib.LinearAlgebra.SpectralFlow.Jacobi
-open Purelib.RootIsolation.Sturm
+open Purelib.Roots.Sturm
 
 local instance (priority := high) : BEq Int := ⟨fun a b => @decide _ (Int.decEq a b)⟩
 local instance (priority := high) : BEq Ordering :=

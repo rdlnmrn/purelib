@@ -143,6 +143,21 @@ inequalities certify the selected finite occurrence. -/
 
 end Interval
 
+/-- Finite coordinate coverage supplies the proof-only span used by the linear-time
+locator; the locator still selects its own retained payloads.
+
+The two coordinate membership witnesses retain actual source entries. Their
+strict outer order and closed query bounds supply the same span certificate. -/
+public theorem spanned_of_keys {Alpha : Type} (key : Alpha → Fraction.Rational) (entries : List Alpha)
+    {lower upper point : Fraction.Rational} (lowerMember : lower ∈ entries.map key) (upperMember : upper ∈ entries.map
+      key)
+    (strict : lower < upper) (inside : lower ≤ point ∧ point ≤ upper) : ClearGridCoverage.Interval.Spanned
+      (key := key) entries point := by
+  rcases Map.mem_map.mp lowerMember with ⟨left, leftMember, leftEq⟩
+  rcases Map.mem_map.mp upperMember with ⟨right, rightMember, rightEq⟩
+  exact ⟨left, leftMember, right, rightMember, by simpa only [leftEq, rightEq] using strict,
+    by simpa only [leftEq] using inside.1, by simpa only [rightEq] using inside.2⟩
+
 section Grid
 
 variable {polynomial : ClearPath.GaussianPolynomial} {ambient : Box}

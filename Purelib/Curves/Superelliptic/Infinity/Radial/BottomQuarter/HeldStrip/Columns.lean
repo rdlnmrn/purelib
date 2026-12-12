@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Infinity.Radial.BottomQuarter.HeldColumn
 public import Purelib.Data.Vector.Dependent
 import Purelib.Data.Fin.Cyclic.Successor
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Interpolation
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Interpolation
 import Purelib.Tactic.Ring
 import Purelib.Geometry.Rational.Affine.Segment
 
@@ -20,9 +20,9 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Geometry.Gaussian.UnitCircle
 open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Progressive.Power.Unit.Circuit
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 open BoundaryPreparation.FrameSources
 open SourceOccurrences (ReciprocalReflection)

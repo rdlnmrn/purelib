@@ -7,13 +7,13 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Surface.Word.ProjectedEdgePairs
@@ -39,11 +39,11 @@ open Purelib.Geometry
 
 open Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid
 
 open Purelib.Topology.Mesh
 
@@ -112,9 +112,9 @@ open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
-open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (LiftedPuncturedGrid)
 open Purelib.Topology.Surface.Word.ProjectedEdgePairs (ProjectedEdgePairing)
 open Purelib.Topology.Surface.Cut.PrimitiveJumps.ProjectedEdgePairing
 
@@ -126,7 +126,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryPairs.Cl
 
 /-- Every edge occurrence of the actual lifted triangulation has distinct original vertex-bank endpoints. -/
 theorem orientedEdges_nonloop
-    {bank : Branches.BranchCellBank curve branches higher} {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid}
+    {bank : Branches.BranchCellBank curve branches higher} {frames : Roots.SquareRoot.Grid.RootFrames bank.grid}
     {vertices : LiftedVertices.VertexBank bank.grid} {edges : RootEdgeBank frames} {faces :
       PuncturedGridFaces.PuncturedFaces bank}
     (mesh : GridLiftedMesh.LiftedMesh vertices edges faces)
@@ -145,7 +145,7 @@ section
 
 variable {base : FramedPuncturedGrid curve branches higher}
 
-namespace Purelib.Riemann.Meshes.LiftedPuncturedGrid
+namespace Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 /-- The actual canonical polygon now carries a complete, occurrence-sensitive pairing, with both finite construction
 obligations discharged geometrically. -/
@@ -183,7 +183,7 @@ theorem cutSurface_eq_boundary_jumps_defects (lifted :
       sample.boundaryArea + sample.jumpSum + sample.defectSum :=
   (lifted.cutPolygon.patch.cut.boundary_area primitive).symm.trans sample.boundary_decomposition
 
-end Purelib.Riemann.Meshes.LiftedPuncturedGrid
+end Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 end
 

@@ -119,5 +119,4 @@ public def Disk.ofFan (component : Fin count) (word : List (OrientedEdge origina
     ⟨Fin.natAdd originalCount component, edge.finish, edge.start⟩
   exact ⟨triangles, indexed, boundaryRead, listed.trans (Map.map_map diskFace edgeMap word).symm⟩
 
-
 end Purelib.Topology.Surface.Boundary.BoundaryCaps

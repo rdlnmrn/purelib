@@ -9,9 +9,9 @@ import Purelib.Data.List.Map
 import Purelib.Data.Vector.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.WeightedPeriods
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.Budget.WeightedPeriods
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
@@ -24,8 +24,10 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+
+open Purelib.Approximation.Budget
 
 open Purelib.Topology.Surface.Sewing
 
@@ -35,7 +37,7 @@ open Purelib.Data
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -73,7 +75,7 @@ structure ExteriorRowCoefficients (split : PhysicalLoopSplit lifted
   /-- Each cached weight is exactly the corresponding original row coefficient. -/ weights_eq : ∀ index, weights index =
     (split.exterior[index.val]'index.isLt).1
   /-- The finite weighted-period combination and budget for these exact cached weights. -/ coefficients :
-    Periods.WeightedPeriods.Coefficients weights
+    WeightedPeriods.Coefficients weights
 
 constructive_injectivity ExteriorRowCoefficients
 
@@ -86,7 +88,7 @@ variable {split : PhysicalLoopSplit lifted rows}
   ExteriorRowCoefficients split :=
   let weights := Vector.Basic.vectorOfFn (fun index : Fin split.exterior.length =>
     (split.exterior[index.val]'index.isLt).1)
-  ⟨weights, Vector.Basic.vectorOfFn_apply _, Periods.WeightedPeriods.Coefficients.build weights⟩
+  ⟨weights, Vector.Basic.vectorOfFn_apply _, WeightedPeriods.Coefficients.build weights⟩
 
 /-- The original weighted exterior word sum equals the cached coefficient operator applied to those same word readings.
 -/

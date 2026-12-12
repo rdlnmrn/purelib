@@ -11,18 +11,18 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TraceContactBanks
-import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-public import Purelib.Riemann.Integration.RectangularPairedPointBanks
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.RectangularPairedSegments
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-public import Purelib.Riemann.Readings.RectangularSeamBounds
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+public import Purelib.Curves.Hyperelliptic.Integration.RectangularPairedPointBanks
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Geometry.Rectangle.Partition.RectangularPairedSegments
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+public import Purelib.Integration.Readings.RectangularSeamBounds
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.TraceRequest
-import Purelib.Riemann.Paths.RectangularPairedTraceMagnitude
+import Purelib.Curves.Hyperelliptic.Paths.RectangularPairedTraceMagnitude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -31,22 +31,33 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Readings.RectangularPointReadings
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
+import Purelib.Roots.Continuation.RootOwnerFrames
 import Purelib.Topology.Polygon.Stokes
+
+open Purelib.Integration.Periods
+open Purelib.Integration.Readings
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Geometry.Rectangle.Partition
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Curves
 
 open Purelib.Data
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 @[expose] public section
 
@@ -62,7 +73,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     bank}
   {firstModels : Face.InverseModels.BranchCellBank.FaceModels frames firstFace}
     {lastModels : Face.InverseModels.BranchCellBank.FaceModels frames lastFace}
-  {start : Gaussian.Basic.Canonical} {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
+  {start : Gaussian.Basic.Canonical} {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
   {leftEntry : Face.Entries.FaceModels.Entry firstModels start owner} {rightEntry :
     Face.Entries.FaceModels.Entry lastModels start owner}
   {leftDomain : Face.Periods.PeriodDomain firstModels leftEntry.sheet} {rightDomain :
@@ -72,7 +83,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 
 namespace PairedTraceRequest
 
-variable {piece : Paths.RectangularPairedSegments.PairedSegmentPiece leftDomain.geometry rightDomain.geometry}
+variable {piece : RectangularPairedSegments.PairedSegmentPiece leftDomain.geometry rightDomain.geometry}
   {trace : Integration.RectangularPairedPointBanks.Trace piece count}
   {firstBank : TraceContactBanks.TraceContactBank leftEntry rightEntry leftDomain
     rightDomain
@@ -80,18 +91,18 @@ variable {piece : Paths.RectangularPairedSegments.PairedSegmentPiece leftDomain.
   {secondBank : TraceContactBanks.TraceContactBank leftEntry rightEntry leftDomain
     rightDomain
     (fun vertex => trace.points vertex) secondDifferential secondSheet}
-  {target : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+  {target : InverseRootPolynomial.Coordinate} {floor : Nat}
 
 /-- The original paired-trace area comparison is below the target after its actual endpoint correction.
 
 The retained common-trace owners supply both magnitude bounds. -/
 theorem trace_accurate
-    (firstBounds : Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds lastFace.clearance
+    (firstBounds : PrimitiveEdgeComparison.PrimitiveOverlapBounds lastFace.clearance
       (Readings.PreparedPrimitiveSamples.differentialNumerator firstDifferential))
-    (secondBounds : Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds lastFace.clearance
+    (secondBounds : PrimitiveEdgeComparison.PrimitiveOverlapBounds lastFace.clearance
       (Readings.PreparedPrimitiveSamples.differentialNumerator secondDifferential))
     (request : TraceRequest.PairedTraceRequest firstBank secondBank (max
-      (Readings.RectangularSeamBounds.boundarySlope firstBounds) (Readings.RectangularSeamBounds.boundarySlope
+      (RectangularSeamBounds.boundarySlope firstBounds) (RectangularSeamBounds.boundarySlope
       secondBounds)) target floor)
     {stage : Nat} (later : request.index ≤ stage)
     (firstLeft : Face.PrimitiveData.DomainPrimitives leftDomain firstDifferential
@@ -102,10 +113,10 @@ theorem trace_accurate
       stage)
     (secondRight : Face.PrimitiveData.DomainPrimitives rightDomain secondDifferential
       stage)
-    (left : Periods.CenteredBilinearPath.Sample (fun vertex => ⟨(trace.leftReadings firstLeft.anchors
+    (left : CenteredBilinearPath.Sample (fun vertex => ⟨(trace.leftReadings firstLeft.anchors
       firstLeft.offsets).values vertex,
       (trace.leftReadings secondLeft.anchors secondLeft.offsets).values vertex⟩))
-    (right : Periods.CenteredBilinearPath.Sample (fun vertex => ⟨(trace.rightReadings firstRight.anchors
+    (right : CenteredBilinearPath.Sample (fun vertex => ⟨(trace.rightReadings firstRight.anchors
       firstRight.offsets).values vertex,
       (trace.rightReadings secondRight.anchors secondRight.offsets).values vertex⟩)) :
     Gaussian.Norm.Basic.normSq ((left.originalArea - right.originalArea) - (left.endpoint - right.endpoint)) <

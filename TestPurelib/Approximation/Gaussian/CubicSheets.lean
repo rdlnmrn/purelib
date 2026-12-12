@@ -1,12 +1,12 @@
 module
 
 public import scripts.checkpoint.RootRefinement
-import Purelib.RootIsolation.FTA.Squarefree.Prepare
-import Purelib.Riemann.RootContinuation.CoherentRoot.Multiplicity.Separation
+import Purelib.Roots.FTA.Squarefree.Prepare
+import Purelib.Roots.Coherent.CoherentRoot.Multiplicity.Separation
 import Purelib.Polynomial.Approximation.Gaussian.Localization
 
 public import Purelib.Approximation.Gaussian.Acquisition.Expression.Checked.Acquisition
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Reality
+public import Purelib.Roots.Coherent.CoherentRoot.Reality
 import Purelib.Approximation.Gaussian.Acquisition.Expression.Checked.Base
 import Purelib.Approximation.Gaussian.Geometric.Preparation
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
@@ -37,8 +37,8 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Approximation.Gaussian.Residual.Conjugation
 import Purelib.Polynomial.Approximation.Gaussian.Residual.Power
 import Purelib.Polynomial.Approximation.Gaussian.Residual.Origin
-import Purelib.RootIsolation.Track.Newton.Build
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.Track.Newton.Build
+import Purelib.Roots.Track.Basic
 import Purelib.Polynomial.Elimination.Axis.Separated
 import Purelib.Polynomial.Clearance.Box.Line.Bezout
 import Purelib.Polynomial.Dense.Rational.Bezout.GCD
@@ -46,7 +46,7 @@ import Purelib.Polynomial.Dense.Gaussian.Coprime.Operations
 import Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
 import Purelib.Polynomial.Clearance.Box.Boundary.Lines
 import Purelib.Polynomial.Power.Gaussian.Squarefree
-import Purelib.RootIsolation.FTA.Squarefree.Input
+import Purelib.Roots.FTA.Squarefree.Input
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Polynomial.Dense.Gaussian.Degree
 import Purelib.Data.Gaussian.Field
@@ -54,36 +54,37 @@ import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.System.IO
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Riemann.RootContinuation.CoherentRoot.CommonSource
+import Purelib.Roots.Coherent.CoherentRoot.CommonSource
 import Purelib.Data.Fin
 import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
 import TestPurelib.Polynomial.MultivariateDenotation
 import scripts.checkpoint.CoherentRootSamples
 import scripts.checkpoint.RootSelection
 import Purelib.Polynomial.Approximation.Gaussian.Localization.Selection
-import Purelib.Riemann.RootContinuation.CoherentRoot.Accelerated
+import Purelib.Roots.Coherent.CoherentRoot.Accelerated
 import scripts.checkpoint.Integration
 import Purelib.System.FilePath
 import Purelib.Approximation.Gaussian.Sequence.Process
 import TestPurelib.Polynomial.Dense.Gaussian.Path.Pair
 import TestPurelib.Polynomial.Dense.Gaussian.Factorization.Origin
 import TestPurelib.Approximation.Gaussian.AlgebraicConstruction
-import TestPurelib.Riemann.RootStateCache
+import TestPurelib.Roots.RootStateCache
+
+open Purelib.Roots.Coherent
 
 /-! # Original complex cubic owner and its distinct derived conjugate branch -/
 
 namespace TestPurelib.Approximation.Gaussian.CubicSheets
 
-open TestPurelib.Riemann
+open TestPurelib.Roots
 open Purelib
 open Purelib.Polynomial
 open Purelib.Computation
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.FTA.Squarefree (Input)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
+open Purelib.Roots.FTA.Squarefree (Input)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Acquisition (Annotated)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
@@ -106,7 +107,7 @@ open Purelib.System.FilePath (join)
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Clearance.Box
 open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive (PositiveEntry)
-open Purelib.RootIsolation.Residual.Multiplicity (Factor Family)
+open Purelib.Roots.Residual.Multiplicity (Factor Family)
 open CoherentRoot.Multiplicity renaming Family -> RootFamily
 
 /-- The actual original coefficient table for the nonrational cubic root. -/

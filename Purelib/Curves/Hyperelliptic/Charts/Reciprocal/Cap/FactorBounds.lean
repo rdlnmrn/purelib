@@ -20,9 +20,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Parity
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
-public import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
+public import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
@@ -62,15 +62,14 @@ open Purelib.Polynomial.Dense.Basic
 open _root_.Purelib.Polynomial.Dense.Basic renaming CoefficientPolynomial -> Dense
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Primitive
-open Purelib.Riemann.Comparison
-open Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-open Purelib.Riemann.Normalization
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Comparison.PrimitiveEdgeComparison (PrimitiveOverlapBounds)
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison (PrimitiveOverlapBounds)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives (degree Sample)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate Polynomial)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate Polynomial)
 open Purelib.Polynomial.Dense.Basic.DensePolynomial
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Gaussian.Cast.Path (ofCoordinate)

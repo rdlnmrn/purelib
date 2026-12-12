@@ -3,20 +3,31 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Vector.Basic
 
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Periods.BilinearGridBoundary
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Integration.Periods.BilinearGridBoundary
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Riemann.Periods.BilinearCombination
-public import Purelib.Riemann.Readings.RectangularObservationAssembly
+import Purelib.Topology.Surface.Sewing.BilinearCombination
+public import Purelib.Integration.Readings.RectangularObservationAssembly
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Riemann.Readings.RectangularObservationOwners
+import Purelib.Integration.Readings.RectangularObservationOwners
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
+
+open Purelib.Integration.InverseModel
+open Purelib.Integration.Periods
+open Purelib.Integration.Readings
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Geometry.Rectangle.Partition
+open Purelib.Polynomial.Dense.Gaussian
 
 public section
 
@@ -31,16 +42,17 @@ open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_add)
 attribute [local congr] Purelib.Algebra.FiniteSum.Fin.sumFin_congr
 
 variable {columns rows leftCount rightCount : Nat} {geometry :
-  Purelib.Riemann.Normalization.RectangularInverseModels.Geometry columns rows}
-  {cuts : Purelib.Riemann.Paths.RectangularSegmentSplitting.GridCuts geometry} {box :
-    Purelib.Riemann.Normalization.InverseRootPolynomial.Box}
+  RectangularInverseModels.Geometry columns rows}
+  {cuts : RectangularSegmentSplitting.GridCuts geometry} {box :
+    InverseRootPolynomial.Box}
 
-namespace Purelib.Riemann.Meshes.RectangularObservationMesh.ObservationMesh
+namespace Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh.ObservationMesh
 
 open Purelib.Data in
 open Purelib.Data.Gaussian in
-open Purelib.Riemann.Meshes in
-open Purelib.Riemann.Periods in
+open Purelib.Geometry.Rectangle.Partition in
+open Purelib.Curves.Hyperelliptic.Periods in
+open Purelib.Topology.Surface.Sewing in
 open Purelib.Topology.Polygon in
 /-- Retain the observation mesh's exact corner grid as nested fixed-length vectors.
 
@@ -52,16 +64,16 @@ corner grid at its original finite position. -/
     BilinearGridBoundary.Values mesh.boundaryColumns mesh.boundaryRows :=
   Vector.Basic.vectorOfFn fun column => Vector.Basic.vectorOfFn fun row => mesh.cornerGrid values column row
 
-end Purelib.Riemann.Meshes.RectangularObservationMesh.ObservationMesh
+end Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh.ObservationMesh
 
-namespace Purelib.Riemann.Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly
+namespace Purelib.Integration.Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly
 
 open Purelib.Algebra in
 open Purelib.Data in
 open Purelib.Data.Gaussian in
-open Purelib.Riemann.Meshes in
-open Purelib.Riemann.Periods in
-open Purelib.Riemann.Readings in
+open Purelib.Geometry.Rectangle.Partition in
+open Purelib.Curves.Hyperelliptic.Periods in
+open Purelib.Topology.Surface.Sewing in
 open Purelib.Topology.Polygon in
 /-- The retained assembly's corner total equals the interior corner sum of its exact mesh values.
 
@@ -84,15 +96,16 @@ theorem
   conv_rhs => simp only [BilinearGridBoundary.interiorCorner,
     assembly.corners_eq, RectangularObservationMesh.ObservationMesh.cornerValues, Vector.Basic.vectorOfFn_apply]
 
-end Purelib.Riemann.Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly
+end Purelib.Integration.Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly
 
 namespace Purelib.Integration.Polynomial.Rectangle.ClippedCornerCombination
 
 open Purelib.Algebra in
 open Purelib.Data in
 open Purelib.Data.Gaussian in
-open Purelib.Riemann.Meshes in
-open Purelib.Riemann.Periods in
+open Purelib.Geometry.Rectangle.Partition in
+open Purelib.Curves.Hyperelliptic.Periods in
+open Purelib.Topology.Surface.Sewing in
 /-- The interior corner sum distributes into the double weighted sum of the original paired coefficient families.
 
 Bilinearity expands each retained grid corner into every ordered coefficient pair. The finite sum interchange keeps the

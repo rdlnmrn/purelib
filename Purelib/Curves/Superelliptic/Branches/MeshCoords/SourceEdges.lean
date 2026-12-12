@@ -2,10 +2,10 @@ module
 
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.Faces
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
-public import Purelib.RootIsolation.Power.MeshCoords.Sides
-public import Purelib.RootIsolation.Power.Mesh.Exterior.Hosts
+public import Purelib.Roots.Power.MeshCoords.Sides
+public import Purelib.Roots.Power.Mesh.Exterior.Hosts
 import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Faces.Coordinates
+import Purelib.Roots.Power.Frame.Preparation.Region.Faces.Coordinates
 import Purelib.Topology.Polygon.Stokes.Map
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Topology.Surface.Sewing.VertexSewing
@@ -27,9 +27,9 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Polynomial
-open Purelib.RootIsolation.Power.Frame.Preparation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Roots.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 open SewnPrimitiveContacts (SourceEdge SourceContact)
@@ -43,8 +43,8 @@ variable {chosenDepth sheets : Nat}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchGrid neighborhoods higher}
   {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
 
 namespace PuncturedFaces.CellMeshes.Refinement
 

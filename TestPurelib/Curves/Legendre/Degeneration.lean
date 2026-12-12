@@ -13,8 +13,8 @@ import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Cel
 import Purelib.Curves.Legendre.Periods.Jets.Specification
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
 import Purelib.Curves.Legendre.Paths
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Riemann.Paths.PreparedPathTrace
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Geometry.Rational.Box.Square.Centered
@@ -30,8 +30,8 @@ open Purelib.Curves.Legendre
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Geometry.Rational
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Paths.PreparedPathTrace (TracedPath)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace (TracedPath)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus

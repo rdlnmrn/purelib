@@ -1,7 +1,7 @@
 module
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RationalFunctions.ArgumentPrinciple.CCL.Basic
-public import Purelib.RootIsolation.Multiplicity.Side.Index
+public import Purelib.Roots.Multiplicity.Side.Index
 
 section
 public section
@@ -18,7 +18,7 @@ namespace Purelib.RationalFunctions.ArgumentPrinciple.CCL.Basic
 namespace NonzeroResult
 
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.RationalFunctions
 /-- Index every exact or shrinking-track zero site in the retained reduced numerator family. -/
 @[expose] def ZeroIndex

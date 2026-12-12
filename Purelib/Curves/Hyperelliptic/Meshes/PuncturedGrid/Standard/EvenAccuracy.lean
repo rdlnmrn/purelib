@@ -14,10 +14,10 @@ import Purelib.LinearAlgebra.Alternating.NormalForm.Basic
 
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.PhysicalLoops
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Integration.PreparedRefinementPrograms
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.PreparedRootClosedPeriodBank
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementPrograms
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PreparedRootClosedPeriodBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchConfiguration
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
@@ -73,17 +73,17 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedOwnerClosedBridges
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedBoundaryClosure
-import Purelib.Riemann.Readings.PreparedBoundaryGluing
-import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
-import Purelib.Riemann.Topology.PreparedCycleModels
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Curves.Hyperelliptic.Integration.PreparedOwnerClosedBridges
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryClosure
+import Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryGluing
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveChargeBounds
+import Purelib.Curves.Hyperelliptic.Topology.PreparedCycleModels
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.State.WindingOne.Basic
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.BoundaryCoordinates
 import Purelib.Topology.Surface.Chord.Spanning
@@ -110,7 +110,7 @@ open Purelib
 
 open Purelib.LinearAlgebra.Alternating
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
@@ -119,9 +119,9 @@ chord-period values after both original physical boundary corrections. -/
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.EvenAccuracy
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}

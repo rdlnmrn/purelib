@@ -14,7 +14,7 @@ public import Purelib.Curves.Legendre.PicardLefschetz
 public import Purelib.Data.Vector.Basic
 public import Purelib.LinearAlgebra.Matrix.Multiplication
 public import Purelib.LinearAlgebra.Vector.Dot
-public import Purelib.Riemann.Periods.PeriodTheorem
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodTheorem
 public import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Dual
 public import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Homology
 public import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Words
@@ -50,7 +50,7 @@ open Purelib.Curves.Legendre.Paths
 open Purelib.Curves.Legendre.Periods.Fibre
 open Purelib.Curves.Legendre.PicardLefschetz
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Periods.PeriodTheorem
+open Purelib.Curves.Hyperelliptic.Periods.PeriodTheorem
 open Purelib.Topology.Knot.Braid
 open Purelib.Topology.Knot.Braid.ThreeStrand.Integral
 open Purelib.Topology.Surface.CellularHomology

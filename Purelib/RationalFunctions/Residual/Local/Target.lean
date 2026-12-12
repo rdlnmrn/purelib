@@ -7,15 +7,15 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 public import Purelib.RationalFunctions.Residual.Basic
 import Purelib.RationalFunctions.Residual.Local.Basic
-public import Purelib.RootIsolation.Residual.Chordal.Basic
-import Purelib.RootIsolation.State.WindingOne.Basic
+public import Purelib.Roots.Residual.Chordal.Basic
+import Purelib.Roots.State.WindingOne.Basic
 public import Purelib.RationalFunctions.Residual.Local.Prepare
 import Purelib.RationalFunctions.Residual.Local.Bounds
 
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic (SquarefreeCertificate)
-open Purelib.RootIsolation.State.WindingOne.Basic (WindingOneState)
+open Purelib.Roots.State.WindingOne.Basic (WindingOneState)
 
 section
 @[expose] public section
@@ -38,7 +38,7 @@ variable {source opposite : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficient
 section
 open Purelib.Data
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.RationalFunctions
 /-- Scale the polynomial residual target by the reciprocal of the opposite-polynomial majorant.
 
@@ -85,7 +85,7 @@ theorem quotientResidualSq_mul_majorant_lt
 
 open Purelib.Data in
 open Purelib.Polynomial in
-open Purelib.RootIsolation in
+open Purelib.Roots in
 open Purelib.RationalFunctions in
 /-- A sufficiently small protected quotient residual implies the corresponding polynomial residual threshold.
 

@@ -3,9 +3,9 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Norm.Weighted
 
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
-public import Purelib.Riemann.Periods.CenteredBilinearPath
+public import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction
@@ -14,19 +14,20 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Integration.Periods
+
 public section
 
 /-! Area bounds using the total finite length weight, rather than the number
 of trace vertices. They retain every edge, including owner junctions. -/
 namespace Purelib.Integration.Path.WeightedPathArea
-open Purelib.Riemann.Readings
-open Purelib.Riemann.Periods
+open Purelib.Topology.Surface.Boundary
 open Purelib.Integration.Path
 open Purelib.Data.Gaussian
 open Purelib.Algebra
 open Purelib.Topology.Polygon
 
-open Purelib.Riemann.Periods.CenteredBilinearPath (Sample Coordinate)
+open Purelib.Integration.Periods.CenteredBilinearPath (Sample Coordinate)
 
 variable {count : Nat}
 

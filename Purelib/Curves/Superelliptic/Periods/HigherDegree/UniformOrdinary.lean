@@ -1,4 +1,5 @@
 module
+public import Purelib.Integration.Energy.AffineTriangle
 
 import Purelib.Curves.Superelliptic.Periods.HigherDegree.UniformBounds
 import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Source.Footprint.Normalized
@@ -8,14 +9,19 @@ public import Purelib.LinearAlgebra.Gaussian.Norm
 import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Source.FootprintCommon.Area
 public import Purelib.Curves.Superelliptic.Branches.Collars.Refinement
 import Purelib.Curves.Superelliptic.Differentials.FaceProbes.Normalized
-import Purelib.RootIsolation.Power.MeshCoords.Evaluation.Probes.Footprints
-import Purelib.RootIsolation.Power.MeshCoords.Value
+import Purelib.Roots.Power.MeshCoords.Evaluation.Probes.Footprints
+import Purelib.Roots.Power.MeshCoords.Value
 import Purelib.Algebra.FiniteSum.Fin.Rational
 import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Readback
 import Purelib.Curves.Superelliptic.Branches.Punctures.Neighbors
 import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Coefficient-independent ordinary energy floor and fine mesh depth
 
@@ -44,9 +50,9 @@ open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Dense.Gaussian.Bounds.Box (denseLipschitzBound)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Mesh.Coordinates (ProbeQueries QueryAt firstRow prepareProbeQueries)
 open Mesh.Coordinates.Evaluations (prepareBounds)
 open Purelib.Topology.Polygon

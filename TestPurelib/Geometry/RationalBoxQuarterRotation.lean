@@ -56,7 +56,6 @@ example :
 example (q : Quadrant) : Box.QuarterRotation.unrotate q (Box.QuarterRotation.rotate q sample) = sample :=
   Box.QuarterRotation.unrotate_rotate q sample
 
-
 /-- The sample retains exact content under every quarter rotation. -/
 example (q : Quadrant) :
     Box.Content.boxContent (Box.QuarterRotation.rotate q sample) = 10 :=

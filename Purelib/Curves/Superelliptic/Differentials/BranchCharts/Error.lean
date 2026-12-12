@@ -37,7 +37,7 @@ open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Dense.Gaussian
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Track
+open Purelib.Roots.Track
 open Purelib.Algebra.FiniteSum.Fin
 open Purelib.Approximation.Rational.Budget.Quotient
 open Purelib.Data.Rat.Geometric.QuarterRadius

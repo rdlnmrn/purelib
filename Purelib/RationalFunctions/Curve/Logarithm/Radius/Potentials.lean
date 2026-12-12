@@ -1,5 +1,6 @@
 module
 
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 
 import Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Positive.Coherent
@@ -48,6 +49,8 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Tactic.Ring
 
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
+
 /-!
 # The original norm-radius source on signed logarithm words
 
@@ -80,7 +83,6 @@ open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.Periods
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Algebra.FiniteSum.Rational
 
@@ -686,15 +688,15 @@ def radius_closed_outputs_ofObservations (word : Oriented differential source ta
     (sourceGeometric trace : GeometricApproximation)
     (sourceOriginal : sourceGeometric = RefinementProgram.geometricSum path.programs)
     (sourceComparison : Equivalence.NamedEquivalent integral.output.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (_comparisonOriginal : sourceComparison = integral.geometricComparison sourceGeometric sourceOriginal)
     (traceOriginal : trace = sourceGeometric.add sourceGeometric.conj)
     (payment : Rational)
     (paymentOriginal : payment = (word.positions.length : Rational) * Squares.coordinateSum
       (word.positions.map (fun index => 4 * (tangentBound index * reference.errorScale +
         4 * (Cell.Oriented.primitive (word.step index)).program.errorScale)))) :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed trace).name (CoherentNamed.Coherence.exact 0).name := by
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed trace).name (CoherentNamed.Coherence.exact 0).name := by
   let coordinate (branch : BranchAt curve) : Rational :=
     Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor branch.time
   let coefficient {first last : BranchAt curve} (cell : Cell.Oriented differential first last)
@@ -800,12 +802,12 @@ def radius_interval_outputs_ofObservations (word : Oriented differential source 
     (sourceGeometric endpointGeometric trace : GeometricApproximation) (endpointOutput : CoherentNamed)
     (sourceOriginal : sourceGeometric = RefinementProgram.geometricSum path.programs)
     (sourceComparison : Equivalence.NamedEquivalent integral.output.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (_comparisonOriginal : sourceComparison = integral.geometricComparison sourceGeometric sourceOriginal)
     (endpointOriginal : endpointGeometric = endpointSource.program.geometric)
     (endpointOutputOriginal : endpointOutput = endpointSource.program.output)
     (endpointComparison : Equivalence.NamedEquivalent endpointOutput.name
-      (PeriodMatrix.geometricNamed endpointGeometric).name)
+      (geometricNamed endpointGeometric).name)
     (endpointComparisonOriginal : endpointComparison = Comparison.output_equivalent_geometric_ofObservations
       endpointSource.program endpointOutput endpointGeometric endpointOutputOriginal endpointOriginal)
     (traceOriginal : trace = sourceGeometric.add sourceGeometric.conj)
@@ -813,8 +815,8 @@ def radius_interval_outputs_ofObservations (word : Oriented differential source 
     (paymentOriginal : payment = (word.positions.length : Rational) * Squares.coordinateSum
       (word.positions.map (fun index => 4 * (tangentBound index * reference.errorScale +
         4 * (Cell.Oriented.primitive (word.step index)).program.errorScale)))) :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed trace).name endpointOutput.name := by
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed trace).name endpointOutput.name := by
   let coordinate (branch : BranchAt curve) : Rational :=
     Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor branch.time
   let coefficient {first last : BranchAt curve} (cell : Cell.Oriented differential first last)
@@ -955,7 +957,7 @@ whole original value without rerunning either controller.
     (endpointGeometric : GeometricApproximation) (endpointOutput : CoherentNamed)
     (endpointOriginal : endpointGeometric = endpointSource.program.geometric)
     (endpointOutputOriginal : endpointOutput = endpointSource.program.output)
-    (endpointComparison : NamedEquivalent endpointOutput.name (PeriodMatrix.geometricNamed endpointGeometric).name)
+    (endpointComparison : NamedEquivalent endpointOutput.name (geometricNamed endpointGeometric).name)
     (endpointComparisonOriginal : endpointComparison = Comparison.output_equivalent_geometric_ofObservations
       endpointSource.program endpointOutput endpointGeometric endpointOutputOriginal endpointOriginal)
     (firstNorm lastNorm : Rational)
@@ -1090,12 +1092,12 @@ def radius_trace_outputs_ofObservations (word : Oriented differential source tar
     (sourceGeometric endpointGeometric trace : GeometricApproximation) (endpointOutput : CoherentNamed)
     (sourceOriginal : sourceGeometric = RefinementProgram.geometricSum path.programs)
     (sourceComparison : Equivalence.NamedEquivalent integral.output.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (_comparisonOriginal : sourceComparison = integral.geometricComparison sourceGeometric sourceOriginal)
     (endpointOriginal : endpointGeometric = endpointSource.program.geometric)
     (endpointOutputOriginal : endpointOutput = endpointSource.program.output)
     (endpointComparison : Equivalence.NamedEquivalent endpointOutput.name
-      (PeriodMatrix.geometricNamed endpointGeometric).name)
+      (geometricNamed endpointGeometric).name)
     (endpointComparisonOriginal : endpointComparison = Comparison.output_equivalent_geometric_ofObservations
       endpointSource.program endpointOutput endpointGeometric endpointOutputOriginal endpointOriginal)
     (traceOriginal : trace = sourceGeometric.add sourceGeometric.conj)
@@ -1104,8 +1106,8 @@ def radius_trace_outputs_ofObservations (word : Oriented differential source tar
       (word.positions.map (fun index => 4 * (tangentBound index * reference.errorScale +
         4 * (Cell.Oriented.primitive (word.step index)).program.errorScale))))
     (radiusCompared :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed trace).name endpointOutput.name)
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed trace).name endpointOutput.name)
     (_radiusComparedOriginal : radiusCompared =
       radius_interval_outputs_ofObservations word conjugated radius numerator denominator
       numeratorDerivative denominatorDerivative numeratorOriginal denominatorOriginal
@@ -1127,7 +1129,7 @@ def radius_trace_outputs_ofObservations (word : Oriented differential source tar
     (firstPositive : 0 < firstNorm) (lastPositive : 0 < lastNorm)
     (physical : IntervalSource.Observed firstNorm lastNorm firstPositive lastPositive)
     (traceOutput difference : CoherentNamed)
-    (traceOutputOriginal : traceOutput = PeriodMatrix.geometricNamed trace)
+    (traceOutputOriginal : traceOutput = geometricNamed trace)
     (_differenceOriginal : difference = CoherentNamed.add
       (Positive.Coherent.positiveLog (Named.exact (coordinate lastNorm)) (PositiveReal.exact lastNorm lastPositive))
       (CoherentNamed.neg (Positive.Coherent.positiveLog
@@ -1150,7 +1152,7 @@ def radius_trace_outputs_ofObservations (word : Oriented differential source tar
       endpointComparisonOriginal
         firstNorm lastNorm firstNormOriginal lastNormOriginal firstDefined lastDefined firstPositive lastPositive
         physical difference _differenceOriginal physicalCompared _physicalComparedOriginal)) :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
       Equivalence.NamedEquivalent traceOutput.name difference.name := by
   have named : NamedEquivalent traceOutput.name difference.name := by
     rewrite [traceOutputOriginal]
@@ -1213,12 +1215,12 @@ theorem radius_trace_outputs_ofObservations_original (word : Oriented differenti
     (sourceGeometric endpointGeometric trace : GeometricApproximation) (endpointOutput : CoherentNamed)
     (sourceOriginal : sourceGeometric = RefinementProgram.geometricSum path.programs)
     (sourceComparison : Equivalence.NamedEquivalent integral.output.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (_comparisonOriginal : sourceComparison = integral.geometricComparison sourceGeometric sourceOriginal)
     (endpointOriginal : endpointGeometric = endpointSource.program.geometric)
     (endpointOutputOriginal : endpointOutput = endpointSource.program.output)
     (endpointComparison : Equivalence.NamedEquivalent endpointOutput.name
-      (PeriodMatrix.geometricNamed endpointGeometric).name)
+      (geometricNamed endpointGeometric).name)
     (endpointComparisonOriginal : endpointComparison = Comparison.output_equivalent_geometric_ofObservations
       endpointSource.program endpointOutput endpointGeometric endpointOutputOriginal endpointOriginal)
     (traceOriginal : trace = sourceGeometric.add sourceGeometric.conj)
@@ -1227,8 +1229,8 @@ theorem radius_trace_outputs_ofObservations_original (word : Oriented differenti
       (word.positions.map (fun index => 4 * (tangentBound index * reference.errorScale +
         4 * (Cell.Oriented.primitive (word.step index)).program.errorScale))))
     (radiusCompared :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed trace).name endpointOutput.name)
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed trace).name endpointOutput.name)
     (_radiusComparedOriginal : radiusCompared =
       radius_interval_outputs_ofObservations word conjugated radius numerator denominator
       numeratorDerivative denominatorDerivative numeratorOriginal denominatorOriginal
@@ -1250,7 +1252,7 @@ theorem radius_trace_outputs_ofObservations_original (word : Oriented differenti
     (firstPositive : 0 < firstNorm) (lastPositive : 0 < lastNorm)
     (physical : IntervalSource.Observed firstNorm lastNorm firstPositive lastPositive)
     (traceOutput difference : CoherentNamed)
-    (traceOutputOriginal : traceOutput = PeriodMatrix.geometricNamed trace)
+    (traceOutputOriginal : traceOutput = geometricNamed trace)
     (_differenceOriginal : difference = CoherentNamed.add
       (Positive.Coherent.positiveLog (Named.exact (coordinate lastNorm)) (PositiveReal.exact lastNorm lastPositive))
       (CoherentNamed.neg (Positive.Coherent.positiveLog
@@ -1358,12 +1360,12 @@ def radius_positive_outputs_ofObservations (word : Oriented differential source 
     (sourceGeometric endpointGeometric trace : GeometricApproximation) (endpointOutput : CoherentNamed)
     (sourceOriginal : sourceGeometric = RefinementProgram.geometricSum path.programs)
     (sourceComparison : Equivalence.NamedEquivalent integral.output.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (_comparisonOriginal : sourceComparison = integral.geometricComparison sourceGeometric sourceOriginal)
     (endpointOriginal : endpointGeometric = endpointSource.program.geometric)
     (endpointOutputOriginal : endpointOutput = endpointSource.program.output)
     (endpointComparison : Equivalence.NamedEquivalent endpointOutput.name
-      (PeriodMatrix.geometricNamed endpointGeometric).name)
+      (geometricNamed endpointGeometric).name)
     (endpointComparisonOriginal : endpointComparison = Comparison.output_equivalent_geometric_ofObservations
       endpointSource.program endpointOutput endpointGeometric endpointOutputOriginal endpointOriginal)
     (traceOriginal : trace = sourceGeometric.add sourceGeometric.conj)
@@ -1372,8 +1374,8 @@ def radius_positive_outputs_ofObservations (word : Oriented differential source 
       (word.positions.map (fun index => 4 * (tangentBound index * reference.errorScale +
         4 * (Cell.Oriented.primitive (word.step index)).program.errorScale))))
     (radiusCompared :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed trace).name endpointOutput.name)
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed trace).name endpointOutput.name)
     (_radiusComparedOriginal : radiusCompared =
       radius_interval_outputs_ofObservations word conjugated radius numerator denominator
       numeratorDerivative denominatorDerivative numeratorOriginal denominatorOriginal
@@ -1395,7 +1397,7 @@ def radius_positive_outputs_ofObservations (word : Oriented differential source 
     (firstPositive : 0 < firstNorm) (lastPositive : 0 < lastNorm)
     (physical : IntervalSource.Observed firstNorm lastNorm firstPositive lastPositive)
     (traceOutput difference : CoherentNamed)
-    (traceOutputOriginal : traceOutput = PeriodMatrix.geometricNamed trace)
+    (traceOutputOriginal : traceOutput = geometricNamed trace)
     (_differenceOriginal : difference = CoherentNamed.add
       (Positive.Coherent.positiveLog (Named.exact (coordinate lastNorm)) (PositiveReal.exact lastNorm lastPositive))
       (CoherentNamed.neg (Positive.Coherent.positiveLog
@@ -1418,7 +1420,7 @@ def radius_positive_outputs_ofObservations (word : Oriented differential source 
       endpointComparisonOriginal
         firstNorm lastNorm firstNormOriginal lastNormOriginal firstDefined lastDefined firstPositive lastPositive
         physical difference _differenceOriginal physicalCompared _physicalComparedOriginal)) :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
       Equivalence.NamedEquivalent
         (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.half) traceOutput).name
         (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.half) difference).name := by
@@ -1498,12 +1500,12 @@ theorem radius_positive_outputs_ofObservations_original (word : Oriented differe
     (sourceGeometric endpointGeometric trace : GeometricApproximation) (endpointOutput : CoherentNamed)
     (sourceOriginal : sourceGeometric = RefinementProgram.geometricSum path.programs)
     (sourceComparison : Equivalence.NamedEquivalent integral.output.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (_comparisonOriginal : sourceComparison = integral.geometricComparison sourceGeometric sourceOriginal)
     (endpointOriginal : endpointGeometric = endpointSource.program.geometric)
     (endpointOutputOriginal : endpointOutput = endpointSource.program.output)
     (endpointComparison : Equivalence.NamedEquivalent endpointOutput.name
-      (PeriodMatrix.geometricNamed endpointGeometric).name)
+      (geometricNamed endpointGeometric).name)
     (endpointComparisonOriginal : endpointComparison = Comparison.output_equivalent_geometric_ofObservations
       endpointSource.program endpointOutput endpointGeometric endpointOutputOriginal endpointOriginal)
     (traceOriginal : trace = sourceGeometric.add sourceGeometric.conj)
@@ -1512,8 +1514,8 @@ theorem radius_positive_outputs_ofObservations_original (word : Oriented differe
       (word.positions.map (fun index => 4 * (tangentBound index * reference.errorScale +
         4 * (Cell.Oriented.primitive (word.step index)).program.errorScale))))
     (radiusCompared :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed trace).name endpointOutput.name)
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed trace).name endpointOutput.name)
     (_radiusComparedOriginal : radiusCompared =
       radius_interval_outputs_ofObservations word conjugated radius numerator denominator
       numeratorDerivative denominatorDerivative numeratorOriginal denominatorOriginal
@@ -1535,7 +1537,7 @@ theorem radius_positive_outputs_ofObservations_original (word : Oriented differe
     (firstPositive : 0 < firstNorm) (lastPositive : 0 < lastNorm)
     (physical : IntervalSource.Observed firstNorm lastNorm firstPositive lastPositive)
     (traceOutput difference : CoherentNamed)
-    (traceOutputOriginal : traceOutput = PeriodMatrix.geometricNamed trace)
+    (traceOutputOriginal : traceOutput = geometricNamed trace)
     (_differenceOriginal : difference = CoherentNamed.add
       (Positive.Coherent.positiveLog (Named.exact (coordinate lastNorm)) (PositiveReal.exact lastNorm lastPositive))
       (CoherentNamed.neg (Positive.Coherent.positiveLog
@@ -1645,12 +1647,12 @@ theorem radius_positive_outputs_ofObservations_source (word : Oriented different
     (sourceGeometric endpointGeometric trace : GeometricApproximation) (endpointOutput : CoherentNamed)
     (sourceOriginal : sourceGeometric = RefinementProgram.geometricSum path.programs)
     (sourceComparison : Equivalence.NamedEquivalent integral.output.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (_comparisonOriginal : sourceComparison = integral.geometricComparison sourceGeometric sourceOriginal)
     (endpointOriginal : endpointGeometric = endpointSource.program.geometric)
     (endpointOutputOriginal : endpointOutput = endpointSource.program.output)
     (endpointComparison : Equivalence.NamedEquivalent endpointOutput.name
-      (PeriodMatrix.geometricNamed endpointGeometric).name)
+      (geometricNamed endpointGeometric).name)
     (endpointComparisonOriginal : endpointComparison = Comparison.output_equivalent_geometric_ofObservations
       endpointSource.program endpointOutput endpointGeometric endpointOutputOriginal endpointOriginal)
     (traceOriginal : trace = sourceGeometric.add sourceGeometric.conj)
@@ -1659,8 +1661,8 @@ theorem radius_positive_outputs_ofObservations_source (word : Oriented different
       (word.positions.map (fun index => 4 * (tangentBound index * reference.errorScale +
         4 * (Cell.Oriented.primitive (word.step index)).program.errorScale))))
     (radiusCompared :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed trace).name endpointOutput.name)
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed trace).name endpointOutput.name)
     (_radiusComparedOriginal : radiusCompared =
       radius_interval_outputs_ofObservations word conjugated radius numerator denominator
       numeratorDerivative denominatorDerivative numeratorOriginal denominatorOriginal
@@ -1682,7 +1684,7 @@ theorem radius_positive_outputs_ofObservations_source (word : Oriented different
     (firstPositive : 0 < firstNorm) (lastPositive : 0 < lastNorm)
     (physical : IntervalSource.Observed firstNorm lastNorm firstPositive lastPositive)
     (traceOutput difference : CoherentNamed)
-    (traceOutputOriginal : traceOutput = PeriodMatrix.geometricNamed trace)
+    (traceOutputOriginal : traceOutput = geometricNamed trace)
     (_differenceOriginal : difference = CoherentNamed.add
       (Positive.Coherent.positiveLog (Named.exact (coordinate lastNorm)) (PositiveReal.exact lastNorm lastPositive))
       (CoherentNamed.neg (Positive.Coherent.positiveLog
@@ -1870,7 +1872,6 @@ open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.Periods
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Algebra.FiniteSum.Rational
 
@@ -1896,7 +1897,6 @@ open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
 open Purelib.Geometry.Rational.Plane.Turn (Direction)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Integration
-open Purelib.Riemann.Periods
 
 /-- A constant-target transport keeps the same completed comparison value. -/
 theorem canonical_transport {Index : Sort u} {first last : Index} {Value : Sort v}
@@ -2009,14 +2009,14 @@ def unit_potential_ofObservations (canonical : Source 1)
     (actualFoldOriginal : actual.fold = firstFold)
     (quarterHeads : Purelib.Data.Vector CoherentNamed 4)
     (quartersOriginal : ∀ entry, quarterHeads entry = (canonical.programs entry).output)
-    (rawCompared : NamedEquivalent raw.1.name (PeriodMatrix.geometricNamed raw.2).name)
+    (rawCompared : NamedEquivalent raw.1.name (geometricNamed raw.2).name)
     (rawComparedOriginal : rawCompared = Endpoint.folds_equivalent canonical initial.quadrant
       initial.program quarterHeads head quartersOriginal headOriginal raw rawOutput rawGeometric)
-    (periodCompared : NamedEquivalent periodFold.1.name (PeriodMatrix.geometricNamed periodFold.2).name)
+    (periodCompared : NamedEquivalent periodFold.1.name (geometricNamed periodFold.2).name)
     (periodComparedOriginal : periodCompared = RefinementProgram.outputSum_equivalent_geometricSum_ofObservations
       (fun entry : Fin 4 => canonical.programs entry) quarterHeads quartersOriginal [0, 1, 2, 3]
       periodFold.1 periodFold.2 periodOutput periodGeometric)
-    (firstCompared : NamedEquivalent firstFold.1.name (PeriodMatrix.geometricNamed firstFold.2).name)
+    (firstCompared : NamedEquivalent firstFold.1.name (geometricNamed firstFold.2).name)
     (firstComparedOriginal : firstCompared = Endpoint.equivalent initial.quadrant initial.time
       raw periodFold firstFold foldOriginal rawCompared periodCompared)
     (normPositive : 0 < (1 : Rational)) (normName : CoherentNamed)
@@ -2030,7 +2030,7 @@ def unit_potential_ofObservations (canonical : Source 1)
       (Endpoint.Observation.zero_ofComparison canonical period periodOriginal periodFold periodGeometric phase
         unitPhase actual (Eq.ndrec
           (motive := fun fold : CoherentNamed × GeometricApproximation =>
-            NamedEquivalent fold.1.name (PeriodMatrix.geometricNamed fold.2).name)
+            NamedEquivalent fold.1.name (geometricNamed fold.2).name)
           firstCompared actualFoldOriginal.symm)) actualFoldOriginal)
     (seedZero : NamedEquivalent Chart.Anchor.Unit.exactOneAnchor.output.name
       (CoherentNamed.Coherence.exact 0).name)
@@ -2087,14 +2087,14 @@ theorem unit_potential_ofObservations_original (canonical : Source 1)
     (actualFoldOriginal : actual.fold = firstFold)
     (quarterHeads : Purelib.Data.Vector CoherentNamed 4)
     (quartersOriginal : ∀ entry, quarterHeads entry = (canonical.programs entry).output)
-    (rawCompared : NamedEquivalent raw.1.name (PeriodMatrix.geometricNamed raw.2).name)
+    (rawCompared : NamedEquivalent raw.1.name (geometricNamed raw.2).name)
     (rawComparedOriginal : rawCompared = Endpoint.folds_equivalent canonical initial.quadrant
       initial.program quarterHeads head quartersOriginal headOriginal raw rawOutput rawGeometric)
-    (periodCompared : NamedEquivalent periodFold.1.name (PeriodMatrix.geometricNamed periodFold.2).name)
+    (periodCompared : NamedEquivalent periodFold.1.name (geometricNamed periodFold.2).name)
     (periodComparedOriginal : periodCompared = RefinementProgram.outputSum_equivalent_geometricSum_ofObservations
       (fun entry : Fin 4 => canonical.programs entry) quarterHeads quartersOriginal [0, 1, 2, 3]
       periodFold.1 periodFold.2 periodOutput periodGeometric)
-    (firstCompared : NamedEquivalent firstFold.1.name (PeriodMatrix.geometricNamed firstFold.2).name)
+    (firstCompared : NamedEquivalent firstFold.1.name (geometricNamed firstFold.2).name)
     (firstComparedOriginal : firstCompared = Endpoint.equivalent initial.quadrant initial.time
       raw periodFold firstFold foldOriginal rawCompared periodCompared)
     (normPositive : 0 < (1 : Rational)) (normName : CoherentNamed)
@@ -2108,7 +2108,7 @@ theorem unit_potential_ofObservations_original (canonical : Source 1)
       (Endpoint.Observation.zero_ofComparison canonical period periodOriginal periodFold periodGeometric phase
         unitPhase actual (Eq.ndrec
           (motive := fun fold : CoherentNamed × GeometricApproximation =>
-            NamedEquivalent fold.1.name (PeriodMatrix.geometricNamed fold.2).name)
+            NamedEquivalent fold.1.name (geometricNamed fold.2).name)
           firstCompared actualFoldOriginal.symm)) actualFoldOriginal)
     (seedZero : NamedEquivalent Chart.Anchor.Unit.exactOneAnchor.output.name
       (CoherentNamed.Coherence.exact 0).name)

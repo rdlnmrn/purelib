@@ -19,10 +19,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Readings.RectangularSeamBounds
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Integration.Readings.RectangularSeamBounds
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ReadingTargetRefinement
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularClippedErrorBound
 public import Purelib.Integration.Polynomial.Rectangle.ClippedExteriorTolerance
@@ -34,10 +34,14 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularObservationAssembly
+import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Integration.Readings.RectangularObservationAssembly
+
+open Purelib.Integration.Readings
+
+open Purelib.Geometry.Rectangle.Partition
 
 open Purelib.Algebra
 
@@ -51,9 +55,9 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 public section
 
@@ -77,13 +81,13 @@ variable {face : Meshes.PuncturedGridFaces.RegularFace bank} {models :
 The retained sum bounds every original basis row on the exact prepared observation mesh. -/
 structure FaceExteriorTolerance (preflight : DomainBasisBounds.EnergyPreflight
   domain)
-    (mesh : Meshes.RectangularObservationMesh.ObservationMesh domain.cuts box) (target : Fraction.Rational) where
+    (mesh : RectangularObservationMesh.ObservationMesh domain.cuts box) (target : Fraction.Rational) where
   /-- The cached total boundary slope of the original basis rows. -/ slope : Fraction.Rational
   /-- The slope is exactly the finite sum of the original overlap slopes. -/ slope_eq : slope = FiniteSum.Fin.sumFin
-    (fun row => Readings.RectangularSeamBounds.boundarySlope (preflight.overlaps.get row))
+    (fun row => RectangularSeamBounds.boundarySlope (preflight.overlaps.get row))
   /-- The retained total slope is nonnegative. -/ nonnegative : 0 ≤ slope
   /-- Every original basis-row slope is bounded by the retained total. -/ row_le : ∀ row,
-    Readings.RectangularSeamBounds.boundarySlope (preflight.overlaps.get row) ≤ slope
+    RectangularSeamBounds.boundarySlope (preflight.overlaps.get row) ≤ slope
   /-- The positive reading cap for the exact original boundary rows, columns and slope. -/ budget :
     Polynomial.Rectangle.ClippedExteriorTolerance mesh.boundaryColumns mesh.boundaryRows slope target
 
@@ -97,7 +101,7 @@ The retained numerator and inverse bounds multiply the original box diagonal
 with nonnegative rational factors. -/
 theorem slope_nonnegative (preflight : DomainBasisBounds.EnergyPreflight domain) (row
   : Fin genus) :
-    0 ≤ Readings.RectangularSeamBounds.boundarySlope (preflight.overlaps.get row) :=
+    0 ≤ RectangularSeamBounds.boundarySlope (preflight.overlaps.get row) :=
   Fraction.Order.Arithmetic.mul_nonneg_direct (Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
     (Fraction.Order.Arithmetic.mul_nonneg_direct (preflight.overlaps.get row).numeratorUpper_nonnegative
       (preflight.overlaps.get row).inverseUpper_positive.le))
@@ -105,11 +109,11 @@ theorem slope_nonnegative (preflight : DomainBasisBounds.EnergyPreflight domain)
 
 /-- Cache the original basis-slope sum and allocate the positive exterior-reading cap on the same prepared mesh. -/
 @[expose] def build (preflight : DomainBasisBounds.EnergyPreflight domain)
-    (mesh : Meshes.RectangularObservationMesh.ObservationMesh domain.cuts box) (target : Fraction.Rational) (positive :
+    (mesh : RectangularObservationMesh.ObservationMesh domain.cuts box) (target : Fraction.Rational) (positive :
       0 < target) :
     FaceExteriorTolerance preflight mesh target
       :=
-  let slope := FiniteSum.Fin.sumFin (fun row => Readings.RectangularSeamBounds.boundarySlope (preflight.overlaps.get
+  let slope := FiniteSum.Fin.sumFin (fun row => RectangularSeamBounds.boundarySlope (preflight.overlaps.get
     row))
   let nonnegative := FiniteSum.Rational.Order.weight_sum_nonnegative _
     (FaceExteriorTolerance.slope_nonnegative

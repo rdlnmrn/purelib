@@ -2,7 +2,7 @@ module
 
 import Purelib.Curves.Superelliptic.Charts.Infinity.Overlap.Transition
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Overlap.Neighborhood
-public import Purelib.RootIsolation.Power.Track.Neighborhood.Exact
+public import Purelib.Roots.Power.Track.Neighborhood.Exact
 public import Purelib.Approximation.Gaussian.Geometric.Reciprocal
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Jet
 import Purelib.Tactic.QuotientFreeOmega
@@ -12,7 +12,7 @@ import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Geometric
 
-open Purelib.RootIsolation.Power
+open Purelib.Roots.Power
 
 /-!
 # Retained inverse programs for ordinary/infinity transitions
@@ -33,7 +33,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Polynomial
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Name.Coherent
@@ -194,15 +194,14 @@ namespace Purelib.Curves.Superelliptic.Charts.Infinity.Overlap.Neighborhood.AtCo
 open Purelib
 open Purelib.Data
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 open Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 
 variable {sheets : Nat} {curve : Curve sheets} {count : Nat}
   {site : ObservationNeighborhood (curve.infinityPolynomial curve.infinityBasePower) count}

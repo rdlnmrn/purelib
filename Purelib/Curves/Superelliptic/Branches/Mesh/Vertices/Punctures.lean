@@ -11,9 +11,9 @@ import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary.Walk
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Geometry.Grid.CellBoundary.Sides
 import Purelib.Polynomial.Geometry.Grid.CellSeparation
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
-import Purelib.RootIsolation.Power.Mesh
-import Purelib.RootIsolation.Power.Mesh.Transport
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Mesh
+import Purelib.Roots.Power.Mesh.Transport
 import Purelib.Data.List.Append
 import Purelib.Data.List.Deduplicate
 import Purelib.Data.List.Flatten
@@ -45,8 +45,8 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.RootIsolation
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Roots
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 
 variable {chosenDepth sheets : Nat}
   {DegreeShape : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial → Type}

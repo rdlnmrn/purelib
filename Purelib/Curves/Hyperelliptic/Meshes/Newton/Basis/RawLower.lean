@@ -2,11 +2,11 @@ module
 
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.HomogeneousBoundaryComparison
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.OddCanonicalExteriorRequest
-public import Purelib.Riemann.RootContinuation.NewtonHomogeneousAnnularRequest
+public import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonHomogeneousAnnularRequest
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.FineAreaRequests
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.CoercivitySchedule
 public import Purelib.Topology.Surface.Sewing.SewnSelectedEnergy
-public import Purelib.Riemann.RootContinuation.NewtonRawOddEnergyBudget
+public import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRawOddEnergyBudget
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.SurfaceEvaluation
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.BoundaryBudget
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CanonicalEdgeValues
@@ -21,21 +21,20 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.HomogeneousPhysicalComparison
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Branches.NewtonSharedExteriorCuts
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.NewtonCombinedPeriodArea
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonRawEnergyBudget
-import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
-import Purelib.Riemann.Topology.NewtonObservationSurfaceLower
-import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
-import Purelib.Riemann.Topology.NewtonSewnExcision
-import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
+import Purelib.Curves.Hyperelliptic.Branches.NewtonSharedExteriorCuts
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.NewtonCombinedPeriodArea
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRawEnergyBudget
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfaceLower
+import Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonSewnExcision
+import Purelib.Curves.Hyperelliptic.Topology.NewtonSynchronizedSurfaceRequests
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
@@ -86,12 +85,12 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonPathBudget
-import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Roots.Newton.NewtonPathBudget
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandSamples
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewingConnected
@@ -102,13 +101,17 @@ import Purelib.Curves.Hyperelliptic.Integration.Energy.Prepared
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.RootAcquiredEnergy
 import Purelib.Integration.Path.ConjugatePathReadback
-import Purelib.Integration.Path.PairedIncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.SewnEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.CanonicalEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.RamifiedComponent
 import Mathlib.Data.Nat.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.NumericalAcquisition
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 public section
 
@@ -122,7 +125,7 @@ open Purelib.Data
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 /- Both boundary estimates use one acquired source bank and one later face cache. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.CoercivityBounds
@@ -131,7 +134,7 @@ open Purelib
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -318,16 +321,16 @@ open Purelib.Data
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 /- Combine the independent sewn lower bound with every odd exterior loss on the same corrected periods. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.RawLower
 
 open Purelib
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.RootContinuation.NewtonHomogeneousAnnularRequest
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonHomogeneousAnnularRequest
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}

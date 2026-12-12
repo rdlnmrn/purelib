@@ -4,10 +4,10 @@ public import Purelib.Curves.Legendre.Degeneration.UnitRoot.PreparedTransport
 import Purelib.Curves.Legendre.Degeneration.UnitRoot
 import Purelib.Approximation.Gaussian.Division.Cancellation
 import Purelib.Polynomial.Multivariate.Gaussian.Normalization
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Riemann.Paths.PreparedPathTrace
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
 import Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
@@ -23,6 +23,8 @@ import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Actual nodal coordinate channels of retained Legendre sheet owners
@@ -47,10 +49,9 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
-open Purelib.Riemann.Paths.PreparedPathTrace (TracedPath)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace (TracedPath)
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Polynomial.Multivariate.Gaussian (Normalized)
 

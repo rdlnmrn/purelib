@@ -41,7 +41,6 @@ open Purelib.Geometry.Rational.Plane.Turn.Path.Winding (Comparison)
 open Purelib.Integration.Partition renaming Interval → Cell
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
-open Purelib.Riemann.Periods
 
 variable {count : Nat} {curves : Fin count → RationalCurve}
   {roots : ∀ index, Prepared (curves index) 0 1}

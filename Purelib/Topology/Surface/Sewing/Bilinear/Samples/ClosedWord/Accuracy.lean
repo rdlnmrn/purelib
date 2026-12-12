@@ -11,7 +11,7 @@ namespace Purelib.Topology.Surface.Sewing.Bilinear.Samples
 
 open Purelib.Approximation.Rational.Budget
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 open Purelib.Topology.Polygon.Stokes (OrientedTriangle)
 open Purelib.Topology.Surface.Boundary (NormalFormArea)
 open Purelib.Topology.Surface.Boundary.BoundaryContactErrors (BoundaryContactRequest)

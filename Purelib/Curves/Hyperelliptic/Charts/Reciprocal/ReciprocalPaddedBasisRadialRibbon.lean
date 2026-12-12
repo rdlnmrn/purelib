@@ -17,13 +17,12 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBas
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedDisk
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-public import Purelib.Riemann.RootContinuation.RootRadialBoundary
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Approximation.InverseRootPolynomial
+public import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialBoundary
+import Purelib.Integration.Rectangular.RootRadialGeometry
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisArcs
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedRadialRibbon
 import Mathlib.Algebra.Ring.Defs
@@ -33,6 +32,12 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedRootGeometry
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves
 
@@ -44,7 +49,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
@@ -55,7 +60,7 @@ open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Data.Gaussian.Basic.Canonical
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus}
   {collar : ReciprocalExteriorCollar.Data curve} {cap :
@@ -65,27 +70,27 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus}
     Rational.Box}
 
 /-- Scaling a Gaussian point by zero gives zero. -/
-private theorem scale_zero (point : Normalization.InverseRootPolynomial.Gaussian) : Gaussian.Scale.scale 0
+private theorem scale_zero (point : InverseRootPolynomial.Gaussian) : Gaussian.Scale.scale 0
   point = 0 := by
   apply Gaussian.Basic.ext <;> simp only [Gaussian.Scale.scale_re, Gaussian.Scale.scale_im, Gaussian.Basic.zero_re,
     Gaussian.Basic.zero_im] <;> ring1
 
 /-- Scaling a Gaussian point by one preserves the point. -/
-private theorem scale_one (point : Normalization.InverseRootPolynomial.Gaussian) : Gaussian.Scale.scale 1
+private theorem scale_one (point : InverseRootPolynomial.Gaussian) : Gaussian.Scale.scale 1
   point = point := by
   apply Gaussian.Basic.ext <;> simp only [Gaussian.Scale.scale_re, Gaussian.Scale.scale_im] <;> ring1
 
 /-- A common rational scale preserves the difference of two Gaussian points. -/
-private theorem scale_difference (first last : Normalization.InverseRootPolynomial.Gaussian) (parameter :
-  Normalization.InverseRootPolynomial.Coordinate) :
+private theorem scale_difference (first last : InverseRootPolynomial.Gaussian) (parameter :
+  InverseRootPolynomial.Coordinate) :
     Gaussian.Scale.scale parameter last - Gaussian.Scale.scale parameter first =
       Gaussian.Scale.scale parameter (last - first) := by
   apply Gaussian.Basic.ext <;> simp only [Gaussian.Scale.scale_re, Gaussian.Scale.scale_im, Gaussian.Basic.sub_re,
     Gaussian.Basic.sub_im] <;> ring1
 
 /-- The difference of two radial points is the original point scaled by the parameter difference. -/
-private theorem radial_difference (point : Normalization.InverseRootPolynomial.Gaussian) (first last :
-  Normalization.InverseRootPolynomial.Coordinate) :
+private theorem radial_difference (point : InverseRootPolynomial.Gaussian) (first last :
+  InverseRootPolynomial.Coordinate) :
     Gaussian.Scale.scale last point - Gaussian.Scale.scale first point =
       Gaussian.Scale.scale (last - first) point := by
   apply Gaussian.Basic.ext <;> simp only [Gaussian.Scale.scale_re, Gaussian.Scale.scale_im, Gaussian.Basic.sub_re,
@@ -97,7 +102,7 @@ private theorem increment (basis : ReciprocalPaddedBasisBounds.BasisBounds bound
   (polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box)
     (coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus)
     (branch : HyperellipticReciprocal.originOrder curve = 1) {first last :
-      Normalization.InverseRootPolynomial.Gaussian}
+      InverseRootPolynomial.Gaussian}
     (firstInside : data.Contains (first * first)) (lastInside : data.Contains (last * last)) :
     Gaussian.Norm.Basic.normSq ((polynomials.value coefficients) last - (polynomials.value coefficients) first)
       ≤
@@ -107,17 +112,17 @@ private theorem increment (basis : ReciprocalPaddedBasisBounds.BasisBounds bound
     polynomials coefficients branch firstInside lastInside
     (left := 0) (right := 1) (by decide) (by decide)
   have atZero : RootRadialGeometry.chord first last 0 = first := by
-    rw [RootRadialGeometry.chord, show (1 : Normalization.InverseRootPolynomial.Coordinate) - 0 = 1 by
+    rw [RootRadialGeometry.chord, show (1 : InverseRootPolynomial.Coordinate) - 0 = 1 by
       decide, scale_zero,
       scale_one, Gaussian.Basic.add_zero]
   have atOne : RootRadialGeometry.chord first last 1 = last := by
-    rw [RootRadialGeometry.chord, show (1 : Normalization.InverseRootPolynomial.Coordinate) - 1 = 0 by
+    rw [RootRadialGeometry.chord, show (1 : InverseRootPolynomial.Coordinate) - 1 = 0 by
       decide, scale_zero,
       scale_one, Gaussian.Basic.zero_add]
   rw [atZero, atOne] at estimate
   exact estimate.trans_eq (by
     rw [
-      show ((1 : Normalization.InverseRootPolynomial.Coordinate) - 0) ^ 2 = 1 by decide];
+      show ((1 : InverseRootPolynomial.Coordinate) - 0) ^ 2 = 1 by decide];
     ring1)
 
 /-- All depths share the same squared connector bound. The final edge
@@ -126,7 +131,7 @@ theorem radial_connector_bound (basis : ReciprocalPaddedBasisBounds.BasisBounds 
     (polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box)
     (coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus)
     (branch : HyperellipticReciprocal.originOrder curve = 1) {first last :
-      Normalization.InverseRootPolynomial.Gaussian}
+      InverseRootPolynomial.Gaussian}
     (firstInside : data.Contains (first * first)) (lastInside : data.Contains (last * last)) (depth : Nat) :
     Gaussian.Norm.Basic.normSq (RootRadialGeometry.radialArea (polynomials.value coefficients)
       depth last -
@@ -141,12 +146,12 @@ theorem radial_connector_bound (basis : ReciprocalPaddedBasisBounds.BasisBounds 
   have coefficientNonnegative : 0 ≤ coefficient := Arithmetic.mul_nonneg_direct
     (FiniteSum.Fin.sumFin_zero.symm.trans_le
       (FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ : Fin genus => (0 :
-        Normalization.InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg
+        InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg
         (coefficients row)))) basis.coefficient_nonnegative
   have errorNonnegative : 0 ≤ 2 * coefficient * Gaussian.Norm.Basic.normSq (last - first) :=
     Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct (by decide)
       coefficientNonnegative) (Gaussian.Norm.Basic.normSq_nonneg _)
-  have errorLe (parameter : Normalization.InverseRootPolynomial.Coordinate) (unit : 0 ≤ parameter ∧ parameter ≤ 1) :
+  have errorLe (parameter : InverseRootPolynomial.Coordinate) (unit : 0 ≤ parameter ∧ parameter ≤ 1) :
       Gaussian.Norm.Basic.normSq (left parameter - right parameter) ≤ 2 * coefficient *
         Gaussian.Norm.Basic.normSq (last - first) := by
     have estimate := increment basis polynomials
@@ -158,8 +163,8 @@ theorem radial_connector_bound (basis : ReciprocalPaddedBasisBounds.BasisBounds 
     exact estimate.trans ((Arithmetic.mul_le_mul_of_nonneg_left_direct
       (Arithmetic.mul_le_mul_of_nonneg_right_direct factor (Gaussian.Norm.Basic.normSq_nonneg _))
       (Arithmetic.mul_nonneg_direct (by decide) coefficientNonnegative)).trans_eq (by ring1))
-  have radial {point : Normalization.InverseRootPolynomial.Gaussian} (inside : data.Contains (point * point)) (lower
-    upper : Normalization.InverseRootPolynomial.Coordinate)
+  have radial {point : InverseRootPolynomial.Gaussian} (inside : data.Contains (point * point)) (lower
+    upper : InverseRootPolynomial.Coordinate)
       (lowerUnit : 0 ≤ lower ∧ lower ≤ 1) (upperUnit : 0 ≤ upper ∧ upper ≤ 1) :
       Gaussian.Norm.Basic.normSq ((polynomials.value coefficients) (Gaussian.Scale.scale upper point) -
         (polynomials.value coefficients) (Gaussian.Scale.scale lower point)) ≤
@@ -174,7 +179,7 @@ theorem radial_connector_bound (basis : ReciprocalPaddedBasisBounds.BasisBounds 
       (Arithmetic.mul_le_mul_of_nonneg_left_direct rootBound
         (Arithmetic.sq_nonneg_direct _))
       (Arithmetic.mul_nonneg_direct (by decide) coefficientNonnegative)).trans_eq (by ring1))
-  have drift (lower upper : Normalization.InverseRootPolynomial.Coordinate) (lowerUnit : 0 ≤ lower ∧ lower ≤ 1)
+  have drift (lower upper : InverseRootPolynomial.Coordinate) (lowerUnit : 0 ≤ lower ∧ lower ≤ 1)
     (upperUnit : 0 ≤ upper ∧ upper ≤ 1) :
       Gaussian.Norm.Basic.normSq ((left upper - right upper) - (left lower - right lower)) ≤ (16 * coefficient)
         * (upper - lower) ^ 2 := by
@@ -205,7 +210,7 @@ theorem radial_connector_bound (basis : ReciprocalPaddedBasisBounds.BasisBounds 
     Path.IncrementArea.area_zero_left, Gaussian.Basic.sub_zero] at estimate
   exact estimate.trans_eq (by
     rw [
-      show ((1 : Normalization.InverseRootPolynomial.Coordinate) - 0) ^ 2 = 1 by decide];
+      show ((1 : InverseRootPolynomial.Coordinate) - 0) ^ 2 = 1 by decide];
     dsimp only [coefficient];
     ring1)
 

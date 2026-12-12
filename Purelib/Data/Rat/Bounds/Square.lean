@@ -6901,7 +6901,7 @@ records explicitly on such rows.  No root, ambient carrier, or polynomial
 evaluation extensionality is used.
 -/
 
-namespace Purelib.RootIsolation.Cauchy.Degenerate
+namespace Purelib.Roots.Cauchy.Degenerate
 
 open Purelib.Data.Rat in
 /-- The square of a nonzero rational is strictly positive. -/
@@ -6912,7 +6912,7 @@ private theorem sq_pos_of_ne_zero {x : Fraction.Rational} (nonzero : x ≠ 0) :
     exact nonzero ((Arithmetic.sq_eq_zero_direct x).mp zero)
   exact lt_of_le_of_ne (Arithmetic.sq_nonneg_direct x)
     (Ne.symm squareNonzero)
-end Purelib.RootIsolation.Cauchy.Degenerate
+end Purelib.Roots.Cauchy.Degenerate
 
 end
 
@@ -7174,7 +7174,7 @@ search carrier is a displayed finite list; there is no `Fintype`, root set,
 or choice of an intermediate parameter.
 -/
 
-namespace Purelib.RootIsolation.Cauchy.ProductCells.Turn
+namespace Purelib.Roots.Cauchy.ProductCells.Turn
 
 section Turn
 
@@ -7188,7 +7188,7 @@ private theorem sq_pos_of_ne_zero {x : Fraction.Rational} (nonzero : x ≠ 0) :
   exact lt_of_le_of_ne (Arithmetic.sq_nonneg_direct x)
     (Ne.symm squareNonzero)
 end Turn
-end Purelib.RootIsolation.Cauchy.ProductCells.Turn
+end Purelib.Roots.Cauchy.ProductCells.Turn
 
 end
 
@@ -7453,7 +7453,7 @@ bound makes an unresolved middle member dominated by the next remainder,
 which certifies the cancelling signed-step event.
 -/
 
-namespace Purelib.RootIsolation.Cauchy.Resolution
+namespace Purelib.Roots.Cauchy.Resolution
 
 open Purelib.Data.Rat in
 /-- The square of a nonzero rational is strictly positive. -/
@@ -7464,7 +7464,7 @@ private theorem sq_pos_of_ne_zero {x : Fraction.Rational} (nonzero : x ≠ 0) :
     exact nonzero ((Arithmetic.sq_eq_zero_direct x).mp zero)
   exact lt_of_le_of_ne (Arithmetic.sq_nonneg_direct x)
     (Ne.symm squareNonzero)
-end Purelib.RootIsolation.Cauchy.Resolution
+end Purelib.Roots.Cauchy.Resolution
 
 end
 
@@ -7733,7 +7733,7 @@ small cell has an oriented endpoint crossing, without a root set, an ordered
 completion, or a mean-value theorem.
 -/
 
-namespace Purelib.RootIsolation.Sturm.CoordinateTaylor
+namespace Purelib.Roots.Sturm.CoordinateTaylor
 
 open Purelib.Data.Rat in
 /-- The self-product of a nonzero rational is strictly positive. -/
@@ -7743,7 +7743,7 @@ private theorem self_mul_pos_of_ne_zero
   · exact Arithmetic.mul_pos_of_neg_of_neg_direct
       negative negative
   · exact Arithmetic.mul_pos_direct positive positive
-end Purelib.RootIsolation.Sturm.CoordinateTaylor
+end Purelib.Roots.Sturm.CoordinateTaylor
 
 end
 
@@ -8015,7 +8015,7 @@ The doubled count is an integer endpoint-variation difference.  No roots,
 ordered closure, or set of parameter values is formed.
 -/
 
-namespace Purelib.RootIsolation.Sturm.RootCount
+namespace Purelib.Roots.Sturm.RootCount
 
 open Purelib.Data.Rat in
 /-- The self-product of a nonzero rational is strictly positive. -/
@@ -8025,7 +8025,7 @@ private theorem self_mul_pos_of_ne_zero
   · exact Arithmetic.mul_pos_of_neg_of_neg_direct
       negative negative
   · exact Arithmetic.mul_pos_direct positive positive
-end Purelib.RootIsolation.Sturm.RootCount
+end Purelib.Roots.Sturm.RootCount
 
 end
 
@@ -8072,9 +8072,9 @@ interval.  No root set, compactness argument, or completed real object is
 used.
 -/
 
-namespace Purelib.RootIsolation.Sturm.IntervalSign
+namespace Purelib.Roots.Sturm.IntervalSign
 
-end Purelib.RootIsolation.Sturm.IntervalSign
+end Purelib.Roots.Sturm.IntervalSign
 
 end
 

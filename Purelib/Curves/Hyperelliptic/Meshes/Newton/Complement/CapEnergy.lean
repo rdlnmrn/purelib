@@ -34,21 +34,20 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.Dyadic.RadialTriangles
-public import Purelib.Riemann.Branches.NewtonSharedExteriorCuts
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.RootContinuation.NewtonGlobalPhysicalComponents
-import Purelib.Riemann.RootContinuation.NewtonGlobalPhysicalEndpointReadback
-import Purelib.Riemann.RootContinuation.NewtonObservationLocalEnergy
-public import Purelib.Riemann.RootContinuation.NewtonPhysicalPerimeterEnergy
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
-import Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary
-public import Purelib.Riemann.Topology.NewtonPhysicalSurfaceSchedule
-import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
-import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
-import Purelib.Riemann.RootContinuation.NewtonScheduledExteriorCapEnergy
+public import Purelib.Curves.Hyperelliptic.Branches.NewtonSharedExteriorCuts
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalPhysicalComponents
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalPhysicalEndpointReadback
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonObservationLocalEnergy
+public import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPhysicalPerimeterEnergy
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonGlobalSurfaceBoundary
+public import Purelib.Curves.Hyperelliptic.Topology.NewtonPhysicalSurfaceSchedule
+import Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonSynchronizedSurfaceRequests
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonScheduledExteriorCapEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.ExteriorComparison
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -68,19 +67,19 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.RectangularStitchedPerimeter
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.RootContinuation.NewtonPathBudget
-import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Integration.Rectangular.RectangularStitchedPerimeter
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Roots.Newton.NewtonPathBudget
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandSamples
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
 
-open Purelib.Riemann.RootContinuation.NewtonGlobalPhysicalEndpointReadback.SynchronizedSurfaceRequests
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalPhysicalEndpointReadback.SynchronizedSurfaceRequests
 
 public section
 
@@ -93,11 +92,11 @@ open Purelib.Data.Rat
 open Purelib
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Data.Rat.Fraction.Compatibility
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}

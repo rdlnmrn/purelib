@@ -18,12 +18,12 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFaceSegments
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ReciprocalCapPreparation
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.Riemann.Paths.PreparedExteriorPathGeometry
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+import Purelib.Curves.Hyperelliptic.Paths.PreparedExteriorPathGeometry
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces
 import Purelib.Approximation.Gaussian.Equivalence
@@ -37,19 +37,20 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedBoundarySegments
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -72,11 +73,11 @@ open Purelib.Approximation
 open Purelib.Curves
 open Purelib.Data
 open Purelib.Polynomial
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Data.List
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
   Hyperelliptic.Branches.BranchIsolation.Data curve}
@@ -109,7 +110,7 @@ structure SurfaceOccurrence (regular : Disk.RegularBounds.Data cap)
   /-- The original segment's terminal coordinate. -/ finish : Gaussian.Basic.Canonical
   /-- The actual clear segment between those retained coordinates. -/ segment : Geometry.ClearPath.ClearSegment
     curve.polynomial (Branches.Cuts.Ambient curve) start finish
-  /-- The original incoming root owner. -/ owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval
+  /-- The original incoming root owner. -/ owner : SquareRootContinuationChain.Owner (curve.polynomial.eval
     start)
   /-- The covered segment on that exact original owner. -/ piece : Paths.PreparedPathDecomposition.CoveredSegment
     segment owner
@@ -132,14 +133,14 @@ namespace SurfaceOccurrence
 
 variable {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath curve.polynomial
   (Branches.Cuts.Ambient curve) start finish}
-  {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+  {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
     Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
     Paths.PreparedPathDecomposition.PreparedPath.CoveredSegments prepared}
 
 /-- Traverse the original assigned segment spine and retain each exact face comparison and cap preparation. -/
 @[expose] def build : ∀ {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath curve.polynomial
   (Branches.Cuts.Ambient curve) start finish}
-    {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+    {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
       Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
       Paths.PreparedPathDecomposition.PreparedPath.CoveredSegments prepared},
     ∀ (assigned : PreparedFaceSegments.AssignedSegments lifted.mesh pieces) (compared
@@ -163,7 +164,7 @@ variable {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath cu
 /-- The retained occurrence placements have exactly the original assignment's lifted indices. -/
 theorem build_indexed : ∀ {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath
   curve.polynomial (Branches.Cuts.Ambient curve) start finish}
-    {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+    {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
       Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
       Paths.PreparedPathDecomposition.PreparedPath.CoveredSegments prepared},
     ∀ (assigned : PreparedFaceSegments.AssignedSegments lifted.mesh pieces) (compared
@@ -184,7 +185,7 @@ theorem build_indexed : ∀ {start finish : Gaussian.Basic.Canonical} {path : Ge
 /-- Flattening the occurrence parents gives exactly the original comparison parents. -/
 theorem build_parents : ∀ {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath
   curve.polynomial (Branches.Cuts.Ambient curve) start finish}
-    {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+    {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
       Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
       Paths.PreparedPathDecomposition.PreparedPath.CoveredSegments prepared},
     ∀ (assigned : PreparedFaceSegments.AssignedSegments lifted.mesh pieces) (compared

@@ -7,8 +7,8 @@ import Purelib.Curves.Superelliptic.Infinity.BoundaryComponents.ParameterBank.En
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.RowFrames.Originals
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.FibreGrid.Moves.Trace
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace.Interpolation
-import Purelib.RootIsolation.Power.Track.Value
+import Purelib.Roots.Power.Frame.Preparation.Budget.Trace.Interpolation
+import Purelib.Roots.Power.Track.Value
 import Purelib.Data.Nat.Positive
 
 /-! # The original signed anchor inside the reflected first radial fibre -/
@@ -28,11 +28,11 @@ open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Gaussian.UnitCircle
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Roots.Progressive.Power.Unit.Circuit
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 open BoundaryPreparation.FrameSources
 open SourceOccurrences (ReciprocalReflection)

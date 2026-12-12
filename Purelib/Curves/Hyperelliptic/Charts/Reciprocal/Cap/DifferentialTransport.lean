@@ -18,14 +18,14 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Power
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootProvenance
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootProvenance
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Init.Prelude
@@ -42,6 +42,8 @@ import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Power
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib
 
@@ -67,8 +69,6 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap
 
-open Purelib.Riemann.RootContinuation
-
 @[expose] public section
 
 /-!
@@ -84,7 +84,7 @@ are not treated as exact roots or as exact points on the ramified boundary.
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Approximation.Gaussian.Name.Coherent.Power (namedPower)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames (Gaussian)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
@@ -93,8 +93,8 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed (mul div)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence (coherentMul_respects)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws (coherentMul_comm coherentMul_assoc)
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Riemann.RootContinuation.CertifiedSquareRoot (Certificate)
-open Purelib.Riemann.RootContinuation.SquareRootProvenance (SquareIdentity)
+open Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot (Certificate)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootProvenance (SquareIdentity)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates (RootCoordinate Overlap)
 
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates.RootCoordinate
@@ -166,7 +166,7 @@ variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.Hyperelliptic
   Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar.Data curve}
   {cap : Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse.Data curve collar} {point :
     Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames.Gaussian}
-  {owner : Purelib.Riemann.Topology.SquareRootContinuationChain.Owner
+  {owner : SquareRootContinuationChain.Owner
     ((Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal.polynomial curve).eval point)}
 
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates.Overlap
@@ -352,7 +352,7 @@ def odd_transport (overlap : RootCoordinates.Overlap cap point owner) (different
     overlap.regularRoot.value overlap.regularRoot.apart
   have square : SquareRootProvenance.SquareIdentity factor point := by
     simpa only [branch, pow_one] using overlap.coordinate.square
-  have powers := Purelib.Riemann.RootContinuation.SquareRootProvenance.SquareIdentity.even_power square
+  have powers := SquareRootProvenance.SquareIdentity.even_power square
     (HyperellipticReciprocal.reversedDifferential differential).exponent
   have regularPolynomial :=
     Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence.coherentDiv_respects numerator
@@ -461,7 +461,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence 
 
 variable {genus : Nat} {curve : HyperellipticCurve genus}
   {collar : ReciprocalExteriorCollar.Data curve} {cap : ReciprocalInnerInverse.Data curve collar}
-  {point : Gaussian} {owner : Purelib.Riemann.Topology.SquareRootContinuationChain.Owner
+  {point : Gaussian} {owner : SquareRootContinuationChain.Owner
     ((HyperellipticReciprocal.polynomial curve).eval point)}
 
 /-- The actual inverse-coordinate Jacobian and omitted jet power cancel to the retained padded numerator. -/

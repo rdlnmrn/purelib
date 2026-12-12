@@ -20,11 +20,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Polynomial.Dense.Derivative
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PolynomialPullback
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FactorBounds
-import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Normalization.InverseModelDifferentialResidual
+import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+import Purelib.Integration.InverseModel.InverseModelDifferentialResidual
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -64,16 +64,15 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Basic
 open _root_.Purelib.Polynomial.Dense.Basic renaming CoefficientPolynomial -> Dense
-open Purelib.Riemann.Comparison
-open Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-open Purelib.Riemann.Normalization
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PolynomialPullback (Preparation Sample)
-open Purelib.Riemann.Comparison.PrimitiveEdgeComparison (PrimitiveOverlapBounds RegionClearance)
-open Purelib.Riemann.Normalization.InverseModelDifferentialResidual (differentialResidual)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate Model half)
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison (PrimitiveOverlapBounds RegionClearance)
+open Purelib.Integration.InverseModel.InverseModelDifferentialResidual (differentialResidual)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate Model half)
 open Purelib.Polynomial.Dense.Basic.DensePolynomial (constant)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)

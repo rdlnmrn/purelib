@@ -1,24 +1,26 @@
 module
 
 public import Purelib.Curves.Superelliptic.Sheets.Basic
-public import Purelib.RootIsolation.Progressive.Power.Frame.Preparation.Products
+public import Purelib.Roots.Progressive.Power.Frame.Preparation.Products
 public import Purelib.Curves.Superelliptic.Branches
-public import Purelib.RootIsolation.Power.Track.Value
-public import Purelib.RootIsolation.Power.Frame
-public import Purelib.RootIsolation.Power.Track.Comparison
-public import Purelib.RootIsolation.Owner.Local.Track
-public import Purelib.RootIsolation.Owner.Family.Transport
-public import Purelib.RootIsolation.Track.Newton.Build
-import Purelib.RootIsolation.FTA.Squarefree.Prepare
+public import Purelib.Roots.Power.Track.Value
+public import Purelib.Roots.Power.Frame
+public import Purelib.Roots.Power.Track.Comparison
+public import Purelib.Roots.Owner.Local.Track
+public import Purelib.Roots.Owner.Family.Transport
+public import Purelib.Roots.Track.Newton.Build
+import Purelib.Roots.FTA.Squarefree.Prepare
 import Purelib.Curves.Superelliptic.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.RootIsolation.Power.Isolation
-import Purelib.RootIsolation.Residual.Global.Assignment
-import Purelib.RootIsolation.Progressive.Power.Frame.Preparation
-import Purelib.Riemann.RootContinuation.CoherentRoot.Family
+import Purelib.Roots.Power.Isolation
+import Purelib.Roots.Residual.Global.Assignment
+import Purelib.Roots.Progressive.Power.Frame.Preparation
+import Purelib.Roots.Coherent.CoherentRoot.Family
+
+open Purelib.Roots.Coherent
 
 /-!
 # Certified sheet coordinates from retained power-fibre owners
@@ -34,7 +36,7 @@ namespace Purelib.Curves.Superelliptic
 
 open Purelib
 open Purelib.Data
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 open Purelib.Approximation.Gaussian.Equivalence
@@ -66,20 +68,20 @@ Its prepared name's power equation is compared with evaluation of the same
 curve polynomial at the same exact point. -/
 @[expose] def SheetValue.ofTrack {sheets : Nat} (curve : Curve sheets) (point : Gaussian.Basic.Canonical)
     (nonzero : curve.polynomial.eval point ≠ 0) (sheet : Fin sheets) {ambient : Geometry.Rational.Box}
-    (track : RootIsolation.Power.Track (curve.polynomial.eval point) curve.rootDegree ambient) :
+    (track : Roots.Power.Track (curve.polynomial.eval point) curve.rootDegree ambient) :
     SheetValue curve point :=
   SheetValue.ofOccurrence curve point nonzero rfl sheet ⟨ambient, track⟩
 
 /-- The curve sheet constructor retains exactly the prepared original track name. -/
 theorem SheetValue.ofTrack_value {sheets : Nat} (curve : Curve sheets) (point : Gaussian.Basic.Canonical)
     (nonzero : curve.polynomial.eval point ≠ 0) (sheet : Fin sheets) {ambient : Geometry.Rational.Box}
-    (track : RootIsolation.Power.Track (curve.polynomial.eval point) curve.rootDegree ambient) :
-    (ofTrack curve point nonzero sheet track).value = RootIsolation.Power.Track.root nonzero track := rfl
+    (track : Roots.Power.Track (curve.polynomial.eval point) curve.rootDegree ambient) :
+    (ofTrack curve point nonzero sheet track).value = Roots.Power.Track.root nonzero track := rfl
 
 /-- The original bounded sheet label is retained by the track-to-curve constructor. -/
 theorem SheetValue.ofTrack_sheet {sheets : Nat} (curve : Curve sheets) (point : Gaussian.Basic.Canonical)
     (nonzero : curve.polynomial.eval point ≠ 0) (sheet : Fin sheets) {ambient : Geometry.Rational.Box}
-    (track : RootIsolation.Power.Track (curve.polynomial.eval point) curve.rootDegree ambient) :
+    (track : Roots.Power.Track (curve.polynomial.eval point) curve.rootDegree ambient) :
     (ofTrack curve point nonzero sheet track).sheet = sheet := rfl
 
 /-- Strictly nested original fibre tracks construct operationally equal sheet coordinates.
@@ -91,12 +93,12 @@ without assuming equality of their track records or ambient boxes.
 @[expose] def SheetValue.ofTrack_equivalent_of_initial_strict {sheets : Nat} (curve : Curve sheets)
     (point : Gaussian.Basic.Canonical) (nonzero : curve.polynomial.eval point ≠ 0) (sheet : Fin sheets)
     {outerAmbient innerAmbient : Geometry.Rational.Box}
-    (outer : RootIsolation.Power.Track (curve.polynomial.eval point) curve.rootDegree outerAmbient)
-    (inner : RootIsolation.Power.Track (curve.polynomial.eval point) curve.rootDegree innerAmbient)
+    (outer : Roots.Power.Track (curve.polynomial.eval point) curve.rootDegree outerAmbient)
+    (inner : Roots.Power.Track (curve.polynomial.eval point) curve.rootDegree innerAmbient)
     (strict : inner.initial.box.StrictInterior outer.initial.box) :
     NamedEquivalent (ofTrack curve point nonzero sheet outer).value.name
       (ofTrack curve point nonzero sheet inner).value.name :=
-  RootIsolation.Power.Track.rootEquivalent_of_initial_strict nonzero curve.sheetsAtLeastTwo outer inner strict
+  Roots.Power.Track.rootEquivalent_of_initial_strict nonzero curve.sheetsAtLeastTwo outer inner strict
 
 /-- Construct every indexed sheet coordinate from the original complete fibre frame.
 
@@ -122,7 +124,7 @@ same original owner and retains its original bounded sheet index. -/
   let elimination := input.elimination
   fun sheet =>
     let owner := owners.owner sheet
-    let track := RootIsolation.Track.Newton.Build.ofInitial degreeBound squarefree elimination owner.initialState
+    let track := Roots.Track.Newton.Build.ofInitial degreeBound squarefree elimination owner.initialState
     SheetValue.ofTrack curve point nonzero sheet track
 
 /-- Every constructed curve sheet retains the same original finite sheet index. -/
@@ -140,7 +142,7 @@ isolation's complete root program, without replacing either track.
 def Curve.sheetValues_isolation_equivalent {sheets : Nat} (curve : Curve sheets)
     (point : Gaussian.Basic.Canonical) (nonzero : curve.polynomial.eval point ≠ 0) (sheet : Fin sheets) :
     NamedEquivalent (curve.sheetValues point nonzero sheet).value.name
-      (Purelib.Riemann.RootContinuation.CoherentRoot.named
+      (CoherentRoot.named
         ((Power.Isolation.isolationInput nonzero curve.rootDegree curve.sheetsAtLeastTwo).isolation.trackAt
           (Fin.cast (Power.Gaussian.rootPolynomial_degree (curve.polynomial.eval point)
             curve.rootDegree).symm sheet))).name := by
@@ -151,7 +153,7 @@ def Curve.sheetValues_isolation_equivalent {sheets : Nat} (curve : Curve sheets)
   have transported := Owner.Family.Transport.castOwnerFamilyFull_owner_box_target
     (curve.fibreFrame_polynomial point nonzero) (curve.fibreFrame_degree point nonzero)
     (curve.fibreFrame point nonzero).chamber.owners sheet
-  have restored := RootIsolation.Progressive.Power.Frame.Basic.chamberFrame_owner_box
+  have restored := Roots.Progressive.Power.Frame.Basic.chamberFrame_owner_box
     nonzero curve.rootDegree curve.sheetsAtLeastTwo sheet
   have boxes : ((Owner.Family.Transport.castOwnerFamilyFull
       (curve.fibreFrame_polynomial point nonzero) (curve.fibreFrame_degree point nonzero)
@@ -178,18 +180,17 @@ theorem Curve.sheetValues_distinct {sheets : Nat} (curve : Curve sheets) (point 
       (curve.sheetValues point nonzero second).value.name → False := by
   unfold sheetValues SheetValue.ofTrack
   intro equivalent
-  apply RootIsolation.Power.Track.root_not_equivalent_of_separated nonzero _ _ ?_ equivalent
+  apply Roots.Power.Track.root_not_equivalent_of_separated nonzero _ _ ?_ equivalent
   exact (Owner.Family.Transport.castOwnerFamilyFull (curve.fibreFrame_polynomial point nonzero)
     (curve.fibreFrame_degree point nonzero) (curve.fibreFrame point nonzero).chamber.owners).pairwiseSeparated
       first second different
 
 section FibrePreparation
 
-open Purelib.RootIsolation.Progressive.Power.Frame
+open Purelib.Roots.Progressive.Power.Frame
 open Purelib.Polynomial.Dense.Gaussian.Bounds
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.RootContinuation
 
 namespace Curve
 

@@ -23,11 +23,11 @@ public import Purelib.Integration.Path.ConjugateIncrementComparison
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Integration.Path.DyadicConjugateIncrementComparison
 import Purelib.Integration.Path.PairedAreaBlocks
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.Riemann.Topology.PreparedRefinementRootChains
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConjugateParentSigns
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConjugateAreaRequest
@@ -40,6 +40,10 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Topology.Surface.Boundary
+
 public section
 
 open Purelib.Approximation
@@ -47,14 +51,14 @@ open Purelib.Curves
 open Purelib.Data
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib
 
 /-! Full conjugate parent-chain area keeps and pays the polygon of cached
 parent totals, with the actual shared root sign. -/
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConjugateParentArea
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Data.Rat.Fraction.Compatibility
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {differential other :
@@ -73,7 +77,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {differential ot
 private theorem Entry.source_bound (entry : PairedParentRequest.Request.Entry
   request sample otherSample fine)
     (bounded : entry.plan.SourceBound request.slope) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded entry.certified.compared.firstSummary.totalValue
+    PrimitiveAreaBounds.PrimitivePoint.Bounded entry.certified.compared.firstSummary.totalValue
       request.slope := by
   have zeroDifference (value : Data.Rat.Fraction.Rational) : value - 0 = value := by ring1
   rw [entry.certified.compared.firstSummary.total_eq,
@@ -101,9 +105,9 @@ private theorem cap_bound {a b : InverseRootPolynomial.Gaussian} {slope :
 private theorem Entry.total_bounds (entry : PairedParentRequest.Request.Entry
   request sample otherSample fine)
     (bounded : entry.plan.SourceBound request.slope) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded entry.certified.compared.firstSummary.totalValue
+    PrimitiveAreaBounds.PrimitivePoint.Bounded entry.certified.compared.firstSummary.totalValue
       (2 * (request.slope + 1)) ∧
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    PrimitiveAreaBounds.PrimitivePoint.Bounded
       entry.certified.compared.secondSummary.totalValue (2 * (request.slope + 1)) := by
   have source := Entry.source_bound entry bounded
   have larger : request.slope ≤ 2 * (request.slope + 1) :=

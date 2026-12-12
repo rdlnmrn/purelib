@@ -1,0 +1,161 @@
+module
+import Purelib.Polynomial.Geometry.ClearPath
+
+import Purelib.Roots.PreparedSheetContinuation
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+public import Purelib.Roots.SquareRoot.Preparation.Bank.Cache
+import Purelib.Data.Gaussian.Basic
+import Purelib.Data.Rat.Fraction.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Basic
+import Purelib.Polynomial.Dense.Evaluation
+import Purelib.Polynomial.ClearSheetContinuation
+
+open Purelib.Roots.SquareRoot.Preparation.Bank
+
+open Purelib.Polynomial
+
+open Purelib
+
+open Purelib.Roots
+
+public section
+
+/-!
+# Exact prepared-spine provenance from finite requests
+
+For a fixed segment and incoming owner, the request list determines the whole
+prepared subdivision, including every canonical cached source and every
+transported successor owner.  A certified dyadic bank can therefore be
+associated with the original bank without rerunning its preparation merely
+to compare spines.  This does not identify an unknown incoming seed owner or
+prove that a saved adaptive depth was the original selected depth.
+
+The sole import is the existing finite bank-cache/provenance interface; no
+upstream algebra or generated certificate dependency is added.
+-/
+
+namespace Purelib.Roots.SquareRoot.Replay.PreparedSubdivisionReplay
+
+open Purelib.Roots.PreparedSheetContinuation
+
+variable {polynomial : GaussianPolynomial} {ambient :
+  Box} {start finish : Gaussian}
+
+/-- The finite requests determine all executable continuation data, not just
+the parameter mesh.  Cache equality follows from its canonical equation. -/
+theorem subdivision_eq_of_requests_eq
+    {segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish}
+    {within : segment.WithinAmbient} {left : Endpoint}
+    {owner : Owner (polynomial.eval (segment.pointAt left.parameter))}
+    (first second : Subdivision segment within left owner)
+    (same : first.requests = second.requests) : first = second := by
+  induction first with
+  | stop current source =>
+      cases second with
+      | stop => rfl
+      | next _ _ request cached ordered small remaining =>
+          simp only [Subdivision.requests_stop,
+            Subdivision.requests_next] at same
+          cases same
+  | next current source request cached ordered small remaining ih =>
+      cases second with
+      | stop =>
+          simp only [Subdivision.requests_stop,
+            Subdivision.requests_next] at same
+          cases same
+      | next _ _ otherRequest otherCache otherOrdered otherSmall otherRemaining =>
+          change request :: remaining.requests = otherRequest :: otherRemaining.requests at same
+          have requestsEqual := List.cons.inj same |>.1
+          have tailsEqual := List.cons.inj same |>.2
+          cases requestsEqual
+          have cachesEqual := cached.eq_canonical.trans otherCache.eq_canonical.symm
+          cases cachesEqual
+          have tails := ih otherRemaining tailsEqual
+          cases tails
+          rfl
+
+/-- The complete segment wrapper adds only the endpoint proof; it cannot
+hide a different continuation history behind identical requests. -/
+theorem completeSegment_eq_of_requests_eq
+    {segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish}
+    {within : segment.WithinAmbient} {owner : Owner (polynomial.eval start)}
+    (first second : Curves.Hyperelliptic.Paths.PreparedClearPathModels.CompleteSegment segment within owner)
+    (same : first.subdivision.requests = second.subdivision.requests) : first = second := by
+  cases first with
+  | mk first firstEndpoint =>
+    cases second with
+    | mk second secondEndpoint =>
+      have equal := subdivision_eq_of_requests_eq first second same
+      cases equal
+      rfl
+
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels.PreparedPath
+
+/-- Once the incoming owner, original path and dyadic requests are fixed,
+all certified bank routes retain exactly the same dependent owner chain. -/
+theorem preparedPath_eq_of_dyadic_requests
+    (depth : Nat) (diameter : Coordinate) (positive : 0 < diameter)
+    {path : Geometry.ClearPath polynomial ambient start finish} {owner :
+      Owner (polynomial.eval start)}
+    (first second : Curves.Hyperelliptic.Paths.PreparedClearPathModels.PreparedPath path owner)
+    (firstGenerated : AllRequestsDyadic depth diameter positive
+      first)
+    (secondGenerated : AllRequestsDyadic depth diameter positive
+      second) : first = second := by
+  induction first with
+  | nil point source => cases second; rfl
+  | cons head tail source within firstHead firstTail ih =>
+      cases second with
+      | cons _ _ _ otherWithin secondHead secondTail =>
+          have heads := completeSegment_eq_of_requests_eq firstHead
+            secondHead
+            (firstGenerated.1.trans secondGenerated.1.symm)
+          cases heads
+          have tails := ih secondTail firstGenerated.2 secondGenerated.2
+          cases tails
+          rfl
+
+/-- The cached bank's existing generated-request proof supplies exact
+canonical provenance automatically.  No equality of numerical root boxes or
+additional caller-supplied continuation-history certificate is needed. -/
+theorem bank_prepared_eq
+    {depth : Nat} {diameter : Coordinate} {positive : 0 < diameter}
+    {path : Geometry.ClearPath polynomial ambient start finish} {owner :
+      Owner (polynomial.eval start)}
+    (first second : DyadicBank depth diameter positive path owner) :
+    first.prepared = second.prepared :=
+  preparedPath_eq_of_dyadic_requests depth diameter positive first.prepared
+    second.prepared
+    (Cache.DyadicBank.prepared_provenance first).1
+      (Cache.DyadicBank.prepared_provenance second).1
+
+/-- Whole certified caches agree as well: after the prepared path, all their
+remaining fields are proofs of its finite provenance and geometry. -/
+theorem certifiedCache_eq_of_prepared_eq
+    {depth : Nat} {diameter : Coordinate} {positive : 0 < diameter}
+    {path : Geometry.ClearPath polynomial ambient start finish} {owner :
+      Owner (polynomial.eval start)}
+    (first second : CertifiedDyadic depth diameter positive path
+      owner)
+    (same : first.prepared = second.prepared) : first = second := by
+  cases first
+  cases second
+  cases same
+  rfl
+
+/-- Two dyadic banks with the same original path, owner, depth and diameter retain equal certified caches.
+
+Equality follows from their exact generated-request provenance and canonical prepared subdivisions. -/
+theorem bank_cache_eq
+    {depth : Nat} {diameter : Coordinate} {positive : 0 < diameter}
+    {path : Geometry.ClearPath polynomial ambient start finish} {owner :
+      Owner (polynomial.eval start)}
+    (first second : DyadicBank depth diameter positive path owner) :
+    (Cache.DyadicBank.cache first) = (Cache.DyadicBank.cache
+      second) :=
+  certifiedCache_eq_of_prepared_eq
+    (Cache.DyadicBank.cache first) (Cache.DyadicBank.cache
+    second) (bank_prepared_eq first second)
+
+end Purelib.Roots.SquareRoot.Replay.PreparedSubdivisionReplay

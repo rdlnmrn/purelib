@@ -13,7 +13,7 @@ public import Purelib.Curves.Superelliptic.Branches.Caps
 public import Purelib.Curves.Superelliptic.Branches.Collars.Refinement
 public import Purelib.Curves.Superelliptic.Differentials.Polynomial
 public import Purelib.LinearAlgebra.Gaussian.Energy
-public import Purelib.Riemann.Periods.PeriodCurves
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodCurves
 public import Purelib.Curves.Superelliptic.Infinity.Parameters.Radius
 public import Purelib.Curves.Superelliptic.Infinity.OrbitAnchor.Collars
 public import Purelib.Curves.Superelliptic.Infinity.CapFrame
@@ -41,7 +41,7 @@ open LiftedMeshes.VertexPreparation.Collars.Caps (prepareFrameAttachment)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Vector.Basic (vectorOfFn)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 /-- The original squarefree cubic polynomial on three sheets.
 

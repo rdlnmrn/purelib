@@ -7,13 +7,13 @@ import Purelib.LinearAlgebra.SpectralFlow.Clusters.RootFibre
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate.Tensor.Bounds
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.OneDimensional
 import Purelib.System.IO
-import Purelib.Riemann.RootContinuation.CoherentRoot.PointSeparation
+import Purelib.Roots.Coherent.CoherentRoot.PointSeparation
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Exclusion.Uniform
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
-public import Purelib.RootIsolation.Newton.Extraction.Source.Replay
-public import Purelib.RootIsolation.Newton.Band.State
+public import Purelib.Roots.Newton.Extraction.Source.Replay
+public import Purelib.Roots.Newton.Band.State
 
 /-! Bounded execution of classified interior cell preparations. -/
 
@@ -26,15 +26,15 @@ open Purelib.LinearAlgebra renaming Matrix → MatrixOwner
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.LinearAlgebra.Matrix.Determinant.Coherent (Reading)
 open Purelib.LinearAlgebra.SpectralFlow.Clusters
-open Purelib.Riemann.RootContinuation.CoherentRoot
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Newton.Extraction.Source
+open Purelib.Roots.Coherent.CoherentRoot
+open Purelib.Roots
+open Purelib.Roots.Newton.Extraction.Source
 open Purelib.Polynomial
 open Purelib.Polynomial.Approximation.Gaussian
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Provenance
 open Dense.Gaussian.Squarefree
-open Purelib.RootIsolation.FTA.Positive
+open Purelib.Roots.FTA.Positive
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)

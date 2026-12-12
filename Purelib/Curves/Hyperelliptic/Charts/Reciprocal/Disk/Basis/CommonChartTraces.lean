@@ -30,10 +30,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartPaths
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonEnergyPreparation
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonArcRequest
@@ -44,6 +43,8 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -65,7 +66,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -73,7 +74,7 @@ public section
 paid at each interval and at the parent. -/
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartTraces
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 /-- The coefficient squared-norm sum is nonnegative for every finite coefficient vector. -/
 private theorem coefficientNormSq_nonneg {genus : Nat}
@@ -81,13 +82,13 @@ private theorem coefficientNormSq_nonneg {genus : Nat}
     0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
   Algebra.FiniteSum.Fin.sumFin_zero.symm.trans_le
     (Algebra.FiniteSum.Rational.Order.Positivity.sumFin_mono
-      (fun _ : Fin genus => (0 : Normalization.InverseRootPolynomial.Coordinate)) _
+      (fun _ : Fin genus => (0 : InverseRootPolynomial.Coordinate)) _
       (fun row => Gaussian.Basic.Canonical.normSq_nonneg (coefficients row)))
 
 /-- The empty-list lower bound holds trivially for any loss and scale. -/
-private theorem lower_nil (loss scale : Normalization.InverseRootPolynomial.Coordinate)
-    (areas : List Normalization.InverseRootPolynomial.Gaussian) (hAreas : areas = []) :
-    -(((0 : Nat) : Normalization.InverseRootPolynomial.Coordinate) * loss * scale) ≤
+private theorem lower_nil (loss scale : InverseRootPolynomial.Coordinate)
+    (areas : List InverseRootPolynomial.Gaussian) (hAreas : areas = []) :
+    -(((0 : Nat) : InverseRootPolynomial.Coordinate) * loss * scale) ≤
       (Gaussian.Norm.Sum.Basic.gaussianSum areas).im / 4 := by
   subst hAreas
   change -((0 * loss) * scale) ≤ 0 / 4
@@ -95,20 +96,20 @@ private theorem lower_nil (loss scale : Normalization.InverseRootPolynomial.Coor
   decide
 
 /-- Add the corrected head bound to the bound on the remaining original intervals. -/
-private theorem lower_step (count : Nat) (loss scale : Normalization.InverseRootPolynomial.Coordinate)
-    (first : Normalization.InverseRootPolynomial.Gaussian)
-    (rest areas : List Normalization.InverseRootPolynomial.Gaussian) (hAreas : areas = first :: rest)
+private theorem lower_step (count : Nat) (loss scale : InverseRootPolynomial.Coordinate)
+    (first : InverseRootPolynomial.Gaussian)
+    (rest areas : List InverseRootPolynomial.Gaussian) (hAreas : areas = first :: rest)
     (headLower : -(loss * scale) ≤ first.im / 4)
-    (tailLower : -(((count : Normalization.InverseRootPolynomial.Coordinate) * loss) * scale) ≤
+    (tailLower : -(((count : InverseRootPolynomial.Coordinate) * loss) * scale) ≤
       (Gaussian.Norm.Sum.Basic.gaussianSum rest).im / 4) :
-    -((((count + 1 : Nat) : Normalization.InverseRootPolynomial.Coordinate) * loss) * scale) ≤
+    -((((count + 1 : Nat) : InverseRootPolynomial.Coordinate) * loss) * scale) ≤
       (Gaussian.Norm.Sum.Basic.gaussianSum areas).im / 4 := by
   subst hAreas
-  change -((((count + 1 : Nat) : Normalization.InverseRootPolynomial.Coordinate) * loss) * scale) ≤
+  change -((((count + 1 : Nat) : InverseRootPolynomial.Coordinate) * loss) * scale) ≤
     (first + Gaussian.Norm.Sum.Basic.gaussianSum rest).im / 4
   rw [Algebra.NatCast.add, Nat.cast_one, Gaussian.Basic.add_im]
-  have losses : -((((count : Normalization.InverseRootPolynomial.Coordinate) + 1) * loss) * scale) =
-      -(loss * scale) + -(((count : Normalization.InverseRootPolynomial.Coordinate) * loss) * scale) := by
+  have losses : -((((count : InverseRootPolynomial.Coordinate) + 1) * loss) * scale) =
+      -(loss * scale) + -(((count : InverseRootPolynomial.Coordinate) * loss) * scale) := by
     ring1
   have areasEq : first.im / 4 + (Gaussian.Norm.Sum.Basic.gaussianSum rest).im / 4 =
       (first.im + (Gaussian.Norm.Sum.Basic.gaussianSum rest).im) / 4 := by
@@ -118,14 +119,14 @@ private theorem lower_step (count : Nat) (loss scale : Normalization.InverseRoot
 
 /-- Combine interval-weighted fan and arc payment bounds into the parent allowance bound. -/
 private theorem parent_paid_step (count : Nat)
-    (fanAllowance arcAllowance energyTarget parentAllowance : Normalization.InverseRootPolynomial.Coordinate)
-    (fanPaid : (count : Normalization.InverseRootPolynomial.Coordinate) * fanAllowance ≤ energyTarget)
-    (arcPaid : (count : Normalization.InverseRootPolynomial.Coordinate) * arcAllowance ≤ parentAllowance) :
-    (count : Normalization.InverseRootPolynomial.Coordinate) * (fanAllowance + arcAllowance) ≤
+    (fanAllowance arcAllowance energyTarget parentAllowance : InverseRootPolynomial.Coordinate)
+    (fanPaid : (count : InverseRootPolynomial.Coordinate) * fanAllowance ≤ energyTarget)
+    (arcPaid : (count : InverseRootPolynomial.Coordinate) * arcAllowance ≤ parentAllowance) :
+    (count : InverseRootPolynomial.Coordinate) * (fanAllowance + arcAllowance) ≤
       energyTarget + parentAllowance := by
-  have distrib : (count : Normalization.InverseRootPolynomial.Coordinate) * (fanAllowance + arcAllowance) =
-      (count : Normalization.InverseRootPolynomial.Coordinate) * fanAllowance +
-      (count : Normalization.InverseRootPolynomial.Coordinate) * arcAllowance := by
+  have distrib : (count : InverseRootPolynomial.Coordinate) * (fanAllowance + arcAllowance) =
+      (count : InverseRootPolynomial.Coordinate) * fanAllowance +
+      (count : InverseRootPolynomial.Coordinate) * arcAllowance := by
     ring1
   exact distrib.trans_le (Arithmetic.add_le_add_direct fanPaid arcPaid)
 
@@ -140,19 +141,19 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
     SourceLocations.BasisSourceCovers parent}
   {regular : RegularBounds.Data cap} {bounds :
     ReciprocalPaddedInverse.UniformBounds regular.padded}
-  {depth floor sourceFloor : Nat} {target sourceTarget : Normalization.InverseRootPolynomial.Coordinate}
+  {depth floor sourceFloor : Nat} {target sourceTarget : InverseRootPolynomial.Coordinate}
   {index minimum stage : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
   {polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
   {anchorBank : UniformReciprocalPrimitives.PrimitiveCells data index cover.mesh.edges}
   {bank : SourceLocations.BasisSourceLocations.SampleBank covers index}
   {basis : ReciprocalPaddedBasisBounds.BasisBounds bounds}
-  {joinTarget : Normalization.InverseRootPolynomial.Coordinate} {joinFloor : Nat}
+  {joinTarget : InverseRootPolynomial.Coordinate} {joinFloor : Nat}
 
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Basic.Canonical
 
-variable {energyTarget : Normalization.InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
+variable {energyTarget : InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
 
 variable {originals :
   CommonPrimitiveSamples.BasisSourceLocations.PrimitiveBank covers index}
@@ -160,14 +161,14 @@ variable {originals :
 
 namespace Traces
 
-variable {arcAllowance : Normalization.InverseRootPolynomial.Coordinate}
+variable {arcAllowance : InverseRootPolynomial.Coordinate}
 
 /-- The bounds on individual Gaussian areas sum over the same original interval count. -/
 private theorem lowerOfBounds {Entry : Type u}
-    (allowance weight : Normalization.InverseRootPolynomial.Coordinate) :
-    {intervals : List Entry} → {areas : List Normalization.InverseRootPolynomial.Gaussian} →
+    (allowance weight : InverseRootPolynomial.Coordinate) :
+    {intervals : List Entry} → {areas : List InverseRootPolynomial.Gaussian} →
     List.Forall₂ (fun _ area => -(allowance * weight) ≤ area.im / 4) intervals areas →
-    -(((intervals.length : Normalization.InverseRootPolynomial.Coordinate) * allowance) * weight) ≤
+    -(((intervals.length : InverseRootPolynomial.Coordinate) * allowance) * weight) ≤
       (Gaussian.Norm.Sum.Basic.gaussianSum areas).im / 4
   | [], [], .nil => lower_nil allowance weight [] rfl
   | _ :: intervals, first :: rest, .cons head tail =>
@@ -191,7 +192,7 @@ private theorem correctedAreas_lowerBounds : {intervals : List (CommonCover.Basi
       readings energies} →
     (traces : Traces arcAllowance requests plans readings
       paths energies samples) →
-    List.Forall₂ (fun _ (area : Normalization.InverseRootPolynomial.Gaussian) =>
+    List.Forall₂ (fun _ (area : InverseRootPolynomial.Gaussian) =>
       -((energyTarget + arcAllowance) * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients) ≤
         area.im / 4) intervals traces.correctedAreas := by
   intro intervals requests
@@ -225,7 +226,7 @@ theorem lower : {intervals : List (CommonCover.BasisCommonInterval cover
       readings energies} →
     (traces : Traces arcAllowance requests plans readings
       paths energies samples) →
-    -(((intervals.length : Normalization.InverseRootPolynomial.Coordinate) * (energyTarget + arcAllowance)) *
+    -(((intervals.length : InverseRootPolynomial.Coordinate) * (energyTarget + arcAllowance)) *
       Readings.PreparedObservationCoercivity.coefficientNormSq coefficients) ≤
       (Gaussian.Norm.Sum.Basic.gaussianSum traces.correctedAreas).im / 4 := by
   intro intervals requests plans readings paths energies samples traces
@@ -235,7 +236,7 @@ variable {coverFloor spatialFloor : Nat}
   {common : CommonCover.BasisCommonCover cover covers coverFloor}
   {coordinate : CommonCoordinateRequest.BasisCommonCoordinateRequest regular
     common.intervals spatialFloor}
-  {parentAllowance : Normalization.InverseRootPolynomial.Coordinate}
+  {parentAllowance : InverseRootPolynomial.Coordinate}
 
 /-- Parent fan and arc allowances account for every interval; no connector
 or endpoint cancellation is included in this sum. -/

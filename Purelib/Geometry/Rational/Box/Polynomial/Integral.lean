@@ -7,7 +7,7 @@ import Purelib.Polynomial.Multivariate.Rational.Integral.Bounds
 public import Purelib.Polynomial.Multivariate.Rational.Integral.Subdivision
 public import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Geometric
-public import Purelib.Riemann.Periods.PeriodMatrix
+public import Purelib.Approximation.Matrix.Operational.Named
 public import Purelib.Integration.CertifiedProgram.Comparison
 import Purelib.Integration.Program.Comparison
 import Purelib.Data.Rat.Bounds.Square
@@ -31,6 +31,8 @@ public section
 
 namespace Purelib.Geometry.Rational.Box.PolynomialBoundary.Family
 
+open Purelib.Approximation.Matrix.Operational
+
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
@@ -44,7 +46,6 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Integration.Program
-open Purelib.Riemann.Periods
 
 variable {box : Box} {horizontal vertical : Nat → Sparse Rational 2}
 
@@ -261,7 +262,7 @@ def geometric_equivalent {otherHorizontal otherVertical : Nat → Sparse Rationa
     (first second : GeometricApproximation)
     (firstSamples : ∀ depth, first.sample depth = program.approximation.sample depth)
     (secondSamples : ∀ depth, second.sample depth = otherProgram.approximation.sample depth) :
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed first).name (PeriodMatrix.geometricNamed second).name :=
+    Equivalence.NamedEquivalent (Named.geometricNamed first).name (Named.geometricNamed second).name :=
   Comparison.geometricNamed_equivalent_of_samples_close first second
     (8 * (scale + otherScale) * ((box.xUpper - box.xLower) * (box.yUpper - box.yLower)) ^ 2)
     (Arithmetic.mul_nonneg_direct
@@ -308,10 +309,10 @@ def zero_output_equivalent_ofObservations
     (output : CoherentNamed) (geometric : GeometricApproximation)
     (output_original : output = program.output) (geometric_original : geometric = program.geometric) :
     Equivalence.NamedEquivalent output.name (CoherentNamed.Coherence.exact 0).name := by
-  have same : output = PeriodMatrix.geometricNamed geometric := by
+  have same : output = Named.geometricNamed geometric := by
     rewrite [output_original, geometric_original]
     rfl
-  let reading : Equivalence.NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name :=
+  let reading : Equivalence.NamedEquivalent output.name (Named.geometricNamed geometric).name :=
     Eq.ndrec (motive := fun value : CoherentNamed => Equivalence.NamedEquivalent output.name value.name)
       (Equivalence.NamedEquivalent.refl output.name) same
   have geometricSamples (depth : Nat) : geometric.sample depth = program.approximation.sample depth := by
@@ -445,8 +446,8 @@ def vertical_geometric_equivalent
     (leftSamples : ∀ depth, leftView.sample depth = leftProgram.approximation.sample depth)
     (rightSamples : ∀ depth, rightView.sample depth = rightProgram.approximation.sample depth)
     (joinedSamples : ∀ depth, joined.sample depth = leftView.sample depth + rightView.sample depth) :
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed whole).name
-      (PeriodMatrix.geometricNamed joined).name :=
+    Equivalence.NamedEquivalent (Named.geometricNamed whole).name
+      (Named.geometricNamed joined).name :=
   Comparison.geometricNamed_equivalent_of_samples_close whole joined
     (16 * ((scale + leftScale) * ((cut - box.xLower) * (box.yUpper - box.yLower)) ^ 2 +
       (scale + rightScale) * ((box.xUpper - cut) * (box.yUpper - box.yLower)) ^ 2))
@@ -554,8 +555,8 @@ def horizontal_geometric_equivalent
     (leftSamples : ∀ depth, leftView.sample depth = leftProgram.approximation.sample depth)
     (rightSamples : ∀ depth, rightView.sample depth = rightProgram.approximation.sample depth)
     (joinedSamples : ∀ depth, joined.sample depth = leftView.sample depth + rightView.sample depth) :
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed whole).name
-      (PeriodMatrix.geometricNamed joined).name :=
+    Equivalence.NamedEquivalent (Named.geometricNamed whole).name
+      (Named.geometricNamed joined).name :=
   Comparison.geometricNamed_equivalent_of_samples_close whole joined
     (16 * ((scale + leftScale) * ((box.xUpper - box.xLower) * (cut - box.yLower)) ^ 2 +
       (scale + rightScale) * ((box.xUpper - box.xLower) * (box.yUpper - cut)) ^ 2))
@@ -739,8 +740,8 @@ def quarters_geometric_equivalent
     (childSamples : ∀ index depth, (childViews index).sample depth = (childProgram index).approximation.sample depth)
     (joinedSamples : ∀ depth, joined.sample depth = (childViews 0).sample depth + (childViews 1).sample depth +
       (childViews 2).sample depth + (childViews 3).sample depth) :
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed whole).name
-      (PeriodMatrix.geometricNamed joined).name :=
+    Equivalence.NamedEquivalent (Named.geometricNamed whole).name
+      (Named.geometricNamed joined).name :=
   Comparison.geometricNamed_equivalent_of_samples_close whole joined
     (quartersScale scale childScale quarters)
     (quartersScale_nonnegative quarters integrates.nonnegative (fun index => (children index).nonnegative)) (by

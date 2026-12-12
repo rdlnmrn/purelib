@@ -28,11 +28,11 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonneg)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Integration.RectangularSharedPrimitives.SharedPrimitiveValues (atPoint)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
-open Purelib.Riemann.Readings.UniformPreparedRequests (RequestedParents)
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives.SharedPrimitiveValues (atPoint)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (RequestedParents)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {count floor : Nat} {sheet : Fin 2}
@@ -42,7 +42,7 @@ variable {sourceStage : Nat} {sourceTargets : CellEndpoints.Targets original sou
 variable {branches : BranchIsolation.Data (Fibre.frameCurve frame)}
 variable {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
 variable {bank : BranchCellBank (Fibre.frameCurve frame) branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {parent : CenteredEdge (Fibre.frameCurve frame) basis}
 variable {remaining : List (CenteredEdge (Fibre.frameCurve frame) basis)}
 variable {splits : PrimitiveSplits axes (parent :: remaining)}
@@ -54,11 +54,11 @@ variable {occurrences : DependentProduct (parent :: remaining) (fun index =>
   ParentOccurrence (frame := frame) (basis := basis) (count := count) (floor := floor)
     (sheet := sheet) (targets := targets) ((parent :: remaining)[index.val]'index.isLt))}
 variable {domains : FaceDomainBank frames faces.regulars}
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (RootChain Named)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (RootChain Named)
 
 open Purelib.Data.Vector (DependentVector)
-open Purelib.Riemann.Readings.RectangularPointReadings (PointReadings)
+open Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings (PointReadings)
 open PrimitiveFragmentCell.RegularRequest.UpperEndpoint.CommonReadings (Preparation)
 
 open ParentOccurrence.CroppedLeaf (EndpointReadings)

@@ -28,6 +28,11 @@ import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 import Purelib.Polynomial.Power.Gaussian
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Measured outer-fan word increment bound and stage selection directly on `RefinedEntry` -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -51,10 +56,9 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_antitone)
 open Purelib.Approximation.Rational.Geometric.Search (Selection)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid

@@ -6,7 +6,12 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differen
 import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Query
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+
+open Purelib.Roots.SquareRoot
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Actual original geometry inputs for a paid whole quarter
 
@@ -31,23 +36,23 @@ open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferen
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement (Piece)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
-open Purelib.Riemann.Meshes
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Curves.Hyperelliptic.Meshes
 
 variable {site : Fin 2} {parameter : Canonical} {unitQuarter : UnitCircuitQuarter}
 variable (leg : Transport.Leg site parameter unitQuarter)
 
 attribute [local irreducible] coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 namespace Input
 
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
 /-- The complete original depth-seven quarter together with its same original source indices and unit-start proof. -/

@@ -145,7 +145,6 @@ example {start finish : Gaussian} {segment : AxisSegment start finish} {slope re
   (collision.prepareSingleCrossingComplements avoidsZero avoidsOne fixed startMisses finishMisses other).2.2.separates
     parameter inside.1 inside.2
 
-
 section Joins
 
 variable {start finish : Gaussian} {original : AxisSegment start finish} {slope reading : Coordinate}

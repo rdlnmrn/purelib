@@ -1104,9 +1104,9 @@ section
 
 public section
 
-namespace Purelib.Riemann.Integration.LegendreGaussManin
+namespace Purelib.Curves.Hyperelliptic.Integration.LegendreGaussManin
 
-end Purelib.Riemann.Integration.LegendreGaussManin
+end Purelib.Curves.Hyperelliptic.Integration.LegendreGaussManin
 
 end
 
@@ -1125,32 +1125,9 @@ section
 
 public section
 
-namespace Purelib.Riemann.Integration.LegendreGaussManin
+namespace Purelib.Curves.Hyperelliptic.Integration.LegendreGaussManin
 
-end Purelib.Riemann.Integration.LegendreGaussManin
-
-end
-
-section
-section
-
-section
-
-section
-
-section
-
-section
-
-section
-
-section
-
-public section
-
-namespace Purelib.Riemann.Periods.Bilinear
-
-end Purelib.Riemann.Periods.Bilinear
+end Purelib.Curves.Hyperelliptic.Integration.LegendreGaussManin
 
 end
 
@@ -1171,9 +1148,32 @@ section
 
 public section
 
-namespace Purelib.Riemann.Periods.Bilinear
+namespace Purelib.Curves.Hyperelliptic.Periods.Bilinear
 
-end Purelib.Riemann.Periods.Bilinear
+end Purelib.Curves.Hyperelliptic.Periods.Bilinear
+
+end
+
+section
+section
+
+section
+
+section
+
+section
+
+section
+
+section
+
+section
+
+public section
+
+namespace Purelib.Curves.Hyperelliptic.Periods.Bilinear
+
+end Purelib.Curves.Hyperelliptic.Periods.Bilinear
 
 end
 

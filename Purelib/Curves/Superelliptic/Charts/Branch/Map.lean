@@ -211,7 +211,7 @@ theorem slope_bound (jet : Jet first second) (stage : Nat) :
           exact Order.Arithmetic.mul_le_mul_of_nonneg_right_direct inner
             (Basic.Canonical.normSq_nonneg realization.down.leading⁻¹)
       | higher _ _ =>
-          let retained : RootIsolation.Track.Inverse.Neighborhood.PowerJet (neighborhood := realization.get index)
+          let retained : Roots.Track.Inverse.Neighborhood.PowerJet (neighborhood := realization.get index)
               (degree := ⟨sheets, positive⟩) (firstInside := firstInside) (secondInside := secondInside)
               first.original second.original :=
             { coefficient := jet.coefficient

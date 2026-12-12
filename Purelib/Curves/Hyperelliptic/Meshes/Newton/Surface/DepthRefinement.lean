@@ -7,12 +7,12 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
-import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-public import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+public import Purelib.Curves.Hyperelliptic.Topology.NewtonSynchronizedSurfaceRequests
 import Init.Prelude
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Defs.PartialOrder
@@ -20,16 +20,16 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
 
 open Purelib
 
 open Purelib.Data.Vector
 
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Topology
 
-open Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
+open Purelib.Curves.Hyperelliptic.Topology.NewtonSynchronizedSurfaceRequests
 
 public section
 
@@ -40,28 +40,33 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.DepthRefinement
 open Purelib.Data
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy (Preflights)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy (Preflights)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
-open Purelib.Riemann.RootContinuation.NewtonProtectedObservations (ProtectedObservations)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations (ProtectedObservations)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
-open Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy (SurfacePartitions SurfaceMeshes)
-open Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests (SynchronizedSurfaceRequests)
-variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
-  Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
-  {higher : 1 < curve.polynomial.natDegree} {original : Purelib.Curves.Hyperelliptic.Branches.BranchCellBank curve
+open Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy (SurfacePartitions SurfaceMeshes)
+open Purelib.Curves.Hyperelliptic.Topology.NewtonSynchronizedSurfaceRequests (SynchronizedSurfaceRequests)
+variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
+  Hyperelliptic.Branches.BranchIsolation.Data curve}
+  {higher : 1 < curve.polynomial.natDegree} {original : Hyperelliptic.Branches.BranchCellBank curve
     branches higher}
-  {preparation : Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonPreparation original} {target
+  {preparation : RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonPreparation original} {target
     radius : Purelib.Data.Rat.Fraction.Rational} {grid :
-    Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonGrid preparation target radius}
-  {observations : Purelib.Riemann.RootContinuation.NewtonProtectedObservations.ProtectedObservations original} {frames :
-    RootIsolation.SquareRoot.Grid.RootFrames grid.shrunk.prepared.grid}
-  {domains : Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks.FaceDomainBank frames
-    grid.faces.regulars} {partitions : Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy.SurfacePartitions
+    Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonGrid preparation target
+      radius}
+  {observations : Hyperelliptic.RootContinuation.NewtonProtectedObservations.ProtectedObservations
+    original} {frames :
+    Roots.SquareRoot.Grid.RootFrames grid.shrunk.prepared.grid}
+  {domains : Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks.FaceDomainBank frames
+    grid.faces.regulars} {partitions :
+      Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy.SurfacePartitions
     observations grid}
-  {coarse : (sheet : Fin 2) → Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy.SurfaceMeshes partitions domains
+  {coarse : (sheet : Fin 2) → Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy.SurfaceMeshes
+    partitions domains
     sheet}
-  {fixed : (sheet : Fin 2) → Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy.Preflights domains sheet}
+  {fixed : (sheet : Fin 2) → Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy.Preflights
+    domains sheet}
     {error : Purelib.Data.Rat.Fraction.Rational}
 
 /-- Refine both retained observation sheets to a common later spatial depth.
@@ -86,14 +91,14 @@ retains every earlier requirement. -/
 /-- The refined synchronized request has exactly the supplied spatial depth. -/
 theorem atDepth_depth (request : NewtonSynchronizedSurfaceRequests.SynchronizedSurfaceRequests coarse fixed error)
   (depth : Nat)
-    (later : request.depth ≤ depth) : (Curves.Hyperelliptic.Meshes.Newton.Surface.DepthRefinement.atDepth request depth
+    (later : request.depth ≤ depth) : (Hyperelliptic.Meshes.Newton.Surface.DepthRefinement.atDepth request depth
       later).depth = depth := rfl
 
 /-- The refined synchronized request retains or increases the original numerical stage. -/
 theorem atDepth_index_ge (request : NewtonSynchronizedSurfaceRequests.SynchronizedSurfaceRequests coarse fixed error)
   (depth : Nat)
     (later : request.depth ≤ depth) : request.index ≤
-      (Curves.Hyperelliptic.Meshes.Newton.Surface.DepthRefinement.atDepth request depth later).index :=
+      (Hyperelliptic.Meshes.Newton.Surface.DepthRefinement.atDepth request depth later).index :=
       Nat.Order.le_max_left _ _
 
 end Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.DepthRefinement

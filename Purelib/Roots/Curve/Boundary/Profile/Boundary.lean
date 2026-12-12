@@ -1,0 +1,241 @@
+module
+meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Data.Rat.Fraction
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Interval.Bounds
+import Purelib.Geometry.Projective.Chordal.Basic
+import Purelib.Geometry.Projective.Hermitian.Atom
+import Purelib.Geometry.Rational.Box.Basic
+import Purelib.LinearAlgebra.Coordinates2.Matrix
+import Purelib.Polynomial.Dense.Gaussian.Basic
+import Purelib.Roots.Curve.Boundary.Analysis
+import Purelib.Roots.Curve.Boundary.Event.Basic
+public import Purelib.Roots.Curve.Boundary.Event.Family
+public import Purelib.Roots.Curve.Event.Profile.Classification
+public import Purelib.Roots.Curve.Event.Profile.Family
+import Purelib.Roots.Curve.Event.Profile.Sign
+public import Purelib.Geometry.Projective.Hermitian.Chart.Bounds
+import Purelib.Data.Rat.Interval.Width
+import Mathlib.Algebra.Ring.Defs
+import Purelib.Data.Rat.Fraction.Arithmetic
+import Purelib.Data.Rat.Fraction.Field
+import Purelib.Data.Rat.Fraction.Order.Basic
+import Purelib.Data.Rat.Interval.Basic
+import Purelib.Data.Rat.Interval.Proper
+import Purelib.Geometry.Projective.Hermitian.Chart.Basic
+import Purelib.Geometry.Projective.Hermitian.Parametrization.Basic
+import Purelib.Polynomial.Dense.Rational.Factorization.Condition.Profile
+import Purelib.Polynomial.Dense.Rational.Squarefree.Basic
+import Purelib.RationalFunctions.Curve.Box.Conditions
+import Purelib.Roots.CCL.Boundary.Charts
+import Purelib.Roots.Curve.Chart.Analysis
+import Purelib.Roots.Curve.Event.Basic
+import Purelib.Roots.Curve.Event.Profile.Basic
+import Purelib.Roots.Curve.Event.Profile.Request
+import Purelib.Roots.Sturm.Track.Basic
+
+open Purelib.Polynomial.Dense.Gaussian.Basic
+
+open Purelib.Geometry.Projective
+
+open Purelib.LinearAlgebra.Coordinates2
+
+open Purelib.Data.Rat
+
+open Purelib
+
+open Purelib.Geometry.Rational
+
+open Purelib.Polynomial
+
+open Purelib.Roots
+
+section
+public section
+
+/-!
+# Complete condition-profile event families for one CCL boundary
+
+This module lifts the exact box-condition profiles through the already
+complete finite boundary-event family.  It also transports the existing
+pointwise locator in the safe direction: a supplied displayed rational
+polynomial root is assigned to a computed profile event.  No nonzero Sturm
+count is converted into a root-existence statement.
+-/
+
+namespace Purelib.Roots.Curve.Boundary.Profile
+
+/-- One condition-profile event with its exact parent in the complete
+unsplit boundary-event family. -/
+structure BoundaryProfileEventEntry
+    {p : CanonicalCoefficients.CoefficientPolynomial} {reference :
+      Matrix.GaussianMatrix} {current : Box}
+    {denominatorMargin : Fraction.Rational} {marginPositive : 0 < denominatorMargin}
+    {atom : Hermitian.Atom}
+    (boundary : Analysis.CurveBoundary p reference current denominatorMargin
+      marginPositive atom) where
+  /-- The exact parent entry in the unsplit boundary-event family. -/ parent :
+    Event.Basic.SourcePersistentProfileBoundaryEventsBoundaryEventEntryAlias boundary
+  /-- The retained parent occurs in the original complete boundary-event family. -/ parentMember : parent ∈
+    Event.Family.boundaryEventFamily boundary
+  /-- The actual condition-profile event belonging to the retained parent factor analysis. -/ event :
+    Event.Profile.Family.SourcePersistentProfileBoundaryEventsProfileEventEntryAlias parent.event.1
+  /-- The retained event occurs in that exact parent's complete profile-event family. -/ eventMember : event ∈
+    Event.Profile.Family.profileEventFamily
+      parent.event.1
+
+constructive_injectivity BoundaryProfileEventEntry
+
+namespace BoundaryProfileEventEntry
+
+/-- Refine the retained profile event to the supplied parameter-width request. -/
+@[expose] def requestAt
+    {p : CanonicalCoefficients.CoefficientPolynomial} {reference :
+      Matrix.GaussianMatrix} {current : Box}
+    {denominatorMargin : Fraction.Rational} {marginPositive : 0 < denominatorMargin}
+    {atom : Hermitian.Atom}
+    {boundary : Analysis.CurveBoundary p reference current denominatorMargin
+      marginPositive atom}
+    (entry : BoundaryProfileEventEntry boundary) (epsilon : Fraction.Rational) :=
+  entry.event.2.request epsilon
+
+/-- Refine the retained profile event to its computed profile-wide sign width. -/
+@[expose] def request
+    {p : CanonicalCoefficients.CoefficientPolynomial} {reference :
+      Matrix.GaussianMatrix} {current : Box}
+    {denominatorMargin : Fraction.Rational} {marginPositive : 0 < denominatorMargin}
+    {atom : Hermitian.Atom}
+    {boundary : Analysis.CurveBoundary p reference current denominatorMargin
+      marginPositive atom}
+    (entry : BoundaryProfileEventEntry boundary) :=
+  entry.requestAt
+    (Event.Profile.Sign.profileSignWidth
+      entry.event.1)
+
+/-- The sign-control request bounds the retained event interval by its computed profile-wide sign width. -/
+theorem request_width_le
+    {p : CanonicalCoefficients.CoefficientPolynomial} {reference :
+      Matrix.GaussianMatrix} {current : Box}
+    {denominatorMargin : Fraction.Rational} {marginPositive : 0 < denominatorMargin}
+    {atom : Hermitian.Atom}
+    {boundary : Analysis.CurveBoundary p reference current denominatorMargin
+      marginPositive atom}
+    (entry : BoundaryProfileEventEntry boundary) :
+    (Interval.Bounds.width entry.request.cell.interval) ≤
+      Event.Profile.Sign.profileSignWidth
+      entry.event.1 :=
+  entry.event.2.request_width_le _
+    (Event.Profile.Sign.profileSignWidth_pos
+      entry.event.1)
+
+/-- A positive requested width bounds the refined profile event interval. -/
+theorem requestAt_width_le
+    {p : CanonicalCoefficients.CoefficientPolynomial} {reference :
+      Matrix.GaussianMatrix} {current : Box}
+    {denominatorMargin : Fraction.Rational} {marginPositive : 0 < denominatorMargin}
+    {atom : Hermitian.Atom}
+    {boundary : Analysis.CurveBoundary p reference current denominatorMargin
+      marginPositive atom}
+    (entry : BoundaryProfileEventEntry boundary) (epsilon : Fraction.Rational)
+    (positive : 0 < epsilon) :
+    (Interval.Bounds.width (entry.requestAt epsilon).cell.interval) ≤ epsilon :=
+  entry.event.2.request_width_le epsilon positive
+
+/-- The profile event has the same chart-wide homogeneous chordal diameter
+bound as its parent event, independently of affine poles. -/
+theorem chordalSq_requestAt_le
+    {p : CanonicalCoefficients.CoefficientPolynomial} {reference :
+      Matrix.GaussianMatrix} {current : Box}
+    {denominatorMargin : Fraction.Rational} {marginPositive : 0 < denominatorMargin}
+    {atom : Hermitian.Atom}
+    {boundary : Analysis.CurveBoundary p reference current denominatorMargin
+      marginPositive atom}
+    (entry : BoundaryProfileEventEntry boundary)
+    (epsilon : Fraction.Rational) (positive : 0 < epsilon)
+    {left right : Fraction.Rational}
+    (leftInside : (entry.requestAt epsilon).cell.interval.Contains left)
+    (rightInside : (entry.requestAt epsilon).cell.interval.Contains right) :
+    Chordal.Basic.chordalSq
+        (entry.parent.chart.projective left)
+        (entry.parent.chart.projective right) ≤
+      entry.parent.chart.uniformChordalVariationCoefficient * epsilon ^ 2 := by
+  let requested := entry.requestAt epsilon
+  have requestedRefines := entry.event.2.request_refines_chart epsilon
+  have leftChart : entry.parent.chart.cell.interval.Contains left :=
+    ⟨requestedRefines.1.trans leftInside.1,
+      leftInside.2.trans requestedRefines.2⟩
+  have rightChart : entry.parent.chart.cell.interval.Contains right :=
+    ⟨requestedRefines.1.trans rightInside.1,
+      rightInside.2.trans requestedRefines.2⟩
+  have parameterBound :=
+    Interval.parameter_sub_sq_le_width_sq
+      requested.cell.interval leftInside rightInside
+  have widthSquare : (Interval.Bounds.width requested.cell.interval) ^ 2 ≤ epsilon ^ 2 :=
+    Fraction.Order.Arithmetic.pow_le_pow_direct
+      (Interval.Bounds.width_nonneg requested.cell.interval)
+      (entry.requestAt_width_le epsilon positive) 2
+  exact (entry.parent.chart.chordalSq_le_uniform leftChart rightChart).trans
+    (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
+      (parameterBound.trans widthSquare)
+      entry.parent.chart.uniformChordalVariationCoefficient_nonneg)
+
+/-- Total affine classification against the boundary's analysis box. -/
+@[expose] def classification
+    {p : CanonicalCoefficients.CoefficientPolynomial} {reference :
+      Matrix.GaussianMatrix} {current : Box}
+    {denominatorMargin : Fraction.Rational} {marginPositive : 0 < denominatorMargin}
+    {atom : Hermitian.Atom}
+    {boundary : Analysis.CurveBoundary p reference current denominatorMargin
+      marginPositive atom}
+    (entry : BoundaryProfileEventEntry boundary) :=
+  Event.Profile.Classification.classifyRequestedProfileEventAffine
+    entry.event.2
+
+end BoundaryProfileEventEntry
+end Purelib.Roots.Curve.Boundary.Profile
+
+end
+
+section
+public section
+
+namespace Purelib.Roots.Curve.Boundary.Profile
+
+/-- The original boundary profile-event entry, retaining its exact parent and family membership. -/
+abbrev
+  SourcePersistentProfileResidualBoundaryProfileEventEntryAlias
+    {p : CanonicalCoefficients.CoefficientPolynomial} {reference :
+      Matrix.GaussianMatrix} {current : Box}
+    {denominatorMargin : Fraction.Rational} {marginPositive : 0 < denominatorMargin}
+    {atom : Hermitian.Atom}
+    (boundary : Analysis.CurveBoundary p reference current denominatorMargin
+      marginPositive atom) :=
+  BoundaryProfileEventEntry
+    boundary
+
+end Purelib.Roots.Curve.Boundary.Profile
+
+end
+
+section
+public section
+
+namespace Purelib.Roots.Curve.Boundary.Profile
+
+/-- The same parent-indexed boundary profile-event entry used by complete request families. -/
+abbrev
+  SourcePersistentProfileRequestFamilyBoundaryProfileEventEntryAlias
+    {p : CanonicalCoefficients.CoefficientPolynomial} {reference :
+      Matrix.GaussianMatrix} {current : Box}
+    {denominatorMargin : Fraction.Rational} {marginPositive : 0 < denominatorMargin}
+    {atom : Hermitian.Atom}
+    (boundary : Analysis.CurveBoundary p reference current denominatorMargin
+      marginPositive atom) :=
+  SourcePersistentProfileResidualBoundaryProfileEventEntryAlias
+    boundary
+
+/-! ## Complete requested families through a dispatched boundary -/
+
+end Purelib.Roots.Curve.Boundary.Profile
+
+end

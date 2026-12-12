@@ -10,7 +10,7 @@ import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Polynomial.Power.Gaussian.Bezout
 import Purelib.Polynomial.Power.Gaussian.Squarefree
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import TestPurelib.Curves.Superelliptic.Inputs
 
 /-!
@@ -36,7 +36,7 @@ open Purelib.LinearAlgebra.Gaussian.QuadraticForm
   (NonzeroVector RationalVector imaginaryQuadraticForm)
 open Purelib.LinearAlgebra.Matrix (matrixOfFn)
 open Purelib.Polynomial
-open Purelib.Riemann.Periods.PeriodMatrix
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
   (MatrixEquivalent ScaledInverseCertificate TailSynchronizedReading matrixMul transpose)
 open TestPurelib.Curves.Superelliptic.Inputs (linearDoubleCurve quarticDoubleCurve)
 

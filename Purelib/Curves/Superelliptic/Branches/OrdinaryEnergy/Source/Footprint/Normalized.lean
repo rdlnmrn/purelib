@@ -4,11 +4,16 @@ public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.SourceCor
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Source.Footprint.Common
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Uniform.AffineReferenceFootprint.Tolerance
 public import Purelib.Curves.Superelliptic.Differentials.FaceProbes.Normalized
-public import Purelib.RootIsolation.Power.MeshCoords.Evaluation.Probes.Footprints.Radius
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.ProbeRadius
 import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Source.Footprint.Probes
 import Purelib.Curves.Superelliptic.Branches.MeshCoords.InverseModel.Coverage
 import Purelib.Curves.Superelliptic.Differentials.FaceProbes.PositiveTriangle.Remainder
 import Purelib.Data.Nat.Order
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Signed ordinary energy of the original normalized probes on one paid fine mesh -/
 
@@ -26,9 +31,9 @@ open Purelib.LinearAlgebra.Gaussian
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector NonzeroGaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Mesh.Coordinates (FaceIndex ProbeQueries QueryAt firstRow)
 open Dense.Gaussian.Bounds.Box (denseLipschitzBound)
 open Curve.RowPolynomials.FaceEvaluation.AlignedInversePreparation.CanonicalPrimitive (leafTolerance)

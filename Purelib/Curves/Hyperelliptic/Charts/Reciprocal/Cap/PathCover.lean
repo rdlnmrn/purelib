@@ -15,21 +15,21 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocalCur
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.CheckedPrimitiveNeighborhoods
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathGluing
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Topology.PreparedBankRootChains
-import Purelib.Riemann.Topology.PreparedRefinementRootChains
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.CheckedPrimitiveNeighborhoods
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathGluing
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Curves.Hyperelliptic.Topology.PreparedBankRootChains
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PrimitiveComparison
-public import Purelib.Riemann.Paths.PreparedPathParentContainment
-public import Purelib.Riemann.RootContinuation.PreparedCachedParentRoots
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentContainment
+public import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedCachedParentRoots
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootJoins
 import Init.Data.Fin.Basic
 import Init.Data.List.Lemmas
@@ -44,18 +44,21 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Paths.TracedPrimitiveNeighborhood
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
-import Purelib.Riemann.Readings.SeededPrimitiveBounds
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Paths.TracedPrimitiveNeighborhood
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
+import Purelib.Curves.Hyperelliptic.Readings.SeededPrimitiveBounds
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Roots
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib
 
@@ -81,29 +84,29 @@ open Purelib.Geometry.Path.Gaussian
 
 open Purelib.Polynomial.Geometry
 
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Branches
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Normalization.ContinuedInverseRoot
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Paths.PreparedPathParentCaches
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
 
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels
 
-open Purelib.Riemann.Paths.PreparedPathParentContainment
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentContainment
 
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
 
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels
 
-open Purelib.Riemann.RootContinuation.PreparedCachedParentRoots
+open Purelib.Curves.Hyperelliptic.RootContinuation.PreparedCachedParentRoots
 
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Topology
 
 public section
 
@@ -120,17 +123,17 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathCover
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.TerminalModels (Terminal)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Topology.PreparedBankRootChains (ownerName)
-open Purelib.Riemann.Integration.CheckedPrimitiveNeighborhoods (grow grow_base)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedBankRootChains (ownerName)
+open Purelib.Curves.Hyperelliptic.Integration.CheckedPrimitiveNeighborhoods (grow grow_base)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   ReciprocalExteriorCollar.Data curve}
@@ -276,8 +279,8 @@ constructive_injectivity Bank
 
 namespace Bank
 
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (Named)
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (RootChain)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (Named)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (RootChain)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
 /-- Build a cap comparison for every original covered parent while preserving its occurrence order. -/

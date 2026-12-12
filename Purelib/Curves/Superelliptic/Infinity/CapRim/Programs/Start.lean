@@ -19,7 +19,7 @@ open BranchGrid.Framed (ChartDomains)
 open BranchGrid.LiftedMeshes.VertexPreparation (Collars)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars (Caps)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps (FrameAttachment)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Fin.Cyclic.Successor (cyclicSuccessor)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps.FrameAttachment.Perimeter
@@ -47,7 +47,6 @@ variable {source : BranchGrid neighborhoods higher} {domains : ChartDomains sour
   {fine : collars.Refinement}
   {fineRealized : prepared.VertexPreparation ⟨prepared.cells.depth + fine.1, fine.2.val⟩}
   {caps : Caps collars fine fineRealized} {attached : FrameAttachment fineRealized caps}
-
 
 set_option cleanup.letToHave false in
 /-- The installed start is the original native child's retained start program. -/

@@ -5,6 +5,10 @@ import Purelib.Curves.Superelliptic.Branches.OuterWall.Primitive.CornerBoundsSou
 public import Purelib.Curves.Superelliptic.Branches.CollarFilling.Primitive.OuterEdge.Value
 public import Purelib.Curves.Superelliptic.Branches.OuterWall.Primitive.CornerBoundsSourceTerm.HostValue
 
+open Purelib.Approximation
+
+open Purelib.Roots.Continuation
+
 /-!
 # The paid error of the exact original annular outer contact
 -/
@@ -15,8 +19,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.RootIsolation
-open Purelib.Riemann.Normalization
+open Purelib.Roots
 open Framed (ChartDomains)
 
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary.Continuations.Lift.Cycle.BranchOverlaps

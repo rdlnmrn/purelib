@@ -2,7 +2,7 @@ module
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Ordinary
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ContactRequests.Polynomial
 import Purelib.Polynomial.Dense.Gaussian.Basic
-public import Purelib.Riemann.Readings.PreparedPrimitiveSamples.Numerator
+public import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples.Numerator
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic
@@ -19,17 +19,17 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentContactRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Mesh.TriangleSourceUniqueness
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DiagonalContacts
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SourceContactRequests
@@ -50,6 +50,12 @@ import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.SquareRoot.Continuation
+
 open Purelib.Curves
 
 open Purelib.Data
@@ -58,9 +64,9 @@ open Purelib.Geometry
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 open Purelib
 
@@ -79,7 +85,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic.OddPowerDifferential (Ordinary)
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 open Purelib.Topology.Polygon.Stokes
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
@@ -104,7 +110,7 @@ inductive ContactPreparation (contact : Topology.Surface.Sewing.SewnPrimitiveCon
       {segment : Geometry.ClearPath.ClearSegment curve.polynomial ambient
         (vertices.coordinate (contact.left.project mesh.triangulation.faces).start)
         (vertices.coordinate (contact.left.project mesh.triangulation.faces).finish)}
-      {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval (vertices.coordinate
+      {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval (vertices.coordinate
         (contact.left.project mesh.triangulation.faces).start))}
       (piece : Paths.PreparedPathDecomposition.CoveredSegment segment owner) (parentSheet : Fin 2)
       (compared : SegmentContactRequests.SegmentContact (located.firstPlacement
@@ -155,7 +161,7 @@ endpoint equations. No root owner or line-clearance search is repeated. -/
   let piece := Paths.PreparedPathDecomposition.CoveredSegment.build segment.val segment.property owner
   let cache := Paths.PreparedPathParentCaches.PreparedClearPathModels.ParentCache.build piece.path differential 0
   .segment located piece 0 (located.prepare piece differential 0 domains cache ⟨NamedEquivalent.refl
-    (Paths.OwnerTraceReadings.ownerName owner)⟩)
+    (OwnerTraceReadings.ownerName owner)⟩)
 
 /-- Locate the original positive contact and prepare its exact diagonal cancellation or common side-path comparison. -/
 @[expose] def build (mesh : Meshes.GridLiftedMesh.LiftedMesh vertices edges faces) (contact :
@@ -185,7 +191,7 @@ The default retains the original contact budget exactly. A supplied ordinary spe
 P-specific bounds, source and face floors, and whole original preparation factories before numerical sampling.
 -/
 @[expose] def Budget (prepared : ContactPreparation contact differential domains)
-    (target : Normalization.InverseRootPolynomial.Coordinate)
+    (target : InverseRootPolynomial.Coordinate)
     (polynomial : Option (Ordinary curve.polynomial) := none) : Type _ :=
   match prepared, polynomial with
   | .diagonal _ _, _ => PUnit
@@ -202,7 +208,7 @@ The default executes the original budget branch. The polynomial branch construct
 one original common budget, with its actual independent source and face floors.
 -/
 @[expose] def budget (prepared : ContactPreparation contact differential domains)
-    (target : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < target)
+    (target : InverseRootPolynomial.Coordinate) (positive : 0 < target)
     (polynomial : Option (Ordinary curve.polynomial) := none) : prepared.Budget target polynomial :=
   match prepared, polynomial with
   | .diagonal _ _, _ => ⟨⟩
@@ -213,7 +219,7 @@ one original common budget, with its actual independent source and face floors.
 /-- Read the selected original sufficient face stage, or zero for exact diagonal cancellation. -/
 @[expose] def budgetIndex {polynomial : Option (Ordinary curve.polynomial)} :
     (prepared : ContactPreparation contact differential domains) →
-      {target : Normalization.InverseRootPolynomial.Coordinate} → prepared.Budget target polynomial → Nat
+      {target : InverseRootPolynomial.Coordinate} → prepared.Budget target polynomial → Nat
   | .diagonal _ _, _, _ => 0
   | .segment _ _ _ _, _, budget =>
       match polynomial, budget with
@@ -226,7 +232,7 @@ Diagonal and legacy branches need no new polynomial common bank. The polynomial 
 whole PolynomialComparison of the SAME supplied primitive entries, including its work, models and reading factories.
 -/
 @[expose] def Comparison (prepared : ContactPreparation contact differential domains)
-    {target : Normalization.InverseRootPolynomial.Coordinate} {polynomial : Option (Ordinary curve.polynomial)}
+    {target : InverseRootPolynomial.Coordinate} {polynomial : Option (Ordinary curve.polynomial)}
     (budget : prepared.Budget target polynomial) {index : Nat}
     (shared : Face.PrimitiveData.FacePrimitiveBank differential index domains
       (numerator := PreparedPrimitiveSamples.numerator curve.polynomial differential polynomial)) : Type _ :=
@@ -238,7 +244,7 @@ whole PolynomialComparison of the SAME supplied primitive entries, including its
 
 /-- Construct the selected post-bank comparison once, retaining the genuine common-model cache where required. -/
 def compare (prepared : ContactPreparation contact differential domains)
-    {target : Normalization.InverseRootPolynomial.Coordinate} {polynomial : Option (Ordinary curve.polynomial)}
+    {target : InverseRootPolynomial.Coordinate} {polynomial : Option (Ordinary curve.polynomial)}
     (budget : prepared.Budget target polynomial) {index : Nat}
     (shared : Face.PrimitiveData.FacePrimitiveBank differential index domains
       (numerator := PreparedPrimitiveSamples.numerator curve.polynomial differential polynomial)) :
@@ -251,7 +257,7 @@ def compare (prepared : ContactPreparation contact differential domains)
 
 /-- The retained post-bank cache proves the actual contact mismatch bound at every sufficient face stage. -/
 theorem comparison_accurate (prepared : ContactPreparation contact differential domains)
-    {target : Normalization.InverseRootPolynomial.Coordinate} {polynomial : Option (Ordinary curve.polynomial)}
+    {target : InverseRootPolynomial.Coordinate} {polynomial : Option (Ordinary curve.polynomial)}
     (positive : 0 < target) (budget : prepared.Budget target polynomial) {index : Nat}
     (later : prepared.budgetIndex (polynomial := polynomial) budget ≤ index)
     {shared : Face.PrimitiveData.FacePrimitiveBank differential index domains
@@ -274,7 +280,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ContactPreparation in
 /-- At the retained sufficient stage, the original triangle contact mismatch is below the requested positive tolerance.
 -/
 theorem accurate (prepared : ContactPreparation contact
-  differential domains) {target : Normalization.InverseRootPolynomial.Coordinate}
+  differential domains) {target : InverseRootPolynomial.Coordinate}
     (positive : 0 < target) (budget : prepared.Budget target) {index : Nat} (later : prepared.budgetIndex budget ≤
       index)
     {shared : Face.PrimitiveData.FacePrimitiveBank differential index domains}

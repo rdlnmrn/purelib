@@ -5,6 +5,8 @@ import Purelib.Data.List.Flatten.Occurrence
 import Purelib.Data.Fin
 import Purelib.Data.List.Append
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # Literal Block occurrence lookup in the SAME genuine fine-Layer source family
 
 The original remaining-piece list selects its actual paid Block and whole
@@ -33,8 +35,8 @@ open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Transport.Spatial
 open Transport.Spatial.Parallel
 open Transport.Spatial.Factors.Segment.Reading.Payment (widthRequest)
@@ -53,7 +55,7 @@ variable {sourceTargets : CellEndpoints.Targets sourcePath stage}
 
 attribute [local irreducible] coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 namespace Sources
 

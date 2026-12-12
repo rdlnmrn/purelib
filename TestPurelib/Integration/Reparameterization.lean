@@ -30,6 +30,9 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Integration.Program.Comparison
 import Purelib.Tactic.Ring
+import Purelib.Approximation.Matrix.Operational.Named
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Original admitted programs under nonlinear parameter changes
@@ -54,7 +57,6 @@ open Purelib.Geometry.Projective.Homography
 open Purelib.LinearAlgebra.Coordinates2 renaming Matrix → Matrix2
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Gaussian
-open Purelib.Riemann.Periods
 
 /-- Retain the original constant-one polynomial program once. -/
 private def constantProgram := RefinementProgram.exactPolynomial (0 : Canonical) 1 (Basic.constant 1)
@@ -914,15 +916,15 @@ private def sourceComparisons :=
 
 /-- The same completed physical logarithm output realizes its retained original source samples. -/
 private def logarithm_comparison : Equivalence.NamedEquivalent logarithmOutput.name
-    (PeriodMatrix.geometricNamed logarithmGeometric).name := sourceComparisons.1
+    (geometricNamed logarithmGeometric).name := sourceComparisons.1
 
 /-- The same retained real trace compares with the original completed radius output. -/
 private def trace_comparison : Equivalence.NamedEquivalent
-    (PeriodMatrix.geometricNamed logarithmTrace).name output.name := sourceComparisons.2
+    (geometricNamed logarithmTrace).name output.name := sourceComparisons.2
 
 /-- The actual nonconstant closed physical logarithm source has zero real trace through genuine radial cancellation. -/
 private def trace_cancellation : Equivalence.NamedEquivalent
-    (PeriodMatrix.geometricNamed logarithmTrace).name
+    (geometricNamed logarithmTrace).name
       (CoherentNamed.Coherence.exact 0).name :=
   trace_comparison.trans cancellation
 
@@ -1254,7 +1256,7 @@ private def source_cancellation : Equivalence.NamedEquivalent output.name (Coher
 
 /-- The same original physical logarithm trace cancels using the genuine normalized norm-radius primitive source. -/
 private def trace_cancellation : Equivalence.NamedEquivalent
-    (PeriodMatrix.geometricNamed logarithmTrace).name (CoherentNamed.Coherence.exact 0).name :=
+    (geometricNamed logarithmTrace).name (CoherentNamed.Coherence.exact 0).name :=
   trace_comparison.trans source_cancellation
 
 /-- All-input scalar norm-radius laws read the same original physical and derivative banks. -/
@@ -1321,7 +1323,7 @@ private def directTraceComparisons := logarithm_admitted.trace_closed_reparamete
 
 /-- The retained logarithm trace cancels by its original complex-source admission and actual normalized radius. -/
 private def direct_trace_cancellation : Equivalence.NamedEquivalent
-    (PeriodMatrix.geometricNamed logarithmTrace).name (CoherentNamed.Coherence.exact 0).name :=
+    (geometricNamed logarithmTrace).name (CoherentNamed.Coherence.exact 0).name :=
   directTraceComparisons.2
 
 end Positive

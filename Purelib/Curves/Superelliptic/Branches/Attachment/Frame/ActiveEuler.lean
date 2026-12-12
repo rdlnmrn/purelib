@@ -114,7 +114,6 @@ theorem capped_eulerCharacteristic_eq_base (attached : FrameAttachment fineReali
   (capped_eulerCharacteristic_eq_host attached anchor).trans
     (congrArg (· + (curve.polynomial.natDegree : Int)) (host_eulerCharacteristic_eq_base attached anchor))
 
-
 /-- The retained frame supplies the original anchor for its compact Euler comparison.
 
 The actual saved hole neighbor determines the anchor. No extra face

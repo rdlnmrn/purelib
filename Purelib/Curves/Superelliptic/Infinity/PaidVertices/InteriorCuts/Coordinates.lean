@@ -2,7 +2,7 @@ module
 
 import Purelib.Curves.Superelliptic.Infinity.PaidVertices.InteriorCuts
 public import Purelib.Curves.Superelliptic.Infinity.PaidVertices.Word
-public import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Coordinates
+public import Purelib.Roots.Power.Frame.Preparation.Budget.Coordinates
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -25,8 +25,8 @@ open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Approximation.Rational.Geometric.Search (Selection)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open SourceComponentSampling (BranchPayments)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}

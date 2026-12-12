@@ -1,5 +1,5 @@
 module
-public import Purelib.CCL.Measure.Basic
+public import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.CCL.Cylinder.Spread
 import Purelib.Approximation.Rational.Budget.Dyadic
 import Purelib.Data.CCL.Encoding.Block.Basic
@@ -29,7 +29,7 @@ open Purelib.Approximation.CCL
 
 open Purelib.Approximation.Rational
 
-open Purelib.CCL.Measure
+open Purelib.Data.Rat.Fraction (Rational)
 
 open Purelib.Data.CCL.Encoding
 
@@ -70,7 +70,7 @@ theorem realized_probe_separation_sq_le
     {blocks : List Block} {leftPoint rightPoint : GaussianLine}
     (leftRealizes : Realizes blocks leftPoint)
     (rightRealizes : Realizes blocks rightPoint)
-    (probe : GaussianLine → Coordinate) (factor : Coordinate)
+    (probe : GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : Probe.SquaredProbeSensitive probe factor) :
     Distance.rationalSeparation
@@ -89,7 +89,7 @@ theorem projectiveRealized_probe_separation_sq_le
     {blocks : List Block} {leftPoint rightPoint : GaussianLine}
     (leftRealizes : ProjectiveRealizes blocks leftPoint)
     (rightRealizes : ProjectiveRealizes blocks rightPoint)
-    (probe : GaussianLine → Coordinate) (factor : Coordinate)
+    (probe : GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : Probe.SquaredProbeSensitive probe factor) :
     Distance.rationalSeparation
@@ -105,7 +105,7 @@ theorem projectiveRealized_probe_separation_sq_le
 /-- Meeting the squared-probe request makes one sensitivity-scaled cylinder budget at most half the square of the
 supplied rational tolerance. -/
 theorem scaledCylinderSpread_le_half_sq_of_requested
-    {blocks : List Block} (epsilon factor : Coordinate)
+    {blocks : List Block} (epsilon factor : Rational)
     (epsilonPositive : 0 < epsilon) (factorPositive : 0 < factor)
     (enough : Budget.requiredSquaredProbeBlockCount epsilon factor ≤
       blocks.length) :
@@ -139,10 +139,10 @@ theorem realizedSquaredProbe_separation_lt_of_requested
     {blocks : List Block} {leftPoint rightPoint : GaussianLine}
     (leftRealizes : Realizes blocks leftPoint)
     (rightRealizes : Realizes blocks rightPoint)
-    (probe : GaussianLine → Coordinate) (factor : Coordinate)
+    (probe : GaussianLine → Rational) (factor : Rational)
     (factorPositive : 0 < factor)
     (sensitive : Probe.SquaredProbeSensitive probe factor)
-    (epsilon : Coordinate) (epsilonPositive : 0 < epsilon)
+    (epsilon : Rational) (epsilonPositive : 0 < epsilon)
     (enough : Budget.requiredSquaredProbeBlockCount epsilon factor ≤
       blocks.length) :
     Distance.rationalSeparation
@@ -161,10 +161,10 @@ theorem projectiveRealizedSquaredProbe_separation_lt_of_requested
     {blocks : List Block} {leftPoint rightPoint : GaussianLine}
     (leftRealizes : ProjectiveRealizes blocks leftPoint)
     (rightRealizes : ProjectiveRealizes blocks rightPoint)
-    (probe : GaussianLine → Coordinate) (factor : Coordinate)
+    (probe : GaussianLine → Rational) (factor : Rational)
     (factorPositive : 0 < factor)
     (sensitive : Probe.SquaredProbeSensitive probe factor)
-    (epsilon : Coordinate) (epsilonPositive : 0 < epsilon)
+    (epsilon : Rational) (epsilonPositive : 0 < epsilon)
     (enough : Budget.requiredSquaredProbeBlockCount epsilon factor ≤
       blocks.length) :
     Distance.rationalSeparation

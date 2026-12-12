@@ -6,6 +6,11 @@ import Purelib.Data.List.Rat.Order
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Map
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Prepare an original ordinary paired-area depth from its fixed source bank -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid.PuncturedFaces.CellMeshes
@@ -19,9 +24,9 @@ open Purelib.Polynomial
 open Dense.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Geometry.Rational (Box)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Curve.RowPolynomials (BoundaryPrimitive)
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}

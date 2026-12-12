@@ -7,10 +7,9 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.UniformPrimitiveMesh
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Roots.SquareRoot.UniformPrimitiveMesh
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Init.Data.List.Lemmas
 import Init.Data.Nat.Basic
@@ -27,19 +26,18 @@ open Purelib
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Branches
 
-open Purelib.Riemann.Meshes
 
 open Purelib.Data.List Purelib.Data.Nat
 
-open Purelib.Riemann.Branches.ClearSheetContinuation
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint ParameterEdge dyadicEdges)
-open Purelib.Riemann.Meshes.UniformPrimitiveMesh (firstEndpoint lastEndpoint)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Polynomial.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint ParameterEdge dyadicEdges)
+open Purelib.Roots.SquareRoot.UniformPrimitiveMesh (firstEndpoint lastEndpoint)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels (Data)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover (Cover Cell Cells)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
 
 /-- Every original dyadic subedge inherits the retained interval endpoint order.
 
@@ -97,7 +95,7 @@ private theorem dyadic_owner (coarse extra : Nat) (left right : Endpoint)
 
 variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus}
   {differential : Differentials.Basic.Differential genus}
-  {parent : Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
+  {parent : Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : PreparedPatch parent} {data :
     Data patch count}
 
@@ -163,7 +161,7 @@ its original order without recomputing any reciprocal model. -/
     exact member)
 
 variable {otherCount : Nat} {other : Differentials.Basic.Differential genus}
-  {otherParent : Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve other}
+  {otherParent : Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore.CenteredEdge curve other}
   {otherPatch : PreparedPatch otherParent} {otherData :
     Data otherPatch otherCount}
 

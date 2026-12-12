@@ -27,10 +27,10 @@ import Purelib.Polynomial.Dense.Rational.Sign.Interval.Uniform
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-public import Purelib.Riemann.Normalization.InverseModelEdgeOverlap
-import Purelib.Riemann.Normalization.InverseModelOverlap
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+public import Purelib.Integration.InverseModel.InverseModelEdgeOverlap
+import Purelib.Approximation.InverseModelOverlap
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -41,8 +41,8 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Rational.Basic
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
@@ -61,7 +61,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
-
 
 open Purelib.Curves
 
@@ -82,13 +81,13 @@ open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Polynomial.Dense.Rational.Sign.Interval
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Normalization.ContinuedInverseRoot
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
 
-open Purelib.Riemann.Normalization.InverseModelEdgeOverlap
+open Purelib.Integration.InverseModel.InverseModelEdgeOverlap
 
-open Purelib.Riemann.Normalization.InverseModelOverlap
+open Purelib.Approximation.InverseModelOverlap
 
 @[expose] public section
 
@@ -105,10 +104,10 @@ the inverted arc as a straight edge or choosing signs again at later cuts.
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInverseModelOverlap
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
-open Purelib.Riemann.Normalization.InverseModelOverlap (SignAlignment)
-open Purelib.Riemann.Normalization.InverseModelEdgeOverlap (overlapDot)
-open Purelib.Riemann.Normalization.InverseModelEdgeOverlap (overlapPolynomial)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Model Polynomial Box Gaussian Coordinate)
+open Purelib.Approximation.InverseModelOverlap (SignAlignment)
+open Purelib.Integration.InverseModel.InverseModelEdgeOverlap (overlapDot)
+open Purelib.Integration.InverseModel.InverseModelEdgeOverlap (overlapPolynomial)
+open Purelib.Approximation.InverseRootPolynomial (Model Polynomial Box Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Polynomial.Dense.Basic.DensePolynomial (shift eval_shift)
 
@@ -349,7 +348,7 @@ private theorem nearest_of_common_mismatch {root left right : Gaussian}
       simp only [Norm.Basic.normSq, Basic.sub_re, Basic.sub_im, Basic.add_re, Basic.add_im];
       ring1
 
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed.Coherence (exact)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed (mul)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent Equivalent)

@@ -30,8 +30,8 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.LinearAlgebra.Matrix.Multiplication
 
-import Purelib.Riemann.Periods.PeriodMatrix
-public import Purelib.Riemann.Periods.PeriodMatrix.ScalarReciprocal
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix.ScalarReciprocal
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -89,11 +89,11 @@ open Purelib.Data.Rat
 open Purelib.LinearAlgebra.Gaussian
 open Purelib.LinearAlgebra.Matrix
 open Purelib.LinearAlgebra.Matrix.Inverse
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.Periods.PeriodMatrix
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm
-open Purelib.Riemann.Periods.PeriodMatrix.ScaledInverseCertificate
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix.ScaledInverseCertificate
 
 /-- Exact rational error bounds and comparison targets. -/
 abbrev Coordinate := Fraction.Rational

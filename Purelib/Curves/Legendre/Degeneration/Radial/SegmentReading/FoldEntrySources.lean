@@ -2,10 +2,16 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Payment.Fold.Entry
 public import Purelib.Curves.Legendre.Degeneration.Radial.SegmentReading.FoldSources
-public import Purelib.Riemann.Integration.PreparedConstantModels.Endpoints
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels.Endpoints
 import Purelib.Data.Fin
-import Purelib.Riemann.Branches.PreparedSheetContinuation.CachedSource.Observation
+import Purelib.Roots.PreparedSheetContinuation.CachedSource.Observation
 import Purelib.Curves.Legendre.Periods.Fibre
+
+open Purelib.Polynomial
+open Purelib.Roots
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Actual source origins at retained cross-segment child occurrences
 
@@ -29,12 +35,11 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Branches.PreparedSheetContinuation (Owner Endpoint Subdivision)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenterStates centeredEdges edgeOfStep)
-open Purelib.Riemann.Paths (PreparedTraceBudget)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Roots.PreparedSheetContinuation (Owner Endpoint Subdivision)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenterStates centeredEdges edgeOfStep)
+open Purelib.Curves.Hyperelliptic.Paths (PreparedTraceBudget)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}
@@ -56,7 +61,7 @@ variable {left right : Endpoint} (trace : PreparedTraceBudget segment left right
 variable {frame : Paths.Frame parameter} {basis : Differential 1} {sheet : Fin 2}
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 /-- An actual old source origin and its signed child-query relation at an original bounded moving occurrence.
 
@@ -341,13 +346,13 @@ theorem sourceAt_point_eq
         (edgeOfStep (Fibre.frameCurve frame) basis segment within current owner
           request cached ordered small sheet).point 0
       exact point_eq.trans
-        (Riemann.Integration.PreparedSubdivisionModelCore.edgeOfStep_point_zero
+        (Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore.edgeOfStep_point_zero
           (Fibre.frameCurve frame) basis segment within current owner request cached ordered small sheet).symm
     · change segment.pointAt
         ((centeredEdges (Fibre.frameCurve frame) basis sheet
         remaining centers.2)[next.val]'next.isLt).parameterEdge.left.parameter =
         ((centeredEdges (Fibre.frameCurve frame) basis sheet remaining centers.2)[next.val]'next.isLt).edge.point 0
-      exact (Riemann.Integration.PreparedSubdivisionModelCore.centeredEdges_point_zero
+      exact (Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore.centeredEdges_point_zero
         (Fibre.frameCurve frame) basis sheet remaining centers.2 _ (List.getElem_mem next.isLt)).symm
 
 end Reading.Payment.Fold.Entry.Cache

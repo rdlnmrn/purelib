@@ -1,7 +1,7 @@
 module
 
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
-public import Purelib.Riemann.Periods.PeriodMatrix
+public import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Approximation.Gaussian.Arithmetic.Distributive
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
@@ -105,7 +105,6 @@ def polynomialEval_rootPolynomial (parameter : Canonical) (degree : RootDegree) 
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Geometric.Coherent
 open Purelib.Data.List
-open Purelib.Riemann.Periods
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 
 /-- Adding an initial accumulator adds its original scaled contribution to the same Horner scan.

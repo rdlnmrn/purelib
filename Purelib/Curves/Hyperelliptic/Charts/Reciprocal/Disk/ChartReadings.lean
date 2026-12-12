@@ -21,9 +21,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Coordinates
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.RootContinuation.SquareRootProvenance
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.SquareRoot.Continuation.SquareRootProvenance
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Endpoints
 import Init.ByCases
 import Init.Prelude
@@ -42,6 +42,8 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
+
+open Purelib.Roots.SquareRoot.Continuation
 
 public section
 
@@ -80,14 +82,12 @@ open Purelib.Polynomial.Approximation
 
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 
-open Purelib.Riemann.Normalization
-
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Coordinates.Overlap (Endpoint chartPrimitive)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent Equivalent Comparison)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed.Coherence (exact)
@@ -97,7 +97,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   ReciprocalExteriorCollar.Data curve}
   {cap : ReciprocalInnerInverse.Data curve collar} {point :
     Gaussian}
-  {owner : Riemann.Topology.SquareRootContinuationChain.Owner
+  {owner : SquareRootContinuationChain.Owner
     ((HyperellipticReciprocal.polynomial curve).eval point)}
   {overlap : Overlap cap point owner} {differential :
     Differential genus} {index : Nat} {box :

@@ -5,7 +5,7 @@ public import Purelib.Approximation.Rational.Budget.Weighted
 public import Purelib.Data.Rat.Fraction.Cast.Order
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-public import Purelib.Integration.Path.IncrementArea
+public import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

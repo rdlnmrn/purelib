@@ -11,13 +11,15 @@ import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spati
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Roots.Continuation.RootOwnerFrames
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Polynomial.Clearance.Box.Region
 import Purelib.Approximation.Gaussian.Equivalence
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Quantified signed-word agreement on retained detours
@@ -43,12 +45,12 @@ open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
 open Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider (AxisClearances)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint finalTarget)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint finalTarget)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Curves.Hyperelliptic.RootContinuation
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
 /-- The actual consecutive signed heads retain their three selections, two face assignments, and laws. -/
@@ -127,7 +129,7 @@ private theorem retainedMiddle_words_append
     (enteredOwner : OwnerAt site parameter unitQuarter radiusPositive target)
     (handoff : NamedEquivalent (ownerName cached.finishOwner) (ownerName enteredOwner))
     (entered : CoveredTracedPath
-      (Riemann.Paths.ClearBoxPaths.Route.build nextClearance
+      (ClearBoxPaths.Route.build nextClearance
         (coordinate site parameter 2 unitQuarter radiusPositive target.parameter) targetLines.point
         (source_inside (positive := radiusPositive) regular) targetLines.point_in_source).path
       enteredOwner)
@@ -538,12 +540,12 @@ open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Integration.Partition
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
 open Transport.Spatial
 open Transport.Spatial.Parallel.Steps.Acquisition renaming Block → StepBlock
 
@@ -590,19 +592,19 @@ private def formerMiddleSource
     (cached : DetourWalkCache elimination clearances grid paid lines onGrid) →
     (supplied : Option (StepBlock.Start sourceOwner)) →
     (prepared : DetourSpine elimination clearances grid reference remaining first queried sourceOwner agreement
-      paid lines onGrid cached supplied) → Riemann.Topology.SquareRootContinuationChain.Owner
+      paid lines onGrid cached supplied) → SquareRootContinuationChain.Owner
       ((Paths.polynomial parameter).eval (Parallel.Geometry.move elimination regular
         (Transport.Spatial.coordinate site parameter 2 quarter positive first.span.lower)))
   | [], _first, _queried, _sourceOwner, _agreement, _paid, lines, _onGrid, _cached, _supplied, prepared =>
       let source := Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
-      RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter
+      Roots.SquareRoot.Owner.Transport.castOwnerParameter
         (congrArg (Paths.polynomial parameter).eval source.point_eq) (StepBlock.DetourCache.entryOwner prepared)
   | _next :: _remaining, _first, _queried, _sourceOwner, _agreement, _paid, lines, _onGrid,
       _cached, _supplied, prepared =>
       let source := Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
-      RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter
+      Roots.SquareRoot.Owner.Transport.castOwnerParameter
         (congrArg (Paths.polynomial parameter).eval source.point_eq) (StepBlock.DetourCache.entryOwner prepared.1)
 
 /-- The shared original entry getter preserves the complete former moved-coordinate Owner for every fine spine. -/
@@ -711,8 +713,8 @@ open Purelib.Curves.Legendre.Periods
 open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces.FramedPuncturedGrid (OwnerWalkFaces)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 variable {elimination clearances grid}
 variable
@@ -813,8 +815,8 @@ open Purelib.Polynomial.Dense.Gaussian.Bounds
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
 open Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider (AxisClearances)
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
 variable
@@ -877,7 +879,7 @@ private def formerQuarterMiddleSource
     (supplied : Option (Block.Start sourceOwner)) →
     (prepared : DetourSpine elimination clearances grid reference input sourceOwner agreement
       retained lines onGrid cached supplied) →
-    Riemann.Topology.SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval
+    SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval
       (Geometry.move elimination leg.regular
         (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint.parameter)))
   | .inl _original, _sourceOwner, _agreement, retained, lines, onGrid, cached, supplied, prepared =>
@@ -893,7 +895,7 @@ private def formerQuarterMiddleSource
         retained.paid lines onGrid
         (cached.numerical elimination clearances grid retained lines onGrid)
         (Numerical.Realization.detourStart fine.numerical _sourceOwner supplied) prepared
-      RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter
+      Roots.SquareRoot.Owner.Transport.castOwnerParameter
         (congrArg (fun time : Fraction.Rational => (Paths.polynomial parameter).eval
           (Geometry.move elimination leg.regular
             (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) time)))

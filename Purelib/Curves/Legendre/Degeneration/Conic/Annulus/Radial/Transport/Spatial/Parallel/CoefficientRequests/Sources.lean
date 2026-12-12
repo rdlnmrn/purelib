@@ -20,12 +20,14 @@ import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Re
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Piece
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Curves.Legendre.Periods.Jets.Specification.Table
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
 import Purelib.Approximation.Rational.Geometric.Search
 
 import Purelib.Polynomial.Dense.Arithmetic
 
-import Purelib.Riemann.Integration.ContinuedPrimitiveOverlap
+import Purelib.Curves.Hyperelliptic.Integration.ContinuedPrimitiveOverlap
+
+open Purelib.Roots.Coherent
 
 /-! # Shared original coefficient requests along retained parallel moves
 
@@ -63,9 +65,9 @@ open Purelib.Curves.Legendre.Periods.Jets
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement (Piece Layer)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath (Blocks)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath (Blocks)
 open Purelib.Integration.Path.Dyadic
 open OwnerMove.PrimitiveTarget
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport
@@ -98,8 +100,8 @@ factory is evaluated by this type.
 section
 
 attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Fraction.mul Fraction.add Fraction.div
 
@@ -408,8 +410,8 @@ section
 
 attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
   DyadicTrace.tail
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Fraction.mul Fraction.add Fraction.div
 

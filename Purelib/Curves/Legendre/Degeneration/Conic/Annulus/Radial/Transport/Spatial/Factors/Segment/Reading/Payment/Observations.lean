@@ -1,12 +1,17 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Payment
-public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Product.Request
-public import Purelib.Riemann.Branches.PreparedSheetContinuation.CachedSource.Transport
+public import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling.Product.Request
+public import Purelib.Roots.PreparedSheetContinuation.CachedSource.Transport
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Clearance.Trace
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Advance
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Original factor observations paying the actual cubic advance budget
 
@@ -32,11 +37,10 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Branches
-open Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling
-open Purelib.Riemann.Branches.PreparedSheetContinuation (Owner Endpoint StepRequest CachedSource)
-open Purelib.Riemann.Paths (PreparedTraceBudget)
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling
+open Purelib.Roots.PreparedSheetContinuation (Owner Endpoint StepRequest CachedSource)
+open Purelib.Curves.Hyperelliptic.Paths (PreparedTraceBudget)
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}

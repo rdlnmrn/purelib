@@ -5,24 +5,24 @@ import Purelib.Data.Fin.Bijection.Path
 
 import Purelib.Geometry.Rational.Affine
 
-public import Purelib.RootIsolation.Power.Frame.TraceComparison
-public import Purelib.RootIsolation.Power.Frame.TraceComparison.Refinement
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace.Moves
+public import Purelib.Roots.Power.Frame.TraceComparison
+public import Purelib.Roots.Power.Frame.TraceComparison.Refinement
+import Purelib.Roots.Power.Frame.Preparation.Budget.Trace.Moves
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Parameters
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Refinement
+import Purelib.Geometry.Rectangle.Partition.ClearSheetSubdivisionRefinement
 import Purelib.Data.Gaussian.Power.Bounds
-import Purelib.Riemann.RootContinuation.RootOwnerFrames.Comparison
+import Purelib.Roots.Continuation.RootOwnerFrames.Comparison
 import Purelib.Data.Rat.Geometric.QuarterRadius
 
 public import
   Purelib.Curves.Superelliptic.Branches.MeshBoundary.FibreGrid.Moves.Trace
-public import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace.Interpolation
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Interpolation.Words
+public import Purelib.Roots.Power.Frame.Preparation.Budget.Trace.Interpolation
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Interpolation.Words
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Cast.Order
 
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 
 /-!
 # The original reciprocal-key trace of a retained homotopy source row
@@ -47,9 +47,8 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame)
 open Purelib.Data.Gaussian.Components.Basic (point)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame
-open Purelib.Riemann.Branches
+open Purelib.Roots
+open Purelib.Roots.Power.Frame
 open Purelib.Topology.Surface.Sewing
 
 variable {chosenDepth : Nat} {sheets : Nat}
@@ -382,7 +381,7 @@ theorem sourceTrace_terminal_data (row : RowTrace.Fixed moves moves.original.wor
   exact actual.symm.trans (terminal.trans (interpolated.trans
     (prepareRowTrace_terminal_data moves moves.original.word.first lower_eq upper_eq baseMember row same)))
 
-open Purelib.Riemann.RootContinuation.RootOwnerFrames
+open Purelib.Roots.Continuation.RootOwnerFrames
 
 /-- The interpolated source row refines to the exact dyadic block on its original base edge.
 

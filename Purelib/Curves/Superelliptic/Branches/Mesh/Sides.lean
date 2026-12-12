@@ -4,10 +4,9 @@ public import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
 public import Purelib.Curves.Superelliptic.Branches.Punctures.Neighbors
 public import Purelib.Polynomial.Geometry.Grid.CellBoundary.Sides
 import Purelib.Curves.Superelliptic.Branches.Mesh.Sewing
-import Purelib.RootIsolation.Power.Grid.FrameBank
-import Purelib.RootIsolation.Power.Grid.EdgeBank
+import Purelib.Roots.Power.Grid.FrameBank
+import Purelib.Roots.Power.Grid.EdgeBank
 import Purelib.Data.Vector.Dependent
-import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 
 /-! Every original cached exterior occurrence retains its exact dyadic side
 and that side's same cached ordinary, branch-hole or exterior classification.
@@ -25,7 +24,7 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open PuncturedFaces (FaceNeighbors NeighborBank)
 
 variable {chosenDepth : Nat}
@@ -38,8 +37,8 @@ variable {sheets : Nat}
 namespace PuncturedFaces.CellMeshes.Refinement
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : Refinement cells chosenDepth} {exteriors : Exteriors refined}
 
 namespace Exteriors.Occurrence

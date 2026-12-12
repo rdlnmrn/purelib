@@ -1,10 +1,10 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.Mesh
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
-import Purelib.RootIsolation.Power.Grid.FrameBank
-import Purelib.RootIsolation.Power.Grid.EdgeBank.Cell
-import Purelib.Riemann.RootContinuation.RootOwnerFrames.Comparison
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Grid.FrameBank
+import Purelib.Roots.Power.Grid.EdgeBank.Cell
+import Purelib.Roots.Continuation.RootOwnerFrames.Comparison
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.List.OfFn.Basic
@@ -24,7 +24,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.List
 open Purelib.Polynomial
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
@@ -38,8 +38,8 @@ variable {sheets : Nat}
 namespace PuncturedFaces.CellMeshes.Refinement
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : Refinement cells chosenDepth}
 
 /-- An original bounded ordinary face and its two retained corner selectors on the same uniform refinement. -/

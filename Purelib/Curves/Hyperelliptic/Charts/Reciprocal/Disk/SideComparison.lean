@@ -20,10 +20,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalControll
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalSideArea
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Integration.PreparedRefinementMovement
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementMovement
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideEstimates
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
@@ -35,9 +35,9 @@ import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.Readings.UniformPreparedRequests
+import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+import Purelib.Integration.Readings.PreparedPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Gaussian.Norm
@@ -59,8 +59,8 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalControlled
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalSideArea
 open Purelib.Data.Rat
 open Purelib.Integration.Path
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Normalization
 
 /-!
 # Automatic cap comparisons on a complete retained exterior cache
@@ -76,7 +76,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideComparison
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Integration.Path.IncrementArea (Summary)
 open Purelib.Approximation.Rational.Budget.Aggregate (perTerm perTerm_positive count_mul_perTerm_lt)

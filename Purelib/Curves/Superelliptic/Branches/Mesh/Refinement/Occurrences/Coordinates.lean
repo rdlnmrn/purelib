@@ -1,24 +1,23 @@
 module
 
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Coordinates
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
+import Purelib.Roots.Power.Frame.Preparation.Budget.Coordinates
+import Purelib.Roots.Power.Frame.Preparation.Budget
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Refinement.Occurrences
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords
 import Purelib.Curves.Superelliptic.Branches.Mesh
 import Purelib.Curves.Superelliptic.Branches.Mesh.Sewing
-import Purelib.RootIsolation.Power.Mesh
-import Purelib.RootIsolation.Power.Frame.Preparation.Region
-import Purelib.RootIsolation.Power.Frame.Move
-import Purelib.RootIsolation.Power.Mesh.Edges
+import Purelib.Roots.Power.Mesh
+import Purelib.Roots.Power.Frame.Preparation.Region
+import Purelib.Roots.Power.Frame.Move
+import Purelib.Roots.Power.Mesh.Edges
 import Purelib.Data.Fin.Bijection.Path
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Topology.Polygon.Stokes
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates.Transport
-public import Purelib.RootIsolation.Power.Mesh.Exterior.Words.Prefix
-import Purelib.RootIsolation.Power.Mesh.Exterior
-import Purelib.RootIsolation.Power.Mesh.Transport
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
-import Purelib.RootIsolation.Power.Frame.Preparation.Segment.Coordinates.Comparison
+import Purelib.Roots.Power.Mesh.Edges.Coordinates.Transport
+public import Purelib.Roots.Power.Mesh.Exterior.Words.Prefix
+import Purelib.Roots.Power.Mesh.Exterior
+import Purelib.Roots.Power.Mesh.Transport
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Frame.Preparation.Segment.Coordinates.Comparison
 import Purelib.Topology.Chain.PathBoundary.Prefix
 import Purelib.Topology.Chain.PathBoundary
 import Purelib.Geometry.Rational.Affine
@@ -32,7 +31,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.List.Map
 import Init.Data.List.Sublist
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-! Original signed occurrence samples compare to the actual endpoint
 fibres of their same retained fine subdivision. Support, containment,
@@ -50,12 +49,11 @@ open Purelib.Polynomial
 open Purelib.Geometry
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
-open Purelib.Riemann.Branches
 
 variable {sheets : Nat}
   {DegreeShape : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial → Type}
@@ -65,8 +63,8 @@ variable {sheets : Nat}
 namespace PuncturedFaces.CellMeshes.Refinement
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edgeBank : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edgeBank}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edgeBank : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edgeBank}
   {oldDepth newDepth : Nat} {source : Refinement cells oldDepth} {fine : Refinement cells newDepth}
 
 namespace Exteriors.Occurrence.Subdivision

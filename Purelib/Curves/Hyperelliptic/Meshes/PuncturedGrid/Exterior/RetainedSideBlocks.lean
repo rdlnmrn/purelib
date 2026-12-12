@@ -26,24 +26,23 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 import Purelib.Integration.Path.CenteredPathIncrements
 import Purelib.Integration.Path.JoinedTrace
 import Purelib.Integration.Path.JoinedTraceIncrements
-import Purelib.Integration.Path.PairedIncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Integration.Path.PairedIncrementComparison
 public import Purelib.Integration.Polynomial.Rectangle.Perimeter.RetainedIncrements
 import Purelib.Integration.Polynomial.Rectangle.SampleReadback
-import Purelib.Riemann.Integration.RectangularCenteredPerimeter
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Paths.RectangularPerimeterTraces
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Paths.RectangularTraceIncrementBlocks
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Integration.RectangularCenteredPerimeter
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularPerimeterTraces
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Curves.Hyperelliptic.Paths.RectangularTraceIncrementBlocks
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.RetainedJunctions
 import Purelib.Integration.Path.PairedAreaBlocks
@@ -71,9 +70,13 @@ import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Readings.RectangularObservationAssembly
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Integration.Readings.RectangularObservationAssembly
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Gaussian.Norm
 
@@ -92,37 +95,37 @@ open Purelib.Integration.Path.JoinedTrace
 open Purelib.Integration.Path.JoinedTraceIncrements
 open Purelib.Integration.Polynomial.Rectangle.Perimeter
 open Purelib.Integration.Polynomial.Rectangle.SampleReadback
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.RectangularTraceIncrementBlocks.MatchedHorizontalSide
-open Purelib.Riemann.Paths.RectangularTraceIncrementBlocks.MatchedVerticalSide
-open Purelib.Riemann.Periods
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
-open Purelib.Riemann.Readings.RectangularMatchedObservationSides.ObservationMesh
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Paths.RectangularTraceIncrementBlocks.MatchedHorizontalSide
+open Purelib.Curves.Hyperelliptic.Paths.RectangularTraceIncrementBlocks.MatchedVerticalSide
+open Purelib.Curves.Hyperelliptic.Periods
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+open Purelib.Integration.Readings.RectangularMatchedObservationSides.ObservationMesh
 open Purelib.Topology.Polygon
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Topology.Surface.Boundary.HandleAreaBounds
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 /-! Join the actual cached pieces and owner junctions in side order. The
 whole-side area retains the polygon of block totals. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.RetainedSideBlocks.RetainedPerimeterPiece
 
-open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry)
-open Purelib.Riemann.Paths.RectangularSegmentSplitting (GridCuts)
-open Purelib.Riemann.Meshes.RectangularObservationMesh (ObservationMesh)
-open Purelib.Riemann.Paths.RectangularPerimeterTraces (PerimeterTraces bottomSelfSide topSelfSide leftSelfSide
+open Purelib.Integration.InverseModel.RectangularInverseModels (Geometry)
+open Purelib.Integration.Rectangular.RectangularSegmentSplitting (GridCuts)
+open Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh (ObservationMesh)
+open Paths.RectangularPerimeterTraces (PerimeterTraces bottomSelfSide topSelfSide leftSelfSide
   rightSelfSide)
-open Purelib.Riemann.Integration.RectangularCenteredPerimeter (Centered)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Integration.RectangularCenteredPerimeter (Centered)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Integration.Polynomial.Rectangle.Perimeter.RetainedIncrements (increments increments_eq)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.RetainedJunctions.RetainedPerimeterPiece (junction
   junction_eq junctionCount pieceIndex)
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 open Purelib.Data.Gaussian.Basic (Canonical)
 
-open Purelib.Riemann.Periods.CenteredBilinearPath (Sample)
+open Purelib.Integration.Periods.CenteredBilinearPath (Sample)
 
 /-- Interleave the original piece-increment lists and singleton owner-junction increments in physical side order. -/
 @[expose] def interleave : {count : Nat} → (Fin (count + 1) → List Stokes.PrimitivePoint) →
@@ -486,7 +489,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.RetainedSid
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes (RegularMeshes)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes.RegularMeshes (CommonCuts Preflights
@@ -498,7 +501,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.IncrementAreas.C
   sideIncrements_area)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram
   (AllSurfacePreparation)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Integration.Path.PairedIncrementArea (area)

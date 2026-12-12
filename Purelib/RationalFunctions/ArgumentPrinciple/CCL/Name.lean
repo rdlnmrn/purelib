@@ -4,12 +4,12 @@ import Purelib.Data.CCL.Transducer.Machine.Advance
 import Purelib.Data.CCL.Transducer.Machine.Semantics.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.RationalFunctions.ArgumentPrinciple.CCL.Basic
-public import Purelib.RootIsolation.Multiplicity.Side.CCL.Name
+public import Purelib.Roots.Multiplicity.Side.CCL.Name
 public import Purelib.RationalFunctions.ArgumentPrinciple.CCL.Index
 
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients
 open Purelib.Data.CCL.Transducer
-open Purelib.RootIsolation.Multiplicity.Side.CCL
+open Purelib.Roots.Multiplicity.Side.CCL
 
 section
 public section
@@ -28,7 +28,7 @@ namespace NonzeroResult
 section
 open Purelib.Approximation
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.RationalFunctions
 /-- Construct the productive arithmetic CCL name of an indexed retained zero site. -/
 @[expose] def zeroArithmeticName
@@ -51,7 +51,7 @@ end
 section
 open Purelib.Data
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.RationalFunctions
 /-- Advancing a zero-site name preserves its emitted prefix and produces exactly the requested number of bits. -/
 theorem zeroArithmeticName_productive

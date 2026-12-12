@@ -12,16 +12,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonRawEnergyGrid
-import Purelib.Riemann.RootContinuation.NewtonRawJoiningSchedule
-import Purelib.Riemann.Topology.NewtonRawSewingSchedule
-import Purelib.Riemann.Topology.NewtonRawSurfaceSchedule
-public import Purelib.Riemann.RootContinuation.NewtonRawBoundarySchedule
-public import Purelib.Riemann.Periods.NewtonRawPeriodSchedule
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRawEnergyGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRawJoiningSchedule
+import Purelib.Curves.Hyperelliptic.Topology.NewtonRawSewingSchedule
+import Purelib.Curves.Hyperelliptic.Topology.NewtonRawSurfaceSchedule
+public import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRawBoundarySchedule
+public import Purelib.Curves.Hyperelliptic.Periods.NewtonRawPeriodSchedule
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.FineAreaRequests
@@ -36,15 +36,15 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.RootContinuation.NewtonPathBudget
-import Purelib.Riemann.RootContinuation.NewtonRawEnergyBudget
-import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
+import Purelib.Roots.Newton.NewtonPathBudget
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRawEnergyBudget
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandSamples
 
 open Purelib.Curves
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -54,7 +54,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.RawRequest
 
 open Purelib
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
   Hyperelliptic.Branches.BranchIsolation.Data curve}

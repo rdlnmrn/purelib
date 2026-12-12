@@ -169,7 +169,6 @@ public theorem Chain.weightedReading_sub_le {start finish : Rational} {cells : L
     ((sum_le _ _ cells payment).trans_eq ((sum_mul_right Interval.signedLength error cells).trans
       (congrArg (· * error) ((sum_signedLength cells).trans chain.lengthSum))))
 
-
 /-- All original low tags of two overlapping forward intervals are within their combined widths. -/
 public theorem abs_sub_start_le {left right : Interval}
     (leftOrdered : left.start ≤ left.finish) (rightOrdered : right.start ≤ right.finish)

@@ -15,12 +15,12 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedDisk
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-public import Purelib.Riemann.RootContinuation.RootRadialBoundary
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Approximation.InverseRootPolynomial
+public import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialBoundary
+import Purelib.Integration.Rectangular.RootRadialGeometry
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedArcArea
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -33,6 +33,8 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Tactic.Ring
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedRootGeometry
+
+open Purelib.Integration.Rectangular
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -50,9 +52,9 @@ open Purelib.Integration.Path
 
 open Purelib.Integration.Path.Dyadic
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 @[expose] public section
 
@@ -68,7 +70,7 @@ section
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Gaussian.Scale (scale normSq_scale)
 open Purelib.Integration.Path.BoundaryRibbon (area)

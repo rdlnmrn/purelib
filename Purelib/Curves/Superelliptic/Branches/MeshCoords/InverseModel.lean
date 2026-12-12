@@ -1,12 +1,17 @@
 module
 
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
+import Purelib.Roots.Power.Frame.Preparation.Budget
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.Faces
-public import Purelib.RootIsolation.Power.MeshCoords.InverseModel.Leaf
+public import Purelib.Roots.Power.MeshCoords.InverseModel.Leaf
 import Purelib.Curves.Superelliptic.Branches.Mesh
 import Purelib.Data.Vector.Dependent
 
-open Purelib.RootIsolation
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
+open Purelib.Roots
 
 /-!
 # Uniform source payments and one reciprocal Model per retained ordinary leaf
@@ -27,9 +32,8 @@ open Purelib.Data.Rat
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
-open Purelib.Riemann.Normalization
 
 variable {sheets : Nat}
   {DegreeShape : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial → Type}

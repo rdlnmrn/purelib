@@ -2,7 +2,7 @@ module
 public import Purelib.Curves.Legendre.Periods.Fibre
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PrefixValues
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchRelations
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Tactic.Ring
 
@@ -14,10 +14,10 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired
 open Purelib.Polynomial.Geometry.Grid.WindowBoundary (Window)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces BranchHole)
-open Purelib.RootIsolation.SquareRoot.Grid
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices (VertexBank)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces BranchHole)
+open Purelib.Roots.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices (VertexBank)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Sewing.SewingRetraction (wordValue)
 open Purelib.Algebra.FiniteSum.Fin (sumFin)

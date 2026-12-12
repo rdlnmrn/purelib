@@ -1,9 +1,9 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Scalar.Algebraic
-import Purelib.RootIsolation.Sturm.Cut.Degree
+import Purelib.Roots.Sturm.Cut.Degree
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.SignQuery.SturmTarski
-import Purelib.RootIsolation.Sturm.Count.RationalRoot
+import Purelib.Roots.Sturm.Count.RationalRoot
 import Purelib.Data.List.Fold
 import Purelib.Data.List.Map
 import Purelib.Data.List.Membership
@@ -21,8 +21,8 @@ open Fraction (Rational)
 open Purelib.Algebra.Galois
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
-open Purelib.RootIsolation.Sturm
-open Purelib.RootIsolation.Sturm.Cut
+open Purelib.Roots.Sturm
+open Purelib.Roots.Sturm.Cut
 open Purelib.Data.List
 
 variable {p : CoordinatePolynomial} {cell : Interval.Proper.Cell}

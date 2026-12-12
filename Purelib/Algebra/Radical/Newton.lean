@@ -18,7 +18,7 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Polynomial.Winding.Box.Residual
-import Purelib.RootIsolation.State.WindingOne.Raw
+import Purelib.Roots.State.WindingOne.Raw
 import Purelib.Tactic.Ring
 public import Purelib.Algebra.Radical.BallValue
 public import Purelib.Data.Gaussian.Basic
@@ -29,7 +29,7 @@ public import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Geometry.Rational.Box.Separation
 public import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Power.Gaussian
-public import Purelib.RootIsolation.Track.Basic
+public import Purelib.Roots.Track.Basic
 
 /-!
 # Constructive Newton contraction, reciprocal, and track embedding
@@ -79,8 +79,8 @@ open Purelib.Algebra.Radical.BallValue
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Power.Gaussian (rootPolynomial rootPolynomial_eval)
-open Purelib.RootIsolation.Track.Basic (WindingOneTrack)
-open Purelib.RootIsolation.State.WindingOne.Basic (WindingOneState)
+open Purelib.Roots.Track.Basic (WindingOneTrack)
+open Purelib.Roots.State.WindingOne.Basic (WindingOneState)
 
 private theorem rat_inv_mul {a b : Rational} (ha : a ≠ 0) (hb : b ≠ 0) :
     (a * b)⁻¹ = a⁻¹ * b⁻¹ := by

@@ -3,9 +3,9 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Basic
 
-public import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Riemann.Periods.BilinearCombination
-public import Purelib.Riemann.Periods.CenteredBilinearPath
+public import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Topology.Surface.Sewing.BilinearCombination
+public import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Integration.Path.CenteredAreaCombination
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction
@@ -13,6 +13,8 @@ import Purelib.Topology.Polygon.Stokes
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
 
 public section
 
@@ -22,14 +24,14 @@ namespace Purelib.Integration.Path.CenteredAreaDifference
 
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_sub)
 
-open Purelib.Riemann.Periods.CenteredBilinearPath (Sample)
+open Purelib.Integration.Periods.CenteredBilinearPath (Sample)
 
 variable {count otherCount leftCount rightCount : Nat}
 
 open Purelib.Algebra in
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Periods in
+open Purelib.Topology.Surface.Sewing in
 /-- Uniform paired centered-area difference bounds control the two retained combined sample areas.
 
 The two paths may have different vertex counts; both coefficient families and the separate left and right sample owners

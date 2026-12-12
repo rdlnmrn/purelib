@@ -20,7 +20,7 @@ open Purelib.Data.Gaussian.Components.Basic (point)
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Purelib.Data.List
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)

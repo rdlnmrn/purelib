@@ -5,7 +5,7 @@ public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Projection
 public import Purelib.RationalFunctions.Curve.Turning
 public import Purelib.Approximation.Gaussian.Geometric
 public import Purelib.Approximation.Gaussian.Equivalence
-public import Purelib.Riemann.Periods.PeriodMatrix
+public import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Data.Rat.Geometric.Depth
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
@@ -22,9 +22,10 @@ open Purelib.Data.Rat.Geometric
 
 namespace Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.Quadrature
 
+open Purelib.Approximation.Matrix.Operational
+
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Periods
 open Purelib.Integration
 open Purelib.Data
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -842,10 +843,10 @@ for their weighted-square differences at every stage. -/
 public def weightedSquare_equivalent (parameterSpan : Interval.Bounds) {lower : Rational}
     (positive : 0 < lower) (unit : lower ≤ 1) (parameterFloor : lower ≤ parameterSpan.lower) :
     NamedEquivalent
-      (PeriodMatrix.geometricNamed
+      (Named.geometricNamed
         (weightedSquareObservation parameterSpan.upper ((positive.trans_le parameterFloor).trans_le
           parameterSpan.valid))).name
-      (PeriodMatrix.geometricNamed
+      (Named.geometricNamed
         (weightedSquareObservation parameterSpan.lower (positive.trans_le parameterFloor))).name :=
   Program.Comparison.geometricNamed_equivalent_of_samples_close _ _
     (squareScale parameterSpan lower ^ 2) (Arithmetic.sq_nonneg_direct _)

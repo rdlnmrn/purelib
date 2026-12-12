@@ -1,15 +1,17 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist
-public import Purelib.Riemann.RootContinuation.FixedRootBoxPath.Preparation
+public import Purelib.Roots.Continuation.FixedRootBoxPath.Preparation
 import Purelib.Curves.Legendre.Degeneration.UnitRoot.Transport
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Owner.Transport
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.Continuation
 
 /-!
 # Actual signed cofactor moves along original rational waist quarters
@@ -30,12 +32,11 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
   (ownerRootName ownerRootName_castOwnerParameter)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-- The original quarter's actual reference owner, cached budget and whole rational path certificates.
 

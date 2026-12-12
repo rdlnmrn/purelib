@@ -5,7 +5,7 @@ public import Purelib.LinearAlgebra.Matrix.NormalForm.Coordinates
 public import Purelib.LinearAlgebra.Matrix.NormalForm.Compute
 public import Purelib.Polynomial.Clearance.Circle.LinearFactor
 public import Purelib.Polynomial.Winding.Circle.Operations
-import Purelib.RootIsolation.Multiplicity.Circle.Comparison
+import Purelib.Roots.Multiplicity.Circle.Comparison
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
@@ -327,8 +327,8 @@ theorem raw_zero_of_polyInverse (p q : DensePolynomial Canonical)
   let certQ := certificateOfPolyInverse q p hInvSym
   let pathsP := Boundary.Substitutions.prepare p
   let pathsQ := Boundary.Substitutions.prepare q
-  let compP := RootIsolation.Multiplicity.Circle.Comparison.prepare pathsP (certP.onBoundary pathsP) hpNorm
-  let compQ := RootIsolation.Multiplicity.Circle.Comparison.prepare pathsQ (certQ.onBoundary pathsQ) hqNorm
+  let compP := Roots.Multiplicity.Circle.Comparison.prepare pathsP (certP.onBoundary pathsP) hpNorm
+  let compQ := Roots.Multiplicity.Circle.Comparison.prepare pathsQ (certQ.onBoundary pathsQ) hqNorm
   let prodPaths := Boundary.Substitutions.prepare (p * q)
   let onePaths := Boundary.Substitutions.prepare (DensePolynomial.constant 1)
   have hMul := Winding.Circle.raw_mul certP certQ pathsP pathsQ prodPaths

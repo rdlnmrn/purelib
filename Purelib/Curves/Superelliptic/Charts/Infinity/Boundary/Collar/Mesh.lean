@@ -4,7 +4,7 @@ public import Purelib.Curves.Superelliptic.Charts.Infinity.Boundary.Collar
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Boundary.Cap
 public import Purelib.Geometry.Rational.Box.Square.Collar.Mesh
 public import Purelib.Topology.Surface.Sewing.VertexSewing
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Map
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Map
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Tactic.QuotientFreeOmega

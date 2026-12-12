@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Branches.Closure.OrdinaryFaces.Lifts.Edges
 import Purelib.Curves.Superelliptic.Branches.Closure.OrdinaryFaces.Projection
 import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.DirectedSides
-import Purelib.RootIsolation.Power.MeshCoords
+import Purelib.Roots.Power.MeshCoords
 import Purelib.Data.Rat.Fraction
 import Purelib.Topology.Polygon.Stokes.Relabeling
 import Purelib.Topology.Surface.Sewing.VertexSewing
@@ -17,7 +17,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Topology.Surface.Sewing
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes
 open Refinement

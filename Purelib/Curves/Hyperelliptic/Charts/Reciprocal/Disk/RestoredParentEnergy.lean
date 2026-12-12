@@ -27,14 +27,13 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Integration.Path.Dyadic.RadialTriangles
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Rectangular.RootRadialGeometry
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentEnergy
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.JoinedCharts
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RestoredEnergyCells
@@ -56,9 +55,15 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
 
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Polynomial.ClearSheetContinuation
 
 open Purelib
 
@@ -72,7 +77,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -100,7 +105,7 @@ variable {genus count index depth readingIndex floor minimum : Nat} {curve : Bas
     UniformReciprocalPrimitives.SourcePrimitive data index}
   {box : Rational.Box} {capSample : Cap.Primitives.Sample cap
     differential index box}
-  {target energyTarget tolerance : Normalization.InverseRootPolynomial.Coordinate} {energyFloor energyDepth pairFloor
+  {target energyTarget tolerance : InverseRootPolynomial.Coordinate} {energyFloor energyDepth pairFloor
     joinFloor : Nat}
 
 namespace EnergyData
@@ -174,7 +179,7 @@ theorem restored_paths (branch : HyperellipticReciprocal.originOrder curve = 1)
       energyDepth plans cells evaluated)
     (pairs : ParentEndpoints.EndpointRequests (tolerance / 4) pairFloor owners)
       (modelLater : pairs.maximum ≤ index) (readingLater : pairs.readingMaximum ≤ readingIndex)
-    (previous : Normalization.InverseRootPolynomial.Gaussian) :
+    (previous : InverseRootPolynomial.Gaussian) :
     RestoredEnergyBlocks.RestoredEnergyBlock.paths
       (restoredBlocks branch joinNonnegative plans
       cells evaluated energies pairs modelLater readingLater) previous =
@@ -198,7 +203,7 @@ theorem restored_paths (branch : HyperellipticReciprocal.originOrder curve = 1)
 @[expose] def RestoredFirstBound (blocks : List
   (RestoredEnergyBlocks.RestoredEnergyBlock capSample energyDepth target
   energyTarget (tolerance / 4)))
-    (previous previousPotential : Normalization.InverseRootPolynomial.Gaussian) : Prop :=
+    (previous previousPotential : InverseRootPolynomial.Gaussian) : Prop :=
   match blocks with
   | [] => True
   | head :: _ => Gaussian.Norm.Basic.normSq (head.firstValue - previous) ≤ tolerance / 4 ∧
@@ -224,7 +229,7 @@ theorem restored_joins (branch : HyperellipticReciprocal.originOrder curve = 1)
     {links : ParentOwners.Owners.Links owners} (junctions :
       JoinedReadings.JunctionRequests (tolerance / 4) joinFloor owners links)
     (joinLater : junctions.maximum ≤ readingIndex) (previous previousPotential :
-      Normalization.InverseRootPolynomial.Gaussian)
+      InverseRootPolynomial.Gaussian)
     (small : RestoredFirstBound
       (restoredBlocks branch joinNonnegative plans
       cells evaluated energies pairs modelLater readingLater) previous previousPotential) :
@@ -314,7 +319,7 @@ structure RestoredConnection {edges : List Subdivision.ParameterEdge}
     {cells : ParentPaths.ComparedCells source capSample depth bank}
     {evaluated : ParentChartRequests.ChartPlans.EvaluationData readingIndex plans cells}
     {pairs : ParentEndpoints.EndpointRequests (tolerance / 4) pairFloor owners}
-    {allowance : Normalization.InverseRootPolynomial.Coordinate}
+    {allowance : InverseRootPolynomial.Coordinate}
     {energyFloor radialDepth : Nat}
     (model_later : pairs.maximum ≤ index)
     (reading_later : pairs.readingMaximum ≤ readingIndex)
@@ -329,9 +334,9 @@ structure RestoredConnection {edges : List Subdivision.ParameterEdge}
   /-- The actual block count equals the original edge count. -/
   count_eq : blocks.length = edges.length
   /-- The retained first endpoint value. -/
-  firstValue : Normalization.InverseRootPolynomial.Gaussian
+  firstValue : InverseRootPolynomial.Gaussian
   /-- The retained first endpoint potential. -/
-  firstPotential : Normalization.InverseRootPolynomial.Gaussian
+  firstPotential : InverseRootPolynomial.Gaussian
   /-- The retained initial pair is the first restored pair. -/
   first_eq : (firstValue, firstPotential) = RestoredEnergyBlocks.RestoredEnergyBlock.initial blocks
   /-- The first value is the original endpoint request's value. -/
@@ -353,7 +358,7 @@ structure RequestedEnergyReady {edges : List Subdivision.ParameterEdge}
     {plans : ParentChartRequests.ChartPlans capSample minimum requests}
     {cells : ParentPaths.ComparedCells source capSample depth bank}
     {evaluated : ParentChartRequests.ChartPlans.EvaluationData readingIndex plans cells}
-    {energyTarget : Normalization.InverseRootPolynomial.Coordinate} {energyFloor : Nat}
+    {energyTarget : InverseRootPolynomial.Coordinate} {energyFloor : Nat}
     (pairs : ParentEndpoints.EndpointRequests (tolerance / 4) pairFloor owners)
     (prepared : ParentEnergy.EnergyPreparation plans cells evaluated energyTarget energyFloor)
     (energyDepth : Nat) : Prop where
@@ -376,7 +381,7 @@ structure RequestedEnergy {edges : List Subdivision.ParameterEdge} {bank :
     (cells : ParentPaths.ComparedCells source capSample depth bank) (evaluated :
       ParentChartRequests.ChartPlans.EvaluationData readingIndex plans cells)
     (pairs : ParentEndpoints.EndpointRequests (tolerance / 4) pairFloor owners)
-      (energyTarget : Normalization.InverseRootPolynomial.Coordinate) (energyFloor : Nat)
+      (energyTarget : InverseRootPolynomial.Coordinate) (energyFloor : Nat)
     extends ParentEnergy.EnergyPreparation plans cells evaluated energyTarget
       energyFloor where
   /-- The shared radial subdivision depth. -/
@@ -548,12 +553,12 @@ abbrev paths_eq (energy : RequestedEnergy plans cells evaluated pairs energyTarg
     (targetNonnegative : 0 ≤ target) {links : ParentOwners.Owners.Links owners}
     (junctions : JoinedReadings.JunctionRequests (tolerance / 4) joinFloor owners
       links) (joinNonnegative : 0 ≤ tolerance / 4) (joinSmall : tolerance / 4 ≤ 1)
-    (joinLater : junctions.maximum ≤ readingIndex) (energyTarget : Normalization.InverseRootPolynomial.Coordinate)
+    (joinLater : junctions.maximum ≤ readingIndex) (energyTarget : InverseRootPolynomial.Coordinate)
       (positive : 0 < energyTarget) (energyFloor : Nat) :
     RequestedEnergy plans cells evaluated pairs energyTarget
       energyFloor :=
   let bounds := Cap.EnergyBounds.build capSample
-    RootContinuation.RootRadialGeometry.domain
+    RootRadialGeometry.domain
   let prepared := ParentEnergy.EnergyPreparation.build plans cells evaluated bounds
     energyTarget positive energyFloor
   let parameters := Path.Dyadic.RadialTriangles.Parameters.build prepared.requests.maximum
@@ -567,7 +572,7 @@ theorem boundary_error (energy : RequestedEnergy plans cells
     Gaussian.Norm.Basic.normSq (energy.connection.energy - (-energy.connection.trace +
       RestoredEnergyBlocks.RestoredEnergyBlock.terminalPotential energy.blocks
         energy.firstPotential - energy.firstPotential)) ≤
-      (edges.length : Normalization.InverseRootPolynomial.Coordinate) ^ 2 * (1024 * (target + tolerance / 4)) := by
+      (edges.length : InverseRootPolynomial.Coordinate) ^ 2 * (1024 * (target + tolerance / 4)) := by
   have bound := energy.connection.boundary_error
   rw [energy.count_eq] at bound
   exact bound

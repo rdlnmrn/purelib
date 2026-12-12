@@ -15,16 +15,15 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CanonicalEdgeValues
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.NewtonCanonicalPeriodReadback
-import Purelib.Riemann.Periods.NewtonCombinedPeriodArea
-import Purelib.Riemann.Periods.NewtonRawPeriodGeometry
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.Topology.NewtonObservationSurfaceLower
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.NewtonCanonicalPeriodReadback
+import Purelib.Curves.Hyperelliptic.Periods.NewtonCombinedPeriodArea
+import Purelib.Curves.Hyperelliptic.Periods.NewtonRawPeriodGeometry
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfaceLower
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.OriginalRawRequest
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.RawAcquisition
 import Mathlib.Algebra.Ring.Defs
@@ -41,7 +40,7 @@ open Purelib.Curves
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -51,7 +50,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.OriginalRawRequest
 
 open Purelib
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Data.Rat.Fraction.Compatibility
 
 variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :

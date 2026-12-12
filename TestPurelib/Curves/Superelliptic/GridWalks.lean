@@ -1,7 +1,7 @@
 module
 
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Transport
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace
+import Purelib.Roots.Power.Frame.Preparation.Budget.Transport
+import Purelib.Roots.Power.Frame.Preparation.Budget.Trace
 import TestPurelib.Curves.Superelliptic.Grid
 import TestPurelib.Curves.Superelliptic.Inputs
 import TestPurelib.Curves.Superelliptic.Meshes
@@ -29,49 +29,47 @@ import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Polynomial.Geometry.Grid.Walks.Iteration
 import Purelib.Polynomial.Winding.Polygon.Basic
 import Purelib.Polynomial.Winding.Polygon.Comparison
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.RootContinuation.RootOwnerFrames.Comparison
-import Purelib.RootIsolation.Power.Frame
-import Purelib.RootIsolation.Power.Frame.Preparation.Segment
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Clearance
-import Purelib.RootIsolation.Power.Frame.Preparation.Segment.Residual
-import Purelib.RootIsolation.Power.Frame.Preparation.Segment.Trace
-import Purelib.RootIsolation.Power.Frame.SegmentLift
-import Purelib.RootIsolation.Power.Frame.SegmentLift.Homotopy
-import Purelib.RootIsolation.Power.Frame.SegmentLift.Winding
-import Purelib.RootIsolation.Power.Frame.Preparation.Segment.Trace.Refinement
-import Purelib.RootIsolation.Power.Frame.Preparation.Segment.Transport
-import Purelib.RootIsolation.Power.Frame.Preparation.Segment.Transport.Lift
-import Purelib.RootIsolation.Power.Grid.Edge
-import Purelib.RootIsolation.Power.Grid.Edge.Corner
-import Purelib.RootIsolation.Power.Grid.EdgeBank
-import Purelib.RootIsolation.Power.Grid.EdgeBank.Cell
-import Purelib.RootIsolation.Power.Grid.EdgeBank.Lift
-import Purelib.RootIsolation.Power.Grid.EdgeBank.Lift.Corner
-import Purelib.RootIsolation.Power.Grid.EdgeBank.Lift.Endpoints
-import Purelib.RootIsolation.Power.Grid.EdgeBank.Walk
-import Purelib.RootIsolation.Power.Grid.EdgeBank.Walk.Cycle
-import Purelib.RootIsolation.Power.Grid.EdgeBank.Walk.Loop
-import Purelib.RootIsolation.Power.Grid.FrameBank
-import Purelib.RootIsolation.Power.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.Continuation.RootOwnerFrames.Comparison
+import Purelib.Roots.Power.Frame
+import Purelib.Roots.Power.Frame.Preparation.Segment
+import Purelib.Roots.Power.Frame.Preparation.Budget.Clearance
+import Purelib.Roots.Power.Frame.Preparation.Segment.Residual
+import Purelib.Roots.Power.Frame.Preparation.Segment.Trace
+import Purelib.Roots.Power.Frame.SegmentLift
+import Purelib.Roots.Power.Frame.SegmentLift.Homotopy
+import Purelib.Roots.Power.Frame.SegmentLift.Winding
+import Purelib.Roots.Power.Frame.Preparation.Segment.Trace.Refinement
+import Purelib.Roots.Power.Frame.Preparation.Segment.Transport
+import Purelib.Roots.Power.Frame.Preparation.Segment.Transport.Lift
+import Purelib.Roots.Power.Grid.Edge
+import Purelib.Roots.Power.Grid.Edge.Corner
+import Purelib.Roots.Power.Grid.EdgeBank
+import Purelib.Roots.Power.Grid.EdgeBank.Cell
+import Purelib.Roots.Power.Grid.EdgeBank.Lift
+import Purelib.Roots.Power.Grid.EdgeBank.Lift.Corner
+import Purelib.Roots.Power.Grid.EdgeBank.Lift.Endpoints
+import Purelib.Roots.Power.Grid.EdgeBank.Walk
+import Purelib.Roots.Power.Grid.EdgeBank.Walk.Cycle
+import Purelib.Roots.Power.Grid.EdgeBank.Walk.Loop
+import Purelib.Roots.Power.Grid.FrameBank
+import Purelib.Roots.Power.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
+
+open Purelib.Roots.Continuation
 
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.RootIsolation.Power.Grid
+open Purelib.Roots.Power.Grid
 
 /-! # Superelliptic gridwalks constructions and regression laws -/
 
 namespace TestPurelib.Curves.Superelliptic.Inputs
-
-open Purelib.Riemann.Branches
 
 open Purelib.Curves
 open Purelib.Curves.Superelliptic
@@ -82,10 +80,10 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 open Purelib.Topology.Polygon
 open Purelib.Geometry
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Segment
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Segment
 open Purelib.Approximation.Gaussian.Equivalence
-open Purelib.Riemann.RootContinuation.RootOwnerFrames
+open Purelib.Roots.Continuation.RootOwnerFrames
 
 section
 
@@ -93,7 +91,7 @@ open Purelib.Approximation.Gaussian
 
 section
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-- Degree two's actual affine grid edge transports the original cached cubic endpoint frames. -/
 private def quadratic_grid_edge {start finish : Gaussian.Basic.Canonical}
@@ -340,7 +338,7 @@ private theorem quartic_double_cached_grid_corner {ambient : Rational.Box}
   · intro time inside
     exact first.sample_corner_normSq_lower last incoming outgoing inside
 
-open Purelib.RootIsolation.Power.Grid.EdgeBank (Connection)
+open Purelib.Roots.Power.Grid.EdgeBank (Connection)
 
 /-- The quintic cubic samples either orientation using the same retained edge and original endpoint maps. -/
 private def quintic_cached_signed_grid_lift {ambient : Rational.Box}
@@ -962,26 +960,26 @@ private def grid_edge_endpoint_comparison
 
 /-- The original two-owner frame interface uses the same complete finite frame-comparison constructor. -/
 private def square_owner_frame_comparison {parameter : Gaussian.Basic.Canonical}
-    (first last : Purelib.Riemann.RootContinuation.RootOwnerFrames.OwnerFrame parameter) :=
-  Purelib.Riemann.RootContinuation.RootOwnerFrames.OccurrenceFrame.Comparison.ofFrames first last
+    (first last : RootOwnerFrames.OwnerFrame parameter) :=
+  RootOwnerFrames.OccurrenceFrame.Comparison.ofFrames first last
 
 /-- Every queried original grid vertex retains nonzero radicand evidence and its same original power-root indices. -/
 private theorem grid_power_frame_ownership
     {polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Rational.Box}
     {grid : Geometry.Grid.ClearGrid polynomial ambient} {degree : Nat.Positive.RootDegree}
-    (frames : Purelib.RootIsolation.Power.Grid.FrameBank grid degree) (point : Gaussian.Basic.Canonical)
+    (frames : Purelib.Roots.Power.Grid.FrameBank grid degree) (point : Gaussian.Basic.Canonical)
     (member : Geometry.Grid.FromStates.ContainsVertex grid point) (index : Fin degree.value) :
     polynomial.eval point ≠ 0 ∧
       ((frames.rootFrame point member).select ((frames.rootFrame point member).owners index)).index = index :=
-  ⟨frames.nonzero point member, Purelib.RootIsolation.Power.Grid.FrameBank.select_self frames point member index⟩
+  ⟨frames.nonzero point member, Purelib.Roots.Power.Grid.FrameBank.select_self frames point member index⟩
 
 /-- A vertex query compares to the same cached original occurrence without reconstructing its fibre frame. -/
 private def grid_power_frame_comparison
     {polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Rational.Box}
     {grid : Geometry.Grid.ClearGrid polynomial ambient} {degree : Nat.Positive.RootDegree}
-    (frames : Purelib.RootIsolation.Power.Grid.FrameBank grid degree) (point : Gaussian.Basic.Canonical)
+    (frames : Purelib.Roots.Power.Grid.FrameBank grid degree) (point : Gaussian.Basic.Canonical)
     (member : Geometry.Grid.FromStates.ContainsVertex grid point)
-    (occurrence : Purelib.RootIsolation.Power.Occurrence (polynomial.eval point) degree)
+    (occurrence : Purelib.Roots.Power.Occurrence (polynomial.eval point) degree)
     (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 < target) :=
   (frames.compare point member occurrence).compare leftStart rightStart target positive
 

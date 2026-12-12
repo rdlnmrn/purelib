@@ -6,8 +6,8 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Curves.Superelliptic.Basic
 
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Neighborhoods
-public import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Map
-public import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Value
+public import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Map
+public import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Value
 public import Purelib.Approximation.Gaussian.Name.Coherent.Apart.Scale
 public import Purelib.Approximation.Gaussian.Name.Coherent.Power.Product
 public import Purelib.Approximation.Gaussian.Name.Coherent.Power.Exact
@@ -24,10 +24,10 @@ import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
-open Purelib.RootIsolation.Power.Track.Neighborhood
+open Purelib.Roots.Power.Track.Neighborhood
 
 open Purelib.Approximation.Rational
-open Purelib.RootIsolation.Power.Track
+open Purelib.Roots.Power.Track
 
 /-!
 # Affine coordinate maps of retained infinity unit-root neighborhoods

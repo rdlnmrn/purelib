@@ -26,23 +26,27 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.PreparedWeightedSourceMass
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PreparedNestedDyadicPaths
-import Purelib.Riemann.Periods.PeriodMatrix
-public import Purelib.Riemann.Readings.PreparedWeightedRefinementArea
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.Riemann.RootContinuation.PreparedSubedgeRootQueries
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedWeightedSourceMass
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.PreparedNestedDyadicPaths
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+public import Purelib.Curves.Hyperelliptic.Readings.PreparedWeightedRefinementArea
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedSubedgeRootQueries
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.ScheduledSourcePaths
-import Purelib.Riemann.Paths.PreparedWeightedRefinementTrace
+import Purelib.Curves.Hyperelliptic.Paths.PreparedWeightedRefinementTrace
 import Purelib.Integration.Path.DyadicBlockLinearReadback
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Vector.Basic
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib
 
@@ -68,17 +72,17 @@ open Purelib.Integration.Path.Dyadic
 
 open Purelib.LinearAlgebra.Gaussian.Energy
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 public section
 
@@ -88,10 +92,10 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.ScheduledWei
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover (ParentCovers Cover)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse (UniformBounds)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBounds (BasisBounds)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentBank (BasisCommonParentBank)
@@ -136,16 +140,16 @@ namespace Samples
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Rat.Fraction.Compatibility
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
-open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity (coefficientNormSq)
 open Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths (dyadicIncrements)
 open Purelib.Integration.Path.IncrementArea (pathArea traceArea)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian)
-open Purelib.Riemann.Readings.PreparedDyadicPrimitiveArea (dyadicPrimitivePath)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedDyadicPrimitiveArea (dyadicPrimitivePath)
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
 
-open Purelib.Riemann.RootContinuation.PreparedSubedgeRootQueries (RootSubedgeRefinement)
-open Purelib.Riemann.Readings.PreparedWeightedRefinementArea (WeightedRefinement)
+open Purelib.Curves.Hyperelliptic.RootContinuation.PreparedSubedgeRootQueries (RootSubedgeRefinement)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedWeightedRefinementArea (WeightedRefinement)
 
 /-- The concatenated original dyadic parent paths contain exactly the parent count times the dyadic edge count. -/
 private theorem flattened_length (parents : List (PreparedSubdivisionModelCore.CenteredEdge curve differential))

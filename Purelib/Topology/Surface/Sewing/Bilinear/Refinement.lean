@@ -5,7 +5,7 @@ import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.Bilinear.Errors
 import Purelib.Topology.Surface.Sewing.Bilinear.Samples
@@ -35,7 +35,7 @@ open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Gaussian.Norm.Basic
 
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Topology.Polygon
 
@@ -62,7 +62,7 @@ open Purelib.Topology.Surface.Sewing.SewnPrimitiveRequests (LocalAccuracy)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces (Coordinate)
 open _root_.Purelib.Topology.Surface.Sewing.Bilinear renaming Samples -> Bilinear
 open Purelib.Topology.Surface.Sewing.Bilinear.Errors (traceAt)
-open Purelib.Riemann.Readings.PrimitiveAreaBounds.PrimitivePoint (Bounded)
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds.PrimitivePoint (Bounded)
 
 open Purelib.Topology.Polygon.Stokes (OrientedTriangle PrimitivePoint triangleWedgeArea)
 

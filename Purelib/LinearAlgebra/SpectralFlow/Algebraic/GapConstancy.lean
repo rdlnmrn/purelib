@@ -1,9 +1,9 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Algebraic.Determinant
-public import Purelib.RootIsolation.Sturm.Count.Basic
+public import Purelib.Roots.Sturm.Count.Basic
 public import Purelib.LinearAlgebra.Gaussian.Norm
-import Purelib.RootIsolation.Sturm.Count.Clearance
+import Purelib.Roots.Sturm.Count.Clearance
 import Purelib.LinearAlgebra.Matrix.Determinant.Adjugate
 import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Variation
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -37,7 +37,7 @@ open Multiplication (matrixVector)
 open Determinant.Laplace Hermitian.Path
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-open Purelib.RootIsolation.Sturm.Count
+open Purelib.Roots.Sturm.Count
 
 private def cofactor {n : Nat} (piece : RawPiece n) (i j : Fin n) : DensePolynomial Canonical :=
   PolynomialMatrix.Determinant.determinant n (replaceColumn piece.entries i

@@ -814,7 +814,6 @@ theorem all_reachable_from_center {m : Nat} (hm : 2 ≤ m)
   intro v
   exact hReach v (by omega0) (by omega0)
 
-
 /-! ### Factored Stefan-spiral helpers (fast elaboration, zero heartbeat overhead) -/
 
 /-- Surjectivity of a full-length `ShortestReturnCycle` onto `Fin (m - 1)`. -/
@@ -1357,7 +1356,6 @@ theorem stefan_backEdges {m : Nat} (hm3 : 3 ≤ m) (hOdd : m % 2 = 1)
     dsimp only [cyc'] at hRes
     rw [hAdjMirror] at hRes
     exact hRes
-
 
 end Purelib.Dynamics.Interval.Sharkovsky
 end

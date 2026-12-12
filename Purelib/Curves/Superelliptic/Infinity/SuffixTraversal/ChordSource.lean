@@ -3,10 +3,10 @@ module
 public import Purelib.Curves.Superelliptic.Infinity.SuffixTraversal
 import Purelib.Curves.Superelliptic.Infinity.Radial.BottomQuarter.HeldStripMovingStartColumn.Terminal
 public import Purelib.Curves.Superelliptic.Infinity.Radial.BottomQuarter.HeldStripMovingStartParameter.Suffix
-public import Purelib.RootIsolation.Progressive.Power.LiftEdges
+public import Purelib.Roots.Progressive.Power.LiftEdges
 public import Purelib.Approximation.Gaussian.Provenance.Power
 public import Purelib.Data.Nat.Coprime.Basic
-public import Purelib.RootIsolation.Progressive.Power.Traversal.SourceProducts
+public import Purelib.Roots.Progressive.Power.Traversal.SourceProducts
 import Purelib.Curves.Superelliptic.Infinity.BottomRight.Selection
 
 /-! # The carried original source product at a reverse suffix chord's terminal point -/
@@ -21,11 +21,11 @@ open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 open Purelib.Data
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Nat.Coprime.Basic (CoprimeCertificate)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Unit.Chain.Basic.UnitChain (EdgeEntries)
+open Purelib.Roots.Power.Unit.Chain.Basic.UnitChain (EdgeEntries)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 open BoundaryPreparation.FrameSources

@@ -5,13 +5,13 @@ import Purelib.Data.Gaussian.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
-public import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Topology.Mesh.RetracingWords
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewingRetraction
@@ -19,8 +19,8 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.PuncturedGridBoundary
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridBoundary
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -31,7 +31,7 @@ open Purelib.Integration.Path
 
 open Purelib.Polynomial.Geometry.Grid
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
 open Purelib.Topology.Mesh
 
@@ -76,8 +76,8 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ClosedFaceAreaCovera
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Topology.Mesh.RetracingWords (wordArea)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace PuncturedFaces)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedFaces LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedFaces LiftedMesh)
 open Purelib.Polynomial.Geometry.Grid.CellBoundary (sumValues)
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -89,9 +89,9 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : Branches.BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {vertices :
-    RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
-    RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {vertices :
+    Roots.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
+    Roots.SquareRoot.Grid.RootEdgeBank frames}
 
 /-- No regular face or lifted sheet is omitted from the cached triangle spine. -/
 theorem LiftedFaces.closed_area_sum {faces : List (RegularFace bank)} (lifts :

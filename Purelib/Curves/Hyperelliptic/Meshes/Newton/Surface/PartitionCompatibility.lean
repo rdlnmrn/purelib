@@ -5,9 +5,9 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.Topology.NewtonObservationSurfacePartition
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfacePartition
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PieceIndices
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -17,8 +17,8 @@ import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
 
 open Purelib
 
@@ -30,13 +30,13 @@ open Purelib.Geometry.Rectangle.Partition
 
 open Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
 
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Topology
 
-open Purelib.Riemann.Topology.NewtonObservationSurfacePartition
+open Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfacePartition
 
 @[expose] public section
 
@@ -46,19 +46,21 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PartitionCompatibil
 
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
-open Purelib.Riemann.RootContinuation.NewtonProtectedObservations (ProtectedObservations)
-open Purelib.Riemann.Topology.NewtonObservationSurfacePartition (SurfacePartition)
-open Purelib.Riemann.Topology.NewtonObservationSurfacePartition.SurfacePartition (build)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations (ProtectedObservations)
+open Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfacePartition (SurfacePartition)
+open Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfacePartition.SurfacePartition (build)
 
-variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus}
-  {branches : Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve} {higher : 1 <
+variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus}
+  {branches : Hyperelliptic.Branches.BranchIsolation.Data curve} {higher : 1 <
     curve.polynomial.natDegree}
-  {original : Purelib.Curves.Hyperelliptic.Branches.BranchCellBank curve branches higher} {preparation :
-    Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonPreparation original}
+  {original : Hyperelliptic.Branches.BranchCellBank curve branches higher} {preparation :
+    Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonPreparation original}
   {target radius : Purelib.Data.Rat.Fraction.Rational} {grid :
-    Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonGrid preparation target radius}
-  {observations : Purelib.Riemann.RootContinuation.NewtonProtectedObservations.ProtectedObservations original}
+    Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonGrid preparation target
+      radius}
+  {observations : Hyperelliptic.RootContinuation.NewtonProtectedObservations.ProtectedObservations
+    original}
 
 /-- Equal retained axis endpoints and the same cut list give equal canonical partition interval lists. -/
 private theorem axis_intervals_eq {firstLower firstUpper lastLower lastUpper : Fraction.Rational}
@@ -87,7 +89,7 @@ theorem build_x_compatible (observations : NewtonProtectedObservations.Protected
       (grid.faces.regulars[last.val]'last.isLt).cell.box.xUpper) :
     (SurfacePartition.build observations grid first).cuts.x.intervals = (SurfacePartition.build observations grid
       last).cuts.x.intervals :=
-  Curves.Hyperelliptic.Meshes.Newton.Surface.PartitionCompatibility.axis_intervals_eq
+  Hyperelliptic.Meshes.Newton.Surface.PartitionCompatibility.axis_intervals_eq
     (grid.faces.regulars[first.val]'first.isLt).cell.box_proper.1
     (grid.faces.regulars[last.val]'last.isLt).cell.box_proper.1 lowerEq upperEq _
 
@@ -108,7 +110,7 @@ theorem piece_x_bounds {firstPosition lastPosition : Fin grid.faces.regulars.len
       (last.cuts.boxes[((PieceIndices.pieceIndex last) lastColumn lastRow).val]'((PieceIndices.pieceIndex last)
         lastColumn lastRow).isLt).xUpper := by
   rw [(PieceIndices.piece_box first), (PieceIndices.piece_box last)]
-  have entry := Curves.Hyperelliptic.Meshes.Newton.Surface.PartitionCompatibility.read_eq equal same (Fin.cast
+  have entry := Hyperelliptic.Meshes.Newton.Surface.PartitionCompatibility.read_eq equal same (Fin.cast
     (PieceIndices.columns_eq first) firstColumn).isLt (Fin.cast (PieceIndices.columns_eq last) lastColumn).isLt
   exact ⟨congrArg (fun interval : PreparedAxisPartitions.Interval => interval.lower) entry,
     congrArg (fun interval : PreparedAxisPartitions.Interval => interval.upper) entry⟩
@@ -122,7 +124,7 @@ theorem build_y_compatible (observations : NewtonProtectedObservations.Protected
       (grid.faces.regulars[last.val]'last.isLt).cell.box.yUpper) :
     (SurfacePartition.build observations grid first).cuts.y.intervals = (SurfacePartition.build observations grid
       last).cuts.y.intervals :=
-  Curves.Hyperelliptic.Meshes.Newton.Surface.PartitionCompatibility.axis_intervals_eq
+  Hyperelliptic.Meshes.Newton.Surface.PartitionCompatibility.axis_intervals_eq
     (grid.faces.regulars[first.val]'first.isLt).cell.box_proper.2
     (grid.faces.regulars[last.val]'last.isLt).cell.box_proper.2 lowerEq upperEq _
 
@@ -143,7 +145,7 @@ theorem piece_y_bounds {firstPosition lastPosition : Fin grid.faces.regulars.len
       (last.cuts.boxes[((PieceIndices.pieceIndex last) lastColumn lastRow).val]'((PieceIndices.pieceIndex last)
         lastColumn lastRow).isLt).yUpper := by
   rw [(PieceIndices.piece_box first), (PieceIndices.piece_box last)]
-  have entry := Curves.Hyperelliptic.Meshes.Newton.Surface.PartitionCompatibility.read_eq equal same (Fin.cast
+  have entry := Hyperelliptic.Meshes.Newton.Surface.PartitionCompatibility.read_eq equal same (Fin.cast
     (PieceIndices.rows_eq first) firstRow).isLt (Fin.cast (PieceIndices.rows_eq last) lastRow).isLt
   exact ⟨congrArg (fun interval : PreparedAxisPartitions.Interval => interval.lower) entry,
     congrArg (fun interval : PreparedAxisPartitions.Interval => interval.upper) entry⟩

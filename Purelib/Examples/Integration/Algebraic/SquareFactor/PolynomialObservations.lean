@@ -15,7 +15,7 @@ evidence; the checked entry and every observation are constructed here. -/
 namespace Purelib.Examples.Integration.Algebraic.SquareFactor.PolynomialObservations
 
 open Purelib.Approximation.Gaussian
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 open Purelib.Curves.Hyperelliptic
 open Purelib.Integration.Algebraic
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients renaming

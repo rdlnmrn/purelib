@@ -548,7 +548,6 @@ example {first last : Vector3 Rational}
 /-- Hemisphere chart admission does not extend the original overlap map to its coordinate pole. -/
 example : ¬ Stereographic.Transition.map.Defined (⟨0, 0⟩ : Point Rational) := by decide
 
-
 end ChartDomains
 
 section CoefficientTables

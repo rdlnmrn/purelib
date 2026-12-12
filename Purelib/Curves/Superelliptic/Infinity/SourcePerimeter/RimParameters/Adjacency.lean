@@ -25,7 +25,7 @@ open Purelib.Approximation.Gaussian.Equivalence (Equivalent)
 open Purelib.Data.Fin.Cyclic.Successor (cyclicSuccessor)
 open Purelib.Data.Fin (Bijection)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
   {charts : ComponentCoordinates products} {coefficients : GaussianVector curve.differentialDimension}

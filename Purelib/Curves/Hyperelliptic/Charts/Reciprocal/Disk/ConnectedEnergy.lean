@@ -22,11 +22,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideEnergyRequests
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Integration.Path.Dyadic.RadialTriangles
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Rectangular.RootRadialGeometry
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideEnergy
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConnectedCharts
 import Init.Prelude
@@ -43,10 +43,12 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalSideArea
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedRefinementMovement
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementMovement
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Rectangular
 
 open Purelib.Data.Gaussian.Norm
 
@@ -80,9 +82,9 @@ open Purelib.Integration.Path.Dyadic
 
 open Purelib.Integration.Path.Dyadic.RadialTriangles
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 public section
 
@@ -98,7 +100,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConnectedEnergy
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentJoins.Path (Preparation)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConnectedSide (ConnectedRequest)
@@ -113,7 +115,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
   {collar : ReciprocalExteriorCollar.Data curve} {cap :
     ReciprocalInnerInverse.Data curve collar}
   {regular : RegularBounds.Data cap}
-  {parents : List (Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)}
+  {parents : List (Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)}
   {prepared : Preparation regular parents}
     {totalTarget areaTarget target : Coordinate} {minimum : Nat}
   {request : ConnectedRequest prepared totalTarget

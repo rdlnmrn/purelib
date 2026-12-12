@@ -15,8 +15,7 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Polynomial.Geometry.Grid.ClearGridCoverage
 import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.RootIsolation.Grid.Branch.Location
+import Purelib.Roots.Grid.Branch.Location
 public import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
 public import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 import Init.Data.List.OfFn
@@ -29,7 +28,7 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Roots.State.WindingOne.Basic
 
 public section
 
@@ -58,20 +57,20 @@ open Purelib.Polynomial.Geometry.Grid.ClearGridCoverage
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 open Purelib.Polynomial.Geometry.Grid.FromStates
 open Purelib.Polynomial.Winding.Box
-open Purelib.Riemann.Paths.PreparedPathWinding
-open Purelib.RootIsolation.Grid.Branch
-open Purelib.RootIsolation.Grid.Branch.Location
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
+open Purelib.Roots.Grid.Branch
+open Purelib.Roots.Grid.Branch.Location
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Polynomial.Geometry.Grid.FromStates (BranchState)
 open _root_.Purelib.Polynomial.Geometry.Grid.FromStates (ofStates_x_bounds ofStates_y_bounds)
 open Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding (state state_strict_cell)
-open Purelib.RootIsolation.Grid.Branch.Location (BranchBudget BranchLocation)
+open Purelib.Roots.Grid.Branch.Location (BranchBudget BranchLocation)
 open Purelib.Polynomial.Geometry.Grid.Extension (CoordinateInclusion)
 open _root_.Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame FramedExtension)
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
 open _root_.Purelib.Polynomial.Geometry.Grid.ClearGridCoverage (Located)
-open Purelib.Riemann.Paths.PreparedPathWinding.ClearPath (rawWinding)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath (rawWinding)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Data curve}

@@ -1,7 +1,7 @@
 module
 public import Purelib.Algebra.FiniteSum.Gaussian
 import Purelib.Data.Nat.Order
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
+import Purelib.Roots.SquareRoot.Grid.Walk
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Curves.Hyperelliptic.Basic
@@ -13,10 +13,10 @@ import Purelib.Data.Rat.Fraction.Order.Field
 
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedHoleStemRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.RootContinuation.NewtonBandWindowCircuits
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonBandWindowCircuits
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -28,9 +28,9 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Integration.Path.PairedIncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Topology.Mesh.RetracingWords
-public import Purelib.Riemann.RootContinuation.NewtonBandWindowHole
+public import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonBandWindowHole
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedHoleConjugateStemRequest
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Init.Prelude
@@ -54,14 +54,14 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridBoundary
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridBoundary
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.Walk.ChainComparison
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Tactic.Ring
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WindowRootTransport
@@ -83,9 +83,9 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 open Purelib.Data.Rat
 open Purelib.Integration.Path
-open Purelib.Riemann.Periods
-open Purelib.Riemann.RootContinuation
-open Purelib.RootIsolation.SquareRoot.Grid.EdgeBank
+open Purelib.Curves.Hyperelliptic.Periods
+open Purelib.Curves.Hyperelliptic.RootContinuation
+open Purelib.Roots.SquareRoot.Grid.EdgeBank
 open Purelib.Topology.Mesh
 open Purelib.Topology.Polygon
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
@@ -101,11 +101,11 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea.
   (extract_wordArea_mix)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CanonicalEdgeValues (edgeValuation edgeValuation_reverse)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.Faces (AnnularFaces)
-open Purelib.Riemann.RootContinuation.NewtonBandWindowHole (fineHole fineCompiler_hole_area)
-open Purelib.Riemann.RootContinuation.NewtonBandWindowCircuits (fineCompiler)
-open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonBandWindowHole (fineHole fineCompiler_hole_area)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonBandWindowCircuits (fineCompiler)
+open Purelib.Curves.Hyperelliptic.Meshes (LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank (FaceMagnitudeBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings (TriangleReadings)
@@ -113,7 +113,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes.Regul
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedHoleStemRequest (PairedStemRequest)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedHoleConjugateStemRequest.PairedStemRequest
   (conjugate_accurate)
-open Purelib.Riemann.Periods.PeriodMatrix (standardDifferential)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (standardDifferential)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction.Compatibility
 
@@ -121,11 +121,13 @@ variable {genus : Nat} {curve : Curves.Hyperelliptic.Basic.HyperellipticCurve ge
   Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {original : Curves.Hyperelliptic.Branches.BranchCellBank curve branches
     higher}
-  {preparation : Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonPreparation original} {target radius
+  {preparation : Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonPreparation original}
+    {target radius
     : Data.Rat.Fraction.Rational}
-  {grid : Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonGrid preparation target radius} {index :
+  {grid : Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonGrid preparation target radius}
+    {index :
     Curves.Hyperelliptic.Branches.BranchIsolation.Data.Index branches}
-  {current : Riemann.Meshes.LiftedPuncturedGrid grid.punctured}
+  {current : Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid grid.punctured}
   {domains : Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks.FaceDomainBank current.frames
     grid.faces.regulars} {i j : Fin genus}
 

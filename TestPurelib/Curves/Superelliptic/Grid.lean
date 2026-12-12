@@ -25,22 +25,21 @@ public import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Polynomial.Geometry.Grid.FromStates
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
-import Purelib.RootIsolation.Power.Frame
-import Purelib.RootIsolation.Power.Frame.Move
-import Purelib.RootIsolation.Power.Frame.Neighborhood
-public import Purelib.RootIsolation.Power.Frame.Preparation.Region
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Corners
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Faces
-public import Purelib.RootIsolation.Power.Mesh
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
-public import Purelib.RootIsolation.Power.Grid.FrameBank
-import Purelib.RootIsolation.Power.Track.Neighborhood
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
+import Purelib.Roots.Power.Frame
+import Purelib.Roots.Power.Frame.Move
+import Purelib.Roots.Power.Frame.Neighborhood
+public import Purelib.Roots.Power.Frame.Preparation.Region
+import Purelib.Roots.Power.Frame.Preparation.Region.Corners
+import Purelib.Roots.Power.Frame.Preparation.Region.Faces
+public import Purelib.Roots.Power.Mesh
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
+public import Purelib.Roots.Power.Grid.FrameBank
+import Purelib.Roots.Power.Track.Neighborhood
 
 open Purelib.Curves.Superelliptic.Branches
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 
 /-! # Superelliptic grid constructions and regression laws -/
 
@@ -55,8 +54,8 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
 open Purelib.Geometry
-open Purelib.RootIsolation
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+open Purelib.Roots
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 open Purelib.Approximation.Gaussian.Name
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence
@@ -69,7 +68,7 @@ open Purelib.Approximation.Gaussian.Geometric
 
 section
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-- Construct a common coordinate neighborhood from the original curve fibre and one polynomial observation. -/
 private def polynomial_power_neighborhood
@@ -248,8 +247,8 @@ public def affine_grid_frames {sheets : Nat}
     {higher : 1 < curve.polynomial.natDegree} {bank : Neighborhoods.BranchGrid neighborhoods higher}
     (domains : ChartDomains bank) (atLeastTwo : 2 ≤ sheets) :
     (domains : ChartDomains bank) ×
-      Purelib.RootIsolation.Power.Grid.FrameBank domains.val.bank.grid ⟨sheets, neighborhoods.sheetsPositive⟩ :=
-  ⟨domains, Purelib.RootIsolation.Power.Grid.FrameBank.ofGrid domains.val.bank.grid
+      Purelib.Roots.Power.Grid.FrameBank domains.val.bank.grid ⟨sheets, neighborhoods.sheetsPositive⟩ :=
+  ⟨domains, Purelib.Roots.Power.Grid.FrameBank.ofGrid domains.val.bank.grid
     ⟨sheets, neighborhoods.sheetsPositive⟩ atLeastTwo⟩
 
 /-- The actual affine frame pipeline's selected cells pay the computed original branch-chart allowances. -/

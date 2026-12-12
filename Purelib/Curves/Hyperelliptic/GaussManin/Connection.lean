@@ -16,14 +16,16 @@ public import Purelib.Curves.Hyperelliptic.GaussManin.Transport
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Polynomial.Dense.Bivariate.Resultant
-public import Purelib.Riemann.Paths.OwnerTraceReadings
-public import Purelib.Riemann.Periods.PeriodTheorem
+public import Purelib.Roots.OwnerTraceReadings
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodTheorem
 public import Purelib.Curves.Hyperelliptic.PicardLefschetz
 public import Purelib.Data.Gaussian.Basic
 public import Purelib.Topology.Knot.Braid.Word.Basic
 public import Purelib.Topology.Surface.CellularHomology
 public import Purelib.Topology.Surface.CellularHomology.Transvection
 import Purelib.Data.Vector.Basic
+
+open Purelib.Roots
 
 /-! # Hypothesis-free arbitrary-genus hyperelliptic Gauss–Manin connection
 
@@ -60,9 +62,9 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat (AccuracyRequest)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial.Dense.Bivariate.Resultant (derivativeResultant)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.OwnerTraceReadings (Owner OwnerJoin)
-open Purelib.Riemann.Periods.PeriodTheorem
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Roots.OwnerTraceReadings (Owner OwnerJoin)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodTheorem
 
 /-- Complete Stage-4 Gauss–Manin connection package at a single regular parameter of a family.
 

@@ -1,11 +1,17 @@
 module
 
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Primitive
-public import Purelib.RootIsolation.Power.MeshCoords.InverseModel.Payment
-import Purelib.RootIsolation.Power.MeshCoords.InverseModel.Boundary
-import Purelib.Riemann.Normalization.InverseModelDerivativeBounds
+public import Purelib.Roots.Power.MeshCoords.InverseModel.Payment
+import Purelib.Roots.Power.MeshCoords.InverseModel.Boundary
+import Purelib.Integration.InverseModel.InverseModelDerivativeBounds
 import Purelib.Data.Gaussian.Power.Residual.Bounds
 import Purelib.Data.Gaussian.Field
+
+open Purelib.Integration.InverseModel
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -33,10 +39,9 @@ open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
-open Purelib.Riemann.Normalization
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Algebra.FiniteSum.Fin
 

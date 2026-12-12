@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Charts.Branch
-public import Purelib.RootIsolation.Track.Inverse.CoordinateSamples
+public import Purelib.Roots.Track.Inverse.CoordinateSamples
 public import Purelib.Approximation.Gaussian.Geometric.Power
 import Purelib.Approximation.Gaussian.Geometric.Equivalence
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Geometric
@@ -10,14 +10,14 @@ import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.RootIsolation.Track.Basic
-import Purelib.RootIsolation.Track.Inverse
+import Purelib.Roots.Track.Basic
+import Purelib.Roots.Track.Inverse
 import Purelib.Polynomial.Dense.Gaussian.Derivative.Separation.Basic
 import Purelib.Polynomial.Dense.Gaussian.Roots.Linear.Coordinates
 
 open Purelib.Approximation.Gaussian.Name
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation.Track
+open Purelib.Roots.Track
 
 /-!
 # Original branch coordinates over coherent parameter streams
@@ -36,7 +36,7 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib
 open Purelib.Data
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Name.Coherent

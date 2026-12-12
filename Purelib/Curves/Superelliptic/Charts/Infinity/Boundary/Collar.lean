@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Boundary
 import Purelib.Curves.Superelliptic.Charts.Infinity.Injectivity
 public import Purelib.Geometry.Rational.Box.Square.Collar
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 import Purelib.Approximation.Gaussian.Geometric.Apart
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
@@ -30,7 +30,7 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 
 variable {sheets : Nat} {curve : Curve sheets} {sheet : Fin sheets}

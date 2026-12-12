@@ -1,7 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Branches.SpectralCuts
-public import Purelib.RootIsolation.Sturm.Cut.Order
+public import Purelib.Roots.Sturm.Cut.Order
 import Purelib.LinearAlgebra.SpectralFlow.Branches.InertiaShift
 import Purelib.Data.List.Append
 import Purelib.Data.List.Replicate
@@ -20,7 +20,7 @@ open Purelib.Data.List.Append (getElem_append_left getElem_append_right)
 open Purelib.Data.List.Replicate (length_replicate)
 open Purelib.LinearAlgebra renaming Matrix → SquareMatrix
 open Purelib.LinearAlgebra.Matrix.Hermitian
-open Purelib.RootIsolation.Sturm.Cut
+open Purelib.Roots.Sturm.Cut
 
 /-! ## 1. Structural multiplicity expansion of ordered singleton cuts -/
 

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.Endpoints.CommonReadings
-public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Payment
+public import Purelib.Roots.OwnerTracePath.Primitive.Payment
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Approximation.Gaussian.Equivalence
@@ -19,16 +19,19 @@ import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.List.Append
 import Purelib.Data.List.Membership
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.RootContinuation.RootPathTransport.Numerical
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.OwnerTracePath
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Curves.Hyperelliptic.Preparation.NumericalRootTransport
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Actual stationary root observations on retained common-reading handoffs
@@ -57,21 +60,21 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.List
 open Purelib.Data.Rat.Fraction
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath OwnerLink)
-open Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
-open Purelib.Riemann.Paths.OwnerTraceReadings (OwnerJoin ownerName)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.RootContinuation.RootOwnerFrames (OwnerSelection)
-open Purelib.Riemann.RootContinuation.RootPathTransport.TransportRow (Numerical)
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
+open Purelib.Roots.OwnerTracePath (OwnerPath OwnerLink)
+open Purelib.Roots.OwnerTracePath.OwnerPath
+open Purelib.Roots.OwnerTraceReadings (OwnerJoin ownerName)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Roots.Continuation.RootOwnerFrames (OwnerSelection)
+open Purelib.Roots.Continuation.RootPathTransport.TransportRow (Numerical)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential : Differential genus}
 variable {branches : BranchIsolation.Data curve} {higher : 1 < curve.polynomial.natDegree}
 variable {bank : BranchCellBank curve branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {parent : CenteredEdge curve differential} {requestTarget : Rational}
 variable {cuts : List Rational} {partition : Geometry.Rectangle.AxisPartition 0 1 cuts}
 variable {interval : PreparedAxisPartitions.Interval} {domains : FaceDomainBank frames faces.regulars}
@@ -205,10 +208,10 @@ theorem target_eq : handoffs.target = OwnerJoin.acquire (Numerical.covered reque
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Approximation.Gaussian.Process.Apart.Preparation.apartify
-  Purelib.Riemann.Topology.SquareRootContinuationChain.Owner.certificate
+  SquareRootContinuationChain.Owner.certificate
   Primitive.localRequest Requests Handoffs
 
 /-- Exact local-request and spine-observation factory laws for `RootObservations`. -/

@@ -1,4 +1,5 @@
 module
+public import Purelib.Approximation.Matrix.Operational.Named
 
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.SurfaceTriangle.PhysicalBoundaryEntryReadings
 public import Purelib.Examples.RationalFunctions.MappedBoxSewing.SurfaceTriangle.PhysicalMissingCovered
@@ -54,6 +55,8 @@ open Purelib.Data.Rat.Fraction.Cast.Order (natCast_pos_direct)
 
 section
 
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
+
 namespace Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain
 
 namespace Jacobian.Boundary.SurfaceReference.Triangle.Physical.Missing
@@ -91,14 +94,14 @@ namespace Covered
 namespace Endpoints
 
 open Jacobian.Boundary.SurfaceReference
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Traces.Sources.Chords
 open Raw.Covered
 
 /-- Every missing endpoint retains its complete original observation and its actual geometric controller. -/
 @[expose] public def EndpointPair (phase : Direction (1 : Rational)) : Type 1 :=
   (actual : Endpoint.Observation Anchors.canonical Anchors.canonicalFolds phase) ×
-    NamedEquivalent actual.fold.1.name (PeriodMatrix.geometricNamed actual.fold.2).name
+    NamedEquivalent actual.fold.1.name (geometricNamed actual.fold.2).name
 
 /-- Actual side and corner incidence identifies the original saved northwest endpoint with this source phase. -/
 private theorem northwest_phase : (NativeFrame.Scans.scans.get 1).traversal.terminal.direction =
@@ -124,7 +127,7 @@ private def northwest : EndpointPair (scans.get 0).traversal.initial.direction :
     view rfl prefixCompared ComponentSources.periodCompared
   let actual := old.cast northwest_phase
   let compared := Eq.mpr (congrArg (fun pair : CoherentNamed × GeometricApproximation =>
-    NamedEquivalent pair.1.name (PeriodMatrix.geometricNamed pair.2).name)
+    NamedEquivalent pair.1.name (geometricNamed pair.2).name)
       (Endpoint.Observation.cast_fold northwest_phase old)) oldCompared
   ⟨actual, compared⟩
 
@@ -153,7 +156,7 @@ private def southeast : EndpointPair (scans.get 1).traversal.initial.direction :
   have prefixOriginal := prefixObservation.geometric_original.trans
     (congrArg (fun value => value.program.geometric) stored.1).symm
   have prefixCompared := Eq.mpr (congrArg (fun head : CoherentNamed =>
-    NamedEquivalent head.name (PeriodMatrix.geometricNamed prefixObservation.geometric).name) stored.2.1)
+    NamedEquivalent head.name (geometricNamed prefixObservation.geometric).name) stored.2.1)
       prefixObservation.comparison
   let compared := Endpoint.Observation.compared_ofHeadComparisons Anchors.canonical Anchors.canonicalFolds
     (scans.get 1).traversal.initial.direction actual Anchors.canonicalHeads Anchors.canonicalHead_original
@@ -217,13 +220,13 @@ public theorem terminal_folds :
 
 /-- Each terminal keeps the actual endpoint's geometric controller through its genuine phase transport. -/
 public def terminalCompared (root : Fin 2) : NamedEquivalent (terminal.get root).fold.1.name
-    (PeriodMatrix.geometricNamed (terminal.get root).fold.2).name := by
+    (geometricNamed (terminal.get root).fold.2).name := by
   refine Fin.cases ?_ (fun last => Fin.cases ?_ (fun empty => Fin.elim0 empty) last) root
   · exact Eq.mp (congrArg (fun pair : CoherentNamed × GeometricApproximation =>
-      NamedEquivalent pair.1.name (PeriodMatrix.geometricNamed pair.2).name) terminal_folds.1.symm)
+      NamedEquivalent pair.1.name (geometricNamed pair.2).name) terminal_folds.1.symm)
       (initial.get 1).2
   · exact Eq.mp (congrArg (fun pair : CoherentNamed × GeometricApproximation =>
-      NamedEquivalent pair.1.name (PeriodMatrix.geometricNamed pair.2).name) terminal_folds.2.symm)
+      NamedEquivalent pair.1.name (geometricNamed pair.2).name) terminal_folds.2.symm)
       (CanonicalAnchors.comparisons.get 2)
 
 end Endpoints

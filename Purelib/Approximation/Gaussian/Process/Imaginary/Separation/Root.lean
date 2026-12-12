@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Basic
-public import Purelib.Riemann.RootContinuation.CoherentRoot
+public import Purelib.Roots.Coherent.CoherentRoot
 import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -19,7 +19,7 @@ public section
 namespace Purelib.Approximation.Gaussian.Process.Imaginary.Separation
 
 open Purelib.Data.Rat
-open Purelib.Riemann.RootContinuation.CoherentRoot
+open Purelib.Roots.Coherent.CoherentRoot
 
 variable {polynomial : GaussianPolynomial} {ambient : Box}
     {track : WindingOneTrack polynomial ambient}

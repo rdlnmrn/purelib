@@ -1,9 +1,16 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
-public import Purelib.Riemann.Branches.ClearSheetContinuation
-public import Purelib.Riemann.Meshes.UniformPrimitiveMesh
-public import Purelib.RootIsolation.SquareRoot.Owner.Transport
+public import Purelib.Polynomial.ClearSheetContinuation
+public import Purelib.Roots.SquareRoot.UniformPrimitiveMesh
+public import Purelib.Roots.SquareRoot.Owner.Transport
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Dyadic
+
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (dyadicEdges_width)
+
+open Purelib.Roots.SquareRoot
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Retained original-quarter spatial cover steps
@@ -32,14 +39,12 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Rational
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
   (Endpoint ParameterEdge parameterEdgesFrom finalTarget dyadicTargets)
-open Purelib.Riemann.Branches.ClearSheetContinuation
-open Purelib.Riemann.Meshes
+open Purelib.Polynomial.ClearSheetContinuation
+open Purelib.Curves.Hyperelliptic.Meshes
 open Purelib.Approximation
 
 variable {site : Fin 2} {parameter : Canonical} {unitQuarter : UnitCircuitQuarter}
@@ -364,7 +369,7 @@ theorem trace_winding_eq (steps : Steps actual regular current reading sourceOwn
 /-- Reindex the original cached final Owner along an exact endpoint identity without acquiring another owner. -/
 @[expose] def finishOwnerAt (steps : Steps actual regular current reading sourceOwner targets) (endpoint : Endpoint)
     (endpoint_eq : finalTarget current targets = endpoint) : OwnerAt site parameter unitQuarter positive endpoint :=
-  RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter
+  Roots.SquareRoot.Owner.Transport.castOwnerParameter
     (congrArg (fun endpoint : Endpoint => (Paths.polynomial parameter).eval
       (coordinate site parameter 2 unitQuarter positive endpoint.parameter)) endpoint_eq) steps.finishOwner
 
@@ -372,7 +377,7 @@ theorem trace_winding_eq (steps : Steps actual regular current reading sourceOwn
 theorem finishOwnerAt_heq (steps : Steps actual regular current reading sourceOwner targets) (endpoint : Endpoint)
     (endpoint_eq : finalTarget current targets = endpoint) :
     HEq (steps.finishOwnerAt endpoint endpoint_eq) steps.finishOwner :=
-  RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter_heq _ _
+  Roots.SquareRoot.Owner.Transport.castOwnerParameter_heq _ _
 
 /-- Reindex the identical complete final Reading along an exact retained endpoint identity. -/
 @[expose] def finishReadingAt (steps : Steps actual regular current reading sourceOwner targets) (endpoint : Endpoint)
@@ -392,7 +397,7 @@ theorem dyadic_widthPayments :
       (dyadicTargets 7 UniformPrimitiveMesh.firstEndpoint UniformPrimitiveMesh.lastEndpoint) := by
   intro edge member
   rewrite [Subdivision.parameterEdgesFrom_dyadicTargets] at member
-  have paid := UniformPrimitiveMesh.dyadicEdges_width 7
+  have paid := dyadicEdges_width 7
     UniformPrimitiveMesh.firstEndpoint UniformPrimitiveMesh.lastEndpoint edge member
   have unit : (UniformPrimitiveMesh.lastEndpoint.parameter - UniformPrimitiveMesh.firstEndpoint.parameter) ^ 2 =
       (1 : Fraction.Rational) := by decide +kernel

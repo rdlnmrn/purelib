@@ -1,12 +1,15 @@
 module
 
 import Purelib.Curves.Legendre.Degeneration.UnitRoot
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootProvenance
-import Purelib.Riemann.RootContinuation.CoherentRoot
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootProvenance
+import Purelib.Roots.Coherent.CoherentRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Polynomial.Winding.Box.Basic
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Actual signed unit-root readings on the original Legendre collision patches -/
 
@@ -16,8 +19,6 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Curves.Legendre
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology
 
 /-- Intrinsic patch admission constructs a retained original root track and its operational square identity. -/
 example (site : Fin 2) (point : Canonical) (inside : (Degeneration.spatialBox site).Contains point) :

@@ -5,7 +5,7 @@ public import Purelib.Examples.Integration.Polynomial.Gaussian.Partition.WorkedE
 import Purelib.Integration.Program.Gaussian.Cached.Schedule
 public import Purelib.Integration.Program.Gaussian.Polynomial.Schedule
 
-import Purelib.CCL.Progressive.IntegrationPrograms
+import Purelib.Integration.CCL.Programs
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Integration.CCL.Program
@@ -32,7 +32,7 @@ open Purelib
 open Purelib.Data.Rat
 open Purelib.Examples
 open Purelib.Integration
-open Purelib.CCL.Progressive.IntegrationPrograms (polynomialProgram)
+open Purelib.Integration.CCL.Programs (polynomialProgram)
 
 /-- The unit-stride schedule beginning at source index zero. -/
 def slow :

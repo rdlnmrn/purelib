@@ -9,9 +9,8 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision.Coordinates
 import Purelib.Curves.Superelliptic.Branches.ParameterPath.Refinement.Occurrences
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
+import Purelib.Roots.Power.Mesh.Edges.Coordinates
 import Purelib.Approximation.Gaussian.Name.Basic
-import Purelib.Riemann.Branches.ClearSheetContinuation
 
 /-! New outer-subdivision seams compare the same actual saved strip
 coordinates and their two image channels. All intermediate geometry uses
@@ -31,9 +30,9 @@ open Purelib.Geometry.Rational.Polygon
 open Purelib.Geometry.Rational.Affine
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Polynomial.ClearSheetContinuation
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)

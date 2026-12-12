@@ -4,7 +4,7 @@ public import Purelib.Polynomial.Geometry.Grid.CellBoundary.Sides
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary.Walk.Subdivision
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary.Walk.Subdivision.Boundary
 
-namespace Purelib.Riemann.Meshes.GridLiftedDualSteps.GridSide
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps.GridSide
 
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Rectangle.Partition
@@ -40,4 +40,4 @@ public theorem edges_descendants (side : GridSide) (depth extra : Nat) (box : Bo
         (vertical_descendants depth extra box.xLower box.yLower box.yUpper proper.2)).trans
         (reverseEdges_descendants extra _ axis).symm
 
-end Purelib.Riemann.Meshes.GridLiftedDualSteps.GridSide
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps.GridSide

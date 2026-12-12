@@ -32,7 +32,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Polynomial.Multivariate.Gaussian (Normalized)
 

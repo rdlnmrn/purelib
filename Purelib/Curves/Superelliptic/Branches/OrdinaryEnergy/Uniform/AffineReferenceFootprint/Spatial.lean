@@ -3,10 +3,15 @@ module
 import Purelib.Curves.Superelliptic.Branches.MeshCoords.InverseModel.Coverage
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.InverseModel
 public import Purelib.Curves.Superelliptic.Differentials.FacePrimitives.Energy.Leaf.DescendantPayment
-public import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.AffineDensity
-import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Support
-import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Sheets
-import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.SupportMargin
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.AffineDensity
+import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Support
+import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Sheets
+import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.SupportMargin
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Spatial coefficient payment for a retained ordinary footprint -/
 
@@ -26,12 +31,11 @@ open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_mul)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Curve.RowPolynomials.FaceEvaluation.AlignedInversePreparation.CanonicalPrimitive (LeafTriangle)
 open Curve.RowPolynomials.FaceEvaluation.AlignedInversePreparation.CanonicalPrimitive.LeafTriangle (DescendantPayment)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint
   (targetBox targetBox_refines targetBox_diagonalSq positive_support)
 
 namespace PuncturedFaces.CellMeshes.Refinement.Coordinates
@@ -113,10 +117,10 @@ public theorem LeafModels.footprint_spatial_ready : LeafModels.FootprintSpatialR
       (chargeRead.trans_le (request.1.later_accurate ready).le)
   let localPrimitive : Dense.Gaussian.Primitive.Certificate.DensePrimitive oldMixed.polynomial localBox :=
     saved.1.val
-  let triangle : Purelib.Riemann.Readings.PrimitiveTriangleEnergy.PreparedTriangle
+  let triangle : Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.PreparedTriangle
       localPrimitive center radius epsilon reading := saved.2
   have charged : normSq (oldMixed.polynomial.eval center - oldMixed.polynomial.eval anchor) ≤ normSq reading / 64 :=
-    Purelib.Riemann.Readings.PrimitiveTriangleEnergy.PreparedTriangle.coefficient_gap_of_support
+    Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.PreparedTriangle.coefficient_gap_of_support
       (polynomial := oldMixed.polynomial) (box := localBox) (whole := whole) (primitive := localPrimitive)
       (center := center) (support := support) (anchor := anchor) (reading := reading)
       (radius := radius) (epsilon := epsilon) (lower := lower)

@@ -1,4 +1,5 @@
 module
+public import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
@@ -17,7 +18,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent.Refinement
 open Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 
 open Purelib.LinearAlgebra.Matrix
-
 
 section
 @[expose] public section

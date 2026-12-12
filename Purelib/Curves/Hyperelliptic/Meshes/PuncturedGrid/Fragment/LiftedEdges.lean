@@ -25,25 +25,25 @@ import Purelib.Data.List.Permutation
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedQueryNegation
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedEdgeFaces
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.ClearBoxPathWinding
-import Purelib.Riemann.Paths.ClearBoxPaths
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.Riemann.RootContinuation.RootPathTransport
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Integration.PreparedQueryNegation
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedEdgeFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
+import Purelib.Roots.Continuation.ClearBoxPaths
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Roots.Continuation.RootPathTransport
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Mesh.RectangleDetours
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.EndpointSheets
@@ -62,16 +62,18 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.EdgeSides
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Meshes.GridLiftedFaceLocations
-import Purelib.Riemann.Meshes.PuncturedFaceLookup
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaceLocations
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedFaceLookup
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.Continuation.RootOwnerFrames
 import Purelib.Tactic.QuotientFreeOmega
-import Purelib.RootIsolation.SquareRoot.Grid.EdgeCoherence
+import Purelib.Roots.SquareRoot.Grid.EdgeCoherence
 
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Continuation
+
+open Purelib.Roots.SquareRoot.Grid
 
 public section
 
@@ -99,19 +101,19 @@ open Purelib.Polynomial.Clearance.Box
 open Purelib.Polynomial.Geometry
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Winding
-open Purelib.Riemann.Integration.PreparedQueryNegation
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Meshes.GridLiftedFaces
-open Purelib.Riemann.Meshes.GridLiftedMesh
-open Purelib.Riemann.Meshes.PuncturedGridFaces
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.ClearBoxPathWinding
-open Purelib.Riemann.Paths.ClearBoxPaths
-open Purelib.Riemann.Paths.OwnerLoopMonodromy
-open Purelib.Riemann.Paths.PreparedPathTrace
-open Purelib.Riemann.Paths.PreparedPathWinding.PreparedClearPathModels
-open Purelib.Riemann.RootContinuation.RootPathTransport
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Integration.PreparedQueryNegation
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
+open Purelib.Roots.Continuation.ClearBoxPaths
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.PreparedClearPathModels
+open Purelib.Roots.Continuation.RootPathTransport
+open Purelib.Curves.Hyperelliptic.Topology
 open Purelib.Topology.Mesh
 open Purelib.Topology.Polygon
 open Purelib.Data.Rat
@@ -123,9 +125,9 @@ open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh LiftedFaces)
-open Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh LiftedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
 open Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
@@ -154,12 +156,12 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.LiftedEdges
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh)
-open Purelib.Riemann.Meshes.PuncturedEdgeFaces (RegularEdgeCell)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedEdgeFaces (RegularEdgeCell)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank (FaceModels)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes (Reached)
@@ -314,11 +316,11 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.LiftedEdges
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Polynomial.Geometry.ClearPath (GaussianPolynomial)
 open Purelib.Geometry.Rational (Box)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes (Reached)
-open Purelib.Riemann.Paths.PreparedPathTrace (TracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace (TracedPath)
 
 /-- Reverse a reachability proof by a finite clear return route.
 
@@ -353,20 +355,20 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits (PrimitiveAxes)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RegularFaces (RegularPrimitiveFragment)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SheetEntries.RegularPrimitiveFragment (SheetEntry)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank FaceDomains)
 open _root_.Purelib.Geometry.Rectangle renaming AxisPartition -> Partition
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh)
-open Purelib.Riemann.Meshes.PuncturedEdgeFaces (RegularEdgeCell)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedEdgeFaces (RegularEdgeCell)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank (FaceModels)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes (Reached)
 

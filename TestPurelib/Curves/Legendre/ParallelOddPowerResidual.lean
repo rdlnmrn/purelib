@@ -2,15 +2,19 @@ module
 
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Cells
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Bounds
-import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Bounds
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.Primitive.Bounds
 import Purelib.Approximation.Gaussian.Equivalence.Observation
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Tangent
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
 import Purelib.Data.Gaussian.Norm.Power
 import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.AccuracyRequest
-import Purelib.Riemann.RootContinuation.FixedRootBoxPath
+import Purelib.Roots.Continuation.FixedRootBoxPath
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Paid cached cubic and fifth-power scalar coefficient comparisons
@@ -30,8 +34,7 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat
 open Purelib.Approximation
 open Purelib.Approximation.Gaussian
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open ContinuedInverseRoot (ContinuedNeighborhood)
 open ContinuedInverseRoot.ContinuedNeighborhood.Point (PrimitiveReading)
 open Purelib.Polynomial.Dense.Power (OddPowers)

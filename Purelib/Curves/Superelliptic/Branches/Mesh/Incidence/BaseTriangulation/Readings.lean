@@ -17,10 +17,10 @@ import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary.Walk
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Polynomial.Geometry.Grid.CellBoundary.Sides
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
-import Purelib.RootIsolation.Power.Mesh
-import Purelib.RootIsolation.Power.Mesh.Boundary
-import Purelib.RootIsolation.Power.Mesh.Exterior
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Mesh
+import Purelib.Roots.Power.Mesh.Boundary
+import Purelib.Roots.Power.Mesh.Exterior
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Polygon.Stokes.EdgeReordering
@@ -42,8 +42,8 @@ open Purelib.Geometry.Rational.Box.Gaussian
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.RootIsolation
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Roots
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Topology.Mesh (CoordinateTriangulation)
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Topology.Surface.Sewing

@@ -2,9 +2,9 @@ module
 
 public import Purelib.Curves.Superelliptic.Differentials.FacePrimitives.Energy.Leaf.DescendantPayment
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Seam.Comparison
-public import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.AffineDensity
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.AffineDensity
 import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.ModelPayment
-import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.SpatialPayment
+import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.SpatialPayment
 import Purelib.Geometry.Rational.Box.Gaussian.Corners
 
 /-! # Pay the actual spatial and reciprocal margins from the original pre-mesh requests -/
@@ -23,10 +23,10 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Dense.Gaussian.Primitive.Certificate (DensePrimitive)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region (Budget)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget (Mesh)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy (PreparedTriangle)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint
+open Purelib.Roots.Power.Frame.Preparation.Region (Budget)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget (Mesh)
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy (PreparedTriangle)
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint
   (targetBox spatial_coefficient_gap_le)
 
 variable {polynomial : CoefficientPolynomial} {whole leaf localBox : Box}

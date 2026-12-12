@@ -1,6 +1,6 @@
 module
 
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
+import Purelib.Roots.Power.Frame.Preparation.Budget
 import TestPurelib.Curves.Superelliptic.Grid
 import TestPurelib.Curves.Superelliptic.Inputs
 import Purelib.Algebra.FiniteSum.Fin
@@ -24,32 +24,32 @@ import Purelib.Polynomial.Clearance.Box.Region
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.RootContinuation.RootOwnerFrames.Comparison
-import Purelib.RootIsolation.Power.Frame.Preparation.Region
-import Purelib.RootIsolation.Power.Mesh
-import Purelib.RootIsolation.Power.Mesh.Edges
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates.Comparison
-import Purelib.RootIsolation.Power.Mesh.Exterior
-import Purelib.RootIsolation.Power.Mesh.Transport
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Coordinates
-import Purelib.RootIsolation.Track.Inverse.CoordinateSamples
+import Purelib.Roots.Continuation.RootOwnerFrames.Comparison
+import Purelib.Roots.Power.Frame.Preparation.Region
+import Purelib.Roots.Power.Mesh
+import Purelib.Roots.Power.Mesh.Edges
+import Purelib.Roots.Power.Mesh.Edges.Coordinates
+import Purelib.Roots.Power.Mesh.Edges.Coordinates.Comparison
+import Purelib.Roots.Power.Mesh.Exterior
+import Purelib.Roots.Power.Mesh.Transport
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Frame.Preparation.Budget.Coordinates
+import Purelib.Roots.Track.Inverse.CoordinateSamples
 import Purelib.Topology.Chain.PathBoundary
 import Purelib.Topology.Polygon.Stokes
 
 open Purelib.Curves.Superelliptic.Branches
 open Purelib.Geometry.Rational.Box
 open Purelib.Geometry.Rectangle
-open Purelib.RootIsolation.Power.Frame
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 
 /-! # Superelliptic meshpaths constructions and regression laws -/
 
 namespace TestPurelib.Curves.Superelliptic.Inputs
 
 open Purelib.Curves
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ScalarBudget
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ScalarBudget
 open Purelib.Curves.Superelliptic
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods (BranchGrid)
 
@@ -61,11 +61,11 @@ open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 open Purelib.Topology.Polygon
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
 open Purelib.Geometry
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
-open Purelib.Riemann.RootContinuation.RootOwnerFrames
+open Purelib.Roots.Continuation.RootOwnerFrames
 
 section
 
@@ -74,7 +74,7 @@ open Purelib.Approximation.Gaussian.Geometric
 
 section
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 section
 

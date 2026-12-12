@@ -2,9 +2,9 @@ module
 import Purelib.System.IO
 import Purelib.Data.String.Basic
 import Purelib.Data.List.Control
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.CCL.Progressive.IntegrationPrograms
+import Purelib.Integration.CCL.Programs
 import Purelib.Data.CCL.Transducer.Machine.Advance
 import Purelib.Data.Nat.Schedule.PositiveStride
 import Purelib.Examples.Integration.Polynomial.Gaussian.Partition.WorkedExamples
@@ -23,8 +23,8 @@ import TestPurelib.Integration.Cell.Source.Exceptional.Piecewise
 import TestPurelib.Integration.Step.Reciprocal
 import TestPurelib.Integration.Polynomial.Gaussian.Partition.Continuous
 import TestPurelib.Integration.Replay.Expansion
-import TestPurelib.RootIsolation.SquareRoot.Newton.Observation
-import TestPurelib.RootIsolation.SquareRoot.Newton.Search.Expansion
+import TestPurelib.Roots.SquareRoot.Newton.Observation
+import TestPurelib.Roots.SquareRoot.Newton.Search.Expansion
 import Purelib.Integration.Exponential.Selection
 import Purelib.Integration.Exponential.Selection.Cache
 import Purelib.Integration.Polynomial.Gaussian.Partition.Request
@@ -78,7 +78,7 @@ open Purelib
 open TestPurelib.Integration
 open TestPurelib.Integration.Exponential
 
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 
 open Purelib.Data.CCL.Transducer.Machine
 
@@ -129,7 +129,7 @@ namespace IntegrationReplayRegression
 
 open Purelib.Integration.CertifiedProgram (Request InvalidRequest)
 
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 open _root_.Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Transcript (replay)
 
 /-- Print and flush one integration replay regression message. -/
@@ -203,7 +203,7 @@ def runCase (label : String) (program : CachedProgram) (request : Request)
     "joined receipt changed the complete observation"
   check (numericTrace (earlier.trace ++ continued.trace) == numericTrace recorded.trace)
     "resuming changed query order, multiplicity or numerical replies"
-  match IntegrationReplay.replayResume metadata earlier.observation (count - split) continued.trace with
+  match Queries.replayResume metadata earlier.observation (count - split) continued.trace with
   | .ok replayedObservation =>
       check (sameObservation replayedObservation continued.observation)
         "resumed source-free replay changed the observation"
@@ -213,7 +213,7 @@ def runCase (label : String) (program : CachedProgram) (request : Request)
     "zero-bit resume changed the observation or queried the source"
   match earlier.trace with
   | first :: _ =>
-      match IntegrationReplay.replayResume metadata earlier.observation 0 [first] with
+      match Queries.replayResume metadata earlier.observation 0 [first] with
       | .error (.transcript (.trailing _)) => pure ()
       | _ => throw (IO.userError "zero-bit resume did not reject an unused reply")
   | [] => throw (IO.userError "saved enclosure query is absent")
@@ -233,9 +233,9 @@ def polynomial (varying : Bool) : CachedProgram :=
   let source := WorkedExamples.repeatedPath
   if varying then
     Schedule.reindexCached
-      (IntegrationPrograms.polynomialProgram source
+      (Programs.polynomialProgram source
         WorkedExamples.alternatingPolicy) ⟨3, 4⟩
-  else IntegrationPrograms.polynomialProgram source
+  else Programs.polynomialProgram source
     (.fixed (CutRequest.every
       [1, 1 / 2, 0, 1 / 2, -1, 2] source))
 
@@ -305,8 +305,8 @@ def sourceRanges : IO Unit := do
 /-- Run finite integration and Newton expansion, selector-cache and numerical replay regressions. -/
 public def main : IO Unit := do
   TestPurelib.Integration.Replay.Expansion.run
-  TestPurelib.RootIsolation.SquareRoot.Newton.Observation.run
-  TestPurelib.RootIsolation.SquareRoot.Newton.Search.Expansion.run
+  TestPurelib.Roots.SquareRoot.Newton.Observation.run
+  TestPurelib.Roots.SquareRoot.Newton.Search.Expansion.run
   Cell.Numerical.Refinement.run
   Program.Source.run
   Program.Source.Numerical.run
@@ -339,8 +339,8 @@ public def main (arguments : List String) : IO Unit :=
   | [] => IntegrationReplayRegression.main
   | ["replay-expansion"] => TestPurelib.Integration.Replay.Expansion.run
   | ["newton-expansion"] => do
-      TestPurelib.RootIsolation.SquareRoot.Newton.Observation.run
-      TestPurelib.RootIsolation.SquareRoot.Newton.Search.Expansion.run
+      TestPurelib.Roots.SquareRoot.Newton.Observation.run
+      TestPurelib.Roots.SquareRoot.Newton.Search.Expansion.run
   | ["selections"] => IntegrationReplayRegression.selectionCaches
   | ["sources"] => do
       Program.Source.run

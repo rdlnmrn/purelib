@@ -26,13 +26,12 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Surface.PreparedSurfaceCoercivity
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Connection
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPreparedConcatenation
 import Mathlib.Algebra.Ring.Defs
@@ -52,12 +51,18 @@ import Purelib.Integration.Budget.Trace.Family
 import Purelib.Integration.Path.HomogeneousTraceConnection
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Surface
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis
 
@@ -77,7 +82,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -85,7 +90,7 @@ public section
 prepared-integral comparison, without a caller geometric certificate. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CommonPreparedComparison
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -256,7 +261,7 @@ theorem prepared_corrected_lower (sample :
       ((Arithmetic.mul_le_mul_of_nonneg_right_direct (by
           decide : (1 : InverseRootPolynomial.Coordinate) ≤ 16)
         (Arithmetic.sq_nonneg_direct _)).trans_eq (by ring1))
-  have comparison := Topology.PreparedSurfaceCoercivity.boundaryEnergy_sub_budget_le sample.connection.corrected
+  have comparison := PreparedSurfaceCoercivity.boundaryEnergy_sub_budget_le sample.connection.corrected
     corrected
     (target * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients)
     (Arithmetic.mul_nonneg_direct targetNonnegative normNonnegative) error
@@ -393,7 +398,7 @@ The original paid connection and actual closing readings supply both retained en
       ((Arithmetic.mul_le_mul_of_nonneg_right_direct (by
           decide : (1 : InverseRootPolynomial.Coordinate) ≤ 16)
         (Arithmetic.sq_nonneg_direct _)).trans_eq (by ring1))
-  have comparison := Topology.PreparedSurfaceCoercivity.boundaryEnergy_sub_budget_le corrected (-trace)
+  have comparison := PreparedSurfaceCoercivity.boundaryEnergy_sub_budget_le corrected (-trace)
     (target * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients)
     (Arithmetic.mul_nonneg_direct targetNonnegative normNonnegative) error
   have traceLower := (Arithmetic.sub_le_sub_right_direct lower

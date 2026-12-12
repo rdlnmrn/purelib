@@ -13,8 +13,8 @@ import Purelib.Curves.Superelliptic.Basic
 import Purelib.Curves.Superelliptic.Branches.MeshCoords
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.FibreGrid
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.FibreGrid.Moves.Trace
-import Purelib.RootIsolation.Power.Frame
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace.Interpolation
+import Purelib.Roots.Power.Frame
+import Purelib.Roots.Power.Frame.Preparation.Budget.Trace.Interpolation
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
@@ -44,9 +44,9 @@ open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 open BoundaryPreparation.FrameSources
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.RootIsolation.Power (Frame)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Roots.Power (Frame)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 section RadialScalarOriginals

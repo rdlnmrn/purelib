@@ -4,13 +4,13 @@ public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.ParameterTrans
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.ParameterTransport
 import Purelib.Curves.Superelliptic.Infinity.BoundaryComponents.ParameterBank
 import Purelib.Curves.Superelliptic.Infinity.BoundaryComponents.ParameterBank.EndpointPoints
-import Purelib.RootIsolation.Power.Frame.TraceComparison.Refinement
+import Purelib.Roots.Power.Frame.TraceComparison.Refinement
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.EndpointWord
 import Purelib.Curves.Superelliptic.Branches.MeshCoords
 import Purelib.Curves.Superelliptic.Charts.Infinity.Components
 import Purelib.Curves.Superelliptic.Infinity.Coordinates
 import Purelib.Curves.Superelliptic.Basic
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace.Interpolation
+import Purelib.Roots.Power.Frame.Preparation.Budget.Trace.Interpolation
 import Purelib.Data.Fin.Cyclic.Successor
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
@@ -38,8 +38,8 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}

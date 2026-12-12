@@ -5,7 +5,7 @@ import Purelib.Curves.Superelliptic.Basic
 
 public import Purelib.Curves.Superelliptic.Ramification
 public import Purelib.Curves.Superelliptic.Charts.PowerScaling
-public import Purelib.RootIsolation.Progressive.Power.Frame.Basic
+public import Purelib.Roots.Progressive.Power.Frame.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Substitution.Power
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
@@ -37,7 +37,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Algebra
 open Charts
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-- Substitute the base-coordinate power into the original reversed polynomial.
 

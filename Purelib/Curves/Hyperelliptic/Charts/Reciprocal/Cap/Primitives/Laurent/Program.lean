@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Laurent.Integral
 import Purelib.Integration.CertifiedProgram.Comparison
@@ -13,6 +14,9 @@ open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # The actual principal cap programme on the retained logarithmic mesh -/
 
 public section
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
+open Purelib.Approximation.Matrix.Operational.Named.ScaledInverseCertificate (coherentMul_equivalent_geometricMul)
 
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.ParameterPrimitives.Program
 
@@ -33,7 +37,7 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Geometric.Coherent
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Approximation.Rational.Geometric
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {jet : InfinityCoefficients.Jet curve}
@@ -207,7 +211,7 @@ private def logarithmicComparison (cached : ParameterPrimitives retained circuit
       value = ⟨cached.regularEdges.val.concatenate cached.regular_count,
         cached.regularEdges.val.concatenate_zero cached.regular_count⟩ })
     (produced : CertifiedProgram.Program (operations logarithmic cached))
-    (comparison : NamedEquivalent (PeriodMatrix.geometricNamed
+    (comparison : NamedEquivalent (geometricNamed
       (approximation logarithmic cached polar regular)).name produced.output.name) :
     NamedEquivalent ((Coherence.exact (Coefficient.coefficient cached.table.val (parameterOrder curve))).mul
       circuit.channel).name produced.output.name := by
@@ -224,18 +228,18 @@ private def logarithmicComparison (cached : ParameterPrimitives retained circuit
     (regular.val.1.certifiedView.program.selectedStages_output_equivalent
       (depth logarithmic) (depth_ge logarithmic) ⟨selectedRegular, rfl⟩).symm.trans regularZero
   have polarGeometric : NamedEquivalent (Coherence.exact 0).name
-      (PeriodMatrix.geometricNamed selectedPolar.geometric).name :=
+      (geometricNamed selectedPolar.geometric).name :=
     selectedPolarZero.symm.trans selectedPolar.output_equivalent_geometric
   have regularGeometric : NamedEquivalent (Coherence.exact 0).name
-      (PeriodMatrix.geometricNamed selectedRegular.geometric).name :=
+      (geometricNamed selectedRegular.geometric).name :=
     selectedRegularZero.symm.trans selectedRegular.output_equivalent_geometric
   have logOriginal : NamedEquivalent circuit.channel.name logarithmic.val.1.output.name := logarithmic.val.2
   have logGeometric : NamedEquivalent circuit.channel.name
-      (PeriodMatrix.geometricNamed logarithmic.val.1.geometric).name :=
+      (geometricNamed logarithmic.val.1.geometric).name :=
     logOriginal.trans logarithmic.val.1.output_equivalent_geometric
   let weightedSource := (GeometricApproximation.exact pivot).mul logarithmic.val.1.geometric
-  have weightedGeometric : NamedEquivalent weighted.name (PeriodMatrix.geometricNamed weightedSource).name :=
-    PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul (Coherence.exact pivot) circuit.channel
+  have weightedGeometric : NamedEquivalent weighted.name (geometricNamed weightedSource).name :=
+    coherentMul_equivalent_geometricMul (Coherence.exact pivot) circuit.channel
       (GeometricApproximation.exact pivot) logarithmic.val.1.geometric
       (Comparison.geometricExact_equivalent_exact pivot).symm logGeometric
   have earlier := Comparison.coherentAdd_equivalent_geometricAdd (Coherence.exact 0) weighted

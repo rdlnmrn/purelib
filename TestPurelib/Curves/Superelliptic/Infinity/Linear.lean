@@ -36,7 +36,6 @@ import Purelib.Geometry.Rational.Box.Subdivision
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Rational.Box.Square.Collar.Reciprocal
 import Purelib.Curves.Superelliptic.Periods.DegreeOne
-import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Topology.Surface.Sewing.AreaChainTests
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Curves.Superelliptic.Ramification.Linear
@@ -48,7 +47,7 @@ import Purelib.Geometry.Rational.Box.Square.Collar
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Geometric.Tail
 import Purelib.Approximation.Gaussian.Name.Basic
-import Purelib.RootIsolation.Track.Inverse.CoordinateSamples
+import Purelib.Roots.Track.Inverse.CoordinateSamples
 import Purelib.Approximation.Gaussian.Geometric.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Tail
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
@@ -126,7 +125,7 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
-open Purelib.RootIsolation.Track.Inverse.Neighborhood (CoordinateSamples)
+open Purelib.Roots.Track.Inverse.Neighborhood (CoordinateSamples)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (Comparison Equivalent NamedEquivalent)
 open TestPurelib.Curves.Superelliptic.Inputs
@@ -514,7 +513,7 @@ private theorem linear_matrices_empty :
       List.ofFn (fun row => linearPeriods.2.omega row) = [] :=
   ⟨linear_rows_empty _, linear_rows_empty _, linear_rows_empty _⟩
 
-open Purelib.Riemann.Periods in
+open Purelib.Curves.Hyperelliptic.Periods in
 /-- The normalized cache uses the same A, B, and certified inverse, with its positive scalar floor. -/
 private theorem linear_normalization :
     linearPeriods.2.omega =
@@ -522,7 +521,7 @@ private theorem linear_normalization :
       0 < linearPeriods.2.inverse.scalarPossibleApart.lowerSq :=
   ⟨linearPeriods.2.omega_eq, linearPeriods.2.inverse.scalarPossibleApart.positive⟩
 
-open Purelib.Riemann.Periods in
+open Purelib.Curves.Hyperelliptic.Periods in
 /-- Read the actual normalized matrix's operational symmetry certificate. -/
 private def linearSymmetry :
     PeriodMatrix.MatrixEquivalent linearPeriods.2.omega (PeriodMatrix.transpose linearPeriods.2.omega) :=

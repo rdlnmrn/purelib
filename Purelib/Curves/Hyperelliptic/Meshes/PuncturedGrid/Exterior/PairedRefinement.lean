@@ -24,13 +24,13 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PreparedBoundarySegments
-import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments
+import Purelib.Integration.Periods.DyadicBilinearBoundaryRibbon
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedUniformPaths
 import Purelib.Integration.Path.Dyadic.DyadicPairedAreaRefinement
@@ -43,8 +43,14 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Topology.Surface.Boundary
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
@@ -60,17 +66,17 @@ open Purelib.Curves
 open Purelib.Data
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib
 
 /-! Refinement of the full paired exterior cap path. All retained parents
 are paid; their endpoint totals stay exact under further subdivision. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedRefinement
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Integration.PreparedEdgeRecasting (recastCenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting (recastCenteredEdge)
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {source target :
@@ -106,23 +112,23 @@ theorem pairedUniformPaths_totals (left right : InverseRootPolynomial.Polynomial
 private theorem area_sums_difference (left right : InverseRootPolynomial.Polynomial) (coarse fine : Nat)
     (parents : List (Integration.PreparedSubdivisionModelCore.CenteredEdge curve source)) :
     Gaussian.Norm.Sum.Basic.gaussianSum (parents.map (fun parent =>
-      Periods.DyadicBilinearBoundaryRibbon.dyadicArea
+      DyadicBilinearBoundaryRibbon.dyadicArea
         (PairedRefinement.pairedParentValues left right parent) (coarse +
         fine) 0 1 -
         Topology.Polygon.Stokes.edgeArea
           (PairedRefinement.pairedParentValues left right parent 0)
           (PairedRefinement.pairedParentValues left right parent 1))) -
     Gaussian.Norm.Sum.Basic.gaussianSum (parents.map (fun parent =>
-      Periods.DyadicBilinearBoundaryRibbon.dyadicArea
+      DyadicBilinearBoundaryRibbon.dyadicArea
         (PairedRefinement.pairedParentValues left right parent) coarse 0 1 -
         Topology.Polygon.Stokes.edgeArea
           (PairedRefinement.pairedParentValues left right parent 0)
           (PairedRefinement.pairedParentValues left right parent 1))) =
     Gaussian.Norm.Sum.Basic.gaussianSum (parents.map (fun parent =>
-      Periods.DyadicBilinearBoundaryRibbon.dyadicArea
+      DyadicBilinearBoundaryRibbon.dyadicArea
         (PairedRefinement.pairedParentValues left right parent) (coarse +
         fine) 0 1 -
-        Periods.DyadicBilinearBoundaryRibbon.dyadicArea
+        DyadicBilinearBoundaryRibbon.dyadicArea
           (PairedRefinement.pairedParentValues left right parent) coarse 0
           1)) := by
   induction parents with
@@ -144,10 +150,10 @@ theorem pairedUniformPaths_refinement_eq (left right : InverseRootPolynomial.Pol
     Path.PairedIncrementArea.area (bank.pairedUniformPaths left right (coarse + fine)).flatten -
       Path.PairedIncrementArea.area (bank.pairedUniformPaths left right coarse).flatten =
     Gaussian.Norm.Sum.Basic.gaussianSum (parents.map (fun parent =>
-      Periods.DyadicBilinearBoundaryRibbon.dyadicArea
+      DyadicBilinearBoundaryRibbon.dyadicArea
         (PairedRefinement.pairedParentValues left right parent) (coarse +
         fine) 0 1 -
-        Periods.DyadicBilinearBoundaryRibbon.dyadicArea
+        DyadicBilinearBoundaryRibbon.dyadicArea
           (PairedRefinement.pairedParentValues left right parent) coarse 0
           1)) := by
   rw [bank.pairedUniformPaths_area, bank.pairedUniformPaths_area,
@@ -168,11 +174,11 @@ private theorem parent_refinement (left : Cap.EnergyBounds sample)
     {parent : Integration.PreparedSubdivisionModelCore.CenteredEdge curve source}
     (boundary : PreparedBoundarySegments.ParentOnBoundary parent
       (Branches.Cuts.Ambient curve)) (coarse fine : Nat) :
-    Gaussian.Norm.Basic.normSq (Periods.DyadicBilinearBoundaryRibbon.dyadicArea
+    Gaussian.Norm.Basic.normSq (DyadicBilinearBoundaryRibbon.dyadicArea
       (PairedRefinement.pairedParentValues sample.primitive.value
       otherSample.primitive.value parent)
         (coarse + fine) 0 1 -
-      Periods.DyadicBilinearBoundaryRibbon.dyadicArea
+      DyadicBilinearBoundaryRibbon.dyadicArea
         (PairedRefinement.pairedParentValues sample.primitive.value
         otherSample.primitive.value parent)
         coarse 0 1) ≤ quarterRadius (4 * (max
@@ -182,7 +188,7 @@ private theorem parent_refinement (left : Cap.EnergyBounds sample)
     parent) (Branches.Cuts.Ambient curve) :=
     ⟨boundary.startInside, boundary.finishInside, boundary.side⟩
   have bounded (a b : InverseRootPolynomial.Coordinate) (ha : 0 ≤ a ∧ a ≤ 1) (hb : 0 ≤ b ∧ b ≤ 1) :
-      Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+      PrimitiveAreaBounds.PrimitivePoint.Bounded
         ((PairedRefinement.pairedParentValues sample.primitive.value
           otherSample.primitive.value parent b).sub
         (PairedRefinement.pairedParentValues sample.primitive.value
@@ -229,11 +235,11 @@ theorem pairedUniformPaths_refinement_bound (left : Cap.EnergyBounds
         (max (Cap.RefinementArea.arcSlope left)
         (Cap.RefinementArea.arcSlope right))^2)) coarse := by
   have bounds : ∀ value ∈ parents.map (fun parent =>
-      Periods.DyadicBilinearBoundaryRibbon.dyadicArea
+      DyadicBilinearBoundaryRibbon.dyadicArea
         (PairedRefinement.pairedParentValues sample.primitive.value
         otherSample.primitive.value parent)
         (coarse + fine) 0 1 -
-      Periods.DyadicBilinearBoundaryRibbon.dyadicArea
+      DyadicBilinearBoundaryRibbon.dyadicArea
         (PairedRefinement.pairedParentValues sample.primitive.value
         otherSample.primitive.value parent)
         coarse 0 1), Gaussian.Norm.Basic.normSq value ≤ quarterRadius (4 * (max
@@ -257,9 +263,9 @@ theorem pairedUniformPaths_refinement_bound (left : Cap.EnergyBounds
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedRefinement
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedRefinement
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 

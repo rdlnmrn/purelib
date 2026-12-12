@@ -141,7 +141,6 @@ private theorem compared_original : compared =
       (CoherentNamed.neg Raw.Radial.Canonical.period.1) leftPeriod).trans
         (coherent_doubleNeg Raw.Radial.Canonical.period.1).symm) := by rfl
 
-
 end Coframe.Triangle.Angular.Source.Boundary.Period
 
 end Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain

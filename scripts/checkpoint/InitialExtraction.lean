@@ -12,10 +12,10 @@ import Purelib.Data.Json.Basic
 import Purelib.Data.String.Basic
 import scripts.checkpoint.RootState
 public import scripts.checkpoint.RawSubdivision
-public import Purelib.RootIsolation.FTA.Squarefree.Preparation
-import Purelib.RootIsolation.FTA.Squarefree.Prepare
+public import Purelib.Roots.FTA.Squarefree.Preparation
+import Purelib.Roots.FTA.Squarefree.Prepare
 import Purelib.Polynomial.Elimination.Axis.Preparation
-public import Purelib.RootIsolation.Progressive.Power.Frame.Preparation
+public import Purelib.Roots.Progressive.Power.Frame.Preparation
 import Purelib.Polynomial.Clearance.Box.Region.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
@@ -31,45 +31,45 @@ import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Polynomial.Winding.Box.Nonnegative.Squarefree
 import Purelib.Polynomial.Winding.Box.Region.Selection
 import Purelib.Polynomial.Winding.Box.Region.Sum
-import Purelib.RootIsolation.Exact.Build
-import Purelib.RootIsolation.Exact.LargeSquare
-import Purelib.RootIsolation.Exact.Run
-import Purelib.RootIsolation.Exact.State
-import Purelib.RootIsolation.Exact.Step
-import Purelib.RootIsolation.Isolation.InitialExtractionReplay
-import Purelib.RootIsolation.Newton.Band.Basic
-import Purelib.RootIsolation.Newton.Band.Build
-public import Purelib.RootIsolation.Newton.Band.Replay
-public import Purelib.RootIsolation.Newton.Band.State.Replay
-import Purelib.RootIsolation.Newton.Extraction.Basic
-import Purelib.RootIsolation.Newton.Extraction.Build
-public import Purelib.RootIsolation.Newton.Extraction.Replay
-import Purelib.RootIsolation.Newton.Extraction.Source
-public import Purelib.RootIsolation.Newton.Extraction.Source.Replay
-import Purelib.RootIsolation.Refinement.Basic
-import Purelib.RootIsolation.State.Raw
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Subdivision.Raw.Iteration.Forward
-import Purelib.RootIsolation.Subdivision.Raw.Rebase
-import Purelib.RootIsolation.Track.Newton.Refinement
+import Purelib.Roots.Exact.Build
+import Purelib.Roots.Exact.LargeSquare
+import Purelib.Roots.Exact.Run
+import Purelib.Roots.Exact.State
+import Purelib.Roots.Exact.Step
+import Purelib.Roots.Isolation.InitialExtractionReplay
+import Purelib.Roots.Newton.Band.Basic
+import Purelib.Roots.Newton.Band.Build
+public import Purelib.Roots.Newton.Band.Replay
+public import Purelib.Roots.Newton.Band.State.Replay
+import Purelib.Roots.Newton.Extraction.Basic
+import Purelib.Roots.Newton.Extraction.Build
+public import Purelib.Roots.Newton.Extraction.Replay
+import Purelib.Roots.Newton.Extraction.Source
+public import Purelib.Roots.Newton.Extraction.Source.Replay
+import Purelib.Roots.Refinement.Basic
+import Purelib.Roots.State.Raw
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.Subdivision.Raw.Iteration.Forward
+import Purelib.Roots.Subdivision.Raw.Rebase
+import Purelib.Roots.Track.Newton.Refinement
 import Purelib.Geometry.Rational.Box.Sample.Five
 import Purelib.Polynomial.Clearance.Box.Grid.Four.Replay
-public import Purelib.RootIsolation.Exact.Extraction.Replay
-import Purelib.RootIsolation.Exact.LargeSquare.Region
-public import Purelib.RootIsolation.Exact.LargeSquare.Replay
-public import Purelib.RootIsolation.Exact.Replay
-public import Purelib.RootIsolation.Exact.Run.Replay
-public import Purelib.RootIsolation.Exact.Step.Replay
-public import Purelib.RootIsolation.Newton.Extraction.Initial.Build
+public import Purelib.Roots.Exact.Extraction.Replay
+import Purelib.Roots.Exact.LargeSquare.Region
+public import Purelib.Roots.Exact.LargeSquare.Replay
+public import Purelib.Roots.Exact.Replay
+public import Purelib.Roots.Exact.Run.Replay
+public import Purelib.Roots.Exact.Step.Replay
+public import Purelib.Roots.Newton.Extraction.Initial.Build
 
 public import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Replay
-public import Purelib.RootIsolation.Isolation.InitialExtractionFallbackReplay
-public import Purelib.RootIsolation.Isolation.RawSubdivisionReplay
+public import Purelib.Roots.Isolation.InitialExtractionFallbackReplay
+public import Purelib.Roots.Isolation.RawSubdivisionReplay
 public import scripts.checkpoint.RootRefinement
-import Purelib.RootIsolation.Newton.Band.Prepare
-import Purelib.RootIsolation.Newton.Band.State
-import Purelib.RootIsolation.Newton.Extraction.Prepare
-import Purelib.RootIsolation.Exact.Basic
+import Purelib.Roots.Newton.Band.Prepare
+import Purelib.Roots.Newton.Band.State
+import Purelib.Roots.Newton.Extraction.Prepare
+import Purelib.Roots.Exact.Basic
 import Purelib.Tactic.Ring
 import Init.Core
 import Init.Data.Int.Basic
@@ -82,7 +82,7 @@ import Init.System.IOError
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Data.Nat.Cast.Defs
 import Mathlib.Order.Defs.PartialOrder
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -93,11 +93,11 @@ import Purelib.Polynomial.Clearance.Box.Line.Basic
 import Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Multiplication
-import Purelib.RootIsolation.Exact.Extraction
-import Purelib.RootIsolation.Newton.Search.Trace
-import Purelib.RootIsolation.State.Raw.FromRegion
-import Purelib.RootIsolation.State.WindingOne.Raw
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.Exact.Extraction
+import Purelib.Roots.Newton.Search.Trace
+import Purelib.Roots.State.Raw.FromRegion
+import Purelib.Roots.State.WindingOne.Raw
+import Purelib.Roots.Track.Basic
 import scripts.checkpoint.Integration
 
 open Purelib
@@ -124,29 +124,29 @@ open Purelib.Polynomial.Winding.Box
 
 open Purelib.Polynomial.Winding.Box.Region
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
-open Purelib.RootIsolation.Exact
+open Purelib.Roots.Exact
 
-open Purelib.RootIsolation.Exact.Extraction
+open Purelib.Roots.Exact.Extraction
 
-open Purelib.RootIsolation.Exact.LargeSquare
+open Purelib.Roots.Exact.LargeSquare
 
-open Purelib.RootIsolation.Exact.Run
+open Purelib.Roots.Exact.Run
 
-open Purelib.RootIsolation.Exact.State
+open Purelib.Roots.Exact.State
 
-open Purelib.RootIsolation.Exact.Step
+open Purelib.Roots.Exact.Step
 
-open Purelib.RootIsolation.Isolation
+open Purelib.Roots.Isolation
 
-open Purelib.RootIsolation.State
+open Purelib.Roots.State
 
-open Purelib.RootIsolation.Subdivision.Raw
+open Purelib.Roots.Subdivision.Raw
 
-open Purelib.RootIsolation.Subdivision.Raw.Iteration
+open Purelib.Roots.Subdivision.Raw.Iteration
 
-open Purelib.RootIsolation.Track.Newton
+open Purelib.Roots.Track.Newton
 
 open Purelib.Data (Json)
 open Purelib.Data.Json (toJson)
@@ -488,10 +488,10 @@ open Purelib.Geometry.Rational (Box)
 open _root_.Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients renaming CoefficientPolynomial ->
   GaussianPolynomial
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
-open Purelib.RootIsolation.State.Raw (RawWindingState)
+open Purelib.Roots.State.Raw (RawWindingState)
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic (SquarefreeCertificate)
 
-open Purelib.RootIsolation.Newton.Extraction
+open Purelib.Roots.Newton.Extraction
 
 variable {p : GaussianPolynomial} {ambient : Box} {degreeBound : Nat}
   (squarefree : SquarefreeCertificate p)
@@ -554,11 +554,11 @@ end NewtonExtractionCheckpoint
 
 namespace InitialExtractionCheckpoint
 
-open Purelib.RootIsolation.FTA.Squarefree (Input)
+open Purelib.Roots.FTA.Squarefree (Input)
 
 open Purelib.Polynomial.Elimination.Axis.Preparation renaming Prepared -> AxisPreparation
 
-open Purelib.RootIsolation.Newton.Extraction
+open Purelib.Roots.Newton.Extraction
 
 variable {m : Type → Type} [Monad m] [MonadLiftT IO m] [MonadLiftT BaseIO m] [MonadExceptOf IO.Error m]
 variable [MonadStateOf RootRefinementCheckpoint.Counts m]
@@ -569,9 +569,9 @@ open Purelib.Geometry.Rational (Box)
 open _root_.Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients renaming CoefficientPolynomial ->
   GaussianPolynomial
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
-open Purelib.RootIsolation.State.Raw (RawWindingState)
+open Purelib.Roots.State.Raw (RawWindingState)
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic (SquarefreeCertificate)
-open Purelib.RootIsolation.Exact.Basic (Output)
+open Purelib.Roots.Exact.Basic (Output)
 
 open IntegrationCheckpoint RootRefinementCheckpoint
 

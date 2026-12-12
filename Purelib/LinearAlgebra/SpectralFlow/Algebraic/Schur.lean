@@ -22,7 +22,7 @@ open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial.Dense.Rational.Roots (eval_power_over)
-open Purelib.RootIsolation.Sturm.Count
+open Purelib.Roots.Sturm.Count
 
 /-- A leading pivot regular at an isolated algebraic crossing can be removed on a nested rational cut.
 The reduced polynomial matrix has exactly the same signed inertia jump and determinant order. -/
@@ -54,7 +54,7 @@ theorem exists_scaledSchur {n : Nat} {p : RawPiece (n + 1)} {h : CoefficientHerm
     rw [DensePolynomial.eval_mul, show square.eval t = _ from DensePolynomial.eval_mul v v t, z, mul_zero, mul_zero]
   have lower := regular _ l
   have upper := regular _ u
-  have clearCut : Purelib.RootIsolation.Sturm.Count.Basic.cellCount2 v c = 0 := by
+  have clearCut : Purelib.Roots.Sturm.Count.Basic.cellCount2 v c = 0 := by
     apply (zero_iff_no_root c lower upper).mpr
     rintro ⟨s⟩
     have zero : evalPolyRing s.embedding.ringMap (a * square) s.point = 0 := by

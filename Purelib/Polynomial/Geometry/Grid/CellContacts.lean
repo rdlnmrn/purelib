@@ -4,7 +4,7 @@ public import Purelib.Polynomial.Geometry.Grid.AxisNeighbors.Contact
 public import Purelib.Polynomial.Geometry.Grid.VertexCellSteps
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
+import Purelib.Geometry.Rectangle.Partition.GridSide
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 /-! # Shared sides and corners of actual retained grid cells
@@ -22,7 +22,7 @@ namespace Purelib.Polynomial.Geometry.Grid.ClearGrid.Cell
 open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational (Box)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 
 variable {polynomial : ClearPath.GaussianPolynomial} {ambient : Box}
 variable {grid : ClearGrid polynomial ambient}

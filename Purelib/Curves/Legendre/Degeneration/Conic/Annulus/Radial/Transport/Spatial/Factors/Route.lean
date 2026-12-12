@@ -3,6 +3,8 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Path
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
 
+open Purelib.Roots.Continuation
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Factor caches on the identical original sharp spatial route
 
@@ -20,7 +22,6 @@ open Purelib
 open Purelib.Data.Rat
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}

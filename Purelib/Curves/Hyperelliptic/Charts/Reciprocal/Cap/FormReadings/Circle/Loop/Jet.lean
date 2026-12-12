@@ -5,6 +5,8 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Ci
 import Purelib.Data.List.DependentProduct
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 
+open Purelib.Integration.InverseModel
+
 /-! # Four-quarter expansions of the same retained total-form programme -/
 
 public section
@@ -21,8 +23,8 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.RationalFunctions.Curve.Canonical.Circle
 open Purelib.Geometry.Gaussian.UnitCircle
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
-open Purelib.Riemann.Normalization
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Polynomial
 open Purelib.Polynomial.Ascending.Gaussian
 open Purelib.Integration

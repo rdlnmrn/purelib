@@ -6,15 +6,19 @@ public import Purelib.Data.Rat.List.Minimum
 import Purelib.Data.List.OfFn.Basic
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ScalarBudgets
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.ScalarBudgets
-public import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-public import Purelib.Riemann.Integration.PreparedRefinementMovement
+public import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementMovement
 public import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveChargeBounds
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
 import Purelib.Integration.Polynomial.Gaussian.Cell.Restriction.Chain
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Geometry.Rectangle.Partition
 
 /-! # Ordered value-zero comparisons on retained crop banks
 
@@ -44,11 +48,12 @@ open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonne
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Integration.RectangularSharedPrimitives.SharedPrimitiveValues (atPoint)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
-open Purelib.Riemann.Readings.UniformPreparedRequests (RequestedParents)
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives.SharedPrimitiveValues (atPoint)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Readings
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (RequestedParents)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {count floor : Nat} {sheet : Fin 2}
@@ -58,7 +63,7 @@ variable {sourceStage : Nat} {sourceTargets : CellEndpoints.Targets original sou
 variable {branches : BranchIsolation.Data (Fibre.frameCurve frame)}
 variable {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
 variable {bank : BranchCellBank (Fibre.frameCurve frame) branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)} {splits : PrimitiveSplits axes parents}
 variable {located : LocatedPrimitiveSplits axes splits}
 variable {classified : LocatedPrimitiveSplits.Classifications faces located}
@@ -75,9 +80,9 @@ variable (tolerance : Rational) (positive : 0 < tolerance)
 
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_add sumFin_congr)
 open Purelib.Approximation.Rational.Budget
-open Purelib.Riemann.Integration.PreparedDyadicRefinements (AllParentsProper)
-open Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests (ControlledParents)
-open Purelib.Riemann.Integration.PreparedRefinementMovement (movementSum movementSum_nonnegative)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDyadicRefinements (AllParentsProper)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests (ControlledParents)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementMovement (movementSum movementSum_nonnegative)
 
 namespace FaceBank
 
@@ -110,7 +115,7 @@ theorem physicalSplit_count_le (index : Fin parents.length)
 /-- Read a stored lower index bound at an actual bounded request occurrence. -/
 private theorem indicesAbove_get {minimum : Nat}
     {requests : RequestedParents localCount target parents}
-    (above : Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests.IndicesAbove minimum requests)
+    (above : Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests.IndicesAbove minimum requests)
     (index : Fin parents.length) : minimum ≤ (requests.get index).request.index := by
   induction requests with
   | nil => exact Fin.elim0 index
@@ -123,8 +128,8 @@ private theorem indicesAbove_get {minimum : Nat}
 /-- Each original request coefficient is below the maximum of its whole retained bank. -/
 private theorem coefficient_get_le {requests : RequestedParents localCount target parents}
     (index : Fin parents.length) :
-    Riemann.Readings.PreparedPrimitiveChargeBounds.localCoefficient (requests.get index) ≤
-      Riemann.Readings.PreparedPrimitiveChargeBounds.coefficientMaximum requests := by
+    PreparedPrimitiveChargeBounds.localCoefficient (requests.get index) ≤
+      PreparedPrimitiveChargeBounds.coefficientMaximum requests := by
   induction requests with
   | nil => exact Fin.elim0 index
   | cons request tail ih =>
@@ -149,7 +154,7 @@ theorem controlledRadius_lt {coefficientTarget : Rational} {minimum : Nat}
     rw [request.neighborhood_eq]
     exact request.patch.start_inside localCount
   have numerator := request.request.numerator_le _ inside
-  rw [Riemann.Readings.PreparedPrimitiveSamples.differentialNumerator_eval, zero, pow_zero] at numerator
+  rw [PreparedPrimitiveSamples.differentialNumerator_eval, zero, pow_zero] at numerator
   change (1 : Rational) ≤ request.request.numeratorBound at numerator
   have oneMul (value : Rational) : 1 * value = value :=
     (Data.Rat.Fraction.Field.mul_comm 1 value).trans (Data.Rat.Fraction.Field.mul_one_direct value)
@@ -161,16 +166,16 @@ theorem controlledRadius_lt {coefficientTarget : Rational} {minimum : Nat}
     request.neighborhood.inverseErrorScale_positive.le request.request.index
   have radiusLe : quarterRadius
       request.neighborhood.inverseErrorScale request.request.index ≤
-        Riemann.Readings.PreparedPrimitiveChargeBounds.localCoefficient request := by
+        PreparedPrimitiveChargeBounds.localCoefficient request := by
     change _ ≤ 4 * request.request.numeratorBound * _
     calc
       _ = 1 * quarterRadius
           request.neighborhood.inverseErrorScale request.request.index := (oneMul _).symm
       _ ≤ _ := Arithmetic.mul_le_mul_of_nonneg_right_direct
         (numerator.trans enlarged) radiusNonnegative
-  have coefficientPaid : Riemann.Readings.PreparedPrimitiveChargeBounds.localCoefficient request <
+  have coefficientPaid : PreparedPrimitiveChargeBounds.localCoefficient request <
       coefficientTarget := by
-    have maximumPaid : Riemann.Readings.PreparedPrimitiveChargeBounds.coefficientMaximum requests <
+    have maximumPaid : PreparedPrimitiveChargeBounds.coefficientMaximum requests <
         coefficientTarget := by
       rw [sameRequests]
       exact controlled.coefficient_accurate
@@ -228,7 +233,7 @@ theorem physicalPiece_controlled_analytic_lt {coefficientTarget : Rational} {min
       (DependentProduct.get (splits.partitionAt index).intervals
         (DependentProduct.get parents regular index) position).property
     let face := bank.entry kept budgets tolerance positive index position
-    ∀ piece : Riemann.Paths.RectangularSegmentSplitting.SegmentPiece
+    ∀ piece : RectangularSegmentSplitting.SegmentPiece
       actual.compared.domain.geometry fragment.first fragment.last,
       2 * (requests.get index).facePieceCharge actual.compared.domain face.prepared.shared.bounds piece
         face.prepared.budget.grid.index < (actual.compared.scalarBudget budgets).certificate.perFragment / 2 := by

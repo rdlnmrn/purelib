@@ -23,8 +23,8 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Polynomial.Dense.Gaussian.GCD
-import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.ComparisonBounds
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -66,9 +66,9 @@ open Purelib.Polynomial.Dense.Gaussian.Primitive
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Comparison.PrimitiveEdgeComparison (RegionClearance)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate Polynomial Model)
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison (RegionClearance)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate Polynomial Model)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.ComparisonBounds (Bounds)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PolynomialPullback (Preparation Sample)
 open Purelib.Data.Gaussian.Basic.Canonical

@@ -3,7 +3,7 @@ module
 public import Purelib.Integration.Polynomial.Gaussian.Partition.Cells.Continuous.Observation
 public import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Receipt.Cache
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Receipt.Cache.Agreement
-public import Purelib.CCL.Progressive.IntegrationPrograms
+public import Purelib.Integration.CCL.Programs
 public import Purelib.Computation.Query.Program.Certified.Cache
 
 open Purelib.Data.Rat (AccuracyRequest)
@@ -21,8 +21,8 @@ public section
 namespace Purelib.Integration.Polynomial.Gaussian.Partition.Cells.Continuous.Observation.Runner
 
 open Purelib.Approximation
-open Purelib.CCL.Progressive.IntegrationPrograms
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Programs
+open Purelib.Integration.CCL.Queries
 open Purelib.Computation.Query
 open Purelib.Data.Gaussian
 open Purelib.Integration.Program.Gaussian.CCL
@@ -288,7 +288,6 @@ theorem Result.sample_midpoint_normSq_le (result : Result input) :
       (((imaginaryBoundProcess source).bound result.imaginary).width * (1 / 2)) ^ 2 := by
   rw [result.selected_sample, result.selected.compiled.sample_eq]
   exact Cells.Continuous.sample_midpoint_normSq_le result.selected.compiled.cells result.real result.imaginary
-
 
 /-! Compare two returned polynomial runners with the same original source. -/
 

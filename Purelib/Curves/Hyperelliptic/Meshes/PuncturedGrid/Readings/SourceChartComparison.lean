@@ -8,19 +8,19 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CanonicalEdgeValues
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Integration.Path.IncrementArea
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Topology.Mesh.RetracingWords
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.EdgeMagnitude
@@ -44,7 +44,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Tactic.Ring
@@ -78,11 +78,11 @@ open Purelib.Data.Rat
 
 open Purelib.Integration.Path
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid
 
 open Purelib.Topology.Mesh
 
@@ -139,14 +139,14 @@ bank. -/
     {branches : BranchIsolation.Data curve}
     {higher : 1 < curve.polynomial.natDegree}
     {base : Meshes.FramedPuncturedGrid curve branches higher}
-    {frames : RootIsolation.SquareRoot.Grid.RootFrames base.bank.grid}
+    {frames : Roots.SquareRoot.Grid.RootFrames base.bank.grid}
     {vertices : LiftedVertices.VertexBank base.bank.grid}
     {edges : RootEdgeBank frames}
     (mesh : GridLiftedMesh.LiftedMesh vertices edges base.faces) :
     OwnedPuncturedMesh curve :=
   OwnedPuncturedMesh.ofExisting branches higher base
     ({ vertices := vertices, frames := frames, edges := edges, mesh := mesh } :
-      Purelib.Riemann.Meshes.LiftedPuncturedGrid base)
+      Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid base)
 
 /-- The original single differential, bank and reading at one selected stage. No mixed coefficient or additional reading
 is introduced. -/

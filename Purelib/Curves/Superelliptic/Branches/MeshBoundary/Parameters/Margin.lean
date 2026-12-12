@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.Grid
-public import Purelib.RootIsolation.Power.Frame.Preparation.Budget
+public import Purelib.Roots.Power.Frame.Preparation.Budget
 import Purelib.Geometry.Rational.Box.Square.Symmetric.Norm
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -17,7 +17,7 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius (one_le_denseLargeSquareRadius)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Power.Frame.Preparation (Budget margin)
+open Purelib.Roots.Power.Frame.Preparation (Budget margin)
 
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}

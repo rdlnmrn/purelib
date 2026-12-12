@@ -4,12 +4,16 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPath
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentReadings.Polynomial
 public import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh.Polynomial.Primitives
 public import Purelib.Integration.Polynomial.Rectangle.Accuracy.FragmentIndex
-public import Purelib.Riemann.Readings.RectangularPointReadings
+public import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Geometry.Rectangle.Partition
 
 /-! # A genuine polynomial common sum on an original entered-path cover
 
@@ -41,22 +45,24 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment (FragmentAccuracy)
-open Purelib.Riemann.Branches.RectangularSheetGauge
-open Purelib.Riemann.Comparison.PrimitiveEdgeComparison (PrimitiveOverlapBounds)
-open Purelib.Riemann.Integration.PreparedParentSplitting (ParentSplits)
-open Purelib.Riemann.Integration.RectangularPrimitiveModels (Primitives)
-open Purelib.Riemann.Integration.RectangularPrimitiveGluing (PrimitiveAnchors)
-open Purelib.Riemann.Integration.RectangularSharedPrimitives (SharedPrimitiveValues)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.UniformRequest (PolynomialModel)
-open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Readings
-open Purelib.Riemann.Readings.RectangularPointReadings (PointReadings)
-open Purelib.Riemann.Integration.RectangularSharedPrimitives.SharedPrimitiveValues (atPoint atPoint_coordinate)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Integration.Rectangular.RectangularSheetGauge
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison (PrimitiveOverlapBounds)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting (ParentSplits)
+open Purelib.Integration.Rectangular.RectangularPrimitiveModels (Primitives)
+open Purelib.Integration.Rectangular.RectangularPrimitiveGluing (PrimitiveAnchors)
+open Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives (SharedPrimitiveValues)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.UniformRequest (
+  PolynomialModel)
+open Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive (PrimitiveModel)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Readings
+open Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings (PointReadings)
+open Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives.SharedPrimitiveValues (atPoint
+  atPoint_coordinate)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.SquareRoot.Grid (RootFrames)
+open Purelib.Roots.SquareRoot.Grid (RootFrames)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches : BranchIsolation.Data curve}
     {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches higher}
@@ -90,7 +96,7 @@ private theorem polynomial_piece_lt
     (bounds : FragmentBounds entered.domain.patch basis
       (numeratorPolynomial := differential.numerator.scale differential.scale))
     (position : Fin entered.cache.parents.length)
-    (piece : Riemann.Paths.RectangularSegmentSplitting.SegmentPiece entered.domain.geometry
+    (piece : RectangularSegmentSplitting.SegmentPiece entered.domain.geometry
       ((entered.cache.parents[position.val]'position.isLt).edge.point 0)
       ((entered.cache.parents[position.val]'position.isLt).edge.point 1))
     (member : piece ∈ (entered.mesh.splits.get position).pieces) :

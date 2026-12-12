@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Superelliptic.Infinity.OrbitAnchor.PaidSample.Images.Start
 import Purelib.Approximation.Gaussian.Geometric.Equivalence
-import Purelib.RootIsolation.Power.Localization
+import Purelib.Roots.Power.Localization
 
 /-!
 # The original start parameter comparison
@@ -23,8 +23,8 @@ open Purelib.Approximation.Gaussian.Equivalence (Equivalent)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Charts.Infinity.Attachment.OwnerCorrespondence (Anchored ComponentAnchorOrdinary)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Localization (ownerIndex)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Localization (ownerIndex)
 
 /-- The clock-zero query compares the complete original paid tail with its supplied reference program. -/
 private def startInputEquivalent {sheets : Nat} {input : CoprimeCurve sheets} {sheet : Fin sheets}

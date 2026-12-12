@@ -13,6 +13,11 @@ import Purelib.Curves.Superelliptic.Periods.HigherDegree.AssembleClocks
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.SplitAssemble
 public import Purelib.Curves.Superelliptic.Branches.Perimeter.Components.OrdinaryHosts
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Finite-region discharge step for the higher-degree closed-cut source-wedge theorem -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -23,9 +28,9 @@ open Purelib
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Integration.InverseModel
+open Purelib.Roots
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces (corner)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
@@ -161,9 +166,9 @@ open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Integration.InverseModel
+open Purelib.Roots
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps.DiskClosure.NativePath (ChartSourceFamily)
 open Purelib.Topology.Surface.Boundary.BoundaryContactSources (BoundaryContactBank)

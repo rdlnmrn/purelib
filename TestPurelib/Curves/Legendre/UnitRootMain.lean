@@ -11,12 +11,15 @@ import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Ref
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Circuit
 import Purelib.Curves.Legendre.Periods.Jets.Specification
 import Purelib.Data.Rat.Interval.Basic
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Fin.Two
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Native cofactor refinement, continuation comparisons and shared waist differential readings -/
 
@@ -30,8 +33,7 @@ open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential
 open Purelib.Data
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Curves.Legendre
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
 open Purelib.Approximation.Gaussian.Name
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)

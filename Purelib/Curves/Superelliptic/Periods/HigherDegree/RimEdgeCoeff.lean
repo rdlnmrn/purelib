@@ -8,10 +8,15 @@ import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord.Interpolation
-import Purelib.RootIsolation.Power.MeshCoords.Value
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.Value
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord.Interpolation
+import Purelib.Roots.Power.MeshCoords.Value
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.Value
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Per-edge coefficient discrepancy floor for one infinity-rim clock word -/
 
@@ -27,14 +32,13 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Approximation.Rational.Geometric.Search (Selection)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint EndpointWord)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.QueryAt (prepareUniformPayment)
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint EndpointWord)
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.QueryAt (prepareUniformPayment)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes (Refinement)

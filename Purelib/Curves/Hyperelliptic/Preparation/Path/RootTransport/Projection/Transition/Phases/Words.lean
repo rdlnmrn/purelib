@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Projection.Transition.Phases
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Projection.Transition.Triple.Dispatch
-public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Phase.WindowSchedule.Collar
+public import Purelib.Roots.Progressive.Braid.Projected.DirectionChange.Phase.WindowScheduleCollar
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Hinge.Phase.Words.Seams
 import Purelib.Data.List.Map
 
@@ -15,8 +15,8 @@ open Purelib.Data.Rat
 open Fraction (Rational)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial.Dense.Bivariate
-open Purelib.RootIsolation.Track
-open Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange
+open Purelib.Roots.Track
+open Purelib.Roots.Progressive.Braid.Projected.DirectionChange
 open PhaseOrder.WindowSchedule (ClassCollar MissingCut locateClass)
 open RootHinge (WordComparison paidTripleWords appendWords)
 

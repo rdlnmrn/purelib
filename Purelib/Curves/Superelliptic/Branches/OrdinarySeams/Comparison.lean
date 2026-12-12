@@ -6,6 +6,11 @@ import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Geometry.Rational.Affine
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! Complete saved-row coefficient and increment bounds at the paid ordinary primitive stage. -/
 
 public section
@@ -20,9 +25,8 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Polynomial
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation.Power.Frame.Preparation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
-open Purelib.Riemann.Normalization
+open Purelib.Roots.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 variable {chosenDepth : Nat} {degree : Nat.Positive.RootDegree}
@@ -30,8 +34,8 @@ variable {chosenDepth : Nat} {degree : Nat.Positive.RootDegree}
   {curve : Curve degree.value DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchGrid neighborhoods higher}
   {faces : PuncturedFaces bank}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : PuncturedFaces.CellMeshes.Refinement cells chosenDepth}
   {exteriors : PuncturedFaces.CellMeshes.Refinement.Exteriors refined}
   {savedPolynomial : Geometry.ClearPath.GaussianPolynomial}

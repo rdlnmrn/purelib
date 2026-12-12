@@ -21,8 +21,8 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation)
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
   {charts : ComponentCoordinates products} {coefficients : GaussianVector curve.differentialDimension}

@@ -9,12 +9,12 @@ import Purelib.Topology.Chain.PathBoundary
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.Vertex
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.Walk.Vertex
 import Purelib.Topology.Mesh.RectangleDetours
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.JumpPaths
@@ -24,9 +24,8 @@ import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -34,13 +33,13 @@ open Purelib
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Meshes.GridLiftedMesh
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
 
-open Purelib.RootIsolation.SquareRoot.Grid.Walk
+open Purelib.Roots.SquareRoot.Grid.Walk
 
-open Purelib.RootIsolation.SquareRoot.Grid.Walk.Vertex
+open Purelib.Roots.SquareRoot.Grid.Walk.Vertex
 
 open Purelib.Topology.Chain
 
@@ -67,17 +66,17 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh LiftedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh LiftedFaces)
 open Purelib.Topology.Surface.Cut.JumpPaths
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : Branches.BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {vertices :
-    RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
-    RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {vertices :
+    Roots.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
+    Roots.SquareRoot.Grid.RootEdgeBank frames}
   {faces : PuncturedFaces bank}
 
 /-- The retained original face location and orientation used to route one supported indexed mesh edge. -/

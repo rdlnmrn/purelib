@@ -19,15 +19,15 @@ import Purelib.Geometry.Rational.Box.Separation
 import Purelib.LinearAlgebra.Gaussian.QuadraticForm
 import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-public import Purelib.Riemann.Periods.FastStandardCycles
-public import Purelib.Riemann.Periods.FastTaylorEquivalence
-public import Purelib.Riemann.Periods.PeriodCurves
-import Purelib.RootIsolation.State.WindingOne.Admission
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Track.AdmissionAccelerated
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+public import Purelib.Curves.Hyperelliptic.Periods.FastStandardCycles
+public import Purelib.Curves.Hyperelliptic.Periods.FastTaylorEquivalence
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodCurves
+import Purelib.Roots.State.WindingOne.Admission
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.Track.AdmissionAccelerated
+import Purelib.Roots.Track.Basic
 
 /-!
 # Certified computational Riemann period examples (quartic through septic)
@@ -64,18 +64,18 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix RationalVector imaginaryQuadraticForm)
 open Purelib.LinearAlgebra.Matrix.Multiplication (mul)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box (largeSquareBox)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
-open Purelib.Riemann.Periods.FastStandardCycles
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Periods.FastStandardCycles
   (BaseStandardCycles CertifiedOmegaBall DirectPositivityCert TourBankCert certifyOmegaFromAB
    certifyTourBank framedPuncturedGridFast)
-open Purelib.Riemann.Periods.FastTaylorEquivalence
+open Purelib.Curves.Hyperelliptic.Periods.FastTaylorEquivalence
   (aWalk_eq_prepared anchor_coord_eq bWalk_eq_prepared castWalk omega_entry_close
    omega_imaginaryQuadraticForm_positive)
-open Purelib.Riemann.Periods.PeriodCurves
+open Purelib.Curves.Hyperelliptic.Periods.PeriodCurves
   (quarticCurve quinticCurve sexticCurve septicCurve)
-open Purelib.RootIsolation.State.WindingOne
-open Purelib.RootIsolation.Track.AdmissionAccelerated (accelerateByAdmission admissionData)
-open Purelib.RootIsolation.Track.Basic (WindingOneTrack)
+open Purelib.Roots.State.WindingOne
+open Purelib.Roots.Track.AdmissionAccelerated (accelerateByAdmission admissionData)
+open Purelib.Roots.Track.Basic (WindingOneTrack)
 
 /-! ## Helper vectors and pure structural checkers -/
 

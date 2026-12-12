@@ -11,10 +11,10 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryPairs
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-public import Purelib.Riemann.Meshes.GridLiftedTriangleStars
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedTriangleStars
 import Purelib.Topology.Chain.PathBoundary
 import Purelib.LinearAlgebra.Alternating.Handle.Basic
 import Purelib.LinearAlgebra.Alternating.NormalForm.Basic
@@ -39,12 +39,12 @@ while keeping the original nominal mesh and cut indices.
 
 public section
 
-namespace Purelib.Riemann.Meshes.LiftedPuncturedGrid
+namespace Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 open Purelib
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Branches
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 open Purelib.Topology
 open Purelib.Topology.Surface.Sewing
 open Purelib.Topology.Surface.Sewing.SewingConnected.SewingForest (SinglePolygon)
@@ -314,6 +314,6 @@ theorem chords_eq : retained.chords =
 
 end Cut
 
-end Purelib.Riemann.Meshes.LiftedPuncturedGrid
+end Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 end

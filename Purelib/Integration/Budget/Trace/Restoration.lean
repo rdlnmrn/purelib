@@ -6,7 +6,7 @@ public import Purelib.Data.Rat.Fraction.Cast
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-public import Purelib.Integration.Path.IncrementArea
+public import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic

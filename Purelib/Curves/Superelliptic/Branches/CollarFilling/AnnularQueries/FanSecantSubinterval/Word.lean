@@ -5,8 +5,8 @@ public import Purelib.Curves.Superelliptic.Branches.CollarFilling.AnnularQueries
 public import Purelib.Curves.Superelliptic.Branches.CollarFilling.Coordinates.AnnularParameters.FanClock
 public import Purelib.Curves.Superelliptic.Branches.BoundaryStrip.Coordinate.Secant
 public import Purelib.Data.Vector.Dependent
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Bounds
+public import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Bounds
 import Purelib.Tactic.Ring
 
 /-! # One secant request for the retained outer fan word -/
@@ -20,7 +20,7 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Geometry.Rational.Polygon.Collar
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 open PuncturedFaces
 open Purelib.Approximation.Rational
@@ -30,7 +30,7 @@ namespace ParameterPath.Polygon.Collar.SeparatedBalancedPreparation.AnnularQuery
 
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 
 /-- Changing only a secant request's equal target preserves its selected stage. -/
 private def same_target_request {current : Nat} {shared target : Fraction.Rational}

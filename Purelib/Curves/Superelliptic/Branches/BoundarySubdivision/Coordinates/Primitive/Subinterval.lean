@@ -11,6 +11,11 @@ import Purelib.Geometry.Rational.Affine
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.MixedView
 import Purelib.Tactic.Ring
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Signed subinterval of the actual retained native ordinary host -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -22,9 +27,8 @@ open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Branches.ClearSheetContinuation
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation
+open Purelib.Roots
 open Framed (ChartDomains)
 open PuncturedFaces
 
@@ -41,7 +45,7 @@ open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseEvalNormBound denseLipsc
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor (denseTaylorRemainderBound)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 open Purelib.Polynomial.Power.Gaussian (rootPolynomial)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Curve.RowPolynomials.BoundaryPrimitive (ReciprocalObservation)
 
 variable {sheets : Nat}

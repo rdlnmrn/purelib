@@ -1,9 +1,9 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.PaidVertices.Points
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Endpoints
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Interpolation.Words
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Endpoints
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Interpolation.Words
 import Purelib.Curves.Superelliptic.Infinity.PaidVertices.Refinement
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.EndpointWord
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Radial.Parameter.Retag
@@ -23,8 +23,8 @@ open Purelib.Data.List
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open SourceComponentSampling (BranchPayments)
 
@@ -47,7 +47,7 @@ variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   (intervalsRead : intervals = Subdivision.dyadicEdges spatialDepth .first .last)
   (additional : Nat) (depthRead : depth radius branch vertices = spatialDepth + additional)
 
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
   (Endpoint EndpointWord dyadicEdges dyadicTargets)
 
 /-- The last ordinal of the normalized unit target word. -/

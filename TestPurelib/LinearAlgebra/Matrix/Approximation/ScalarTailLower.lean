@@ -5,9 +5,8 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.LinearAlgebra.Matrix.Basic
 
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Integration.ScalarTailLower
-import Purelib.Riemann.Periods.PeriodMatrix.SynchronizedQuotient.Cursor
+import Purelib.Integration.Periods.ScalarTailLower
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix.SynchronizedQuotient.Cursor
 import Init.Core
 import Init.Data.Nat.Basic
 import Init.Prelude
@@ -29,12 +28,11 @@ open Purelib
 
 open Purelib.Approximation
 
-
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 section
 
@@ -43,8 +41,8 @@ The executed finite request starts with scalar zero, selects anchor 17, and read
 with scalar-norm floor 1/65536 and positive clearance 1/262144. -/
 namespace TestPurelib.LinearAlgebra.Matrix.Approximation.ScalarTailLower
 
-open Purelib.Riemann.Integration.ScalarTailLower
-open Purelib.Riemann.Periods.PeriodMatrix
+open Purelib.Curves.Hyperelliptic.Integration.ScalarTailLower
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Gaussian.Norm.Basic (normSq_zero)

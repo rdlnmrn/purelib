@@ -16,7 +16,7 @@ open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open SourceComponentSampling (BranchPayments)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
@@ -34,7 +34,7 @@ namespace SourceVertexPayments
 variable {branch : BranchPayments retained saved.radius} {bank : Fibres.ParameterBank saved requested}
 
 open ComponentSampling (PaidVertices)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
 open Purelib.Approximation.Gaussian.Equivalence (Equivalent)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 

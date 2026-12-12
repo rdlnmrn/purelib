@@ -1,12 +1,12 @@
 module
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
 import Purelib.Algebra.FiniteSum.Fin
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
-import Purelib.Riemann.Periods.BilinearCombination
-public import Purelib.Riemann.Readings.RectangularClippedLocalBoundary
+import Purelib.Topology.Surface.Sewing.BilinearCombination
+public import Purelib.Integration.Readings.RectangularClippedLocalBoundary
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Gaussian.Basic
@@ -15,9 +15,9 @@ public section
 
 /-! Coefficient expansion preserves every subdivided clipped side. -/
 namespace Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
-open Purelib.Riemann.Periods.BilinearCombination (edgeArea_combination sumFin_pair_add sumFin_pair_sub)
+open Purelib.Topology.Surface.Sewing.BilinearCombination (edgeArea_combination sumFin_pair_add sumFin_pair_sub)
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian Box)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian Box)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_add sumFin_sub)
 
 attribute [local congr] Purelib.Algebra.FiniteSum.Fin.sumFin_congr
@@ -84,11 +84,11 @@ theorem rectangleBoundary_combination (depth : Nat) (box
 
 end Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
 
-namespace Purelib.Riemann.Meshes.RectangularObservationMesh.ObservationPieces
-open Purelib.Riemann.Periods.BilinearCombination (sumFin_pair_add sumFin_pair_zero)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Box)
-open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry)
-open Purelib.Riemann.Meshes.RectangularObservationMesh (ObservationPieces)
+namespace Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh.ObservationPieces
+open Purelib.Topology.Surface.Sewing.BilinearCombination (sumFin_pair_add sumFin_pair_zero)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Box)
+open Purelib.Integration.InverseModel.RectangularInverseModels (Geometry)
+open Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh (ObservationPieces)
 
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_add)
 
@@ -97,7 +97,6 @@ variable {columns rows leftCount rightCount : Nat} {geometry : Geometry columns 
 
 open Purelib.Algebra in
 open Purelib.Geometry.Rectangle.Partition in
-open Purelib.Riemann.Meshes in
 /-- The retained observation pieces' local boundary distributes over the two original coefficient families.
 
 The exact box occurrences, cell owners and subdivision depth remain fixed in every paired boundary term. -/
@@ -118,6 +117,6 @@ theorem localBoundary_combination {boxes :
       rewrite [PreparedBoxBoundary.rectangleBoundary_combination, ih]
       exact (sumFin_pair_add left right _ _).symm
 
-end Purelib.Riemann.Meshes.RectangularObservationMesh.ObservationPieces
+end Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh.ObservationPieces
 
 end

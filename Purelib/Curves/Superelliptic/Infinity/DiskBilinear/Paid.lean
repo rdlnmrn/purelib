@@ -20,12 +20,11 @@ open BranchGrid.Framed (ChartDomains)
 open BranchGrid.LiftedMeshes.VertexPreparation (Collars)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars (Caps)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps (FrameAttachment)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps.FrameAttachment.Perimeter
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement
 open Exteriors.Sewing.Vertices.Meshes (Incidence)
 open Exteriors.Sewing.Vertices.Meshes.Incidence.BoundaryPreparation
-
 
 variable {sheets : Nat} {curve : Curve sheets} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree}

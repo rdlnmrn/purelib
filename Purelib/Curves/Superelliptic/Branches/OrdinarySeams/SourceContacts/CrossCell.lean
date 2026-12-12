@@ -18,8 +18,8 @@ open Purelib.Data
 open Purelib.Data.Fin.Cyclic.Successor (cyclicSuccessor)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Mesh.EdgeBank (Entry)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
@@ -33,7 +33,7 @@ variable {chosenDepth sheets : Nat} {DegreeShape : CoefficientPolynomial → Typ
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchGrid neighborhoods higher}
   {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
   {edges : Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : PuncturedFaces.CellMeshes.Refinement cells chosenDepth}
 

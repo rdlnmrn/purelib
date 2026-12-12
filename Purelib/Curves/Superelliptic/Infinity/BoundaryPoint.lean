@@ -4,7 +4,6 @@ public import Purelib.Curves.Superelliptic.Infinity.BoundaryComponents.Observati
 import Purelib.Curves.Superelliptic.Branches.MeshCoords
 import Purelib.Curves.Superelliptic.Infinity.Coordinates
 import Purelib.Curves.Superelliptic.Basic
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Fin.Bijection.Decomposition.Positions
@@ -49,7 +48,7 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq normSq_nonneg)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Data.Rat
 open Fraction.Order
@@ -57,7 +56,7 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
 
 section PointSetup
 
@@ -193,7 +192,7 @@ original native-position lookup and source separation certificate.
     {roots : Roots (requested := requested) point} (inputs : Inputs (point := point) roots)
     (component : Fin prepared.components.components.length)
     (position : Fin (prepared.components.component component).2.labels.length) :
-    RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.InputPreparation
+    Roots.Power.Track.Neighborhood.Coordinates.Progressive.InputPreparation
       (charts.coordinates component) (parameter inputs (Roots.nativeIndex roots component position))
       (inside inputs (Roots.nativeIndex roots component position) component) :=
   PSum.casesOn (motive := fun roots =>

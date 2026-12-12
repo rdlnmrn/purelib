@@ -1,9 +1,9 @@
 module
-import Purelib.Riemann.Integration.PreparedDyadicRefinements
+import Purelib.Curves.Hyperelliptic.Integration.PreparedDyadicRefinements
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
+import Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements
 
 open Purelib.Curves
 
@@ -17,13 +17,13 @@ No generated coefficient banks or global root isolation are imported here.
 The generic tests retain exact procedure identities, not just error tags.
 -/
 
-namespace TestPurelib.Riemann.CheckedPreparationReportsTests
+namespace TestPurelib.Curves.Hyperelliptic.CheckedPreparationReportsTests
 
-open Purelib.Riemann.Curves.AlgebraicDifferentials
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (PreparedEdge)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
-open Purelib.Riemann.Integration.PreparedEdgeRecasting (Coordinate Endpoint CenteredEdge)
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Curves.AlgebraicDifferentials
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (PreparedEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements
+open Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting (Coordinate Endpoint CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration
 
 /-- An inconclusive single-edge mesh attempt retains its exact depth, requested diameter, endpoints and returned error
 certificate. -/
@@ -108,4 +108,4 @@ example {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {so
         CheckedDirectMeshes.weightedAllowanceFor, mul_zero] at bound
       exact (by decide : ¬ (0 : Coordinate) ≤ -1) bound
 
-end TestPurelib.Riemann.CheckedPreparationReportsTests
+end TestPurelib.Curves.Hyperelliptic.CheckedPreparationReportsTests

@@ -10,10 +10,10 @@ public import formalisations.RationalRotations.Examples
 public import Purelib.Examples.Topology.Surface.Sewing.ComposedArea
 public import Purelib.Examples.Curves.Hyperelliptic.Periods.Computational
 public import Purelib.Examples.Curves.Hyperelliptic.Periods.Normalized
-public import Purelib.Examples.Riemann.Periods.PolynomialObservations
+public import Purelib.Examples.Curves.Hyperelliptic.Periods.PolynomialObservations
 public import Purelib.Examples.Integration.Algebraic.SquareFactor.PolynomialObservations
 public import Purelib.Examples.Curves.Hyperelliptic.Meshes.PuncturedGrid.ReadingRoutes
-public import Purelib.Examples.Riemann.RootContinuation.RootRegions
+public import Purelib.Examples.Roots.Continuation.RootRegions
 public import Purelib.Examples.LinearAlgebra.SpectralFlow
 public import Purelib.Examples.LinearAlgebra.SpectralFlow.Branches
 public import Purelib.Examples.Transcendence

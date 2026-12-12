@@ -1,4 +1,5 @@
 module
+public import Purelib.Geometry.Rational.Affine.ParameterSubdivision
 public import Purelib.Data.Rat.Interval.Bisection
 import Purelib.Data.List.Append
 import Purelib.Data.List.Map
@@ -10,9 +11,10 @@ import Purelib.Data.Rat.Fraction.Field
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 public import Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon
-public import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Branches.ClearSheetContinuation
+public import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial
 
 public section
 
@@ -31,7 +33,6 @@ open Purelib.Data.Gaussian
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Integration.Path
 open Purelib.Integration.Path.Dyadic
-open Purelib.Riemann.Branches
 
 open Purelib.Data.List
 

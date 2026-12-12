@@ -13,7 +13,6 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Affine
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 import Purelib.Polynomial.Dense.Gaussian.GCD
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Tactic.Ring
 
 /-!
@@ -34,11 +33,11 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational
 open Purelib.Algebra.Field (ExplicitField)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 open Framed (ChartDomains)
 
 variable {sheets : Nat}

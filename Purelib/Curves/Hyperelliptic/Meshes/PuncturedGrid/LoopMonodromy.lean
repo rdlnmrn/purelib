@@ -6,7 +6,6 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
@@ -17,14 +16,14 @@ import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Polynomial.Geometry.Grid.Winding
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathClosure
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.Riemann.RootContinuation.SquareRootReconditioning
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-public import Purelib.Riemann.Paths.OwnerLoopMonodromy
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathClosure
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
+import Purelib.Roots.SquareRoot.Continuation.SquareRootReconditioning
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+public import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
 import Init.Core
 import Init.Data.Int.Basic
 import Init.Prelude
@@ -34,13 +33,17 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-public import Purelib.Riemann.Meshes.PuncturedGridBoundary
-import Purelib.RootIsolation.Exact.Basic
-import Purelib.RootIsolation.Exact.Ownership.Basic
-import Purelib.RootIsolation.FTA.Squarefree.Prepare
-import Purelib.RootIsolation.Residual.Global.Assignment
-import Purelib.RootIsolation.Track.Basic
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridBoundary
+import Purelib.Roots.Exact.Basic
+import Purelib.Roots.Exact.Ownership.Basic
+import Purelib.Roots.FTA.Squarefree.Prepare
+import Purelib.Roots.Residual.Global.Assignment
+import Purelib.Roots.Track.Basic
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Roots
+
+open Purelib.Roots.SquareRoot.Continuation
 
 public section
 
@@ -69,28 +72,26 @@ open Purelib.Polynomial.Geometry.Grid.ClearGrid
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open Purelib.Polynomial.Geometry.Grid.FromStates
 open Purelib.Polynomial.Geometry.Grid.Winding
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.OwnerLoopMonodromy
-open Purelib.Riemann.Paths.PreparedPathClosure
-open Purelib.Riemann.Paths.PreparedPathTrace
-open Purelib.Riemann.Paths.PreparedPathWinding
-open Purelib.Riemann.Paths.PreparedPathWinding.PreparedClearPathModels
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathClosure
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.PreparedClearPathModels
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
-open Purelib.Riemann.Paths.PreparedPathTrace (TracedPath)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop windingSheet)
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace (TracedPath)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop windingSheet)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open _root_.Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell)
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
 open _root_.Purelib.Polynomial.Geometry.Grid.FromStates (ContainsVertex)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank FramedBranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace BranchHole)
-open Purelib.Riemann.Paths.PreparedPathWinding.ClearPath (rawWinding)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace BranchHole)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath (rawWinding)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
 section Grid

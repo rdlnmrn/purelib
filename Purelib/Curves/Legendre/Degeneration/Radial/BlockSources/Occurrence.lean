@@ -6,6 +6,8 @@ import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Trace.Physical.
 import Purelib.Data.List.Flatten.Occurrence
 import Purelib.Curves.Legendre.Periods.Fibre
 
+open Purelib.Roots.SquareRoot.Continuation
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Exact factor origins of one retained actual paid Block
 
@@ -33,8 +35,8 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Factors.Segment.Reading.Payment (widthRequest)
 open Factors.Route.Acquisition.Comparison (Initial)
 
@@ -62,7 +64,7 @@ variable (index : Fin (Spine.Sources.assemble
 
 attribute [local irreducible] coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 /-- The SAME original physical location and its actual ordinary/corner source origin, with both whole factory equations.
 

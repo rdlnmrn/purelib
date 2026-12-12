@@ -2,11 +2,13 @@ module
 
 public import
   Purelib.Curves.Legendre.Periods.Jets.RegularCrops.BoundaryJoins
-import Purelib.Riemann.Paths.OwnerTracePath.Concatenation
-import Purelib.Riemann.Paths.OwnerTraceReadings
+import Purelib.Roots.OwnerTracePath.Concatenation
+import Purelib.Roots.OwnerTraceReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Routes.Winding
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Roots.Continuation
 
 /-! # Ordered native paths from the same physical fragment and seam caches
 
@@ -35,9 +37,9 @@ open Purelib.Data.List (DependentProduct)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
-open Purelib.Riemann.Readings.UniformPreparedRequests (RequestedParents)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (RequestedParents)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {count floor : Nat} {sheet : Fin 2}
@@ -47,7 +49,7 @@ variable {targets : CellEndpoints.Targets original stage}
 variable {branches : BranchIsolation.Data (Fibre.frameCurve frame)}
 variable {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
 variable {bank : BranchCellBank (Fibre.frameCurve frame) branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)} {splits : PrimitiveSplits axes parents}
 variable (located : LocatedPrimitiveSplits axes splits)
 variable (classified : LocatedPrimitiveSplits.Classifications faces located)
@@ -65,18 +67,18 @@ variable (kept : RegularCrops located classified regular requests occurrences do
 
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions (Interval)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (RootChain Named)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (RootChain Named)
 
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Paths.OwnerTraceReadings (Owner)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Roots.OwnerTraceReadings (Owner)
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.ClearGrid.Cell (Contacts relativePotential)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
 open Purelib.Polynomial.Winding.Polygon.Basic (chainRaw)
-open Purelib.Riemann.Paths.PreparedPathWinding
-open Purelib.Riemann.Paths.PreparedPathWinding.ClearPath (rawWinding)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath (rawWinding)
 
 /-- Read the actual retained fragment cell anchor at the two original bounded occurrence indices. -/
 @[expose] def anchor (index : Fin parents.length)
@@ -553,7 +555,7 @@ private theorem part_difference (native : PathCache (banked := banked))
   change chainRaw (Fibre.frameCurve frame).polynomial
       (anchor (frame := frame) (basis := basis) (regular := regular) leftIndex
         (banked.last leftIndex).selected.position) bridge.vertices = back - next at seam
-  have joined := Riemann.RootContinuation.RootPathTransport.OwnerPath.append_winding part bridge
+  have joined := RootPathTransport.OwnerPath.append_winding part bridge
   have prefixEq := LocatedPrimitiveSplits.sourceWinding_take_succ parents leftIndex
   change LocatedPrimitiveSplits.sourceWinding (parents.take rightIndex.val) =
     LocatedPrimitiveSplits.sourceWinding (parents.take leftIndex.val) +
@@ -872,8 +874,8 @@ theorem closedPath_winding (joined : ClosedJoins (banked := banked) (geometry :=
             (banked.first last).selected.position) actual.vertices) retained
       have ending := closingPath_winding (banked := banked) (firstIndex := first) (lastIndex := last) (atFirst :=
         rfl) (atLast := rfl) joined.closing
-      have lastAppend := Riemann.RootContinuation.RootPathTransport.OwnerPath.append_winding final closing
-      have complete := Riemann.RootContinuation.RootPathTransport.OwnerPath.append_winding
+      have lastAppend := RootPathTransport.OwnerPath.append_winding final closing
+      have complete := RootPathTransport.OwnerPath.append_winding
         before (final.append closing)
       have source := LocatedPrimitiveSplits.sourceWinding_take_succ (parent :: remaining) last
       change LocatedPrimitiveSplits.sourceWinding ((parent :: remaining).take (parent :: remaining).length) =

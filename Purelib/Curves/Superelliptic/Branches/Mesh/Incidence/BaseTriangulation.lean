@@ -9,7 +9,7 @@ import Purelib.Data.List.Map
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Geometry.Rational.Box.Gaussian.Corners
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
 import Purelib.Topology.Surface.Triangulation.Euler.Cells
 
 /-! # The original base triangulation of the retained ordinary fine leaves -/
@@ -25,7 +25,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Gaussian
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Mesh (CoordinateTriangulation)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 

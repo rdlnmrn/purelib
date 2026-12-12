@@ -3,7 +3,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 
-import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
+import Purelib.Polynomial.Geometry.ClearPath.Reverse
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 public import Purelib.Polynomial.Geometry.Grid.Extension
@@ -18,7 +18,6 @@ import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Clearance.Box.Line.Basic
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat

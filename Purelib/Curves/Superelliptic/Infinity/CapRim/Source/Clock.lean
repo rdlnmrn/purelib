@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.CapRim.Source
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Interpolation.Words
+public import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Interpolation.Words
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Frame.RefinementChildrenClockWord.Readback
 
 /-! # Coarse clock readings of the original installed rim edge -/
@@ -14,7 +14,7 @@ open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Geometry.Rectangle.Partition
 open PreparedBoxBoundary (boundaryEdges_axis descendant_clockPoints)
 open Purelib.Geometry.Rational.Affine (line)

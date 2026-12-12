@@ -1,13 +1,13 @@
 module
 import Purelib.Algebra.FiniteSum.Fin
 
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Periods.BilinearCombination
-import Purelib.Riemann.Readings.RectangularObservationAssembly
-public import Purelib.Riemann.Integration.RectangularStitchedPerimeter
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Topology.Surface.Sewing.BilinearCombination
+import Purelib.Integration.Readings.RectangularObservationAssembly
+public import Purelib.Integration.Rectangular.RectangularStitchedPerimeter
 import Purelib.Integration.Polynomial.Rectangle.ClippedBoundaryCombination
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Topology.Polygon.Stokes
@@ -15,13 +15,19 @@ import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Riemann.Periods.BilinearGridBoundary
-import Purelib.Riemann.Readings.RectangularObservationOwners
+import Purelib.Integration.Periods.BilinearGridBoundary
+import Purelib.Integration.Readings.RectangularObservationOwners
 import Purelib.Integration.Polynomial.Rectangle.Boundary.Assembly
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial
+open Purelib.Integration.InverseModel
+open Purelib.Integration.Readings
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation.InverseRootPolynomial
+open Purelib.Geometry.Rectangle.Partition
 
 public section
 
@@ -33,10 +39,10 @@ namespace Purelib.Integration.Polynomial.Rectangle.ClippedPerimeterCombination
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_add)
 attribute [local congr] Purelib.Algebra.FiniteSum.Fin.sumFin_congr
 variable {columns rows leftCount rightCount : Nat} {geometry :
-  Riemann.Normalization.RectangularInverseModels.Geometry columns rows}
-  {cuts : Riemann.Paths.RectangularSegmentSplitting.GridCuts geometry} {box :
+  RectangularInverseModels.Geometry columns rows}
+  {cuts : RectangularSegmentSplitting.GridCuts geometry} {box :
     Box} {mesh :
-    Riemann.Meshes.RectangularObservationMesh.ObservationMesh cuts box}
+    RectangularObservationMesh.ObservationMesh cuts box}
   (left : Fin leftCount → Gaussian) (right : Fin rightCount →
     Gaussian)
   (first : Fin leftCount → Fin (columns + 1) → Fin (rows + 1) →
@@ -45,21 +51,21 @@ variable {columns rows leftCount rightCount : Nat} {geometry :
   (second : Fin rightCount → Fin (columns + 1) → Fin (rows + 1) →
     Gaussian →
     Gaussian)
-  {assembly : Riemann.Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly mesh (fun column
+  {assembly : RectangularObservationAssembly.ObservationMesh.ClippedAssembly mesh (fun column
     row point =>
     ⟨sumFin (fun i => left i * first i column row point),
       sumFin (fun j => right j * second j column row point)⟩)}
   (perimeter : assembly.Perimeter)
   {pairs : (i : Fin leftCount) → (j : Fin rightCount) →
-    Riemann.Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly mesh
+    RectangularObservationAssembly.ObservationMesh.ClippedAssembly mesh
     (fun column row point => ⟨first i column row point, second j column row point⟩)}
   (perimeters : (i : Fin leftCount) → (j : Fin rightCount) → (pairs i j).Perimeter)
 
 section
 open Purelib.Algebra
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
+open Purelib.Topology.Surface.Sewing
 /-- The retained stitched bottom perimeter area is the double weighted sum of the original pair perimeters' bottom
 areas. -/
 theorem bottom_combination :

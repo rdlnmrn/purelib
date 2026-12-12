@@ -6,7 +6,6 @@ import Purelib.Curves.Superelliptic.Branches.Polygon
 import Purelib.Curves.Superelliptic.Branches.Holes.Lift
 import Purelib.Curves.Superelliptic.Branches.Holes.Lift.Cycle
 import Purelib.Curves.Superelliptic.Branches.Holes.Overlap
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Affine
 import Purelib.Curves.Superelliptic.Charts.Branch.Progressive
@@ -45,14 +44,14 @@ open Purelib.Data.Fin.Cyclic
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational
 open Purelib.Topology.Polygon
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_pos)
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 open Framed (ChartDomains)
 
 variable {sheets : Nat}

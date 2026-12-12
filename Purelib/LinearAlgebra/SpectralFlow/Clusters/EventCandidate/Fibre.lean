@@ -27,8 +27,8 @@ open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Approximation.Gaussian (Residual)
 open Purelib.Polynomial.Approximation.Gaussian.Localization (Preparation)
 open Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table (CoefficientTable)
-open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
-open Purelib.RootIsolation
+open Purelib.Roots.Coherent.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
+open Purelib.Roots
 
 /-- A zero-dimensional characteristic fibre cannot be operationally zero.
 

@@ -180,7 +180,6 @@ public theorem curve_floor (index : Fin 2) (time : Rational)
   rewrite [lower_original index 0, lower_original index 1] at actual
   exact actual
 
-
 end Jacobian.Boundary.SurfaceReference.Triangle.Curves.CoordinateBounds
 
 end Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain

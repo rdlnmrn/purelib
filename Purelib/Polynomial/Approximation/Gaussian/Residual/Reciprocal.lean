@@ -2,6 +2,8 @@ module
 
 public import Purelib.Polynomial.Approximation.Gaussian.Residual
 public import Purelib.Polynomial.Dense.Gaussian.Reciprocal
+public import Purelib.Approximation.Gaussian.Division.Prepared.Basic
+public import Purelib.Approximation.Gaussian.Division.Prepared.Quotient
 import Purelib.Approximation.Gaussian.Division.Prepared.Quotient.Inverse
 import Purelib.Polynomial.Dense.Gaussian.Degree
 import Purelib.Polynomial.Dense.Arithmetic

@@ -1,6 +1,6 @@
 module
 
-import Purelib.Integration.Partition.Interval.Chain.Indexed
+import Purelib.Data.Rat.Interval.Partition.Chain.Indexed
 import Purelib.Integration.Partition.Interval.Coverage
 
 /-! The indexed and coverage interfaces share the same original chain owner. -/

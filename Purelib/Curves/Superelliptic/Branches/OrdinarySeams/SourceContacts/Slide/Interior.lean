@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.OrdinarySeams.SourceContacts.Slide
-public import Purelib.RootIsolation.Power.MeshCoords.InteriorArc
+public import Purelib.Roots.Power.MeshCoords.InteriorArc
 public import Purelib.Approximation.Gaussian.Equivalence
 
 /-! # Two native face pieces meeting at a sliding original exterior contact -/
@@ -13,7 +13,7 @@ open Rat.Fraction (Rational)
 open Purelib.Approximation.Gaussian.Equivalence (Equivalent)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Power.Frame.Preparation.Region.Budget
 open Mesh.Coordinates
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts.SourceEdge (UnitClocks)

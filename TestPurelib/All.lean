@@ -1,13 +1,13 @@
 module -- shake: keep-all
 import TestPurelib.Polynomial.ClosedInterval
 import TestPurelib.Approximation.Gaussian.AlgebraicHornerSign
-import TestPurelib.RootIsolation.PolynomialOrbit
+import TestPurelib.Roots.PolynomialOrbit
 import TestPurelib.Dynamics.Interval.Orbit
 import TestPurelib.Dynamics.Interval.ThreeCycleCover
 import TestPurelib.Polynomial.RealSamples
 import TestPurelib.Dynamics.Interval.EndpointCover
 import TestPurelib.Approximation.Gaussian.RealProjection
-import TestPurelib.RootIsolation.PolynomialCorrespondence
+import TestPurelib.Roots.PolynomialCorrespondence
 import TestPurelib.Polynomial.SignBracket
 import TestPurelib.Dynamics.Interval.Degree
 import TestPurelib.Approximation.Gaussian.RealComparisonOrder
@@ -137,21 +137,21 @@ public import TestPurelib.Integration.CachedProgramContracts
 
 public import TestPurelib.LinearAlgebra.Gaussian.QuadraticForms
 
-public import TestPurelib.RootIsolation.SquareRoot.Preparation.Bank.Adaptive
+public import TestPurelib.Roots.SquareRoot.Preparation.Bank.Adaptive
 public import TestPurelib.Curves.Hyperelliptic.Integration.Preparation.Reports
 public import Purelib.Topology.Surface.Sewing.AreaChainTests
 public import TestPurelib.Topology.Cut.BoundaryContraction
-public import TestPurelib.Riemann.FastPeriods
-public import TestPurelib.Riemann.JoinedCenteredAreaTests
+public import TestPurelib.Curves.Hyperelliptic.FastPeriods
+public import TestPurelib.Integration.JoinedCenteredAreaTests
 public import TestPurelib.Integration.Path.RamifiedJoining
 public import TestPurelib.Topology.Surface.Sewing.Diagnostics
-public import TestPurelib.Riemann.PolynomialCurveTests
-public import TestPurelib.Riemann.PolynomialPeriodTests
+public import TestPurelib.Curves.Hyperelliptic.PolynomialCurveTests
+public import TestPurelib.Curves.Hyperelliptic.PolynomialPeriodTests
 public import TestPurelib.LinearAlgebra.Matrix.Approximation.ScalarTailLower
-public import TestPurelib.Riemann.SquareFactorAccuracyTests
-public import TestPurelib.Riemann.SquareFactorCellTests
-public import TestPurelib.Riemann.SquareFactorInconclusiveTests
-public import TestPurelib.Riemann.SquareFactorObservationInputTests
+public import TestPurelib.Roots.SquareFactorAccuracyTests
+public import TestPurelib.Roots.SquareFactorCellTests
+public import TestPurelib.Roots.SquareFactorInconclusiveTests
+public import TestPurelib.Roots.SquareFactorObservationInputTests
 public import TestPurelib.Integration.Algebraic.SquareFactor.Transport
 import TestPurelib.Data.Nat.GCD
 import TestPurelib.Data.Nat.GCD.Scalar
@@ -200,58 +200,58 @@ import TestPurelib.Polynomial.Enclosure
 import TestPurelib.Polynomial.DenseGaussianApproximation
 import TestPurelib.Polynomial.QuadraticBounds
 import TestPurelib.Polynomial.QuadraticSplit
-import TestPurelib.Riemann.Prepared.ModelProjections
-import TestPurelib.Riemann.Prepared.TraceCrop
+import TestPurelib.Curves.Hyperelliptic.Prepared.ModelProjections
+import TestPurelib.Roots.Prepared.TraceCrop
 import TestPurelib.Polynomial.RecursiveArithmetic
 import TestPurelib.Polynomial.ResidualChannel
 import TestPurelib.Polynomial.RootLocalization
 import TestPurelib.Polynomial.UnaryResiduals
-import TestPurelib.Riemann.MultiplicityRootCache
-import TestPurelib.Riemann.MultiplicitySelection
-import TestPurelib.Riemann.RootArithmetic
-import TestPurelib.Riemann.RootPolynomial
-import TestPurelib.Riemann.RootComparison
-import TestPurelib.Riemann.RootStateCache
-import TestPurelib.Riemann.RootIdentification
-import TestPurelib.Riemann.RootLocalization
-import TestPurelib.Riemann.RootLocalizationRequest
-import TestPurelib.Riemann.RootOwnerPreparation
-import TestPurelib.Riemann.RootSelectionCheckpoint
-import TestPurelib.Riemann.RootTailSeparation
-import TestPurelib.Riemann.RootContinuation.Interior
-import TestPurelib.Riemann.RootContinuation.PowerInterior
-import TestPurelib.Riemann.RootContinuation.Expression
-import TestPurelib.Riemann.RootContinuation.Denominator.Compound
-import TestPurelib.Riemann.RootContinuation.Denominator.Trace
-import TestPurelib.Riemann.RootContinuation.Denominator.Trace.Occurrences
-import TestPurelib.Riemann.RootContinuation.PowerInteriorRuntime
-import TestPurelib.Riemann.RootContinuation.Denominator
+import TestPurelib.Roots.MultiplicityRootCache
+import TestPurelib.Roots.MultiplicitySelection
+import TestPurelib.Roots.RootArithmetic
+import TestPurelib.Roots.RootPolynomial
+import TestPurelib.Roots.RootComparison
+import TestPurelib.Roots.RootStateCache
+import TestPurelib.Roots.RootIdentification
+import TestPurelib.Roots.RootLocalization
+import TestPurelib.Roots.RootLocalizationRequest
+import TestPurelib.Roots.RootOwnerPreparation
+import TestPurelib.Roots.RootSelectionCheckpoint
+import TestPurelib.Roots.RootTailSeparation
+import TestPurelib.Roots.RootContinuation.Interior
+import TestPurelib.Roots.RootContinuation.PowerInterior
+import TestPurelib.Roots.RootContinuation.Expression
+import TestPurelib.Roots.RootContinuation.Denominator.Compound
+import TestPurelib.Roots.RootContinuation.Denominator.Trace
+import TestPurelib.Roots.RootContinuation.Denominator.Trace.Occurrences
+import TestPurelib.Roots.RootContinuation.PowerInteriorRuntime
+import TestPurelib.Roots.RootContinuation.Denominator
 import TestPurelib.Approximation.Gaussian.Acquisition.Expression.Geometric
 import TestPurelib.Approximation.Gaussian.Geometric.Enclosure.Bounds
 import TestPurelib.Data.Gaussian.Inverse.Prepared
 import TestPurelib.Polynomial.Dense.Rational.Evaluation
-import TestPurelib.RootIsolation.Progressive.Power.Unit.Move.Interpolation
+import TestPurelib.Roots.Progressive.Power.Unit.Move.Interpolation
 import TestPurelib.Approximation.Gaussian.CheckedGeometric.Bounds
-import TestPurelib.Riemann.Prepared.SubdivisionProjections
-import TestPurelib.Riemann.Paths.PreparedRootChains
-import TestPurelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import TestPurelib.Riemann.RootContinuation.CoordinateRootReference
-import TestPurelib.RootIsolation.MultiplicityRealization
-import TestPurelib.RootIsolation.Owner.Interpolation
-import TestPurelib.RootIsolation.ResidualAssignment
-import TestPurelib.RootIsolation.SquareRoot.LineClearance
-import TestPurelib.RootIsolation.SquareRoot.Newton
-import TestPurelib.RootIsolation.SquareRoot.Observation
-import TestPurelib.RootIsolation.SquareRoot.Sidecar
+import TestPurelib.Roots.Prepared.SubdivisionProjections
+import TestPurelib.Curves.Hyperelliptic.Paths.PreparedRootChains
+import TestPurelib.Roots.RootContinuation.SquareRootChannelOwnership
+import TestPurelib.Roots.RootContinuation.CoordinateRootReference
+import TestPurelib.Roots.MultiplicityRealization
+import TestPurelib.Roots.Owner.Interpolation
+import TestPurelib.Roots.ResidualAssignment
+import TestPurelib.Roots.SquareRoot.LineClearance
+import TestPurelib.Roots.SquareRoot.Newton
+import TestPurelib.Roots.SquareRoot.Observation
+import TestPurelib.Roots.SquareRoot.Sidecar
 import TestPurelib.Tactic.Omega
 import TestPurelib.Tactic.Ring
 
-import TestPurelib.Riemann.PreparedNormalizedEntry
-import TestPurelib.Riemann.PreparedObservationRequests
-import TestPurelib.Riemann.CheckedPreparationReports
-import TestPurelib.Riemann.Prepared.ParentRequests
-import TestPurelib.Riemann.Prepared.PathExecution
-import TestPurelib.Riemann.RectangularPrimitives
+import TestPurelib.Curves.Hyperelliptic.PreparedNormalizedEntry
+import TestPurelib.Curves.Hyperelliptic.PreparedObservationRequests
+import TestPurelib.Curves.Hyperelliptic.CheckedPreparationReports
+import TestPurelib.Curves.Hyperelliptic.Prepared.ParentRequests
+import TestPurelib.Curves.Hyperelliptic.Prepared.PathExecution
+import TestPurelib.Integration.RectangularPrimitives
 import TestPurelib.Curves.Hyperelliptic.NormalizedCapLoop
 import TestPurelib.Curves.Hyperelliptic.NormalizedCapLoop.EvenNegative
 import TestPurelib.Curves.Hyperelliptic.ReadingInterfaces
@@ -272,9 +272,9 @@ import TestPurelib.Algebra.QuadraticPolynomial
 import TestPurelib.Algebra.QuadraticDifferentials
 import TestPurelib.Algebra.QuadraticPrimitive
 import TestPurelib.Integration.AlgebraicPrimitive
-import TestPurelib.Riemann.Normalization.Primitive
-import TestPurelib.Riemann.ParentRequestRows
-import TestPurelib.Riemann.PrimitiveOverlap
+import TestPurelib.Integration.Normalization.Primitive
+import TestPurelib.Curves.Hyperelliptic.ParentRequestRows
+import TestPurelib.Integration.PrimitiveOverlap
 import TestPurelib.Approximation.Gaussian.BindingAppend
 import TestPurelib.Approximation.Gaussian.ExpressionComparison
 import TestPurelib.Approximation.Gaussian.ExpressionCoordinates
@@ -381,10 +381,10 @@ import TestPurelib.Polynomial.Recurrence.Reduction
 import TestPurelib.Polynomial.Recurrence.Ring
 import TestPurelib.Polynomial.Winding.Circle.Transport
 import TestPurelib.Polynomial.Grid.GapSelection
-import TestPurelib.RootIsolation.FTA.Squarefree
-import TestPurelib.RootIsolation.Multiplicity.Circle.Roots.Reading.Exact
-import TestPurelib.RootIsolation.Multiplicity.Circle.Roots.Reading.Modes
-import TestPurelib.RootIsolation.Multiplicity.Circle.Roots.Samples
+import TestPurelib.Roots.FTA.Squarefree
+import TestPurelib.Roots.Multiplicity.Circle.Radial.Reading.Exact
+import TestPurelib.Roots.Multiplicity.Circle.Radial.Reading.Modes
+import TestPurelib.Roots.Multiplicity.Circle.Radial.Samples
 
 import TestPurelib.Approximation.Gaussian.Logarithm.TransitionComparison
 import TestPurelib.Approximation.Gaussian.Translation.CursorArithmetic
@@ -796,9 +796,9 @@ import TestPurelib.Approximation.Gaussian.Geometric
 import TestPurelib.Curves.Legendre.PeriodJets
 import TestPurelib.Data.Fin.Orbit
 import TestPurelib.Data.List.Search
-import TestPurelib.RootIsolation.Grid.FrameBank
-import TestPurelib.RootIsolation.PolynomialFibres
-import TestPurelib.RootIsolation.Residual.Localization
+import TestPurelib.Roots.Grid.FrameBank
+import TestPurelib.Roots.PolynomialFibres
+import TestPurelib.Roots.Residual.Localization
 import TestPurelib.Topology.Polygon.EdgeReordering
 import TestPurelib.Curves.Superelliptic.All
 import TestPurelib.Curves.Hyperelliptic.GaussManinTransport
@@ -815,9 +815,9 @@ import TestPurelib.Geometry.ImplicitGraphPatch.TrimComponents
 import TestPurelib.Geometry.ImplicitGraphPatch.TrimGreen
 import TestPurelib.Geometry.ImplicitGraphPatch.TrimIncidence
 import TestPurelib.Geometry.TriangleBoxRefinement.IndexedTransport
-import TestPurelib.RootIsolation.Multiplicity.Circle.Roots.Reading.Bounds.Family
-import TestPurelib.RootIsolation.Subdivision.Lines
-import TestPurelib.RootIsolation.SturmCutImportIsolation
+import TestPurelib.Roots.Multiplicity.Circle.Radial.Reading.Bounds.Family
+import TestPurelib.Roots.Subdivision.Lines
+import TestPurelib.Roots.SturmCutImportIsolation
 import TestPurelib.Polynomial.Laurent.RationalAndProgressive
 import TestPurelib.Polynomial.Symmetric
 import TestPurelib.LinearAlgebra.SpectralFlow.Approximation

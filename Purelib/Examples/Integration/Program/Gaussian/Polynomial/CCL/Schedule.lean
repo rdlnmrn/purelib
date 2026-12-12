@@ -6,7 +6,7 @@ import Purelib.Data.CCL.Transducer.Machine.Advance
 import Purelib.Examples.Integration.Polynomial.Gaussian.Partition.WorkedExamples
 import Purelib.Integration.Program.Gaussian.Cached.Schedule
 
-import Purelib.CCL.Progressive.IntegrationPrograms
+import Purelib.Integration.CCL.Programs
 public import Purelib.Examples.Integration.Program.Gaussian.Schedule.WorkedExamples
 import Purelib.Approximation.Gaussian.Name.CCL.Output
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -31,20 +31,20 @@ open Purelib.Integration.Program.Gaussian.Cached
 
 open Purelib
 open Purelib.Examples
-open Purelib.CCL.Progressive.IntegrationPrograms (polynomialProgram)
+open Purelib.Integration.CCL.Programs (polynomialProgram)
 
 /-- The reindexed cached polynomial program still emits true as its first actual CCL bit. -/
 theorem scheduled_first_bit :
     (Machine.Advance.advance
       Schedule.WorkedExamples.alternating.output.name.machine 1).emitted = [true] := open
-      Purelib.CCL in open Purelib.Data in open Purelib.Data.Rat in open Purelib.Integration in by
+      Purelib.Data in open Purelib.Data.Rat in open Purelib.Integration in by
   apply Data.CCL.Transducer.Initial.Observation.advance_one_large
   change (13 / 6 : Fraction.Rational) < Gaussian.Norm.Basic.normSq
     ((Schedule.reindexCached (polynomialProgram
       Partition.WorkedExamples.repeatedPath
       Partition.WorkedExamples.alternatingPolicy)
       Schedule.WorkedExamples.fast).approximation.sample _)
-  erw [Schedule.reindexCached_sample, Progressive.IntegrationPrograms.polynomialProgram_sample]
+  erw [Schedule.reindexCached_sample, Integration.CCL.Programs.polynomialProgram_sample]
   decide
 
 /-- The reindexed polynomial CCL controller emits exactly the requested finite number of bits. -/

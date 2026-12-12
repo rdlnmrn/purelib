@@ -7,6 +7,11 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! Original internal signed contacts read both shared whole-leaf primitives at one fixed stage. -/
 
 public section
@@ -20,8 +25,7 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 
 variable {chosenDepth : Nat} {degree : Nat.Positive.RootDegree}
   {DegreeShape : CoefficientPolynomial → Type}

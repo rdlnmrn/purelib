@@ -44,7 +44,6 @@ open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Integration.Path.Dyadic
 open Purelib.Approximation
 open Purelib.Approximation.Rational
-open Purelib.Riemann.RootContinuation
 
 open Purelib.Algebra.Quadratic (Pair)
 

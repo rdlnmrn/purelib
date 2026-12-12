@@ -10,9 +10,9 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Integration.Periods.DyadicBilinearBoundaryRibbon
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Integration.Path.Dyadic.DyadicAreaRefinement
@@ -21,6 +21,8 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! Two-differential area refinement on the actual common dyadic path.
@@ -33,9 +35,9 @@ open Purelib.Topology.Polygon
 open Purelib.Approximation.Rational
 open Purelib.Data.Gaussian
 open Purelib.Data.List
-open Purelib.Riemann.Readings
+open Purelib.Topology.Surface.Boundary
 open Purelib.Integration.Path
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Geometry.Rectangle.Partition
 
 public section

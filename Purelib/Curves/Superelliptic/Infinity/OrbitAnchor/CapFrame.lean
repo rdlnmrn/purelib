@@ -7,7 +7,6 @@ import Purelib.Curves.Superelliptic.Infinity.OrbitAnchor.FramePayments
 import Purelib.Data.Rat.Fraction
 import Purelib.LinearAlgebra.Gaussian.Energy
 
-
 /-! # Preparing the capped fine frame from the original collar payment -/
 
 namespace Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts.ComponentCoordinates.ReciprocalPreparation

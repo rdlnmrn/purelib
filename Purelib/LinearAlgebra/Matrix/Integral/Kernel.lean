@@ -545,7 +545,6 @@ theorem exists_nontrivial_kernel_of_lt :
             rw [hCongr]
             exact hzKer i
 
-
 end
 
 end Purelib.LinearAlgebra.Matrix.Integral.Kernel

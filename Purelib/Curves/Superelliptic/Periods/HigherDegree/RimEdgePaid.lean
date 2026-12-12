@@ -10,6 +10,11 @@ import Purelib.Data.Fin.Cyclic.Successor
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Single-edge infinity-rim contact mismatch bound on the canonical `BoundaryGrid` mesh -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -24,11 +29,10 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseLipschitzBound)
 open Purelib.Approximation.Gaussian.Equivalence (Equivalent)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (EndpointWord)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (EndpointWord)
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (Disk)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)

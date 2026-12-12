@@ -15,11 +15,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularLocalBoundaryRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Riemann.Readings.RectangularSeamBounds
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Integration.Readings.RectangularObservationAssembly
+import Purelib.Integration.Readings.RectangularSeamBounds
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularClippedAssembly
 import Purelib.Integration.Polynomial.Rectangle.ClippedExteriorCombination
 import Mathlib.Algebra.Ring.Defs
@@ -43,22 +42,24 @@ import Purelib.LinearAlgebra.Grid.Offsets
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
-import Purelib.Riemann.Integration.RectangularPrimitiveGluing
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+import Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy
+import Purelib.Integration.Rectangular.RectangularPrimitiveGluing
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Readings
 
 open Purelib.Algebra
 
@@ -70,9 +71,9 @@ open Purelib.Data.Rat
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 @[expose] public section
 
@@ -82,7 +83,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularClippedErrorB
 
 attribute [local congr] FiniteSum.Fin.sumFin_congr
 
-open Purelib.Riemann.Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly
+open Purelib.Integration.Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly
   (local_sub_exterior_combination)
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
@@ -106,10 +107,10 @@ def pairExteriorBound (energy : TwoSheetBilinearRequest.TwoSheetRequest coarse f
   let right := entry.modelRequest.rowAtStage stage rowLater second
   let overlaps := ((fixed sheet).get position).get.overlaps
   let seam := 8 * max (4 * left.globalBound) (4 * right.globalBound) *
-    (4 * max (Readings.RectangularSeamBounds.boundarySlope (overlaps.get first))
-      (Readings.RectangularSeamBounds.boundarySlope (overlaps.get second)) +
-      max (4 * Readings.RectangularSeamBounds.boundarySlope (overlaps.get first)) (4 *
-        Readings.RectangularSeamBounds.boundarySlope (overlaps.get second)))
+    (4 * max (RectangularSeamBounds.boundarySlope (overlaps.get first))
+      (RectangularSeamBounds.boundarySlope (overlaps.get second)) +
+      max (4 * RectangularSeamBounds.boundarySlope (overlaps.get first)) (4 *
+        RectangularSeamBounds.boundarySlope (overlaps.get second)))
   4 * ((mesh.boundaryColumns : Fraction.Rational) ^ 2 * ((mesh.boundaryRows + 1 : Nat) : Fraction.Rational) ^ 2 +
     ((mesh.boundaryColumns + 1 : Nat) : Fraction.Rational) ^ 2 * (mesh.boundaryRows : Fraction.Rational) ^ 2) * seam +
     512 * ((mesh.boundaryColumns : Fraction.Rational) * (mesh.boundaryRows : Fraction.Rational)) ^ 2 *
@@ -133,7 +134,7 @@ theorem FaceAssembly.local_sub_exterior_bound {energy :
   let mesh := (energy.entries.get sheet).meshes.entries.get position
   let values := fun (i : Fin genus) column row point =>
     (cache.atDomain position sheet i).anchors.alignedValue (cache.atDomain position sheet i).offsets column row point
-  let pairs := fun (i j : Fin genus) => Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly.build
+  let pairs := fun (i j : Fin genus) => RectangularObservationAssembly.ObservationMesh.ClippedAssembly.build
     mesh
     (fun column row point => ⟨values i column row point, values j column row point⟩)
   have bounded (i j : Fin genus) : Gaussian.Norm.Basic.normSq ((pairs i j).localTotal - (pairs i j).exterior) ≤

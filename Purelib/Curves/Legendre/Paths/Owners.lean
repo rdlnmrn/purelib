@@ -4,13 +4,13 @@ public import Purelib.Curves.Legendre.Paths.Preparation
 import Purelib.Data.Fin.Cases
 public import Purelib.Curves.Legendre.Polynomial.Clearance
 public import Purelib.Data.Vector.Dependent
-public import Purelib.RootIsolation.Owner.Bridge.Rouche
-public import Purelib.RootIsolation.Owner.Local.Transport
+public import Purelib.Roots.Owner.Bridge.Rouche
+public import Purelib.Roots.Owner.Local.Transport
 public import Purelib.Polynomial.Winding.Affine.HalfPlane
 public import Purelib.Polynomial.Winding.Box.Affine
 public import Purelib.Curves.Legendre.Rouche
 import Purelib.Curves.Legendre.Polynomial.Winding
-import Purelib.RootIsolation.Owner.Bridge.Basic
+import Purelib.Roots.Owner.Bridge.Basic
 import Purelib.Geometry.Rational.Box.Outside
 
 /-!
@@ -32,7 +32,7 @@ open Purelib.Geometry.Rational
 open Purelib.Data
 open Purelib.Data.Gaussian
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-- Boundary clearance and exact winding for one original branch factor on a labelled branch box.
 

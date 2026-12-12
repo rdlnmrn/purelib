@@ -1,4 +1,7 @@
 module
+public import Purelib.Approximation.Matrix.Operational.Named
+public import Purelib.Integration.Program.Gaussian.Name
+public import Purelib.Integration.Program.Gaussian.Approximation
 import Purelib.Data.Nat.Order
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
@@ -24,7 +27,6 @@ import Purelib.Integration.Program.Gaussian.Name
 public import Purelib.Integration.Program.Gaussian.Reversal
 public import Purelib.Integration.Program.Gaussian.Scale
 import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Approximation.Gaussian.Sequence
@@ -43,6 +45,11 @@ open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Integration.Program.Gaussian.Basic
 
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
+open Purelib.Approximation.Matrix.Operational.Named.ScaledInverseCertificate (
+  coherentMul_equivalent_geometricMul
+  geometricNamed_equivalent_of_samples
+)
 
 public section
 
@@ -50,8 +57,12 @@ namespace Purelib.Integration.Program.Comparison
 
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Approximation.Gaussian
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
+open Purelib.Approximation.Matrix.Operational.Named.ScaledInverseCertificate (
+  coherentMul_equivalent_geometricMul
+  geometricNamed_equivalent_of_samples
+)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.Periods
 open Purelib.Approximation.Gaussian.Sequence.Name
 open Purelib.Data.Gaussian.Basic (Canonical)
 
@@ -64,7 +75,7 @@ constructs neither the output nor a replacement geometric observation.
 @[expose] def output_equivalent_geometric_ofObservations (program : RefinementProgram) (output : CoherentNamed)
     (geometric : Geometric.GeometricApproximation) (output_eq : output = program.output)
     (geometric_eq : geometric = program.geometric) :
-    Equivalence.NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name := by
+    Equivalence.NamedEquivalent output.name (geometricNamed geometric).name := by
   have original : output.name = program.approximation.toNamed := by
     cases output_eq
     rfl
@@ -87,8 +98,8 @@ def scale_output_equivalent_geometric_ofObservations (factor : Canonical) (progr
     (output : CoherentNamed) (geometric : Geometric.GeometricApproximation)
     (outputOriginal : output = program.output) (geometricOriginal : geometric = program.geometric) :
     Equivalence.NamedEquivalent (Arithmetic.Mul.scaleName factor output).name
-      (PeriodMatrix.geometricNamed ((Geometric.GeometricApproximation.exact factor).mul geometric)).name :=
-  PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+      (geometricNamed ((Geometric.GeometricApproximation.exact factor).mul geometric)).name :=
+  coherentMul_equivalent_geometricMul
     (CoherentNamed.Coherence.exact factor) output (Geometric.GeometricApproximation.exact factor) geometric
     (Geometric.Coherent.Comparison.geometricExact_equivalent_exact factor).symm
     (output_equivalent_geometric_ofObservations program output geometric outputOriginal geometricOriginal)
@@ -108,9 +119,9 @@ def scaleProgram_output_equivalent_ofObservations (factor : Canonical) (program 
     (scaledGeometricOriginal : scaledGeometric = scaled.geometric) :
     Equivalence.NamedEquivalent (Arithmetic.Mul.scaleName factor output).name scaledOutput.name := by
   have samples : Equivalence.NamedEquivalent
-      (PeriodMatrix.geometricNamed ((Geometric.GeometricApproximation.exact factor).mul geometric)).name
-      (PeriodMatrix.geometricNamed scaledGeometric).name := by
-    apply PeriodMatrix.ScaledInverseCertificate.geometricNamed_equivalent_of_samples
+      (geometricNamed ((Geometric.GeometricApproximation.exact factor).mul geometric)).name
+      (geometricNamed scaledGeometric).name := by
+    apply geometricNamed_equivalent_of_samples
     intro index
     change factor * geometric.sample index = scaledGeometric.sample index
     rewrite [geometricOriginal, scaledGeometricOriginal, RefinementProgram.geometric_sample,
@@ -233,7 +244,6 @@ open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Program in
-open Purelib.Riemann.Periods in
 /-- Geometrically close same-stage samples control arbitrary later samples above a common original stage.
 
 The bound retains both programs' separate error scales and the bridge scale with the original nested factors of two. -/
@@ -413,13 +423,12 @@ open Purelib.Integration.Program in
 open Purelib.Approximation.Gaussian in
 open Purelib.Integration in
 open Purelib.Integration.Program in
-open Purelib.Riemann.Periods in
 /-- The original geometric name is equivalent to the output of its exact-sample refinement program. -/
 def geometricNamed_equivalent_geometricRefinementProgram
     (source : Geometric.GeometricApproximation) :
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed source).name
+    Equivalence.NamedEquivalent (geometricNamed source).name
       (geometricRefinementProgram source).output.name := by
-  simpa only [PeriodMatrix.geometricNamed,
+  simpa only [geometricNamed,
     CoherentNamed.ofApproximation,
     RefinementProgram.output,
     CertifiedProgram.Program.output,
@@ -436,16 +445,14 @@ def geometricNamed_equivalent_geometricRefinementProgram
 open Purelib.Approximation.Gaussian in
 open Purelib.Integration in
 open Purelib.Integration.Program in
-open Purelib.Riemann.Periods in
 /-- The original program output realizes its same-index geometric sample view. -/
 def output_equivalent_geometric (program : RefinementProgram) :
-    Equivalence.NamedEquivalent program.output.name (PeriodMatrix.geometricNamed program.geometric).name :=
+    Equivalence.NamedEquivalent program.output.name (geometricNamed program.geometric).name :=
   program.certifiedView.program.output_equivalent_geometric
 
 open Purelib.Approximation.Gaussian in
 open Purelib.Integration in
 open Purelib.Integration.Program in
-open Purelib.Riemann.Periods in
 /-- Compare a supplied original output observation with its retained program's genuine geometric samples.
 
 The original geometric observation is computed once, then adopted with the
@@ -453,21 +460,19 @@ supplied original output through their common source-program provenance.
 -/
 def output_equivalent_geometric_ofOutput (program : RefinementProgram) (output : CoherentNamed)
     (output_eq : output = program.output) :
-    Equivalence.NamedEquivalent output.name (PeriodMatrix.geometricNamed program.geometric).name :=
+    Equivalence.NamedEquivalent output.name (geometricNamed program.geometric).name :=
   output_equivalent_geometric_ofObservations program output program.geometric output_eq rfl
 
 open Purelib.Approximation.Gaussian in
 open Purelib.Data.Gaussian.Basic (Canonical) in
-open Purelib.Riemann.Periods in
 /-- Exact scaling of an original program output realizes its original same-index scaled samples. -/
 def scale_output_equivalent_geometric (factor : Canonical) (program : RefinementProgram) :
     Equivalence.NamedEquivalent (Arithmetic.Mul.scaleName factor program.output).name
-      (PeriodMatrix.geometricNamed ((Geometric.GeometricApproximation.exact factor).mul program.geometric)).name :=
+      (geometricNamed ((Geometric.GeometricApproximation.exact factor).mul program.geometric)).name :=
   scale_output_equivalent_geometric_ofObservations factor program program.output program.geometric rfl rfl
 
 open Purelib.Approximation.Gaussian in
 open Purelib.Data.Gaussian.Basic (Canonical) in
-open Purelib.Riemann.Periods in
 /-- Exact scaling of the original output agrees with the same retained scaled source models and observations. -/
 def scaleProgram_output_equivalent (factor : Canonical) (program : RefinementProgram) :
     Equivalence.NamedEquivalent (Arithmetic.Mul.scaleName factor program.output).name
@@ -497,7 +502,6 @@ open Purelib.Approximation.Gaussian in
 open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
-open Purelib.Riemann.Periods in
 /-- Source-derived geometric sample bounds compare the original synchronized geometric names.
 
 The comparison uses the existing exact-sample carriers and their original
@@ -507,8 +511,8 @@ def geometricNamed_equivalent_of_samples_close (left right : Geometric.Geometric
     (scale : Fraction.Rational) (nonnegative : 0 ≤ scale)
     (samples : ∀ index, Norm.Basic.normSq (left.sample index - right.sample index) ≤
       quarterRadius scale index) :
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed left).name
-      (PeriodMatrix.geometricNamed right).name :=
+    Equivalence.NamedEquivalent (geometricNamed left).name
+      (geometricNamed right).name :=
   Equivalence.NamedEquivalent.trans (geometricNamed_equivalent_geometricRefinementProgram left)
     (Equivalence.NamedEquivalent.trans
       (refinementProgram_output_equivalent_of_samples_close
@@ -530,7 +534,6 @@ open Purelib.Data.Gaussian
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Rational
-open Purelib.Riemann.Periods
 
 /-- Finite same-stage sample bounds compare both supplied original program outputs.
 
@@ -561,7 +564,7 @@ def refinementProgram_output_negative_of_samples (forward reversed : RefinementP
     (samples : ∀ stage, (reversed.model stage).integralSample = -(forward.model stage).integralSample) :
     Equivalence.NamedEquivalent reversed.output.name (CoherentNamed.neg forward.output).name := by
   have names : Equivalence.NamedEquivalent reversed.output.name
-      (PeriodMatrix.geometricNamed forward.geometric.neg).name := by
+      (geometricNamed forward.geometric.neg).name := by
     apply Sequence.Name.Equivalence.approximationEquivalent_toNamed
     apply Sequence.Equivalence.approximationEquivalentOfSamplesEq
     intro stage
@@ -703,7 +706,6 @@ namespace Purelib.Integration.Program.Comparison
 
 open Purelib.Approximation.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Periods
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat
 open Fraction.Order
@@ -721,9 +723,9 @@ output equivalence. No output, view or controller factory is replayed.
 def outputs_comparison_of_sample_bound (sourceOutput targetOutput : CoherentNamed)
     (sourceGeometric targetGeometric : GeometricApproximation)
     (sourceMeaning : Equivalence.NamedEquivalent sourceOutput.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (targetMeaning : Equivalence.NamedEquivalent targetOutput.name
-      (PeriodMatrix.geometricNamed targetGeometric).name)
+      (geometricNamed targetGeometric).name)
     (scale : Rational) (nonnegative : 0 ≤ scale) (error : Rational)
     (samples : ∀ stage, Norm.Basic.normSq (sourceGeometric.sample stage - targetGeometric.sample stage) ≤
       quarterRadius scale stage + error)
@@ -800,7 +802,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
-open Purelib.Riemann.Periods
 
 /-- The actual multiplication and same-stage sampling comparisons for a supplied scaled programme.
 
@@ -813,19 +814,19 @@ private def scaleProgram_factors (factor : Canonical) (program scaled : Refineme
     (geometric scaledGeometric : Geometric.GeometricApproximation)
     (geometricOriginal : geometric = program.geometric)
     (scaledGeometricOriginal : scaledGeometric = scaled.geometric)
-    (before : Equivalence.NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name) :
+    (before : Equivalence.NamedEquivalent output.name (geometricNamed geometric).name) :
     Equivalence.NamedEquivalent (Arithmetic.Mul.scaleName factor output).name
-        (PeriodMatrix.geometricNamed ((Geometric.GeometricApproximation.exact factor).mul geometric)).name ×
+        (geometricNamed ((Geometric.GeometricApproximation.exact factor).mul geometric)).name ×
       Equivalence.NamedEquivalent
-        (PeriodMatrix.geometricNamed ((Geometric.GeometricApproximation.exact factor).mul geometric)).name
-        (PeriodMatrix.geometricNamed scaledGeometric).name := by
-  let multiplication := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+        (geometricNamed ((Geometric.GeometricApproximation.exact factor).mul geometric)).name
+        (geometricNamed scaledGeometric).name := by
+  let multiplication := coherentMul_equivalent_geometricMul
     (CoherentNamed.Coherence.exact factor) output (Geometric.GeometricApproximation.exact factor) geometric
     (Geometric.Coherent.Comparison.geometricExact_equivalent_exact factor).symm before
   have samples : Equivalence.NamedEquivalent
-      (PeriodMatrix.geometricNamed ((Geometric.GeometricApproximation.exact factor).mul geometric)).name
-      (PeriodMatrix.geometricNamed scaledGeometric).name := by
-    apply PeriodMatrix.ScaledInverseCertificate.geometricNamed_equivalent_of_samples
+      (geometricNamed ((Geometric.GeometricApproximation.exact factor).mul geometric)).name
+      (geometricNamed scaledGeometric).name := by
+    apply geometricNamed_equivalent_of_samples
     intro stage
     change factor * geometric.sample stage = scaledGeometric.sample stage
     rewrite [geometricOriginal, scaledGeometricOriginal, RefinementProgram.geometric_sample,
@@ -844,8 +845,8 @@ def scaleProgram_output_equivalent_ofComparisons (factor : Canonical) (program s
     (geometric scaledGeometric : Geometric.GeometricApproximation)
     (geometricOriginal : geometric = program.geometric)
     (scaledGeometricOriginal : scaledGeometric = scaled.geometric)
-    (before : Equivalence.NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name)
-    (after : Equivalence.NamedEquivalent scaledOutput.name (PeriodMatrix.geometricNamed scaledGeometric).name) :
+    (before : Equivalence.NamedEquivalent output.name (geometricNamed geometric).name)
+    (after : Equivalence.NamedEquivalent scaledOutput.name (geometricNamed scaledGeometric).name) :
     Equivalence.NamedEquivalent (Arithmetic.Mul.scaleName factor output).name scaledOutput.name :=
   let factors := scaleProgram_factors factor program scaled scaledOriginal output geometric scaledGeometric
     geometricOriginal scaledGeometricOriginal before
@@ -863,8 +864,8 @@ def scaledProgram_output_equivalent_ofComparisons (factor : Canonical) (program 
     (geometric scaledGeometric : Geometric.GeometricApproximation)
     (geometricOriginal : geometric = program.geometric)
     (scaledGeometricOriginal : scaledGeometric = scaled.geometric)
-    (before : Equivalence.NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name)
-    (after : Equivalence.NamedEquivalent scaledOutput.name (PeriodMatrix.geometricNamed scaledGeometric).name)
+    (before : Equivalence.NamedEquivalent output.name (geometricNamed geometric).name)
+    (after : Equivalence.NamedEquivalent scaledOutput.name (geometricNamed scaledGeometric).name)
     (target : CoherentNamed)
     (tail : Equivalence.NamedEquivalent (Arithmetic.Mul.scaleName factor output).name target.name) :
     Equivalence.NamedEquivalent scaledOutput.name target.name :=
@@ -882,7 +883,7 @@ theorem output_equivalent_geometric_ofObservations_eq_ofOutput
     (program : RefinementProgram) (output : CoherentNamed) (geometric : Geometric.GeometricApproximation)
     (outputOriginal : output = program.output) (geometricOriginal : geometric = program.geometric) :
     Eq.mp (congrArg (fun value => Equivalence.NamedEquivalent output.name
-      (PeriodMatrix.geometricNamed value).name) geometricOriginal)
+      (geometricNamed value).name) geometricOriginal)
       (output_equivalent_geometric_ofObservations program output geometric outputOriginal geometricOriginal) =
       output_equivalent_geometric_ofOutput program output outputOriginal := by
   cases geometricOriginal

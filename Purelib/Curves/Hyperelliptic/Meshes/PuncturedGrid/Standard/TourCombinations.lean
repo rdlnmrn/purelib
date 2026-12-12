@@ -1,13 +1,12 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
+import Purelib.Roots.SquareRoot.Grid.Walk
 import Purelib.Data.Gaussian.Basic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Vector.Basic
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchConfiguration
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -15,26 +14,25 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.Vertex
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.Walk.Vertex
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.BoundaryCoordinates
 import Purelib.Topology.Surface.Cut.IntegralPairing
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Topology.Surface.Sewing.VertexSewing
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourIntersection
-public import Purelib.RootIsolation.SquareRoot.Grid.Walk.Combinations
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.Closure
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
+public import Purelib.Roots.SquareRoot.Grid.Walk.Combinations
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure.VertexWalk
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -49,26 +47,28 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WalkFaceAssignments
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Integration.PreparedOwnerClosedBridges
-import Purelib.Riemann.Meshes.GridLiftedConnections
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Readings.PreparedBoundaryClosure
-import Purelib.Riemann.Readings.PreparedBoundaryGluing
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.PreparedCycleModels
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Curves.Hyperelliptic.Integration.PreparedOwnerClosedBridges
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedConnections
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryClosure
+import Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryGluing
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Curves.Hyperelliptic.Topology.PreparedCycleModels
+import Purelib.Roots.State.WindingOne.Basic
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Cut.Spanning
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
 
+open Purelib.Roots.SquareRoot.Continuation
+
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces
 
 open Purelib.Topology.Surface
 
-open Purelib.RootIsolation.SquareRoot.Grid.Walk
+open Purelib.Roots.SquareRoot.Grid.Walk
 
 open Purelib.Algebra
 
@@ -82,9 +82,9 @@ open Purelib
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 public section
 
@@ -109,7 +109,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {edges : SquareRoot.Grid.RootEdgeBank frames} {mesh : Meshes.GridLiftedMesh.LiftedMesh vertices edges
     base.faces}
   {point : Gaussian.Basic.Canonical} {walk : Geometry.Grid.Walks.Walk base.bank.grid point point}
-  {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval point)}
+  {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval point)}
 
 /-- Preserve the cached face word; the even-winding proof certifies its
 return to the already selected sheet without acquiring a new owner. -/
@@ -198,16 +198,16 @@ private theorem TourCombinations.StandardTours.Pair.frameNames_eq {first last : 
   base.bank.grid)
     (equal : first = last) (firstMember : Geometry.Grid.FromStates.ContainsVertex base.bank.grid first)
     (lastMember : Geometry.Grid.FromStates.ContainsVertex base.bank.grid last) (sheet : Fin 2) :
-    Paths.OwnerTraceReadings.ownerName ((frames.frameAt first firstMember).owners sheet) =
-      Paths.OwnerTraceReadings.ownerName ((frames.frameAt last lastMember).owners sheet) := by
+    OwnerTraceReadings.ownerName ((frames.frameAt first firstMember).owners sheet) =
+      OwnerTraceReadings.ownerName ((frames.frameAt last lastMember).owners sheet) := by
   cases equal
   rfl
 
 /-- The retained anchor owner has the exact root name of the original selected frame sheet. -/
 theorem TourFaces.StandardTours.Pair.anchor_owner
   (pair : StandardTours.Pair lifted index) :
-    Paths.OwnerTraceReadings.ownerName (lifted.vertices.owner lifted.frames pair.anchor) =
-      Paths.OwnerTraceReadings.ownerName ((lifted.frames.frameAt _ pair.aFaces.first).owners pair.aFaces.sheet) := by
+    OwnerTraceReadings.ownerName (lifted.vertices.owner lifted.frames pair.anchor) =
+      OwnerTraceReadings.ownerName ((lifted.frames.frameAt _ pair.aFaces.first).owners pair.aFaces.sheet) := by
   unfold SquareRoot.Grid.LiftedVertices.VertexBank.owner
     StandardTours.Pair.anchor
   rw [lifted.vertices.sheet_index]
@@ -218,8 +218,8 @@ theorem TourFaces.StandardTours.Pair.anchor_owner
 theorem TourFaces.StandardTours.Pair.b_owner_aligned
   (pair : StandardTours.Pair lifted index) :
     Nonempty (Gaussian.Equivalence.NamedEquivalent
-      (Paths.OwnerTraceReadings.ownerName pair.source.bTour.joined.data.forwardOwner)
-      (Paths.OwnerTraceReadings.ownerName (lifted.vertices.owner lifted.frames pair.anchor))) := by
+      (OwnerTraceReadings.ownerName pair.source.bTour.joined.data.forwardOwner)
+      (OwnerTraceReadings.ownerName (lifted.vertices.owner lifted.frames pair.anchor))) := by
   rw [pair.anchor_owner, pair.source.bRoot_eq, ← pair.source.aRoot_eq]
   exact pair.aFaces.aligned
 

@@ -2,9 +2,12 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Payment.Fold
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Admission
-import Purelib.Riemann.Integration.PreparedConstantModels.Endpoints
-import Purelib.Riemann.Branches.PreparedSheetContinuation.CachedSource.Observation
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels.Endpoints
+import Purelib.Roots.PreparedSheetContinuation.CachedSource.Observation
 import Purelib.Curves.Legendre.Periods.Fibre
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Original full-product readings at retained moving-child occurrences
 
@@ -32,13 +35,12 @@ open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Branches.PreparedSheetContinuation (Owner Endpoint Subdivision)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Roots.PreparedSheetContinuation (Owner Endpoint Subdivision)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
   (CenterStates centeredEdges edgeOfStep CenteredEdge)
-open Purelib.Riemann.Paths (PreparedTraceBudget)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Curves.Hyperelliptic.Paths (PreparedTraceBudget)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}
@@ -52,7 +54,7 @@ variable {left right : Endpoint} (trace : PreparedTraceBudget segment left right
 variable {frame : Paths.Frame parameter} {basis : Differential 1} {sheet : Fin 2}
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 /-- Read the same retained source Reading at one bounded original moving-child occurrence.
 
@@ -202,7 +204,7 @@ variable (index : Fin (centeredEdges (Fibre.frameCurve frame) basis sheet subdiv
 variable {count floor : Nat} {baseStart baseFinish : LiftedPoint 2}
 variable {original : LiftedPath 2 baseStart baseFinish} {stage : Nat}
 variable {targets : CellEndpoints.Targets original stage}
-variable {patch : Riemann.Branches.UniformPrimitiveSheetCompatibility.PreparedPatch
+variable {patch : Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility.PreparedPatch
   ((centeredEdges (Fibre.frameCurve frame) basis sheet subdivision centers)[index.val]'index.isLt)}
 variable {covered : (patch.neighborhood count).box.Contains
   (((centeredEdges (Fibre.frameCurve frame) basis sheet subdivision centers)[index.val]'index.isLt).edge.point 1)}

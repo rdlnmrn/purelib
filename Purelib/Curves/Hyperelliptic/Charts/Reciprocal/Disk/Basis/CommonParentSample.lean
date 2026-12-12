@@ -35,9 +35,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitive
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Integration.Path.Dyadic.RadialTriangles
 import Purelib.Integration.Path.HomogeneousTraceConnection
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 import Init.Prelude
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonArcRequest
@@ -46,15 +46,19 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonConnector
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonDepthRequest
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartReadings
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartSchedule
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonCoordinateRequest
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Mathlib.Algebra.Ring.Defs
 
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 public section
 
@@ -68,7 +72,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 /- One paid homogeneous trace on the literal connected common-parent path. -/
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentTrace
@@ -84,19 +88,19 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
     SourceLocations.BasisSourceCovers parent}
   {regular : RegularBounds.Data cap} {bounds :
     ReciprocalPaddedInverse.UniformBounds regular.padded}
-  {depth floor sourceFloor : Nat} {target sourceTarget : Normalization.InverseRootPolynomial.Coordinate}
+  {depth floor sourceFloor : Nat} {target sourceTarget : InverseRootPolynomial.Coordinate}
   {index minimum stage : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
   {polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
   {anchorBank : UniformReciprocalPrimitives.PrimitiveCells data index cover.mesh.edges}
   {bank : SourceLocations.BasisSourceLocations.SampleBank covers index}
   {basis : ReciprocalPaddedBasisBounds.BasisBounds bounds}
-  {joinTarget : Normalization.InverseRootPolynomial.Coordinate} {joinFloor : Nat}
+  {joinTarget : InverseRootPolynomial.Coordinate} {joinFloor : Nat}
 
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Basic.Canonical
 
-variable {energyTarget : Normalization.InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
+variable {energyTarget : InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
 
 variable {originals :
   CommonPrimitiveSamples.BasisSourceLocations.PrimitiveBank covers index}
@@ -108,7 +112,7 @@ variable {coverFloor spatialFloor : Nat}
   {common : CommonCover.BasisCommonCover cover covers coverFloor}
   {coordinate : CommonCoordinateRequest.BasisCommonCoordinateRequest regular
     common.intervals spatialFloor}
-  {arcAllowance connectorAllowance : Normalization.InverseRootPolynomial.Coordinate}
+  {arcAllowance connectorAllowance : InverseRootPolynomial.Coordinate}
 
 /-- Construct the paid homogeneous trace on the literal joined original parent path.
 
@@ -226,10 +230,10 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParent
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceLocations (BasisSourceCovers BasisSourceLocations)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonCover (BasisCommonCover BasisCommonInterval)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover (Cover)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives (PrimitiveCells)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse (UniformBounds)
@@ -242,7 +246,7 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}
   {collar : ReciprocalExteriorCollar.Data curve} {cap :
     ReciprocalInnerInverse.Data curve collar}
-  {parent : Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
+  {parent : Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : PreparedPatch parent} {data :
     UniformReciprocalModels.Data patch count}
   {cover : Cover data} {covers :
@@ -271,7 +275,7 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisRequest.AreaR
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisEnergy.AreaRequest.Evaluation (BasisFanGeometry)
 
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
-open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity (coefficientNormSq)
 
 variable {energyTarget : Coordinate} {energyFloor energyDepth : Nat}
 

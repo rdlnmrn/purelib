@@ -1,14 +1,16 @@
 module
 
 import Purelib.Approximation.Gaussian.Provenance.Power.Factorization
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 import Purelib.Approximation.Gaussian.Provenance.QuadraticAdmission
 meta import Purelib.Approximation.Gaussian.Provenance.Power.Factorization
 meta import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
-meta import Purelib.Riemann.RootContinuation.SquareRootSidecar
+meta import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 meta import Purelib.Approximation.Gaussian.Provenance.QuadraticAdmission
 meta import Purelib.Data.Gaussian.Field
 meta import Purelib.Data.Rat.Fraction
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Finite sign selection at original split power equations
@@ -28,7 +30,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.RootContinuation
 
 example {generator : CoherentNamed} (candidate : Canonical) (nonzero : candidate ≠ 0)
     (identity : PowerIdentity generator 2 (candidate * candidate)) :

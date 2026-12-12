@@ -1,15 +1,15 @@
 module
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Data.List.Filter
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Readings.PreparedBoundaryClosure
-import Purelib.Riemann.Readings.UniformPreparedRequests
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryClosure
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Riemann.Paths.OwnerTraceReadings
+import Purelib.Roots.OwnerTraceReadings
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Curves.Hyperelliptic.Basic
@@ -30,15 +30,15 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RouteWo
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SheetEntries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SourceWords
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 
 /-!
 # Removing zero movement while retaining actual root transport
@@ -65,20 +65,20 @@ open Purelib.Geometry
 
 open Purelib.Polynomial
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 open Purelib.Data.List
 
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest)
 
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
 
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh)
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RootedWords.LiftedFragment
-open Purelib.Riemann.Readings.PreparedBoundaryClosure (ClosedBoundaryDoublePath)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryClosure (ClosedBoundaryDoublePath)
 
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 
@@ -112,7 +112,7 @@ private theorem query_equivalent_at_first {parent : CenteredEdge curve source}
       fragment domains request) (parameter : Fraction.Rational) (inside : 0 ≤ parameter ∧ parameter ≤ 1)
     (equal : parent.edge.point parameter = fragment.located.first) :
     Nonempty (Gaussian.Equivalence.NamedEquivalent (parent.edge.rootName parameter inside)
-      (Riemann.Paths.OwnerTraceReadings.ownerName assigned.sample.owner)) := by
+      (OwnerTraceReadings.ownerName assigned.sample.owner)) := by
   rcases request with ⟨patch, neighborhood, neighborhoodEq, requested, finishInside⟩
   subst neighborhood
   exact ⟨patch.point_equivalent_at count parameter inside equal

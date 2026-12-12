@@ -9,6 +9,11 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Roots.Continuation
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
+
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Computed requests for the SAME retained subdivision's complete telescope
 
@@ -35,13 +40,13 @@ open Purelib.Data.Rat.Fraction
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.Branches.PreparedSheetContinuation (Endpoint Subdivision)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenterStates centeredEdges)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
-open Purelib.Riemann.Paths.PreparedSubdivisionTrace
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.PreparedSheetContinuation (Endpoint Subdivision)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenterStates centeredEdges)
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Roots.OwnerTracePath.OwnerPath
+open Purelib.Roots.Continuation.PreparedSubdivisionTrace
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {baseStart baseFinish : LiftedPoint 2} {original : LiftedPath 2 baseStart baseFinish}
@@ -50,8 +55,8 @@ variable {segment : ClearSegment (Paths.polynomial parameter) ambient start fini
 variable {left right : Endpoint}
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] CertifiedSquareRoot.rawRoot
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 /-- The exact full-block count coefficient is computed from the original binary count coordinate. -/
 @[expose] def telescopeScale (size : Nat) : Rational :=
@@ -142,8 +147,8 @@ variable (requestedFloor currentStage : Nat) (request : AccuracyRequest)
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 

@@ -1,4 +1,5 @@
 module
+public import Purelib.Integration.Energy.AffineTriangle
 
 import Purelib.Curves.Superelliptic.Branches.CollarFilling.Primitive.CornerBankAnnularEnergy.Paid
 public import Purelib.Curves.Superelliptic.Branches.CollarFilling.Primitive.CornerBank
@@ -23,7 +24,7 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Rational
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Integration.Energy
 open Purelib.Algebra.FiniteSum.Fin

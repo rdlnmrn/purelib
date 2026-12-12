@@ -3,6 +3,10 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Circuit.Seam.Receipt
 
+open Purelib.Roots.SquareRoot
+
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # Actual full-cubic handoff between retained paid quarters
 
 The existing Circuit.Seam is full-cubic operational data, including both
@@ -25,10 +29,9 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint finalTarget)
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint finalTarget)
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
 
 variable {site : Fin 2} {parameter : Canonical}
 variable {leftQuarter rightQuarter : UnitCircuitQuarter}
@@ -46,7 +49,7 @@ variable (directions : Waist.direction leftQuarter 1 = Waist.direction rightQuar
 variable (stored : Transport.Seam left right)
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 include previousInitial in
 /-- The unchanged final Reading of the previous paid quarter has the original left Leg's physical endpoint. -/

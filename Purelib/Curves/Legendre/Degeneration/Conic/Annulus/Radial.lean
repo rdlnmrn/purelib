@@ -37,7 +37,7 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Gaussian.UnitCircle.Basic (UnitVertex)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Algebra.Field
 open Purelib.Geometry.Rational
 

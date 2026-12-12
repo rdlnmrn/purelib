@@ -3,7 +3,7 @@ import Purelib.Data.Rat.Fraction
 public import Purelib.Integration.Program.Gaussian.Query.Recipe
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Data
 import Purelib.Approximation.Gaussian.Process.Recipe.Cursor
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 public import Purelib.Data.CCL.Transducer.Replay.Check
 import Purelib.Data.CCL.Transducer.Replay.Failure
 import Purelib.Computation.Query.Computation
@@ -28,15 +28,15 @@ does not certify global coherence of its replies.
 namespace Purelib.Approximation.Gaussian.Process.Recipe.Cursor
 
 open Purelib.Approximation.Gaussian
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 open Purelib.Computation.Query (Protocol)
 open Purelib.Data.CCL.Transducer
 open Purelib.Data.Rat
 
 /-- Observe the refined cursor through the supplied stateful model reader. -/
 def observeUsing {Question : Type*} {Reply : Type*} {State : Type*} {Error : Type*}
-    (control : IntegrationReplay.Control)
-    (reader : Nat → State → Protocol Question Reply (Except Error (IntegrationReplay.CachedModel × State)))
+    (control : Queries.Control)
+    (reader : Nat → State → Protocol Question Reply (Except Error (Queries.CachedModel × State)))
     (cursor : Cursor) (target : Fraction.Rational) (state : State) : Protocol Question Reply
       (Except Error (Except Data.CCL.Transducer.Replay.Failure (Cursor × Enclosure.Ball.Data.BallData) × State)) :=
   let next := cursor.refined control target
@@ -47,8 +47,8 @@ def observeUsing {Question : Type*} {Reply : Type*} {State : Type*} {Error : Typ
       updated)
 
 /-- Execute the retained cursor observation construction with its original explicit failures. -/
-def observe (control : IntegrationReplay.Control) (cursor : Cursor) (target : Fraction.Rational) :
-    IntegrationReplay.QueryComputation (Except Data.CCL.Transducer.Replay.Failure
+def observe (control : Queries.Control) (cursor : Cursor) (target : Fraction.Rational) :
+    Queries.QueryComputation (Except Data.CCL.Transducer.Replay.Failure
       (Cursor × Enclosure.Ball.Data.BallData)) :=
   let next := cursor.refined control target
   (ball control next.recipe next.index).map fun result =>
@@ -57,8 +57,8 @@ def observe (control : IntegrationReplay.Control) (cursor : Cursor) (target : Fr
     | .ok value => (Replay.Check.checkedBall next.index target value).map fun checked => (next, checked)
 
 /-- Cursor execution checks the original transformed ball and retains the same refined cursor and query log. -/
-theorem observe_run (control : IntegrationReplay.Control) (cursor : Cursor) (target : Fraction.Rational)
-    (oracle : Nat → IntegrationReplay.CachedModel) :
+theorem observe_run (control : Queries.Control) (cursor : Cursor) (target : Fraction.Rational)
+    (oracle : Nat → Queries.CachedModel) :
     (observe control cursor target).run oracle =
       let next := cursor.refined control target
       ((ball control next.recipe next.index).map fun result =>

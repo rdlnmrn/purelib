@@ -2,13 +2,16 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport
 public import Purelib.Polynomial.Clearance.Box.Region.Point
-public import Purelib.Riemann.Paths.ClearBoxPaths
-public import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Arithmetic
+public import Purelib.Roots.Continuation.ClearBoxPaths
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+public import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Arithmetic
 public import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Actual cleared spatial connectors on a retained radial quarter
@@ -35,8 +38,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 open Purelib.Polynomial.Clearance.Box.Region
 open Purelib.Approximation
 open Purelib.Approximation.Rational

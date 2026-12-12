@@ -10,10 +10,10 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Paths.RectangularPerimeterTraces
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Paths.RectangularPerimeterTraces
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleAreaRemainder
@@ -23,8 +23,7 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideCenteredRema
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PerimeterEndpointBounds
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingCornerRequests
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Integration.RectangularCenteredPerimeter
+import Purelib.Curves.Hyperelliptic.Integration.RectangularCenteredPerimeter
 import Init.Prelude
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
@@ -42,9 +41,9 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Tactic.Ring
 
 public section
@@ -67,11 +66,11 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
 /-! Automatic shared requests for every actual perimeter endpoint correction. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
@@ -83,11 +82,11 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes (Regu
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes.RegularMeshes (CommonCuts Preflights
   Numerics)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest (TwoSheetRequest)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank (FaceMagnitudeBank)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingCornerRequests (CornerGrids)
 open _root_.Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.FacePerimeters (faceValues)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleAreaRemainder (sideAreaRemainder)
@@ -109,8 +108,8 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     RegularMeshes.build domains cuts sheet
     coarseDepth) fixed target}
 
-open Purelib.Riemann.Paths.RectangularPerimeterTraces (PerimeterTraces)
-open Purelib.Riemann.Periods.CenteredBilinearPath (Sample)
+open Purelib.Curves.Hyperelliptic.Paths.RectangularPerimeterTraces (PerimeterTraces)
+open Purelib.Integration.Periods.CenteredBilinearPath (Sample)
 
 variable {position : Fin base.faces.regulars.length} {sheet : Fin 2}
 

@@ -4,7 +4,7 @@ public import Purelib.Curves.Superelliptic.Infinity.BottomRight.Selection.Target
 public import Purelib.Curves.Superelliptic.Infinity.BottomRight.Selection.TargetUnitEquivalence.UnitName
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Name.Basic
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.SharedInput
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.SharedInput
 
 /-! # The original signed bottom-right cache in its matched infinity source -/
 
@@ -17,9 +17,9 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Geometry.Gaussian.UnitCircle
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
-open Purelib.RootIsolation.Power.Localization (ownerIndex)
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Roots.Power.Localization (ownerIndex)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}

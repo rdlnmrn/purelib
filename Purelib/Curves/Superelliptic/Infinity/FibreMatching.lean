@@ -11,7 +11,7 @@ import Purelib.Curves.Superelliptic.Sheets.Construction
 import Purelib.Polynomial.Dense.Gaussian.Bounds.LeadingDominance
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius
 
-open Purelib.RootIsolation.Residual
+open Purelib.Roots.Residual
 
 /-!
 # Ordinary fibre acquisition for infinity images
@@ -32,10 +32,9 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Polynomial
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Progressive.Power.Frame
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
+open Purelib.Roots.Progressive.Power.Frame
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Arithmetic
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)

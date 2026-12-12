@@ -19,10 +19,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon
 import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularRequests
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RefinementArea
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularCells
@@ -32,8 +32,10 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
 import Purelib.Data.Nat.Subtraction
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 
@@ -51,7 +53,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
@@ -77,7 +79,7 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
   {regular : RegularBounds.Data cap} {cover :
     UniformReciprocalCover.Cover data}
   {prepared : ParentComparison.Preparation regular cover} {totalTarget areaTarget :
-    Normalization.InverseRootPolynomial.Coordinate} {floor index depth : Nat}
+    InverseRootPolynomial.Coordinate} {floor index depth : Nat}
   {source : UniformReciprocalPrimitives.SourcePrimitive data index} {box :
     Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
@@ -92,7 +94,7 @@ structure UnsignedRefinement (evaluated : RegularRequests.RegularRequest.Evaluat
   /-- The shared depth is at least the original coarse depth plus its retained fine depth. -/ later : cover.mesh.depth +
     depth ≤ commonDepth
   /-- The cached complete unsigned primitive increment path at the shared depth. -/ path : List
-    Normalization.InverseRootPolynomial.Gaussian
+    InverseRootPolynomial.Gaussian
   /-- The cached path uses the same original polynomial and inverse parent at that depth. -/ path_eq : path =
     DyadicPrimitivePaths.dyadicIncrements (fun parameter => capSample.primitive.value.eval
     ((parent.edge.point parameter)⁻¹)) commonDepth 0 1
@@ -118,7 +120,7 @@ def build (evaluated : RegularRequests.RegularRequest.Evaluation request retaine
   (bounds : Cap.EnergyBounds capSample)
     (commonDepth : Nat) (later : cover.mesh.depth + depth ≤ commonDepth) :
       UnsignedRefinement evaluated bounds commonDepth := by
-  let value (parameter : Normalization.InverseRootPolynomial.Coordinate) := capSample.primitive.value.eval
+  let value (parameter : InverseRootPolynomial.Coordinate) := capSample.primitive.value.eval
     ((parent.edge.point parameter)⁻¹)
   let path := DyadicPrimitivePaths.dyadicIncrements value commonDepth 0 1
   let summary := Path.IncrementArea.Summary.build path

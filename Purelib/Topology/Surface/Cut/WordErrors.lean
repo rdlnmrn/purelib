@@ -21,7 +21,7 @@ import Purelib.Topology.Surface.Word.Pairing
 import Purelib.Topology.Surface.Word.ProjectedEdgePairs
 import Purelib.Topology.Surface.Word.SignedWord
 public import Purelib.Topology.Surface.Cut.WordArea
-public import Purelib.Riemann.Readings.PrimitiveAreaBounds
+public import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Data.Int.Cast.Defs
@@ -57,9 +57,8 @@ open Purelib.Data.Rat
 
 open Purelib.Data.Rat.Fraction
 
-open Purelib.Riemann.Readings
-
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Topology.Chain
 
@@ -87,7 +86,7 @@ open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Topology.Surface.Word.SignedWord (SignedGenerator)
 open Purelib.Topology.Surface.Cut.BoundaryWord (CutWordEntry)
 open Purelib.Topology.Surface.Word.ProjectedEdgePairs (ProjectedEdgePair)
-open Purelib.Riemann.Readings.PrimitiveAreaBounds (AreaCoordinate)
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds (AreaCoordinate)
 
 attribute [local instance high] Group.Negation.subNegZeroMonoid SubNegMonoid.toNeg
 

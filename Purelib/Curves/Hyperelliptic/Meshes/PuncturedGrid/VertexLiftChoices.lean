@@ -1,24 +1,25 @@
 module
+import Purelib.Geometry.Rectangle.Partition.GridSide
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Meshes.GridLiftedMesh
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-public import Purelib.Riemann.Integration.PuncturedVertexConnections
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+public import Purelib.Curves.Hyperelliptic.Integration.PuncturedVertexConnections
 import Batteries.Logic
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -27,8 +28,8 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.VertexCellSteps
 import Purelib.Polynomial.Geometry.Grid.VertexStar
-import Purelib.Riemann.Meshes.GridLiftedFaceLocations
-import Purelib.Riemann.Meshes.PuncturedFaceLookup
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaceLocations
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedFaceLookup
 import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib
@@ -41,7 +42,7 @@ open Purelib.Polynomial.Geometry
 
 open Purelib.Polynomial.Geometry.Grid
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
 public section
 
@@ -57,29 +58,18 @@ steps. No root owners or continuation calculations are reconstructed.
 section
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps.GridSide (start kind)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps.GridSide (start kind)
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
-open Purelib.Riemann.Integration.PuncturedVertexConnections (RegularIncident)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Integration.PuncturedVertexConnections (RegularIncident)
 
 section
 
-namespace Purelib.Riemann.Meshes.GridLiftedDualSteps.GridSide
-
-/-- The next side in the original counterclockwise rectangle boundary order. -/
-@[expose] def next : GridSide → GridSide
-  | .bottom => .right
-  | .right => .top
-  | .top => .left
-  | .left => .bottom
-
-/-- The next side starts at the original side's finishing corner. -/
-theorem start_next (side : GridSide) (box :
-  Rational.Box) : side.next.start box = side.finish box := by cases side <;> rfl
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps.GridSide
 
 /-- Distinct oriented sides of a proper rectangle have distinct starting corners. -/
 theorem start_injective {box : Rational.Box}
@@ -102,9 +92,9 @@ structure AtCorner (box : Rational.Box)
   /-- The retained oriented side whose starting corner is the displayed point. -/ side : GridSide
   /-- The retained side starts at exactly the displayed original point. -/ start_eq : side.start box = point
 
-constructive_injectivity Purelib.Riemann.Meshes.GridLiftedDualSteps.GridSide.AtCorner
+constructive_injectivity Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps.GridSide.AtCorner
 
-open Purelib.Riemann.Meshes.GridLiftedDualSteps.GridSide (AtCorner)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps.GridSide (AtCorner)
 
 /-- Select the original side at a certified grid-cell corner by exact coordinate comparisons. -/
 @[expose] def atCorner {polynomial :
@@ -119,7 +109,7 @@ open Purelib.Riemann.Meshes.GridLiftedDualSteps.GridSide (AtCorner)
     ⟨.right, congrArg₂ Components.Basic.point (corner.1.resolve_left left) lower⟩
   else ⟨.top, congrArg₂ Components.Basic.point (corner.1.resolve_left left) (corner.2.resolve_left lower)⟩
 
-end Purelib.Riemann.Meshes.GridLiftedDualSteps.GridSide
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps.GridSide
 
 end
 
@@ -129,19 +119,19 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {vertices :
-    Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
-    Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {vertices :
+    Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
+    Purelib.Roots.SquareRoot.Grid.RootEdgeBank frames}
   {face : RegularFace bank} {sheet : Fin 2}
 
-namespace Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
 
 /-- The next lifted side starts on the original side's finishing sheet. -/
 theorem startSheet_next (lifted : LiftedFace
   vertices edges face sheet) (side : GridSide) :
     lifted.sideStartSheet side.next = lifted.sideFinishSheet side := by cases side <;> rfl
 
-end Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
 
 end
 
@@ -150,12 +140,12 @@ section
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {base : FramedPuncturedGrid curve branches higher}
-  {point : Purelib.Data.Gaussian.Basic.Canonical} {frames : RootIsolation.SquareRoot.Grid.RootFrames
-    base.bank.grid} {vertices : Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank base.bank.grid}
-  {edges : Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames} {mesh :
-    Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh vertices edges base.faces}
+  {point : Purelib.Data.Gaussian.Basic.Canonical} {frames : Roots.SquareRoot.Grid.RootFrames
+    base.bank.grid} {vertices : Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank base.bank.grid}
+  {edges : Purelib.Roots.SquareRoot.Grid.RootEdgeBank frames} {mesh :
+    Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh vertices edges base.faces}
 
-namespace Purelib.Riemann.Integration.PuncturedVertexConnections.RegularIncident
+namespace Purelib.Curves.Hyperelliptic.Integration.PuncturedVertexConnections.RegularIncident
 
 /-- Select the original side beginning at the retained regular incidence point. -/
 @[expose] def corner (regular :
@@ -186,7 +176,7 @@ structure Lifted (regular :
   /-- The cached occurrence is exactly the original mesh lookup at the retained face position and corner side. -/
     value_eq : value = mesh.locateAtSide regular.located.index regular.corner.side requested
 
-constructive_injectivity Purelib.Riemann.Integration.PuncturedVertexConnections.RegularIncident.Lifted
+constructive_injectivity Purelib.Curves.Hyperelliptic.Integration.PuncturedVertexConnections.RegularIncident.Lifted
 
 /-- Cache the original mesh lookup at the retained regular corner and requested sheet. -/
 @[expose] def lift (regular :
@@ -194,13 +184,13 @@ constructive_injectivity Purelib.Riemann.Integration.PuncturedVertexConnections.
     (requested : Fin 2) : regular.Lifted mesh requested :=
   ⟨mesh.locateAtSide regular.located.index regular.corner.side requested, rfl⟩
 
-end Purelib.Riemann.Integration.PuncturedVertexConnections.RegularIncident
+end Purelib.Curves.Hyperelliptic.Integration.PuncturedVertexConnections.RegularIncident
 
 section
 
 variable {regular : RegularIncident base point} {requested : Fin 2}
 
-namespace Purelib.Riemann.Integration.PuncturedVertexConnections.RegularIncident.Lifted
+namespace Purelib.Curves.Hyperelliptic.Integration.PuncturedVertexConnections.RegularIncident.Lifted
 
 /-- Every side starting at the retained corner has the requested original lifted sheet there. -/
 theorem startSheet_at (lifted :
@@ -219,7 +209,7 @@ theorem finishSheet_at (lifted :
   rw [← lifted.value.located.lifted.startSheet_next]
   exact lifted.startSheet_at side.next ((side.start_next _).trans atPoint)
 
-end Purelib.Riemann.Integration.PuncturedVertexConnections.RegularIncident.Lifted
+end Purelib.Curves.Hyperelliptic.Integration.PuncturedVertexConnections.RegularIncident.Lifted
 
 end
 

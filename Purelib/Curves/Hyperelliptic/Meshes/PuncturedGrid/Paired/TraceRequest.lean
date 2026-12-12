@@ -12,17 +12,17 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.Riemann.Readings.RectangularPointReadings
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TraceContactBanks
 public import Purelib.Integration.Path.EndpointJump
-public import Purelib.Riemann.Periods.ClippedBilinearBudget
+public import Purelib.Integration.Periods.ClippedBilinearBudget
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Rat.Fraction
@@ -34,14 +34,24 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Roots.Continuation.RootOwnerFrames
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.SquareRoot.Continuation
+
+open Purelib.Topology.Surface.Boundary
 
 section
 
@@ -49,9 +59,9 @@ open Purelib.Curves
 
 open Purelib.Data
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 open Purelib
 
@@ -69,7 +79,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     bank}
   {firstModels : Face.InverseModels.BranchCellBank.FaceModels frames firstFace}
     {lastModels : Face.InverseModels.BranchCellBank.FaceModels frames lastFace}
-  {start : Gaussian.Basic.Canonical} {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
+  {start : Gaussian.Basic.Canonical} {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
   {leftEntry : Face.Entries.FaceModels.Entry firstModels start owner} {rightEntry :
     Face.Entries.FaceModels.Entry lastModels start owner}
   {leftDomain : Face.Periods.PeriodDomain firstModels leftEntry.sheet} {rightDomain :
@@ -87,8 +97,8 @@ structure PairedTraceRequest
     (secondBank : @TraceContactBanks.TraceContactBank genus curve branches higher
       bank frames firstFace lastFace firstModels lastModels
       start owner count leftEntry rightEntry leftDomain rightDomain points secondDifferential secondSheet)
-    (magnitude target : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) where
-  /-- The original count-and-magnitude bilinear error allocation. -/ budget : Periods.ClippedBilinearBudget count
+    (magnitude target : InverseRootPolynomial.Coordinate) (floor : Nat) where
+  /-- The original count-and-magnitude bilinear error allocation. -/ budget : ClippedBilinearBudget count
     magnitude target
   /-- The first original differential's prefix-contact request. -/ first :
     TraceContactBanks.TraceContactBank.Request firstBank budget.error floor
@@ -103,7 +113,7 @@ constructive_injectivity PairedTraceRequest
 namespace PairedTraceRequest
 
 variable {start : Gaussian.Basic.Canonical}
-  {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
+  {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
   {leftEntry : Face.Entries.FaceModels.Entry firstModels start owner} {rightEntry :
     Face.Entries.FaceModels.Entry lastModels start owner}
   {leftDomain : Face.Periods.PeriodDomain firstModels leftEntry.sheet} {rightDomain :
@@ -117,7 +127,7 @@ variable {firstBank : TraceContactBanks.TraceContactBank leftEntry rightEntry
   leftDomain rightDomain points firstDifferential firstSheet}
   {secondBank : TraceContactBanks.TraceContactBank leftEntry rightEntry leftDomain
     rightDomain points secondDifferential secondSheet}
-  {magnitude target : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+  {magnitude target : InverseRootPolynomial.Coordinate} {floor : Nat}
 
 /-- Allocate the bilinear target before preparing both original prefix requests and their common stage. -/
 @[expose] def build
@@ -127,11 +137,11 @@ variable {firstBank : TraceContactBanks.TraceContactBank leftEntry rightEntry
     (secondBank : @TraceContactBanks.TraceContactBank genus curve branches higher
       bank frames firstFace lastFace firstModels lastModels
       start owner count leftEntry rightEntry leftDomain rightDomain points secondDifferential secondSheet)
-    (magnitude target : Normalization.InverseRootPolynomial.Coordinate) (nonnegative : 0 ≤ magnitude) (positive : 0 <
+    (magnitude target : InverseRootPolynomial.Coordinate) (nonnegative : 0 ≤ magnitude) (positive : 0 <
       target) (floor : Nat) :
     PairedTraceRequest firstBank secondBank
       magnitude target floor :=
-  let budget := Periods.ClippedBilinearBudget.build count magnitude target nonnegative positive
+  let budget := ClippedBilinearBudget.build count magnitude target nonnegative positive
   let first := TraceContactBanks.TraceContactBank.Request.build firstBank
     budget.error budget.error_positive floor
   let second := TraceContactBanks.TraceContactBank.Request.build secondBank
@@ -162,10 +172,10 @@ theorem centered_accurate (request :
     (rightFirst : Readings.RectangularPointReadings.PointReadings firstRight.anchors firstRight.offsets points)
     (leftSecond : Readings.RectangularPointReadings.PointReadings secondLeft.anchors secondLeft.offsets points)
     (rightSecond : Readings.RectangularPointReadings.PointReadings secondRight.anchors secondRight.offsets points)
-    (left : Periods.CenteredBilinearPath.Sample (fun vertex => ⟨leftFirst.values vertex, leftSecond.values vertex⟩))
-    (right : Periods.CenteredBilinearPath.Sample (fun vertex => ⟨rightFirst.values vertex, rightSecond.values vertex⟩))
+    (left : CenteredBilinearPath.Sample (fun vertex => ⟨leftFirst.values vertex, leftSecond.values vertex⟩))
+    (right : CenteredBilinearPath.Sample (fun vertex => ⟨rightFirst.values vertex, rightSecond.values vertex⟩))
     (vertex : Fin (count + 1)) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    PrimitiveAreaBounds.PrimitivePoint.Bounded
       ((left.centered vertex).sub (right.centered vertex)) request.budget.error := by
   rw [left.centered_eq, right.centered_eq]
   have firstBound := (request.first.accurate (request.first_le.trans later) firstLeft firstRight leftFirst rightFirst
@@ -193,10 +203,10 @@ theorem endpointIncrementError_bound (request :
     (rightFirst : Readings.RectangularPointReadings.PointReadings firstRight.anchors firstRight.offsets points)
     (leftSecond : Readings.RectangularPointReadings.PointReadings secondLeft.anchors secondLeft.offsets points)
     (rightSecond : Readings.RectangularPointReadings.PointReadings secondRight.anchors secondRight.offsets points)
-    (left : Periods.CenteredBilinearPath.Sample (fun vertex => ⟨leftFirst.values vertex, leftSecond.values vertex⟩))
-    (right : Periods.CenteredBilinearPath.Sample (fun vertex => ⟨rightFirst.values vertex, rightSecond.values vertex⟩))
-    {originMagnitude : Normalization.InverseRootPolynomial.Coordinate}
-    (origin : Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    (left : CenteredBilinearPath.Sample (fun vertex => ⟨leftFirst.values vertex, leftSecond.values vertex⟩))
+    (right : CenteredBilinearPath.Sample (fun vertex => ⟨rightFirst.values vertex, rightSecond.values vertex⟩))
+    {originMagnitude : InverseRootPolynomial.Coordinate}
+    (origin : PrimitiveAreaBounds.PrimitivePoint.Bounded
       (⟨rightFirst.values 0, rightSecond.values 0⟩ : Topology.Polygon.Stokes.PrimitivePoint) originMagnitude) :
     Gaussian.Norm.Basic.normSq (left.endpointIncrementError right) ≤ 4 * originMagnitude * request.budget.error
       :=
@@ -222,14 +232,14 @@ theorem accurate (request :
     (rightFirst : Readings.RectangularPointReadings.PointReadings firstRight.anchors firstRight.offsets points)
     (leftSecond : Readings.RectangularPointReadings.PointReadings secondLeft.anchors secondLeft.offsets points)
     (rightSecond : Readings.RectangularPointReadings.PointReadings secondRight.anchors secondRight.offsets points)
-    (left : Periods.CenteredBilinearPath.Sample (fun vertex => ⟨leftFirst.values vertex, leftSecond.values vertex⟩))
-    (right : Periods.CenteredBilinearPath.Sample (fun vertex => ⟨rightFirst.values vertex, rightSecond.values vertex⟩))
-    (bounded : ∀ vertex, Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    (left : CenteredBilinearPath.Sample (fun vertex => ⟨leftFirst.values vertex, leftSecond.values vertex⟩))
+    (right : CenteredBilinearPath.Sample (fun vertex => ⟨rightFirst.values vertex, rightSecond.values vertex⟩))
+    (bounded : ∀ vertex, PrimitiveAreaBounds.PrimitivePoint.Bounded
       (right.centered vertex) magnitude) :
     Gaussian.Norm.Basic.normSq ((left.originalArea - right.originalArea) - (left.endpoint - right.endpoint)) <
       target := by
   have errors (vertex : Fin (count + 1)) :
-      Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+      PrimitiveAreaBounds.PrimitivePoint.Bounded
         ((left.centered vertex).sub (right.centered vertex)) request.budget.error := by
     exact request.centered_accurate later firstLeft firstRight secondLeft secondRight
       leftFirst rightFirst leftSecond rightSecond left right vertex
@@ -237,9 +247,9 @@ theorem accurate (request :
     request.budget.error_le_one bounded errors
   have paid := request.budget.error_paid
   rw [request.budget.weight_eq] at paid
-  exact estimate.trans_lt ((show (count : Normalization.InverseRootPolynomial.Coordinate) ^ 2 * (32 * (magnitude + 1) *
+  exact estimate.trans_lt ((show (count : InverseRootPolynomial.Coordinate) ^ 2 * (32 * (magnitude + 1) *
     request.budget.error) =
-    (count : Normalization.InverseRootPolynomial.Coordinate) ^ 2 * (32 * (magnitude + 1)) * request.budget.error by
+    (count : InverseRootPolynomial.Coordinate) ^ 2 * (32 * (magnitude + 1)) * request.budget.error by
       ring1).trans_lt paid)
 
 end PairedTraceRequest

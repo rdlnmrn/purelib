@@ -6,6 +6,7 @@ import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Tactic.Ring
+import Purelib.Approximation.Matrix.Operational.Named
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -30,7 +31,7 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
-open Purelib.Riemann.Periods
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 variable {source target : RefinementProgram} {coefficient opposite : Rational → Canonical}
 
@@ -80,8 +81,8 @@ private def reverseCompared
     (sourceGeometric targetGeometric : Geometric.GeometricApproximation)
     (sourceGeometricOriginal : sourceGeometric = source.geometric)
     (targetGeometricOriginal : targetGeometric = target.geometric)
-    (sourceNames : Equivalence.NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name)
-    (targetNames : Equivalence.NamedEquivalent targetOutput.name (PeriodMatrix.geometricNamed targetGeometric).name) :
+    (sourceNames : Equivalence.NamedEquivalent sourceOutput.name (geometricNamed sourceGeometric).name)
+    (targetNames : Equivalence.NamedEquivalent targetOutput.name (geometricNamed targetGeometric).name) :
     Equivalence.NamedEquivalent (CoherentNamed.add sourceOutput targetOutput).name
       (CoherentNamed.Coherence.exact 0).name := by
   have names := Geometric.Coherent.Comparison.coherentAdd_equivalent_geometricAdd
@@ -115,8 +116,8 @@ def reverse_output_zero_ofHeadComparisons
     (sourceOriginal : sourceOutput = source.output) (targetOriginal : targetOutput = target.output)
     (sourceGeometricOriginal : sourceGeometric = source.geometric)
     (targetGeometricOriginal : targetGeometric = target.geometric)
-    (sourceNames : Equivalence.NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name)
-    (targetNames : Equivalence.NamedEquivalent targetOutput.name (PeriodMatrix.geometricNamed targetGeometric).name)
+    (sourceNames : Equivalence.NamedEquivalent sourceOutput.name (geometricNamed sourceGeometric).name)
+    (targetNames : Equivalence.NamedEquivalent targetOutput.name (geometricNamed targetGeometric).name)
     (_sourceNamesOriginal : sourceNames = Comparison.output_equivalent_geometric_ofObservations
       source sourceOutput sourceGeometric sourceOriginal sourceGeometricOriginal)
     (_targetNamesOriginal : targetNames = Comparison.output_equivalent_geometric_ofObservations

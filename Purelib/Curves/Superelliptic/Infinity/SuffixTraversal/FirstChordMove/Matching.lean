@@ -23,12 +23,12 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Geometry.Rational
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.RootContinuation.CoherentRoot.Chamber.Power.Interior.MovePointPath (reverseParameter)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Coherent.CoherentRoot.Chamber.Power.Interior.MovePointPath (reverseParameter)
 open BoundaryGrid.SourcePayments.Radial (lowerSuffixEdges)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Unit.Chain.Basic.UnitChain (EdgeEntries)
+open Purelib.Roots.Power.Unit.Chain.Basic.UnitChain (EdgeEntries)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 open BoundaryPreparation.FrameSources

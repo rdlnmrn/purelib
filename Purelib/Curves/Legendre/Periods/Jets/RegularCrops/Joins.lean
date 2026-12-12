@@ -1,10 +1,12 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops
-import Purelib.Riemann.Topology.PreparedBankRootChains
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain
+import Purelib.Curves.Hyperelliptic.Topology.PreparedBankRootChains
+import Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements.CenteredPathChain
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.Comparison
-import Purelib.Riemann.Paths.OwnerTraceReadings
+import Purelib.Roots.OwnerTraceReadings
+
+open Purelib.Roots.Coherent
 
 /-! # Signed joins between the actual regular-face physical crops
 
@@ -36,12 +38,12 @@ open Purelib.Geometry.Rectangle (AxisPartition)
 open Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions (Interval)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Polynomial.Winding.Polygon.Basic (chainRaw)
-open Purelib.Riemann.Integration.PreparedConstantModels (PreparedEdge)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Paths.PreparedSubdivisionTrace.PreparedTraceBudget.Trace (CropComparisons)
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels (PreparedEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Roots.Continuation.PreparedSubdivisionTrace.PreparedTraceBudget.Trace (CropComparisons)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {count floor : Nat} {sheet : Fin 2}
@@ -53,7 +55,7 @@ variable (occurrence : ParentOccurrence (frame := frame) (basis := basis) (count
 variable {branches : BranchIsolation.Data (Fibre.frameCurve frame)}
 variable {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
 variable {bank : BranchCellBank (Fibre.frameCurve frame) branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {localCount : Nat} {target : Rational} {request : LocalRequest parent localCount target}
 variable {cuts : List Rational} {partition : AxisPartition 0 1 cuts} {interval : Interval}
 variable {domains : FaceDomainBank frames faces.regulars}
@@ -63,11 +65,11 @@ variable {retained : RegularRequest domains request fragment location}
 
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.FaceModels (Entry)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Paths.OwnerTraceReadings (OwnerJoin)
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (RootChain Named)
-open Purelib.Riemann.Topology.PreparedBankRootChains.RootChain (castChildren)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Roots.OwnerTraceReadings (OwnerJoin)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (RootChain Named)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedBankRootChains.RootChain (castChildren)
 
 variable {occurrence}
 
@@ -96,12 +98,12 @@ def firstComparison : NamedEquivalent
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Coherent.CoherentRoot.StateCache (Entry)
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 attribute [local irreducible]
   Purelib.Curves.Legendre.Paths.polynomial
-  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
   Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add

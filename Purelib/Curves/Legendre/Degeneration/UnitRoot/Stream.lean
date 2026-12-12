@@ -1,10 +1,12 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.UnitRoot.Transport
-public import Purelib.Riemann.RootContinuation.FixedRootBoxBudget.Stream
+public import Purelib.Roots.Continuation.FixedRootBoxBudget.Stream
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Data.Fin.Two
+
+open Purelib.Roots.Continuation
 
 /-! # Cofactor root streams on the original collision patch
 
@@ -27,8 +29,7 @@ open Purelib.Approximation.Gaussian.Name
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed (ofApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 /-- The original signed reference radicand has exact unit quadrance at either node. -/
 theorem source_normSq (site : Fin 2) : Norm.Basic.normSq (seed site ^ 2) = 1 := by

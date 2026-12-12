@@ -8,12 +8,14 @@ import Purelib.Approximation.Gaussian.Equivalence.Zero
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
 
-public import Purelib.Riemann.RootContinuation.SquareRootSidecar
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 public import Purelib.Approximation.Gaussian.Provenance.Quadratic
 public import Purelib.Approximation.Gaussian.Provenance.PolynomialRoot
 public import Purelib.Approximation.Gaussian.Provenance.Algebraic
 meta import Purelib.Elab.ConstructiveInjectivity
 import Init.Core
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib
 
@@ -26,8 +28,6 @@ open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Approximation.Gaussian.Name
 
 open Purelib.Approximation.Gaussian.Provenance
-
-open Purelib.Riemann.RootContinuation
 
 section
 @[expose] public section

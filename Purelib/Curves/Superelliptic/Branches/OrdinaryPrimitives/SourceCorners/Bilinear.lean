@@ -5,6 +5,11 @@ public import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate.PairedTria
 import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Host
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Paired primitive area on the original ordinary source faces -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -17,9 +22,8 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint triangleWedgeArea)
 open Purelib.Topology.Surface.Sewing
 open PrimitiveSewing (PrimitiveValues)

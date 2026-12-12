@@ -20,11 +20,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.EndpointPairs
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
@@ -45,11 +44,11 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -69,9 +68,7 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.EndpointPairs
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Normalization
-
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.Normalization
 
 public section
 
@@ -88,22 +85,22 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.EndpointCharts
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcOwners (Endpoints)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Coordinates.Overlap (Endpoint)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartReadings (ChartRequest)
-open Purelib.Riemann.RootContinuation.SquareRootChannelOwnership (parameter_nonzero)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership (parameter_nonzero)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.EndpointPairs (PairData PairRequest)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (ParameterEdge)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (ParameterEdge)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover (Cell)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}
   {collar : ReciprocalExteriorCollar.Data curve} {cap :
     ReciprocalInnerInverse.Data curve collar}
-  {parent : Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
+  {parent : Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : PreparedPatch parent} {source :
     UniformReciprocalModels.Data patch count}
   {edge : ParameterEdge} {cell :
@@ -181,7 +178,7 @@ the original pair requirement. -/
 
 /-- Chart-value, accuracy, square-residual and nonzeroness laws for one evaluated endpoint. -/
 structure EvaluationEndpointLaws
-    (parent : Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)
+    (parent : Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)
     (capSample : Primitives.Sample cap differential index box) (chartTarget : Coordinate)
     (parameter : Coordinate) (coordinate value chartValue : Gaussian) : Prop where
   /-- The cached value uses the original reciprocal parameter in even degree and actual root coordinate in odd

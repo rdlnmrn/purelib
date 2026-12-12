@@ -8,7 +8,7 @@ import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Integration.Program.Comparison
 import Purelib.Integration.Program.Gaussian.Admission.Conjugate
 import Purelib.Data.List.Map
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Constants
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -60,7 +60,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Algebra.FiniteSum.Rational
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Integration.Program
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Rat.Geometric.QuarterRadius

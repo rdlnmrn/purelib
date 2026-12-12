@@ -1,27 +1,30 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Coordinates
-public import Purelib.Riemann.RootContinuation.FixedRootBoxPath.Preparation.Reading
+public import Purelib.Roots.Continuation.FixedRootBoxPath.Preparation.Reading
 import Purelib.Curves.Legendre.Degeneration.UnitRoot.Transport
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling
+public import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Ordinate
 import Purelib.Approximation.Gaussian.Name.Coherent.Transport
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Riemann.RootContinuation.SquareRootTrace
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrace
 public import Purelib.Geometry.Rational.Affine.Segment
 import Purelib.Data.Gaussian.Norm.SquareResidual
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Product
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Name.Sampling
-public import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-public import Purelib.Riemann.RootContinuation.SquareRootProvenance
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootProvenance
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Actual original root traces on radial conic quarters
@@ -49,14 +52,13 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Rational
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
   (ownerRootName ownerRootName_castOwnerParameter)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-- The exact original parameter-distance admission proposition for the radial family. -/
 @[expose] def RadiusBound (site : Fin 2) (parameter : Canonical) : Prop :=

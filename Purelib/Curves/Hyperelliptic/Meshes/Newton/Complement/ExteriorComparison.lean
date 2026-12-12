@@ -18,20 +18,19 @@ public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.BoundaryBudg
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.CenteredBoundary
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.RootContinuation.NewtonGlobalPhysicalComponents
-public import Purelib.Riemann.RootContinuation.NewtonGlobalPhysicalEndpointReadback
-import Purelib.Riemann.RootContinuation.NewtonObservationLocalEnergy
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
-import Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary
-import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
-import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.Riemann.RootContinuation.NewtonRemainingBandPayment
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalPhysicalComponents
+public import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalPhysicalEndpointReadback
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonObservationLocalEnergy
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonGlobalSurfaceBoundary
+import Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonSynchronizedSurfaceRequests
+import Purelib.Integration.Surface.PreparedSurfaceCoercivity
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRemainingBandPayment
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.ExteriorReadback
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -43,15 +42,17 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonPathBudget
-import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Roots.Newton.NewtonPathBudget
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandSamples
 import Purelib.Tactic.Ring
 
-open Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary
+open Purelib.Integration.Surface
 
-open Purelib.Riemann.RootContinuation.NewtonGlobalPhysicalEndpointReadback.SynchronizedSurfaceRequests
+open Purelib.Curves.Hyperelliptic.Topology.NewtonGlobalSurfaceBoundary
+
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalPhysicalEndpointReadback.SynchronizedSurfaceRequests
 
 public section
 
@@ -63,8 +64,8 @@ open Purelib.Curves
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib
-open Purelib.Riemann
-open Purelib.RootIsolation
+open Purelib.Curves.Hyperelliptic
+open Purelib.Roots
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -174,7 +175,7 @@ theorem exterior_energy_lower
     change 0 ≤ FiniteSum.Fin.sumFin (fun row => (coefficients row).normSq)
     rw [← same]
     exact FiniteSum.Fin.sumFin_zero.symm.trans_le bound
-  apply Topology.PreparedSurfaceCoercivity.boundaryEnergy_sub_budget_le _ _ _
+  apply PreparedSurfaceCoercivity.boundaryEnergy_sub_budget_le _ _ _
     (Fraction.Order.Arithmetic.mul_nonneg_direct positive.le normNonnegative)
   have cancel (first last : Gaussian.Basic.Canonical) : (energy + first) - (energy + last) = first - last := by ring1
   rw [cancel]

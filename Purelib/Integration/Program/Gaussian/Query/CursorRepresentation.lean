@@ -19,7 +19,7 @@ import Purelib.Data.Gaussian.Power
 public import Purelib.Integration.Program.Gaussian.CCL.Replay.Observe
 public import Purelib.Integration.Program.Gaussian.Query.Representation
 
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Computation.Query.Computation
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -72,7 +72,7 @@ public theorem source (program : Basic.CachedProgram) (index : Nat) :
 
 section
 open Purelib.Approximation.Gaussian
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 open Purelib.Data.Rat in
 open Purelib.Integration.Program.Gaussian.Cached in
 open Purelib.Integration.Program.Gaussian.Query in
@@ -86,7 +86,7 @@ public theorem refined {program : Basic.CachedProgram} {cursor : Process.Recipe.
   Process}
     {state : process.State} (represented : CursorRep program cursor process state)
     (target : Fraction.Rational) (positive : 0 < target) :
-    CursorRep program (cursor.refined (IntegrationReplay.control program) target)
+    CursorRep program (cursor.refined (Queries.control program) target)
       process (process.refine state target positive) := by
   obtain ⟨representation, indexEqual⟩ := represented
   refine ⟨representation, ?_⟩
@@ -108,8 +108,8 @@ public theorem observe {program : Basic.CachedProgram} {cursor : Process.Recipe.
   Process}
     {state : process.State} (represented : CursorRep program cursor process state)
     (target : Fraction.Rational) (positive : 0 < target) :
-    ((cursor.observe (IntegrationReplay.control program) target).run program.stage).value =
-      .ok (cursor.refined (IntegrationReplay.control program) target,
+    ((cursor.observe (Queries.control program) target).run program.stage).value =
+      .ok (cursor.refined (Queries.control program) target,
         Enclosure.Ball.Data.BallData.ofBall (process.ball (process.refine state target positive))) := by
   obtain ⟨representation, indexEqual⟩ := represented.refined target positive
   have observed := representation.ball_run (process.refine state target positive)
@@ -131,7 +131,7 @@ recipe scaling and preserves its original source index. -/
 public theorem unary {program : Basic.CachedProgram} {cursor : Process.Recipe.Cursor} {process :
   Process}
     {state : process.State} (represented : CursorRep program cursor process state) :
-    CursorRep program (cursor.scaled (IntegrationReplay.control program) gamma⁻¹)
+    CursorRep program (cursor.scaled (Queries.control program) gamma⁻¹)
       (Process.Gamma.Downscale.unaryScaledProcess process state)
       (Process.Gamma.Downscale.unaryScaledInitial process state) := by
   obtain ⟨representation, indexEqual⟩ := represented
@@ -150,7 +150,7 @@ public theorem residual {program : Basic.CachedProgram} {cursor : Process.Recipe
   Process}
     {state : process.State} (represented : CursorRep program cursor process state)
     (sector : Sector) :
-    CursorRep program (cursor.translated (IntegrationReplay.control program) sector.rep)
+    CursorRep program (cursor.translated (Queries.control program) sector.rep)
       (Process.Sector.Residual.residualProcess process state sector)
       (Process.Sector.Residual.residualInitial process state sector) := by
   obtain ⟨representation, indexEqual⟩ := represented
@@ -168,7 +168,7 @@ public theorem upscaled {program : Basic.CachedProgram} {cursor : Process.Recipe
     :
   Process}
     {state : process.State} (represented : CursorRep program cursor process state) (exponent : Nat) :
-    CursorRep program (cursor.scaled (IntegrationReplay.control program) (Power.natPow Basic.Canonical.gamma exponent))
+    CursorRep program (cursor.scaled (Queries.control program) (Power.natPow Basic.Canonical.gamma exponent))
       (Process.Gamma.Upscale.upscaledProcess process state exponent)
       (Process.Gamma.Upscale.upscaledInitial process state exponent) := by
   obtain ⟨representation, indexEqual⟩ := represented

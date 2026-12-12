@@ -5,31 +5,37 @@ import Purelib.Geometry.Rational.Box.Basic
 
 import Purelib.Geometry.Rectangle.SourceIntervals
 import Purelib.Integration.Path.CenteredPathIncrements
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularPerimeterTraces
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Periods.CenteredBilinearPath
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Curves.Hyperelliptic.Paths.RectangularPerimeterTraces
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.RetainedTracePieces
-import Purelib.Riemann.Paths.RectangularTraceIncrementBlocks
-import Purelib.Riemann.Integration.RectangularCenteredPerimeter
+import Purelib.Curves.Hyperelliptic.Paths.RectangularTraceIncrementBlocks
+import Purelib.Curves.Hyperelliptic.Integration.RectangularCenteredPerimeter
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
-import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace
 import Purelib.Integration.Path.JoinedTraceIndices
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Integration.RectangularPairedPointBanks
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Curves.Hyperelliptic.Integration.RectangularPairedPointBanks
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
-import Purelib.Riemann.Paths.RectangularPairedSegments
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Readings.RectangularObservationAssembly
+import Purelib.Geometry.Rectangle.Partition.RectangularPairedSegments
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Integration.Readings.RectangularObservationAssembly
 import Purelib.Integration.Path.JoinedTrace
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.InverseModel
+open Purelib.Integration.Periods
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Geometry.Rectangle.Partition
 
 public section
 
@@ -37,16 +43,16 @@ public section
 whole-side centered vector. Duplicate owner occurrences remain distinct. -/
 namespace Purelib.Integration.Polynomial.Rectangle.Perimeter.RetainedIncrements
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Topology.Polygon
 open Purelib.Data.List
 open Purelib.Integration.Path
 open Purelib.Integration.Polynomial.Rectangle
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior
 open Purelib.Geometry.Rectangle
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Curves.Hyperelliptic.Paths
 
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 
@@ -73,11 +79,11 @@ theorem cachedIncrements_eq {whole count : Nat} {values : Fin (whole + 1) → St
   rw [sample.centered_eq, sample.centered_eq, equal, equal]
   apply congrArg₂ Stokes.PrimitivePoint.mk <;> dsimp only [Stokes.PrimitivePoint.sub] <;> ring1
 
-variable {columns rows : Nat} {geometry : Purelib.Riemann.Normalization.RectangularInverseModels.Geometry columns rows}
-  {cuts : Purelib.Riemann.Paths.RectangularSegmentSplitting.GridCuts geometry} {box :
+variable {columns rows : Nat} {geometry : RectangularInverseModels.Geometry columns rows}
+  {cuts : RectangularSegmentSplitting.GridCuts geometry} {box :
   Purelib.Geometry.Rational.Box}
-  {mesh : Purelib.Riemann.Meshes.RectangularObservationMesh.ObservationMesh cuts box} {traces :
-    Purelib.Riemann.Paths.RectangularPerimeterTraces.PerimeterTraces mesh}
+  {mesh : RectangularObservationMesh.ObservationMesh cuts box} {traces :
+    Purelib.Curves.Hyperelliptic.Paths.RectangularPerimeterTraces.PerimeterTraces mesh}
   {values : Fin (columns + 1) → Fin (rows + 1) → Purelib.Data.Gaussian.Basic.Canonical →
     Purelib.Topology.Polygon.Stokes.PrimitivePoint}
 

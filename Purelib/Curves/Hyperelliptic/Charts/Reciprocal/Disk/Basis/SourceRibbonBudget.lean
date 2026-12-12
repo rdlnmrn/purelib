@@ -12,7 +12,7 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceReturn
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentReturn
 import Mathlib.Algebra.Ring.Defs
@@ -21,9 +21,13 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
 open Purelib.Curves
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -48,8 +52,8 @@ paid.
 The source trace, prepared chart trace and actual endpoint-return factors use the same allowance, parent count and
 nonnegative source slope. -/
 theorem ribbon_paid (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
-    (count : Nat) (allowance : Normalization.InverseRootPolynomial.Coordinate) {slope target :
-      Normalization.InverseRootPolynomial.Coordinate} (slopeNonnegative : 0 ≤ slope)
+    (count : Nat) (allowance : InverseRootPolynomial.Coordinate) {slope target :
+      InverseRootPolynomial.Coordinate} (slopeNonnegative : 0 ≤ slope)
     (sourcePaid : SourceRestorationTrace.Samples.SourceRestoration.traceScale
       (basis := basis) (allowance := allowance) count slope ≤ target ^ 2)
     (chartPaid : CommonPreparedConcatenation.Samples.traceComparisonScale
@@ -60,8 +64,8 @@ theorem ribbon_paid (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
     4 * (2 + 8 * basis.coefficient) *
       SourceReturn.Samples.SourceRestoration.totalScale (allowance :=
       allowance) count ≤ 6 * target ^ 2 := open Purelib.Data.Rat in by
-  have two : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2 := by decide
-  have four : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 4 := by decide
+  have two : (0 : InverseRootPolynomial.Coordinate) ≤ 2 := by decide
+  have four : (0 : InverseRootPolynomial.Coordinate) ≤ 4 := by decide
   have errorNonnegative : 0 ≤ uniformSourceTotalError allowance :=
     uniformSourceTotalError_nonnegative allowance
   have areaNonnegative : 0 ≤
@@ -70,12 +74,12 @@ theorem ribbon_paid (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
     Arithmetic.mul_nonneg_direct two (add_nonneg
       (add_nonneg (Arithmetic.mul_nonneg_direct
         (Arithmetic.mul_nonneg_direct (by
-            decide +kernel : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 240)
+            decide +kernel : (0 : InverseRootPolynomial.Coordinate) ≤ 240)
           (Arithmetic.mul_nonneg_direct (by decide +kernel : (0 :
-            Normalization.InverseRootPolynomial.Coordinate) ≤ 64) (Arithmetic.sq_nonneg_direct _)))
+            InverseRootPolynomial.Coordinate) ≤ 64) (Arithmetic.sq_nonneg_direct _)))
         (Arithmetic.mul_nonneg_direct two (add_nonneg slopeNonnegative (by decide))))
         (Arithmetic.mul_nonneg_direct (by decide +kernel : (0 :
-          Normalization.InverseRootPolynomial.Coordinate) ≤ 352) (Arithmetic.sq_nonneg_direct _)))
+          InverseRootPolynomial.Coordinate) ≤ 352) (Arithmetic.sq_nonneg_direct _)))
           (Arithmetic.sq_nonneg_direct _))
   have totalNonnegative : 0 ≤
     SourceRestorationPairs.Samples.SourceRestoration.totalBound (basis :=
@@ -87,7 +91,7 @@ theorem ribbon_paid (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
       (Arithmetic.sq_nonneg_direct _) areaNonnegative)
       (Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct
         (Arithmetic.mul_nonneg_direct (by
-            decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 16)
+            decide : (0 : InverseRootPolynomial.Coordinate) ≤ 16)
           (Arithmetic.pow_nonneg_direct (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le count)) 4))
             errorNonnegative) totalNonnegative))
 
@@ -95,18 +99,18 @@ theorem ribbon_paid (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
     CommonPreparedRestoration.BasisCommonParentRequest.Plan.Acquisition.Sample.PreparedComparison.restoredTotalBound
     (basis := basis) (allowance := allowance) :=
     Arithmetic.mul_nonneg_direct two (add_nonneg (add_nonneg (Arithmetic.sq_nonneg_direct
-      _) (by decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 12))
+      _) (by decide : (0 : InverseRootPolynomial.Coordinate) ≤ 12))
       (Arithmetic.mul_nonneg_direct (by
-          decide +kernel : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 64) basis.coefficient_nonnegative))
+          decide +kernel : (0 : InverseRootPolynomial.Coordinate) ≤ 64) basis.coefficient_nonnegative))
   have chartArea : 0 ≤ CommonPreparedConcatenation.Samples.concatenationScale
     (basis := basis) (allowance := allowance) count :=
     Arithmetic.mul_nonneg_direct two (add_nonneg
       (Arithmetic.mul_nonneg_direct (Arithmetic.sq_nonneg_direct _)
         (Arithmetic.mul_nonneg_direct (by decide +kernel : (0 :
-        Normalization.InverseRootPolynomial.Coordinate) ≤ 82) (Arithmetic.sq_nonneg_direct _)))
+        InverseRootPolynomial.Coordinate) ≤ 82) (Arithmetic.sq_nonneg_direct _)))
       (Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct
         (Arithmetic.mul_nonneg_direct (by
-            decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 16)
+            decide : (0 : InverseRootPolynomial.Coordinate) ≤ 16)
         (Arithmetic.pow_nonneg_direct (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le count)) 4))
           (Arithmetic.sq_nonneg_direct _)) totals))
   have scale : 4 * (2 + 8 * basis.coefficient) *
@@ -123,9 +127,9 @@ theorem ribbon_paid (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
     have residual := add_nonneg
       (Arithmetic.mul_nonneg_direct four (add_nonneg chartArea area))
       (Arithmetic.mul_nonneg_direct (add_nonneg (by
-          decide +kernel : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 344)
+          decide +kernel : (0 : InverseRootPolynomial.Coordinate) ≤ 344)
         (Arithmetic.mul_nonneg_direct (by
-            decide +kernel : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 64) basis.coefficient_nonnegative))
+            decide +kernel : (0 : InverseRootPolynomial.Coordinate) ≤ 64) basis.coefficient_nonnegative))
         (Arithmetic.sq_nonneg_direct (4 * allowance)))
     exact residual.trans_eq (by
       unfold SourceReturn.Samples.SourceRestoration.totalScale

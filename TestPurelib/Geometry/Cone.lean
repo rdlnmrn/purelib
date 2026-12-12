@@ -717,5 +717,4 @@ example (vector : Point Rational) (nonzero : vector ≠ ⟨0, 0⟩) :
 
 end SegmentExchange
 
-
 end TestPurelib.Geometry.Cone

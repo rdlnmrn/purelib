@@ -1,19 +1,20 @@
 module
 
-public import Purelib.Riemann.Branches.ClearSheetContinuation
+public import Purelib.Polynomial.ClearSheetContinuation
 public import Purelib.Data.Rat.Geometric.QuarterRadius
-import Purelib.Riemann.Meshes.UniformPrimitiveMesh
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Dyadic
+
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (dyadicEdges_width)
 
 /-! # Relative widths of the original unit dyadic clocks -/
 
 namespace Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts.ComponentCoordinates.ReciprocalPreparation
 namespace BoundaryGrid.SourcePayments
 
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Meshes.UniformPrimitiveMesh (dyadicEdges_width)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Data.Rat.Geometric.QuarterRadius
   (quarterRadius quarterRadius_le_scale quarterRadius_eq_mul_pow)
 open Purelib.Data.Rat.Fraction (Rational)

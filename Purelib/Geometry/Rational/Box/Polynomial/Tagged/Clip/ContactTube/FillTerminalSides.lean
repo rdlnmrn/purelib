@@ -475,7 +475,6 @@ public theorem FilledWindow.terminalCut_exitReading {window : Bounds} (saved : F
     rfl
   exact substitute atEnd.symm marker _ _
 
-
 namespace ExitTriangle
 
 variable {cut : TerminalCut piece rootDepth} (saved : ExitTriangle piece cut)

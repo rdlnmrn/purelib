@@ -4,7 +4,6 @@ public import Purelib.Curves.Superelliptic.Branches.Attachment.Frame
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Frame.Refinement.Children
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Refinement.Occurrences.Children
 import Purelib.Curves.Superelliptic.Branches.Mesh.Refinement.Occurrences
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Topology.Surface.Sewing.VertexSewing
 
 /-! # The signed original infinity-frame child on the actual attached residual -/
@@ -15,7 +14,7 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Sewing
 open Framed (ChartDomains)

@@ -2,8 +2,8 @@ module
 
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords
-import Purelib.RootIsolation.Power.Mesh.Exterior
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
+import Purelib.Roots.Power.Mesh.Exterior
+import Purelib.Roots.Power.Mesh.Edges.Coordinates
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Geometry.Rational.Affine
@@ -17,7 +17,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
@@ -29,8 +29,8 @@ variable {depth sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchGrid neighborhoods higher}
   {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : Refinement cells depth} {exteriors : Exteriors refined}
   {sewing : exteriors.Sewing} {vertices : VertexBank refined}
 

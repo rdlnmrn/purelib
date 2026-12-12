@@ -7,8 +7,13 @@ import Purelib.Curves.Superelliptic.Branches.BoundaryStrip.Coordinate.PaidBase.P
 import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision.Coordinates.Primitive.Observation
 public import Purelib.Curves.Superelliptic.Branches.OuterWall.FineSamples
 import Purelib.Curves.Superelliptic.Branches.CollarFilling.AnnularQueries.OuterFan.FineImages
-public import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
+public import Purelib.Roots.Power.Mesh.Edges.Coordinates
 import Purelib.Curves.Superelliptic.Branches.BoundaryStrip.Coordinate.Image
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Numerical observations of one native outer fan contact -/
 
@@ -20,7 +25,7 @@ open Purelib.Data
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement (Exteriors)
 
@@ -62,8 +67,7 @@ variable {meshes : fineIdentified.Meshes}
 
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open PuncturedFaces.CellMeshes.Refinement.Coordinates (LeafRefinements LeafPrimitives)
 
 variable {coordinates : CellMeshes.Refinement.Coordinates fine}

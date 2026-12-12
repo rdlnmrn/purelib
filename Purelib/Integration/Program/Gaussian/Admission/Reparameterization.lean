@@ -12,12 +12,12 @@ import Purelib.Integration.Program.Comparison
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
-import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Rat.Interval.ConvexCombination
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+public import Purelib.Approximation.Matrix.Operational.Named
 
 /-!
 # Admitted singleton programs under genuine nonlinear parameter changes
@@ -33,6 +33,8 @@ public section
 
 namespace Purelib.Integration.Program.Gaussian.Basic.RefinementProgram.Admits
 
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
+
 open Purelib.Data
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat
@@ -44,6 +46,7 @@ open Purelib.Polynomial.Ascending.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 open Purelib.Integration.Polynomial.Gaussian.Cell
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Geometry.Rational.Box (coordinate_between)
@@ -967,6 +970,8 @@ public section
 
 namespace Purelib.Integration.Program.Gaussian.Basic.RefinementProgram.Admits
 
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
+
 open Purelib.Data
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
@@ -982,7 +987,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Integration.Program
-open Purelib.Riemann.Periods
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Rat.Geometric.QuarterRadius
 
@@ -1263,10 +1267,10 @@ def positive_pullback_output_equivalent_ofObservations
     (targetOutputOriginal : targetOutput = program.output)
     (sourceGeometricOriginal : sourceGeometric = endpoint.geometric)
     (targetGeometricOriginal : targetGeometric = program.geometric)
-    (sourceComparison : NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name)
+    (sourceComparison : NamedEquivalent sourceOutput.name (geometricNamed sourceGeometric).name)
     (_sourceComparisonOriginal : sourceComparison = Comparison.output_equivalent_geometric_ofObservations
       endpoint sourceOutput sourceGeometric sourceOutputOriginal sourceGeometricOriginal)
-    (targetComparison : NamedEquivalent targetOutput.name (PeriodMatrix.geometricNamed targetGeometric).name)
+    (targetComparison : NamedEquivalent targetOutput.name (geometricNamed targetGeometric).name)
     (_targetComparisonOriginal : targetComparison = Comparison.output_equivalent_geometric_ofObservations
       program targetOutput targetGeometric targetOutputOriginal targetGeometricOriginal) :
     NamedEquivalent sourceOutput.name targetOutput.name := by
@@ -1330,10 +1334,10 @@ private theorem positive_pullback_output_equivalent_original_proof
     (targetOutputOriginal : targetOutput = program.output)
     (sourceGeometricOriginal : sourceGeometric = endpoint.geometric)
     (targetGeometricOriginal : targetGeometric = program.geometric)
-    (sourceComparison : NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name)
+    (sourceComparison : NamedEquivalent sourceOutput.name (geometricNamed sourceGeometric).name)
     (_sourceComparisonOriginal : sourceComparison = Comparison.output_equivalent_geometric_ofObservations
       endpoint sourceOutput sourceGeometric sourceOutputOriginal sourceGeometricOriginal)
-    (targetComparison : NamedEquivalent targetOutput.name (PeriodMatrix.geometricNamed targetGeometric).name)
+    (targetComparison : NamedEquivalent targetOutput.name (geometricNamed targetGeometric).name)
     (_targetComparisonOriginal : targetComparison = Comparison.output_equivalent_geometric_ofObservations
       program targetOutput targetGeometric targetOutputOriginal targetGeometricOriginal) :
     let payment := 8 * ((factor ^ 2 * (physical.upper - physical.lower) ^ 2 * Quotient.tangentBound
@@ -1392,10 +1396,10 @@ theorem positive_pullback_output_equivalent_ofObservations_original
     (targetOutputOriginal : targetOutput = program.output)
     (sourceGeometricOriginal : sourceGeometric = endpoint.geometric)
     (targetGeometricOriginal : targetGeometric = program.geometric)
-    (sourceComparison : NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name)
+    (sourceComparison : NamedEquivalent sourceOutput.name (geometricNamed sourceGeometric).name)
     (_sourceComparisonOriginal : sourceComparison = Comparison.output_equivalent_geometric_ofObservations
       endpoint sourceOutput sourceGeometric sourceOutputOriginal sourceGeometricOriginal)
-    (targetComparison : NamedEquivalent targetOutput.name (PeriodMatrix.geometricNamed targetGeometric).name)
+    (targetComparison : NamedEquivalent targetOutput.name (geometricNamed targetGeometric).name)
     (_targetComparisonOriginal : targetComparison = Comparison.output_equivalent_geometric_ofObservations
       program targetOutput targetGeometric targetOutputOriginal targetGeometricOriginal) :
     let payment := 8 * ((factor ^ 2 * (physical.upper - physical.lower) ^ 2 * Quotient.tangentBound

@@ -34,25 +34,30 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Integration.Path.ConjugateIncrementComparison
 import Purelib.Integration.Path.ConjugatePathReadback
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SourceRuns
 import Purelib.Integration.Path.PairedBlockTotals
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Topology.Surface.Boundary
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis
 
@@ -70,16 +75,16 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
 /-! Complete parent-run endpoint bounds for the cross-parent area comparison. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SourceRuns
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -137,7 +142,7 @@ theorem cached_source_total_bound (run : SourceRun acquired
       acquired} (weighted :
       PreparedWeightedPairs.BasisPreparedCommonRequest.Acquisition.ChildPairs.Weighted
       pairs) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    PrimitiveAreaBounds.PrimitivePoint.Bounded
       ((Path.PairedIncrementArea.total
         ((run.fragments.map OwnedFragments.OwnedFragment.pair).map
           Prod.fst).flatten).sub
@@ -184,7 +189,7 @@ theorem cached_source_bounded {pairs :
   acquired} (weighted :
   PreparedWeightedPairs.BasisPreparedCommonRequest.Acquisition.ChildPairs.Weighted
   pairs) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    PrimitiveAreaBounds.PrimitivePoint.Bounded
       (Path.ConjugatePathReadback.conjugateDiagonal weighted.source.total)
       (CommonPrimitiveBounds.BasisSourceCovers.primitiveSlope covers *
         Readings.PreparedObservationCoercivity.coefficientNormSq coefficients) := by
@@ -211,7 +216,7 @@ theorem owned_total_bounded (run : SourceRun acquired data)
       acquired} (weighted :
       PreparedWeightedPairs.BasisPreparedCommonRequest.Acquisition.ChildPairs.Weighted
       pairs) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    PrimitiveAreaBounds.PrimitivePoint.Bounded
       (Path.PairedIncrementArea.total
         ((run.fragments.map OwnedFragments.OwnedFragment.pair).map
           Prod.fst).flatten)

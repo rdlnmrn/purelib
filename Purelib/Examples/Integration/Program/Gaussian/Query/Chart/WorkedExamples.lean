@@ -18,7 +18,7 @@ public import Purelib.Integration.Program.Gaussian.Query.Representation
 import Purelib.Computation.Query.Basic
 import Purelib.Computation.Query.Computation
 
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Computation.Query.Replay
 import Purelib.Data.Gaussian.Basic
@@ -47,12 +47,12 @@ open Purelib.Approximation.Gaussian (Process)
 open Purelib.Examples.Integration.Polynomial.Gaussian
 
 open Purelib.Approximation
-open Purelib.CCL
 open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Examples
 open Purelib.Integration
+open Purelib.Integration.CCL
 
 /-- The cached certified constant-one polynomial integration program. -/
 def program : Program.Gaussian.Cached.Basic.CachedProgram :=
@@ -113,7 +113,7 @@ def scaledProcess : Process := Process.mul
   (Process.exact 2) inverseProcess
 /-- The scaled recipe under the original source replay control. -/
 def scaledRecipe : Process.Recipe :=
-  inverseRecipe.scaled (Progressive.IntegrationReplay.control
+  inverseRecipe.scaled (Queries.control
   program) 2
 /-- The scaled recipe represents the actual multiplied process. -/
 def scaledRepresentation : Program.Gaussian.Query.Representation.Represents
@@ -126,7 +126,7 @@ def translatedProcess : Process := Gaussian.Process.Translation.translate
   scaledProcess 1
 /-- The translated recipe under the original source replay control. -/
 def translatedRecipe : Process.Recipe :=
-  scaledRecipe.translated (Progressive.IntegrationReplay.control
+  scaledRecipe.translated (Queries.control
   program) 1
 /-- The translated recipe represents the actual translated process. -/
 def translatedRepresentation : Program.Gaussian.Query.Representation.Represents
@@ -141,7 +141,7 @@ def state : translatedProcess.State :=
 
 /-- The translated recipe retains center bound 66. -/
 theorem retained_bound : translatedRecipe.centerBound
-  (Progressive.IntegrationReplay.control program) = 66 := by
+  (Queries.control program) = 66 := by
   decide +kernel
 
 /-- The actual process refinement and numerical recipe select the same source index for every positive target. -/
@@ -149,13 +149,13 @@ theorem actual_refinement_matches (target : Rational) (positive : 0 < target) :
     translatedRepresentation.index
       (translatedProcess.refine state target positive) =
       translatedRecipe.refine
-        (Progressive.IntegrationReplay.control program)
+        (Queries.control program)
         (translatedRepresentation.index state) target :=
   translatedRepresentation.refine_eq state target positive
 
 /-- The numerical ball observation at retained source index seven. -/
 def observed := translatedRecipe.ball
-  (Progressive.IntegrationReplay.control program) 7
+  (Queries.control program) 7
 
 /-- The observed numerical ball is exactly center one with radius zero. -/
 theorem observed_value : (observed.run
@@ -176,7 +176,7 @@ theorem retained_source_index : translatedRepresentation.index
 /-- The recipe observation projects to the ball of the same retained certified arithmetic-process state. -/
 theorem observed_actual_ball :
     ((translatedRecipe.ball
-      (Progressive.IntegrationReplay.control program)
+      (Queries.control program)
       (translatedRepresentation.index state)).run
         program.stage).value =
         .ok (Gaussian.Enclosure.Ball.Data.BallData.ofBall

@@ -5,8 +5,8 @@ public import Purelib.Curves.Superelliptic.Branches.MeshCoords.LeafContacts
 import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.DirectedSides
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary.Walk
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation.DirectedSides
-import Purelib.RootIsolation.Power.MeshCoords.LeafContacts
-import Purelib.RootIsolation.Power.MeshCoords.LeafContacts.Rows
+import Purelib.Roots.Power.MeshCoords.LeafContacts
+import Purelib.Roots.Power.MeshCoords.LeafContacts.Rows
 
 import Purelib.Geometry.Rational.Box.Gaussian.Corners
 
@@ -23,8 +23,8 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Gaussian
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 
 variable {chosenDepth sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}

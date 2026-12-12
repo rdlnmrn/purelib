@@ -12,8 +12,8 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SegmentPreparation
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NewtonPairedSegmentReferences
 public import Purelib.Data.Vector.Dependent
 import Mathlib.Data.Nat.Basic
@@ -34,8 +34,8 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib
 open Purelib.Polynomial
-open Purelib.Riemann
-open Purelib.RootIsolation
+open Purelib.Curves.Hyperelliptic
+open Purelib.Roots
 
 public section
 

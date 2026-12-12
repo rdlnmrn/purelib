@@ -6,6 +6,11 @@ public import Purelib.Curves.Superelliptic.Periods.HigherDegree.SplitAssemble
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.UniformOrdinary
 import Purelib.Data.Rat.Geometric.QuarterRadius
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Pure `Type 0` assembly data, basis clock bundle, and non-beta peeling lemmas -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -351,10 +356,10 @@ public theorem freeCut_clockEqs {sheets : Nat} {curve : Curve sheets}
     (radiusBound : FixedSlopeSupportRadii frame collars)
     {fine : collars.Refinement}
     {poly : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
-    {consts : Riemann.Normalization.InverseRootComparison.Power.MismatchConstants
+    {consts : InverseRootComparison.Power.MismatchConstants
       ⟨sheets, neighborhoods.sheetsPositive⟩}
     {ceil : {v : Rational //
-      v = Riemann.Normalization.InverseRootPolynomial.Power.threshold
+      v = InverseRootPolynomial.Power.threshold
         ⟨sheets, neighborhoods.sheetsPositive⟩ ∧ 0 < v}}
     {sources : InverseSources prepared.cells poly consts ceil}
     (fineOrdered : sources.depth ≤ prepared.cells.depth + fine.1)

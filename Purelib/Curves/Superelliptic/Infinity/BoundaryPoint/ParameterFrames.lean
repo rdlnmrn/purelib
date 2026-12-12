@@ -17,8 +17,7 @@ import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.RootIsolation.Power.Frame
+import Purelib.Roots.Power.Frame
 
 /-!
 # Parameter frames of retained boundary-point headers
@@ -44,13 +43,13 @@ open Purelib.Geometry.Rational
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power (Frame)
+open Purelib.Roots
+open Purelib.Roots.Power (Frame)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent Comparison)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 section ParameterFrameHeaders

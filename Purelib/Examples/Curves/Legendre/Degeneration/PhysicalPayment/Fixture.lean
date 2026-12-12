@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterCircuit.Inputs
 import Purelib.Curves.Legendre.Paths.Frame
 import Purelib.Curves.Legendre.Paths.Owners
-import Purelib.RootIsolation.Track.Accelerated
+import Purelib.Roots.Track.Accelerated
 import Purelib.Data.Fin.Cases
 public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Square.Centered
@@ -12,7 +12,6 @@ import Purelib.Polynomial.Clearance.Box.Line.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Data.Fin.Two
 public import Purelib.Geometry.Path.Gaussian.Lifted.Basic
-
 
 /-! # Regular site fixture and selected branch isolation for PhysicalPayment -/
 
@@ -28,8 +27,7 @@ open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
 open Steps.Acquisition.Quarter.Circuit
 open Steps.Acquisition.Quarter
 open Radial.Clearance.Envelope
-open Purelib.Riemann.Meshes
-
+open Purelib.Curves.Hyperelliptic.Meshes
 
 /-- A regular parameter one eighth beyond the selected collision. -/
 public def parameter (site : Fin 2) : Canonical := Degeneration.criticalValue site + (1 / 8 : Canonical)
@@ -117,7 +115,7 @@ private theorem otherOutside (i j : Fin 3) (different : j ≠ i) :
 
 /-- The winding-one owner on the original Legendre polynomial and displayed square. -/
 private def owner (i : Fin 3) :
-    RootIsolation.Owner.Local.Basic.LocalOwner (Paths.polynomial siteParameter) :=
+    Roots.Owner.Local.Basic.LocalOwner (Paths.polynomial siteParameter) :=
   Paths.branchOwner siteParameter (box i) i (proper i)
     (Paths.branchFactors siteParameter (box i) i (inside i)
       (fun j different => Box.outsideSide (otherOutside i j different)))
@@ -191,7 +189,7 @@ private theorem top0 (i : Fin 3) : (box i).yUpper ≠ 0 := by
   rcases Data.Fin.Cases.three i with a | a | a <;> subst i <;> decide +kernel
 
 /-- The winding-one state with all four original ambient-line clearances. -/
-private def state (i : Fin 3) : RootIsolation.State.WindingOne.Basic.WindingOneState polynomial ambient where
+private def state (i : Fin 3) : Roots.State.WindingOne.Basic.WindingOneState polynomial ambient where
   box := box i
   refinesAmbient := refines i
   proper := proper i
@@ -218,7 +216,7 @@ private theorem higher : 1 < curve.polynomial.natDegree := by rw [degree]; decid
 
 /-- Reindex the displayed states by the original curve degree. -/
 private def curveState (i : Fin curve.polynomial.natDegree) :
-    RootIsolation.State.WindingOne.Basic.WindingOneState curve.polynomial
+    Roots.State.WindingOne.Basic.WindingOneState curve.polynomial
       (Box.largeSquareBox curve.polynomial) :=
   state (Fin.cast degree i)
 
@@ -232,7 +230,7 @@ private theorem curvePairwise (i j : Fin curve.polynomial.natDegree) (different 
 
 /-- Refine each original state through checked dyadic proposals with a total fallback. -/
 private def curveTrack (i : Fin curve.polynomial.natDegree) :=
-  RootIsolation.Track.Accelerated.fromDyadic
+  Roots.Track.Accelerated.fromDyadic
     (Polynomial.Elimination.Axis.Separated.separatedAxisEliminationCertificate
       curve.polynomial curve.nonzero (BranchIsolation.degreePositive curve))
     (BranchIsolation.trackOfState curve higher (curveState i))
@@ -256,6 +254,5 @@ public def selectedBranches (site : Fin 2) : BranchIsolation.Data (Fibre.frameCu
     subst site
     exact SiteZero.branchData
   else BranchIsolation.data (Fibre.frameCurve (frame site))
-
 
 end Purelib.Examples.Curves.Legendre.Degeneration.PhysicalPayment

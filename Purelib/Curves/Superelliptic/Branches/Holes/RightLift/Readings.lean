@@ -3,9 +3,9 @@ module
 public import Purelib.Curves.Superelliptic.Branches.Holes.RightLift
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
 import Purelib.Data.Fin.Bijection.Path
-import Purelib.RootIsolation.Power.Mesh.Exterior.Words.Prefix
-import Purelib.RootIsolation.Power.Mesh.Exterior
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Mesh.Exterior.Words.Prefix
+import Purelib.Roots.Power.Mesh.Exterior
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Surface.Sewing.SewingProjection
 
@@ -18,8 +18,8 @@ open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Data.List
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Power.Grid (EdgeBank FrameBank)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank
+open Purelib.Roots.Power.Grid (EdgeBank FrameBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 open Purelib.Topology.Surface.Sewing

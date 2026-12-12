@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Int.Arithmetic
 import Purelib.Data.List.Membership
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Owner.Transport
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Basic
@@ -15,27 +15,33 @@ import Purelib.Polynomial.Clearance.Box.Region
 import Purelib.Polynomial.Winding.Polygon.Stationary
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Integration.PreparedConstantModels
-public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
-import Purelib.Riemann.Integration.PreparedSubdivisionAutomaticModels
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.Riemann.Paths.PreparedPathGluing
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Paths.PreparedSubdivisionTrace
-import Purelib.Riemann.Paths.PreparedTraceBudget
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-public import Purelib.Riemann.Paths.ClearBoxPathWinding
-import Purelib.Riemann.Paths.PreparedQueryTraceEdges
+import Purelib.Polynomial.ClearSheetContinuation
+import Purelib.Roots.PreparedSheetContinuation
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinementsCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionAutomaticModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Roots.OwnerTracePath
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels.Integration
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathGluing
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Roots.Continuation.PreparedSubdivisionTrace
+import Purelib.Roots.Continuation.PreparedTraceBudget
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+public import Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
+import Purelib.Curves.Hyperelliptic.Paths.PreparedQueryTraceEdges
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Polynomial
+open Purelib.Roots
+open Purelib.Roots.Continuation
+
+open Purelib.Roots.SquareRoot.Continuation
 
 public section
 
@@ -75,41 +81,37 @@ open Purelib.Polynomial.Winding
 
 open Purelib.Polynomial.Winding.Polygon
 
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements
 
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
 
-open Purelib.Riemann.Paths.ClearBoxPathWinding
+open Purelib.Roots.OwnerTracePath
 
-open Purelib.Riemann.Paths.OwnerTracePath
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
 
-open Purelib.Riemann.Paths.PreparedPathTrace
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
 
-open Purelib.Riemann.Paths.PreparedPathWinding
+open Purelib.Curves.Hyperelliptic.Paths.PreparedQueryTraceEdges
 
-open Purelib.Riemann.Paths.PreparedQueryTraceEdges
+open Purelib.Roots.Continuation.PreparedSubdivisionTrace
 
-open Purelib.Riemann.Paths.PreparedSubdivisionTrace
+open Purelib.Roots.SquareRoot.Owner
 
-open Purelib.Riemann.Topology
-
-open Purelib.RootIsolation.SquareRoot.Owner
-
-open Purelib.Riemann.Branches.PreparedSheetContinuation (Endpoint Subdivision)
-open Purelib.Riemann.Paths.PreparedClearPathModels (CompleteSegment PreparedPath)
-open Purelib.Riemann.Paths.PreparedPathTrace (TracedPath)
-open Purelib.Riemann.Paths.PreparedPathTrace.PreparedPath (TraceLineage)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.PreparedSheetContinuation (Endpoint Subdivision)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels (CompleteSegment PreparedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace (TracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace.PreparedPath (TraceLineage)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge CenterStates centeredEdges)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Paths.ClearBoxPathWinding.ClearBoxPaths (windingPotential segment_winding)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge CenterStates centeredEdges)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding.ClearBoxPaths (windingPotential segment_winding)
 open _root_.Purelib.Polynomial.Geometry.ClearPath (InBox)
 
 /-- A realized prefix reaches this actual owner with the clear-face winding difference.
@@ -202,7 +204,7 @@ The original source trace is extended by the budget-certified query path; clear-
 potential difference. -/
 private theorem query_reached_of_budget (clearance : Region.RegionClearance curve.polynomial box)
     (parent : PreparedConstantModels.PreparedEdge curve differential) {left right : PreparedSheetContinuation.Endpoint}
-    (budget : Riemann.Paths.PreparedTraceBudget parent.segment left right)
+    (budget : PreparedTraceBudget parent.segment left right)
     (diameterSmall : parent.request.rootDiameter ≤ budget.rootDiameter)
     (movementSmall : ClearSheetContinuation.variationBound parent.segment
       parent.left.parameter parent.request.endpoint.parameter ≤ budget.movementBudget)
@@ -237,7 +239,7 @@ theorem subdivision_reached (clearance : Region.RegionClearance curve.polynomial
     {ambient : Rational.Box} {start finish : Data.Gaussian.Basic.Canonical}
     (segment : ClearPath.ClearSegment curve.polynomial ambient start finish) (within : segment.WithinAmbient)
     (firstInside : box.Contains start) (lastInside : box.Contains finish) (sheet : Fin 2)
-    {budgetLeft budgetRight : PreparedSheetContinuation.Endpoint} (budget : Riemann.Paths.PreparedTraceBudget
+    {budgetLeft budgetRight : PreparedSheetContinuation.Endpoint} (budget : PreparedTraceBudget
       segment budgetLeft budgetRight) :
     ∀ {left : PreparedSheetContinuation.Endpoint} {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval
       (segment.pointAt left.parameter))}
@@ -288,7 +290,7 @@ theorem completeSegment_reached (clearance : Region.RegionClearance curve.polyno
     {segment : ClearPath.ClearSegment curve.polynomial ambient start finish} {within : segment.WithinAmbient}
     {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} (prepared :
       PreparedClearPathModels.CompleteSegment segment within owner)
-    (budget : Riemann.Paths.PreparedTraceBudget segment PreparedClearPathModels.zeroEndpoint
+    (budget : PreparedTraceBudget segment PreparedClearPathModels.zeroEndpoint
       PreparedClearPathModels.oneEndpoint)
     (fits : budget.RequestsFit PreparedClearPathModels.zeroEndpoint prepared.subdivision.requests)
     (firstInside : box.Contains start) (lastInside : box.Contains finish) (reached : PreparedFaceTracePrefixes.Reached

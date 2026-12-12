@@ -5,8 +5,8 @@ import Purelib.Data.CCL.Encoding.Encoder.Blocks
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Owners
 
 -- Fixture proofs reduce the original private finite preparation and affine-scaling bodies.
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.SquareRootProvenance
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.SquareRootProvenance
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
@@ -32,19 +32,19 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Owners
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.InfinityCoefficients
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
-import Purelib.Riemann.Normalization.InverseModelDerivativeBounds
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.RootContinuation.SquareRootDegree
+import Purelib.Integration.InverseModel.InverseModelDerivativeBounds
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootDegree
 import Purelib.Polynomial.Power.Gaussian.Candidates
 import Purelib.Data.List.Search
 import Purelib.Data.List.Map
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.RootContinuation.SquareRootReconditioning
-import Purelib.RootIsolation.Residual.Global.Assignment
-import Purelib.RootIsolation.Residual.Global.Bounds
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootReconditioning
+import Purelib.Roots.Residual.Global.Assignment
+import Purelib.Roots.Residual.Global.Bounds
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Product
-import Purelib.Riemann.Normalization.InverseModelPrimitiveBounds
+import Purelib.Integration.InverseModel.InverseModelPrimitiveBounds
 import Purelib.Approximation.Gaussian.Equivalence.Observation
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
@@ -57,6 +57,10 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Int.Decimal
 import Purelib.System.IO
+
+open Purelib.Integration.InverseModel
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # A nonzero full-form cap-loop request on an exact genus-zero curve -/
@@ -78,10 +82,9 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Loop
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.RationalFunctions.Curve.Canonical.Circle
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
 open Purelib.Polynomial.Ascending.Gaussian
 open Purelib.Approximation.Gaussian
 
@@ -180,7 +183,7 @@ private abbrev OriginAnchor (cap : ReciprocalInnerInverse.Data curve collar) (ca
 @[noinline] private def withAssignedOrigin (cap : ReciprocalInnerInverse.Data curve collar)
     (cached : OriginPreparation cap) (anchor : OriginAnchor cap cached)
     (next : SquareRootChannelOwnership.Owner (cap.polynomial.eval 0) → IO Unit) : IO Unit :=
-  let assigned := RootIsolation.Residual.Global.Assignment.assignInside
+  let assigned := Roots.Residual.Global.Assignment.assignInside
     (SquareRootReconditioning.isolationInput anchor.nonzero) anchor.value
     anchor.inside anchor.radiusPositive
     (by simpa only [Norm.Basic.normSq_eq_canonical] using anchor.residual)
@@ -210,9 +213,9 @@ private theorem anchorRadius_positive (cap : ReciprocalInnerInverse.Data curve c
 /-- The original residual target uses this same source certificate and its actual retained radius. -/
 private def anchorTarget (cap : ReciprocalInnerInverse.Data curve collar) (cached : OriginPreparation cap)
     (radius : Fraction.Rational) :=
-  min (RootIsolation.Residual.Global.Bounds.outsideResidualThreshold
+  min (Roots.Residual.Global.Bounds.outsideResidualThreshold
       (SquareRootReconditioning.rootPolynomial (cap.polynomial.eval 0)))
-    (RootIsolation.Residual.Global.Assignment.insideResidualTarget
+    (Roots.Residual.Global.Assignment.insideResidualTarget
       (SquareRootReconditioning.isolationInput
         (SquareRootChannelOwnership.parameter_nonzero cached.certificate)) radius)
 
@@ -220,10 +223,10 @@ private def anchorTarget (cap : ReciprocalInnerInverse.Data curve collar) (cache
 private theorem anchorTarget_positive (cap : ReciprocalInnerInverse.Data curve collar) (cached : OriginPreparation cap)
     (radius : Fraction.Rational) (positive : 0 < radius) : 0 < anchorTarget cap cached radius :=
   Fraction.Order.Basic.lt_min
-    (RootIsolation.Residual.Global.Bounds.outsideResidualThreshold_pos
+    (Roots.Residual.Global.Bounds.outsideResidualThreshold_pos
       (SquareRootReconditioning.isolationInput (SquareRootChannelOwnership.parameter_nonzero
         cached.certificate)).degreePositive)
-    (RootIsolation.Residual.Global.Assignment.insideResidualTarget_pos
+    (Roots.Residual.Global.Assignment.insideResidualTarget_pos
       (SquareRootReconditioning.isolationInput
         (SquareRootChannelOwnership.parameter_nonzero cached.certificate)) positive)
 
@@ -627,7 +630,7 @@ namespace Symmetry
 
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Polynomial.Dense.Basic.DensePolynomial
-open Purelib.Riemann.Normalization.InverseModelRootSamples (RootSamples refineValue_fixed)
+open Purelib.Integration.InverseModel.InverseModelRootSamples (RootSamples refineValue_fixed)
 
 /-- The original linear curve's retained leading coefficient is exactly one. -/
 private theorem leading_eq_one : curve.polynomial.leadingCoeff = 1 := (rfl)
@@ -903,7 +906,7 @@ private theorem coefficientValue_neg {cap : ReciprocalInnerInverse.Data curve co
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 
 /-- The actual original finite whole-form request reads its exact coefficient at every positive target. -/
 private theorem actual_reading_value {cap : ReciprocalInnerInverse.Data curve collar}

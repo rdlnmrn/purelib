@@ -5,7 +5,6 @@ import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -17,15 +16,15 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeWalks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks
 import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.ClearBoxPathWinding
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -34,7 +33,10 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Roots.Continuation.RootOwnerFrames
+
+open Purelib.Roots
+open Purelib.Roots.Continuation
 
 open Purelib
 
@@ -64,19 +66,18 @@ open Purelib.Polynomial.Geometry.Grid
 
 open Purelib.Polynomial.Geometry.Grid.FromStates
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Meshes.GridLiftedFaces
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
 
-open Purelib.Riemann.Meshes.GridLiftedMesh
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Paths.ClearBoxPathWinding
+open Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
 
-open Purelib.Riemann.Topology
 
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices
 
 open Purelib.Topology.Polygon
 
@@ -93,8 +94,8 @@ no return preparation, root classification, or proof trace is evaluated.
 
 section
 
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes (Reached)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes.Reached
 
@@ -122,28 +123,28 @@ section
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes (Reached)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness.RectangleEdge (Kind)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
-open Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank (FaceModels)
-open Purelib.RootIsolation.SquareRoot.Grid (RootEdgeBank)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh LiftedFaces)
-open Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh (SegmentFace)
-open Purelib.Riemann.Meshes.GridLiftedMesh.LiftedFaces (EdgeLocation)
+open Purelib.Roots.SquareRoot.Grid (RootEdgeBank)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh LiftedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh (SegmentFace)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedFaces (EdgeLocation)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks (EdgeRoute)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {vertices :
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {vertices :
     VertexBank bank.grid} {edges :
     RootEdgeBank frames}
   {face : RegularFace bank} {sheet : Fin 2}
@@ -174,7 +175,7 @@ private theorem vertex_reached {base point : Data.Gaussian.Basic.Canonical} {sou
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshFaceEntries.BranchCellBank
 
-namespace Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
 
 /-- The actual continued corner owners, not just numerical sheet labels, are reached from the retained analytic face
 frame. -/
@@ -242,9 +243,9 @@ theorem edge_endpoints_reached (lifted :
   | upDiagonal => exact ⟨first, third⟩
   | downDiagonal => exact ⟨third, first⟩
 
-end Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
 
-namespace Purelib.Riemann.Meshes.GridLiftedMesh.LiftedFaces.EdgeLocation
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedFaces.EdgeLocation
 
 /-- The retained oriented edge location or route reaches both original endpoint owners from its actual selected face
 frame. -/
@@ -263,7 +264,7 @@ theorem endpoints_reached {faces : List
         frames edge.finish)) location.edge_eq).mp
     (location.lifted.edge_endpoints_reached models location.kind)
 
-end Purelib.Riemann.Meshes.GridLiftedMesh.LiftedFaces.EdgeLocation
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedFaces.EdgeLocation
 
 section
 
@@ -287,7 +288,7 @@ theorem endpoints_reached {edge :
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks.EdgeRoute
 
-namespace Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh.SegmentFace
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh.SegmentFace
 
 /-- Reuse the selected lifted occurrence. Agreement with the incoming owner is erased proof data supplied automatically
 by the retained path bank. -/
@@ -316,7 +317,7 @@ theorem entry_sheet {ambient :
       (OwnerTraceReadings.ownerName (vertices.owner frames placement.indexed.start)))) :
     (placement.entry models aligned).sheet = placement.location.sheet := rfl
 
-end Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh.SegmentFace
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh.SegmentFace
 
 end
 end

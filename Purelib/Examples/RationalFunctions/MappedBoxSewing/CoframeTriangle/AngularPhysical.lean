@@ -188,7 +188,6 @@ private theorem supplied_original : HEq (splits.get 2) North.Angular.Source.Phys
 private theorem owners_original : programs = Perimeter.programs ∧ HEq observations Perimeter.observations :=
   ⟨rfl, HEq.rfl⟩
 
-
 end Coframe.Triangle.Angular.Physical
 
 end Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain
@@ -304,7 +303,6 @@ private theorem period_compared_original : periodCompared =
     compared.trans (Congruence.coherentAdd_respects traceOutput traceOutput
       Source.Boundary.Period.output Raw.Radial.Canonical.period.1 (NamedEquivalent.refl traceOutput.name)
       Source.Boundary.Period.compared) := by rfl
-
 
 end Coframe.Triangle.Angular.Physical
 

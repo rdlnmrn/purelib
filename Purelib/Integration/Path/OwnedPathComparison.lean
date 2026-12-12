@@ -7,8 +7,8 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 public import Purelib.Integration.Path.NoisyPathArea
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Integration.Path.WeightedPathComparison
 import Purelib.Data.Rat.Fraction
@@ -16,6 +16,8 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -27,11 +29,9 @@ namespace Purelib.Integration.Path.OwnedPathComparison
 
 open Purelib.Integration.Path.NoisyPathArea (LengthErrorBudget)
 
-
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
-open Purelib.Riemann.Periods in
-open Purelib.Riemann.Readings in
+open Purelib.Topology.Surface.Boundary in
 open Purelib.Topology.Polygon in
 /-- Quarter-tolerance vertex errors bound the discrepancy of any two original path increments by the full tolerance.
 
@@ -59,8 +59,7 @@ open Purelib.Algebra in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Periods in
-open Purelib.Riemann.Readings in
+open Purelib.Topology.Surface.Boundary in
 open Purelib.Topology.Polygon in
 /-- Compare the centered areas of an owned reading and the original fixed sample under a retained noise budget.
 

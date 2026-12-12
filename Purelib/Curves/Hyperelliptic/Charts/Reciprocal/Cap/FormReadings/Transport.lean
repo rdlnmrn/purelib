@@ -4,16 +4,18 @@ import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Comparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.DifferentialTransport
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootJoins
-public import Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation
+public import Purelib.Curves.Hyperelliptic.Branches.PreparedPolynomialSheetPropagation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames.Transport
-import Purelib.Riemann.Branches.PreparedPolynomialSheetReadings
-import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods
-import Purelib.Riemann.Meshes.UniformPrimitiveMesh
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+import Purelib.Curves.Hyperelliptic.Branches.PreparedPolynomialSheetReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+import Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods
+import Purelib.Roots.SquareRoot.UniformPrimitiveMesh
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Semiring.Normalization
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Numerical form observations of an actual retained signed cap sheet
 
@@ -31,8 +33,8 @@ open Purelib
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
-open Purelib.Riemann.Normalization.InverseModelRootChannels
-open Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation.InverseRootPolynomial
+open Purelib.Integration.InverseModel.InverseModelRootChannels
+open Purelib.Curves.Hyperelliptic.Branches.PreparedPolynomialSheetPropagation.InverseRootPolynomial
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
@@ -44,12 +46,12 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Algebra.Field
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Paths.PreparedClearPathModels (CompleteSegment)
-open Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods (Bounds)
-open Purelib.Riemann.Meshes.UniformPrimitiveMesh (Mesh)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels (CompleteSegment)
+open Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods (Bounds)
+open Purelib.Roots.SquareRoot.UniformPrimitiveMesh (Mesh)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus}
   {collar : ReciprocalExteriorCollar.Data curve} {cap : ReciprocalInnerInverse.Data curve collar}
@@ -555,7 +557,7 @@ theorem attached_channel {differential : OddPowerDifferential curve.polynomial}
     {prepared : Preparation cap parameter inside factor} (cached : Coefficient differential prepared)
     (retained : Preparation.Attached prepared) : cached.channel = retained.pullback differential :=
   cached.channel_eq.trans (congrArg
-    (fun certificate : Riemann.RootContinuation.CertifiedSquareRoot.Certificate
+    (fun certificate : CertifiedSquareRoot.Certificate
         (curve.polynomial.eval (Primitives.point curve parameter)⁻¹) =>
       (Coherence.exact (Primitives.tangent curve parameter)).mul
         ((Coherence.exact (-(((Primitives.point curve parameter)⁻¹) ^ 2))).mul

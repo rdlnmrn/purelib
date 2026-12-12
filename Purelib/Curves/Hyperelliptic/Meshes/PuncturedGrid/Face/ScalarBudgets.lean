@@ -12,13 +12,13 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Geometry.Rectangle.Partition.RectangularCommonMesh
 import Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment
-import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularExteriorBoundary
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+import Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.RectangularExteriorBoundary
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.CommonMeshes
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -31,6 +31,10 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Polynomial.Dense.Gaussian
 
 /-!
 # Face accuracy budgets before original period polynomials
@@ -47,33 +51,33 @@ open Purelib.Approximation
 open Purelib.Curves
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
-open Purelib.RootIsolation
+open Purelib.Curves.Hyperelliptic
+open Purelib.Roots
 
 public section
 
 namespace GridPrimitiveAccuracy
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial
+open Purelib.Approximation.InverseRootPolynomial
 
 /-- Transport the original grid-accuracy certificate along an equality of target tolerances. -/
-@[expose] def castTarget {polynomial numerator : Normalization.InverseRootPolynomial.Polynomial} {ambient :
-  Normalization.InverseRootPolynomial.Box} {clearance : Comparison.PrimitiveEdgeComparison.RegionClearance polynomial
+@[expose] def castTarget {polynomial numerator : InverseRootPolynomial.Polynomial} {ambient :
+  InverseRootPolynomial.Box} {clearance : PrimitiveEdgeComparison.RegionClearance polynomial
   ambient}
-    {bounds : Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds clearance numerator} {columns : Nat} {first last
+    {bounds : PrimitiveEdgeComparison.PrimitiveOverlapBounds clearance numerator} {columns : Nat} {first last
       : Coordinate}
-    (equal : first = last) (accuracy : Integration.RectangularPrimitiveAccuracy.GridPrimitiveAccuracy bounds columns
-      first) : Integration.RectangularPrimitiveAccuracy.GridPrimitiveAccuracy bounds columns last := by
+    (equal : first = last) (accuracy : RectangularPrimitiveAccuracy.GridPrimitiveAccuracy bounds columns
+      first) : RectangularPrimitiveAccuracy.GridPrimitiveAccuracy bounds columns last := by
   cases equal
   exact accuracy
 
 /-- Transporting the target preserves the original grid-accuracy stage exactly. -/
-theorem castTarget_index {polynomial numerator : Normalization.InverseRootPolynomial.Polynomial} {ambient :
-  Normalization.InverseRootPolynomial.Box} {clearance : Comparison.PrimitiveEdgeComparison.RegionClearance polynomial
+theorem castTarget_index {polynomial numerator : InverseRootPolynomial.Polynomial} {ambient :
+  InverseRootPolynomial.Box} {clearance : PrimitiveEdgeComparison.RegionClearance polynomial
   ambient}
-    {bounds : Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds clearance numerator} {columns : Nat} {first last
+    {bounds : PrimitiveEdgeComparison.PrimitiveOverlapBounds clearance numerator} {columns : Nat} {first last
       : Coordinate}
-    (equal : first = last) (accuracy : Integration.RectangularPrimitiveAccuracy.GridPrimitiveAccuracy bounds columns
+    (equal : first = last) (accuracy : RectangularPrimitiveAccuracy.GridPrimitiveAccuracy bounds columns
       first) :
     (GridPrimitiveAccuracy.castTarget equal accuracy).index =
       accuracy.index := by
@@ -90,7 +94,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : Branches.BranchCellBank curve branches higher}
   {frames : SquareRoot.Grid.RootFrames bank.grid} {source : Differentials.Basic.Differential
-    genus} {fragments : Nat} {target : Normalization.InverseRootPolynomial.Coordinate}
+    genus} {fragments : Nat} {target : InverseRootPolynomial.Coordinate}
 
 namespace FaceDomainBank
 
@@ -141,9 +145,9 @@ structure DomainScalarBudget {face : Meshes.PuncturedGridFaces.RegularFace bank}
   InverseModels.BranchCellBank.FaceModels frames face} {sheet : Fin 2}
     (domain : Periods.PeriodDomain models sheet) (source :
       Differentials.Basic.Differential genus) (fragments : Nat) (target :
-      Normalization.InverseRootPolynomial.Coordinate) where
+      InverseRootPolynomial.Coordinate) where
   /-- The original common primitive-overlap bounds on the retained face clearance. -/ globalBounds :
-    Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds face.clearance
+    PrimitiveEdgeComparison.PrimitiveOverlapBounds face.clearance
     (Readings.PreparedPrimitiveSamples.differentialNumerator source)
   /-- The original fragment-accuracy certificate paid by the retained domain steps, fragment count and target. -/
     certificate : Polynomial.Rectangle.Accuracy.Fragment.FragmentAccuracy globalBounds domain.steps fragments target
@@ -156,9 +160,9 @@ namespace DomainScalarBudget
 @[expose] def build {face : Meshes.PuncturedGridFaces.RegularFace bank} {models :
   InverseModels.BranchCellBank.FaceModels frames face} {sheet : Fin 2}
     (domain : Periods.PeriodDomain models sheet) (globalBounds :
-      Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds face.clearance
+      PrimitiveEdgeComparison.PrimitiveOverlapBounds face.clearance
       (Readings.PreparedPrimitiveSamples.differentialNumerator source))
-    (fragments : Nat) (target : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < target) :
+    (fragments : Nat) (target : InverseRootPolynomial.Coordinate) (positive : 0 < target) :
       DomainScalarBudget domain source fragments
       target :=
   ⟨globalBounds, Polynomial.Rectangle.Accuracy.Fragment.FragmentAccuracy.build globalBounds domain.steps fragments
@@ -170,7 +174,7 @@ namespace DomainScalarBudget
   Periods.PeriodDomain models sheet}
     (budget : DomainScalarBudget domain source
       fragments target) :
-    Integration.RectangularPrimitiveAccuracy.GridPrimitiveAccuracy budget.globalBounds domain.steps
+    RectangularPrimitiveAccuracy.GridPrimitiveAccuracy budget.globalBounds domain.steps
       (Rational.Budget.Aggregate.perTerm target fragments / 64) :=
   GridPrimitiveAccuracy.castTarget
     (budget.certificate.ownershipTolerance_eq.trans (congrArg (· / 64) budget.certificate.perFragment_eq))
@@ -189,7 +193,7 @@ theorem grid_index {face : Meshes.PuncturedGridFaces.RegularFace bank} {models :
   InverseModels.BranchCellBank.FaceModels frames face} {sheet : Fin 2} {domain :
   Periods.PeriodDomain models sheet}
     (budget : DomainScalarBudget domain source
-      fragments target) (points : List Normalization.InverseRootPolynomial.Gaussian) :
+      fragments target) (points : List InverseRootPolynomial.Gaussian) :
     CommonMeshes.DomainMeshBudget domain source points
       (Rational.Budget.Aggregate.perTerm target fragments / 64) :=
   ⟨FragmentBounds.build domain.patch source, budget.globalBounds, budget.grid,
@@ -212,7 +216,7 @@ theorem castDomain_meshBudget {face : Meshes.PuncturedGridFaces.RegularFace bank
   InverseModels.BranchCellBank.FaceModels frames face} {sheet : Fin 2}
     {first last : Periods.PeriodDomain models sheet} (equal : first = last)
     (budget : DomainScalarBudget first source
-      fragments target) (points : List Normalization.InverseRootPolynomial.Gaussian) :
+      fragments target) (points : List InverseRootPolynomial.Gaussian) :
     (budget.castDomain equal).meshBudget points = (budget.meshBudget points).castDomain equal := by
   cases equal
   rfl
@@ -236,7 +240,7 @@ Their common stage retains the maximum of those same sufficient stages. -/
 structure FaceScalarBudget {face : Meshes.PuncturedGridFaces.RegularFace bank} (domains :
   DomainBanks.FaceDomains frames face)
     (source : Differentials.Basic.Differential genus) (fragments : Nat) (target :
-      Normalization.InverseRootPolynomial.Coordinate) where
+      InverseRootPolynomial.Coordinate) where
   /-- The original scalar budget on the retained face's zero sheet. -/ zero :
     DomainScalarBudget (domains.domain 0) source
     fragments target
@@ -252,10 +256,10 @@ namespace FaceScalarBudget
 @[expose] def build {face : Meshes.PuncturedGridFaces.RegularFace bank} (domains :
   DomainBanks.FaceDomains frames face) (source :
   Differentials.Basic.Differential genus)
-    (fragments : Nat) (target : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < target) :
+    (fragments : Nat) (target : InverseRootPolynomial.Coordinate) (positive : 0 < target) :
       FaceScalarBudget domains source fragments
       target :=
-  let globalBounds := Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds.build face.clearance
+  let globalBounds := PrimitiveEdgeComparison.PrimitiveOverlapBounds.build face.clearance
     (Readings.PreparedPrimitiveSamples.differentialNumerator source)
   ⟨DomainScalarBudget.build (domains.domain 0) globalBounds fragments target positive,
     DomainScalarBudget.build (domains.domain 1)
@@ -298,7 +302,7 @@ theorem atSheet_le {face : Meshes.PuncturedGridFaces.RegularFace bank} {domains 
 @[expose] def meshes {face : Meshes.PuncturedGridFaces.RegularFace bank} {domains :
   DomainBanks.FaceDomains frames face}
     (budget : FaceScalarBudget domains source
-      fragments target) (points : List Normalization.InverseRootPolynomial.Gaussian) :
+      fragments target) (points : List InverseRootPolynomial.Gaussian) :
     CommonMeshes.FaceMeshBudget domains source points
       (Rational.Budget.Aggregate.perTerm target fragments / 64) :=
   ⟨budget.zero.meshBudget points, budget.one.meshBudget points⟩
@@ -307,7 +311,7 @@ theorem atSheet_le {face : Meshes.PuncturedGridFaces.RegularFace bank} {domains 
 theorem meshes_index {face : Meshes.PuncturedGridFaces.RegularFace bank} {domains :
   DomainBanks.FaceDomains frames face}
     (budget : FaceScalarBudget domains source
-      fragments target) (points : List Normalization.InverseRootPolynomial.Gaussian) : (budget.meshes points).index =
+      fragments target) (points : List InverseRootPolynomial.Gaussian) : (budget.meshes points).index =
       budget.index := by
   change max budget.zero.grid.index budget.one.grid.index = _
   rw [budget.zero.grid_index, budget.one.grid_index]
@@ -334,7 +338,7 @@ theorem meshes_index {face : Meshes.PuncturedGridFaces.RegularFace bank} {domain
 theorem castFace_meshes {first last : Meshes.PuncturedGridFaces.RegularFace bank} (equal : first = last) {domains :
   DomainBanks.FaceDomains frames first}
     (budget : FaceScalarBudget domains source
-      fragments target) (points : List Normalization.InverseRootPolynomial.Gaussian) :
+      fragments target) (points : List InverseRootPolynomial.Gaussian) :
     (budget.castFace equal).meshes points = (budget.meshes points).castFace equal := by
   cases equal
   rfl
@@ -351,7 +355,7 @@ theorem castFace_index {first last : Meshes.PuncturedGridFaces.RegularFace bank}
 theorem meshes_atSheet {face : Meshes.PuncturedGridFaces.RegularFace bank} {domains :
   DomainBanks.FaceDomains frames face}
     (budget : FaceScalarBudget domains source
-      fragments target) (points : List Normalization.InverseRootPolynomial.Gaussian) (sheet : Fin 2) :
+      fragments target) (points : List InverseRootPolynomial.Gaussian) (sheet : Fin 2) :
     (budget.meshes points).atSheet sheet = (budget.atSheet sheet).meshBudget points := by
   rcases sheet with ⟨sheet, bound⟩
   have cases : sheet = 0 ∨ sheet = 1 := by omega
@@ -364,7 +368,7 @@ end FaceScalarBudget
 The dependent bank retains the original face-domain list and both sheet requests at every face. Each budget has the same
 fragment count and target. -/
 @[expose] def FaceScalarBudgets (source : Differentials.Basic.Differential genus) (fragments : Nat)
-  (target : Normalization.InverseRootPolynomial.Coordinate) :
+  (target : InverseRootPolynomial.Coordinate) :
     {faces : List (Meshes.PuncturedGridFaces.RegularFace bank)} →
       DomainBanks.FaceDomainBank frames faces → Type
   | _, .nil => PUnit
@@ -377,7 +381,7 @@ namespace FaceScalarBudgets
 
 /-- Prepare original two-sheet scalar budgets recursively along the retained domain bank. -/
 @[expose] def build (source : Differentials.Basic.Differential genus) (fragments : Nat) (target :
-  Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < target) :
+  InverseRootPolynomial.Coordinate) (positive : 0 < target) :
     {faces : List (Meshes.PuncturedGridFaces.RegularFace bank)} → (domains :
       DomainBanks.FaceDomainBank frames faces) →
       FaceScalarBudgets source fragments target
@@ -431,7 +435,7 @@ theorem get_le {faces : List (Meshes.PuncturedGridFaces.RegularFace bank)} {doma
           _ _)).mpr (Order.le_max_right _ _)))
 
 /-- Construct the original dependent mesh budgets from the retained scalar-budget bank and point list. -/
-@[expose] def meshes (points : List Normalization.InverseRootPolynomial.Gaussian) : {faces : List
+@[expose] def meshes (points : List InverseRootPolynomial.Gaussian) : {faces : List
   (Meshes.PuncturedGridFaces.RegularFace bank)} → {domains :
   DomainBanks.FaceDomainBank frames faces} →
     FaceScalarBudgets source fragments target
@@ -446,7 +450,7 @@ theorem get_le {faces : List (Meshes.PuncturedGridFaces.RegularFace bank)} {doma
 theorem meshes_index {faces : List (Meshes.PuncturedGridFaces.RegularFace bank)} {domains :
   DomainBanks.FaceDomainBank frames faces}
     (budgets : FaceScalarBudgets source fragments
-      target domains) (points : List Normalization.InverseRootPolynomial.Gaussian) :
+      target domains) (points : List InverseRootPolynomial.Gaussian) :
     CommonMeshes.FaceMeshBudgets.index
       (FaceScalarBudgets.meshes points budgets) =
       FaceScalarBudgets.index budgets := by
@@ -464,7 +468,7 @@ theorem meshes_index {faces : List (Meshes.PuncturedGridFaces.RegularFace bank)}
 theorem meshes_get {faces : List (Meshes.PuncturedGridFaces.RegularFace bank)} {domains :
   DomainBanks.FaceDomainBank frames faces}
     (budgets : FaceScalarBudgets source fragments
-      target domains) (points : List Normalization.InverseRootPolynomial.Gaussian) (position : Fin faces.length) :
+      target domains) (points : List InverseRootPolynomial.Gaussian) (position : Fin faces.length) :
     CommonMeshes.FaceMeshBudgets.get
       (FaceScalarBudgets.meshes points budgets)
       position = (FaceScalarBudgets.get budgets

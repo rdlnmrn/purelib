@@ -9,7 +9,7 @@
 (def publication-roots #{"papers.CCL.CCL" "papers.RFAP.RFAP" "papers.RFAP.RFAP2"
                        "formalisations.DivineProportions.DivineProportions" "formalisations.RationalRotations.RationalRotations"
                        "formalisations.MinkowskiRotations.MinkowskiRotations"})
-(def reusable ["Purelib.Library" "Purelib.Measure" "Purelib.Riemann" "Purelib.Geometry" "Purelib.Geometry.Rotations" "Purelib.Curves"])
+(def reusable ["Purelib.Library" "Purelib.Measure" "Purelib.Geometry" "Purelib.Geometry.Rotations" "Purelib.Curves"])
 (defn starts? [name prefixes] (boolean (some #(str/starts-with? name %) prefixes)))
 (defn closure [graph roots]
   (loop [pending (vec roots) seen #{}]
@@ -57,7 +57,7 @@
   {"Purelib.Curves.Superelliptic."          {:all 78 :public 66}
    "Purelib.Curves.Superelliptic.Infinity." {:all 59 :public 56}
    "Purelib.Curves.Superelliptic.Branches." {:all 61 :public 53}
-   "Purelib.Curves.Hyperelliptic."          {:all 77 :public 65}
+   "Purelib.Curves.Hyperelliptic."          {:all 96 :public 86}
    "Purelib.Curves.Legendre."               {:all 56 :public 53}
    "Purelib.Examples.Geometry.Sphere."      {:all 27 :public 22}
    "Purelib.Geometry.Surfaces.Implicit."    {:all 48 :public 46}})
@@ -67,48 +67,44 @@
 (def higher-math-domains
   #{"Algebra" "Approximation" "Calculus" "Curves" "Dynamics" "Geometry"
     "Integration" "LinearAlgebra" "Measure" "NumberTheory" "Polynomial"
-    "RationalFunctions" "Riemann" "RootIsolation" "Topology"})
+    "RationalFunctions" "Roots" "Topology"})
 (def forbidden-domain-edges
   "Forbidden upward `Purelib.<Domain>.*` import edges enforcing the domain DAG."
-  {"Logic"             (conj higher-math-domains "Data" "Computation" "CCL" "Physics")
-   "Control"           (conj higher-math-domains "Data" "Computation" "CCL" "Physics")
-   "System"            (conj higher-math-domains "Computation" "CCL" "Physics")
-   "Elab"              (conj higher-math-domains "Data" "Computation" "CCL" "Control" "Physics")
-   "Tactic"            #{"CCL" "Calculus" "Computation" "Curves" "Dynamics" "Geometry"
+  {"Logic"             (conj higher-math-domains "Data" "Computation" "Physics")
+   "Control"           (conj higher-math-domains "Data" "Computation" "Physics")
+   "System"            (conj higher-math-domains "Computation" "Physics")
+   "Elab"              (conj higher-math-domains "Data" "Computation" "Control" "Physics")
+   "Tactic"            #{"Calculus" "Computation" "Curves" "Dynamics" "Geometry"
                          "Integration" "LinearAlgebra" "Measure" "NumberTheory" "Physics"
-                         "RationalFunctions" "Riemann" "RootIsolation" "Topology"}
+                         "RationalFunctions" "Roots" "Topology"}
    "Data"              #{"Calculus" "Computation" "Curves" "Dynamics" "Integration" "Measure"
-                         "NumberTheory" "Physics" "Polynomial" "RationalFunctions" "Riemann"
-                         "RootIsolation" "System" "Topology"}
-   "Computation"       (conj higher-math-domains "CCL" "Control" "Physics" "System" "Tactic")
-   "Algebra"           #{"CCL" "Calculus" "Computation" "Curves" "Dynamics" "Integration"
-                         "Measure" "Physics" "RationalFunctions" "Riemann" "Topology"}
+                         "NumberTheory" "Physics" "Polynomial" "RationalFunctions"
+                         "Roots" "System" "Topology"}
+   "Computation"       (conj higher-math-domains "Control" "Physics" "System" "Tactic")
+   "Algebra"           #{"Calculus" "Computation" "Curves" "Dynamics" "Integration"
+                         "Measure" "Physics" "RationalFunctions" "Topology"}
    "Approximation"     #{"Calculus" "Curves" "Dynamics" "RationalFunctions" "Topology"}
    "Polynomial"        #{"Dynamics" "Integration" "Measure" "Physics"}
-   "Geometry"          #{"Calculus" "Computation" "Dynamics" "Measure" "Physics" "RootIsolation"}
+   "Geometry"          #{"Calculus" "Computation" "Dynamics" "Measure" "Physics" "Roots"}
    "LinearAlgebra"     #{"Calculus" "Computation" "Curves" "Dynamics" "Integration" "Measure"
                          "NumberTheory" "Physics" "Topology"}
    "Topology"          #{"Calculus" "Computation" "Curves" "Dynamics" "Measure" "Physics"
-                         "RationalFunctions" "RootIsolation"}
+                         "RationalFunctions" "Roots"}
    "Calculus"          #{"Computation" "Curves" "Dynamics" "Integration" "Measure" "NumberTheory"
-                         "Physics" "RationalFunctions" "Riemann" "RootIsolation" "Topology"}
-   "CCL"               #{"Calculus" "Curves" "Dynamics" "Geometry" "LinearAlgebra" "Measure"
-                         "NumberTheory" "Physics" "RationalFunctions" "Riemann" "RootIsolation"
-                         "Topology"}
+                         "Physics" "RationalFunctions" "Roots" "Topology"}
    "Measure"           #{"Calculus" "Computation" "Curves" "Dynamics" "LinearAlgebra" "NumberTheory"
-                         "Physics" "Polynomial" "RationalFunctions" "Riemann" "RootIsolation" "Topology"}
+                         "Physics" "Polynomial" "RationalFunctions" "Roots" "Topology"}
    "NumberTheory"      #{"Computation" "Curves" "Dynamics" "Integration" "Physics"
-                         "RationalFunctions" "Riemann" "Topology"}
+                         "RationalFunctions" "Topology"}
    "RationalFunctions" #{"Computation" "Curves" "Dynamics" "Measure" "NumberTheory" "Physics"}
    "Integration"       #{"Dynamics" "NumberTheory" "Physics"}
-   "Riemann"           #{"Calculus" "Dynamics" "Measure" "Physics" "RationalFunctions"}
-   "RootIsolation"     #{"Dynamics" "Integration" "Measure" "NumberTheory" "Physics"}
+   "Roots"     #{"Dynamics" "Integration" "Measure" "NumberTheory" "Physics"}
    "Curves"            #{"Computation" "Dynamics" "Measure" "NumberTheory" "Physics"}
    "Dynamics"          #{"Calculus" "Computation" "Curves" "Integration" "Measure"
-                         "Physics" "RationalFunctions" "Riemann" "Topology"}
+                         "Physics" "RationalFunctions" "Topology"}
    "Physics"           #{"Calculus" "Computation" "Curves" "Dynamics" "Integration" "LinearAlgebra"
-                         "Measure" "NumberTheory" "Polynomial" "RationalFunctions" "Riemann"
-                         "RootIsolation" "Topology"}})
+                         "Measure" "NumberTheory" "Polynomial" "RationalFunctions"
+                         "Roots" "Topology"}})
 (defn purelib-domain
   "Return the top-level domain segment of a `Purelib.<Domain>...` module, or nil."
   [module]

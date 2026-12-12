@@ -9,6 +9,11 @@ import Purelib.Curves.Superelliptic.Periods.HigherDegree.SourceWedgeRimContacts
 import Purelib.Curves.Superelliptic.Branches.Perimeter.Components.Vertices.Rim
 import Purelib.Data.Fin.Cyclic.Successor
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Infinity-disk wedge validity at `selectWedgeStage` -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -18,9 +23,9 @@ open Purelib.Data.Fin.Cyclic.Successor (cyclicSuccessor)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Integration.InverseModel
+open Purelib.Roots
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (Disk)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)

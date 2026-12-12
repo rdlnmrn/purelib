@@ -16,7 +16,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational (Box)
 open Framed (ChartDomains)
 

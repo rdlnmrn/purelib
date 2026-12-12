@@ -2,7 +2,7 @@ module
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Basic
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Record
 
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Computation.Query.Basic
 public import Purelib.Computation.Query.Boundary
 import Purelib.Integration.CertifiedProgram
@@ -20,7 +20,7 @@ section
 
 `Contract` bundles the actual recorded runner's replay, accuracy, complete
 prefix and source-ownership laws.  It does not replace the executable
-`IntegrationReplay.record` or duplicate its retained data.  The separate
+`Queries.record` or duplicate its retained data.  The separate
 payload-erasure theorem follows from the adaptive query boundary: outside
 the generated finite trace the source may depend arbitrarily on a payload.
 `resumed_contract` gives the same guarantees after continuing a saved receipt;
@@ -45,7 +45,7 @@ namespace Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Noninterfe
 
 open Purelib.Integration.CertifiedProgram (Request InvalidRequest)
 
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 
 universe u
 

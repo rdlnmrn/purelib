@@ -6,8 +6,7 @@ import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Polynomial.Geometry.Grid.FromStates
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
+import Purelib.Roots.SquareRoot.Grid.Walk
 import Purelib.Topology.Chain.PathBoundary
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -16,19 +15,19 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.GridLiftedBoundary
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundary
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.Faces
-public import Purelib.Riemann.Meshes.GridLiftedFaceSelection
-public import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
-import Purelib.RootIsolation.SquareRoot.Grid.Boundary.Values
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaceSelection
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+import Purelib.Roots.SquareRoot.Grid.Boundary.Values
 import Init.Data.List.Lemmas
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -42,10 +41,10 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.WindowBoundary
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridBoundary
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridBoundary
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Tactic.Ring
 
 public section
@@ -71,13 +70,13 @@ open Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FromStates
-open Purelib.Riemann
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Meshes.GridLiftedMesh
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank
-open Purelib.RootIsolation.SquareRoot.Grid
-open Purelib.RootIsolation.SquareRoot.Grid.EdgeBank
-open Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+open Purelib.Curves.Hyperelliptic
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank
+open Purelib.Roots.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid.EdgeBank
+open Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 open Purelib.Topology.Chain
 open Purelib.Topology.Polygon
 open Purelib.Topology.Polygon.Stokes
@@ -89,14 +88,15 @@ open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle PrimitivePoi
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace BranchHole)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonGrid (band_x_lines band_y_lines)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace BranchHole)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonGrid (band_x_lines
+  band_y_lines)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.Faces (AnnularFaces)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.Faces.AnnularFaces
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedFaces)
-open Purelib.Riemann.Meshes.GridLiftedMesh.LiftedFaces (triangleArea)
-open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedFaces (triangleArea)
+open Purelib.Curves.Hyperelliptic.Meshes (LiftedPuncturedGrid)
 open Purelib.Polynomial.Geometry.Grid.CellBoundary (sumValues sumValues_congr)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :

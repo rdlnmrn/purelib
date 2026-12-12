@@ -36,7 +36,7 @@ open Purelib.Polynomial.Dense (Companion)
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Companion renaming Bounds → CompanionBounds
 open Purelib.Polynomial.Dense.Companion (Operation)
-open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial)
+open Purelib.Roots.Coherent.CoherentRoot (GaussianPolynomial)
 
 /-- Compute a disk bound for the original companion's coefficient-error coordinate. -/
 def coefficientErrorDisk {q : GaussianPolynomial} (companion : Companion q) (coefficient : GaussianPolynomial)

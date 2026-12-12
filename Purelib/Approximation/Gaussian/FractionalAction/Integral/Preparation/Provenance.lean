@@ -9,13 +9,16 @@ public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparati
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Quadratic
 public import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Exact
 public import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Root
-import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
+import Purelib.Roots.Coherent.CoherentRoot.Polynomial
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 meta import Purelib.Elab.ConstructiveInjectivity
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib
 
@@ -58,7 +61,6 @@ open Purelib.Approximation.Gaussian.Process.Imaginary (Separation)
 open Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Basic (Provider)
 open Purelib.Algebra.Quadratic.Pair.Gaussian (Realization)
 open Purelib.Approximation.Gaussian.Provenance.Quadratic (Sidecar)
-open Purelib.Riemann.RootContinuation
 
 /-- Construct an all-matrix preparation provider from nonreal rational provenance.
 

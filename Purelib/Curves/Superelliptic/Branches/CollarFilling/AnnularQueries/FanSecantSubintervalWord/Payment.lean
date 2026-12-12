@@ -15,7 +15,7 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Geometry.Rational.Polygon.Collar
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 open PuncturedFaces
 open Purelib.Approximation.Rational
@@ -24,7 +24,7 @@ namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary.Continuati
 namespace ParameterPath.Polygon.Collar.SeparatedBalancedPreparation.AnnularQuery
 
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 
 open Fraction.Order.Arithmetic (sub_pos_direct pow_pos_direct mul_pos_direct)
 open Fraction.Order.Field (div_pos_direct)

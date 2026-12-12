@@ -5,7 +5,7 @@ import Purelib.LinearAlgebra.SpectralFlow.Clusters.SturmMesh.Peeling
 import Purelib.LinearAlgebra.SpectralFlow.Scalar.Algebraic.Monotone
 import Purelib.LinearAlgebra.SpectralFlow.Crossings.AlgebraicCompleteness
 import Purelib.Polynomial.Dense.Gaussian.Components
-import Purelib.RootIsolation.Sturm.Count.Comparison
+import Purelib.Roots.Sturm.Count.Comparison
 import Purelib.Data.Gaussian.Cast
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -25,8 +25,8 @@ open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Gaussian.Conjugation (rationalNormPolynomial eval_rationalNormPolynomial)
 open Gaussian.Components (realPart eval_realPart)
-open Purelib.RootIsolation.Sturm.Count
-open Purelib.RootIsolation.Sturm.Count.Basic (sturmRootCount2 sturmRootCount2_refl sturmRootCount2_add cellCount2)
+open Purelib.Roots.Sturm.Count
+open Purelib.Roots.Sturm.Count.Basic (sturmRootCount2 sturmRootCount2_refl sturmRootCount2_add cellCount2)
 open Crossings
 
 private theorem factor_square {q : Poly} (real : IsRealPoly q) (t : Fraction.Rational) :

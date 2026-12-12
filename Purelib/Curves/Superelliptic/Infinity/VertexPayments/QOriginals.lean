@@ -21,10 +21,9 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.RootIsolation.Power.Frame
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Transport
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace.Interpolation
+import Purelib.Roots.Power.Frame
+import Purelib.Roots.Power.Frame.Preparation.Budget.Transport
+import Purelib.Roots.Power.Frame.Preparation.Budget.Trace.Interpolation
 
 /-!
 # Original frames of paid boundary source vertices
@@ -44,9 +43,9 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power (Frame)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power (Frame)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open SourceComponentSampling (BranchPayments)
 

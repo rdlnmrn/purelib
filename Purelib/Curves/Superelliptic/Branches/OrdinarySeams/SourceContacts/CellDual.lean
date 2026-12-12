@@ -1,11 +1,12 @@
 module
+public import Purelib.Topology.Mesh.DualWalks
 
 import Purelib.Curves.Superelliptic.Branches.OrdinarySeams.SourceContacts.Dual
 public import Purelib.Curves.Superelliptic.Branches.OrdinarySeams
 import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.CellDual
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.LeafContacts
 import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.LeafDual
-import Purelib.RootIsolation.Power.MeshCoords.Sides.Incoming
+import Purelib.Roots.Power.MeshCoords.Sides.Incoming
 
 /-! # Propagate ordinary-cell dual paths through the original exterior contact -/
 
@@ -13,7 +14,7 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 
 open Purelib.Data
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Power.Frame.Preparation.Region.Budget
 open Power.Frame.Preparation.Region.Budget.Mesh.Coordinates
 open Purelib.Topology.Mesh.DualWalks

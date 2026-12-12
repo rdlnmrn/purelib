@@ -21,11 +21,11 @@ namespace TestPurelib.Curves.Hyperelliptic.Nodal
 
 open Purelib.Approximation.Gaussian.Provenance
 open Purelib.Curves.Hyperelliptic.Preparation
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Curves.Hyperelliptic.Preparation.Nodal
 open Purelib.Data.Rat
-open Purelib.RootIsolation.Residual.Multiplicity (Factor)
-open Purelib.RootIsolation.Residual.Multiplicity.Clearance (IntervalRoot)
+open Purelib.Roots.Residual.Multiplicity (Factor)
+open Purelib.Roots.Residual.Multiplicity.Clearance (IntervalRoot)
 open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive (PositiveEntry)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.LinearAlgebra.PolynomialMatrix

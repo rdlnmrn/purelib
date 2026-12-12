@@ -7,7 +7,7 @@ import Purelib.Data.List.Map
 import Purelib.Data.Vector.Basic
 public import Purelib.Integration.Energy.Polygon
 
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Topology.Surface.Boundary.BoundaryCoordinates
 import Purelib.Topology.Surface.Cut.BoundaryWord

@@ -7,7 +7,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 
-import Purelib.Integration.Path.PairedIncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Integration.Path.PairedAreaBlocks
 public import Purelib.Integration.Path.ConjugateIncrementComparison

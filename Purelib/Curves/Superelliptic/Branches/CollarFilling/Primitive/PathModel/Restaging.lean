@@ -19,7 +19,7 @@ open Purelib.Topology.Surface.Sewing
 open SewnPrimitiveContacts (SourceEdge)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Primitive.Certificate (DensePrimitive)
 open Framed (ChartDomains)
@@ -62,7 +62,6 @@ namespace FaceQuery
 
 variable {coefficients : GaussianVector curve.differentialDimension}
     {rows : curve.RowPolynomials coefficients}
-
 
 set_option cleanup.letToHave false in
 /-- Prepare the exact directed cap-side path with separately staged model and corner observations.

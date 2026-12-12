@@ -3,9 +3,9 @@ module
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Geometry.Rational.Box.Bounds
 
-import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
+import Purelib.Roots.Coherent.CoherentRoot.Polynomial
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Geometry.Rational.Box.Interior
 import Purelib.Data.Gaussian.Power.Bounds
@@ -13,13 +13,13 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Tactic.Ring
 
 import Purelib.Curves.Superelliptic.Infinity.Coordinates
-import Purelib.RootIsolation.Residual.Global.Stability
-import Purelib.RootIsolation.Progressive.Power.Frame.Preparation.Products
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Residual.Global.Stability
+import Purelib.Roots.Progressive.Power.Frame.Preparation.Products
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Geometric.Power
-import Purelib.RootIsolation.Residual.Global.Assignment
-import Purelib.RootIsolation.Power.Isolation
+import Purelib.Roots.Residual.Global.Assignment
+import Purelib.Roots.Power.Isolation
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Data.Nat.Positive
 public import Purelib.Curves.Superelliptic.Infinity.Coordinates.Powers.Payments
@@ -43,11 +43,10 @@ open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian.Bounds
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Track.Neighborhood (Coordinates)
-open Purelib.RootIsolation.Progressive.Power.Frame
-open Purelib.RootIsolation.Residual.Global.Assignment.Preparation (RootSelection)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
+open Purelib.Roots.Power.Track.Neighborhood (Coordinates)
+open Purelib.Roots.Progressive.Power.Frame
+open Purelib.Roots.Residual.Global.Assignment.Preparation (RootSelection)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
@@ -66,7 +65,7 @@ open Purelib.Data.Gaussian.Power.Bounds
 open Purelib.Approximation.Rational.Geometric.Search (Selection)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 
 namespace PowerPayments
 

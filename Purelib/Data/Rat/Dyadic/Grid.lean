@@ -179,55 +179,55 @@ end
 section
 @[expose] public section
 
-namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedFifthCell
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedFifthCell
 
 open Purelib.Data.Rat in
 /-- One over 2048 equals 512 retained grid units. -/
 private theorem oneTwoThousandFortyEighthQuarticGridFine :
     (1 / 2048 : Fraction.Rational) = 512 * Dyadic.Grid.GridFineUnit :=
   Dyadic.Grid.scaledQuarticGrid 1 512 2048 (by omega) (by ring1)
-end Purelib.Examples.Riemann.ExplicitQuarticPreparedFifthCell
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedFifthCell
 
 end
 
 section
 @[expose] public section
 
-namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedFourthCell
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedFourthCell
 
 open Purelib.Data.Rat in
 /-- One over 512 equals 2048 retained grid units. -/
 private theorem oneFiveHundredTwelfthQuarticGridFine :
     (1 / 512 : Fraction.Rational) = 2048 * Dyadic.Grid.GridFineUnit :=
   Dyadic.Grid.scaledQuarticGrid 1 2048 512 (by omega) (by ring1)
-end Purelib.Examples.Riemann.ExplicitQuarticPreparedFourthCell
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedFourthCell
 
 end
 
 section
 @[expose] public section
 
-namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedSeventhCell
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedSeventhCell
 
 open Purelib.Data.Rat in
 /-- One over 512 equals 2048 retained grid units. -/
 private theorem oneFiveHundredTwelfthQuarticGridFine :
     (1 / 512 : Fraction.Rational) = 2048 * Dyadic.Grid.GridFineUnit :=
   Dyadic.Grid.scaledQuarticGrid 1 2048 512 (by omega) (by ring1)
-end Purelib.Examples.Riemann.ExplicitQuarticPreparedSeventhCell
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedSeventhCell
 
 end
 
 section
 @[expose] public section
 
-namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedSixthCell
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedSixthCell
 
 open Purelib.Data.Rat in
 /-- One over 2048 equals 512 retained grid units. -/
 private theorem oneTwoThousandFortyEighthQuarticGridFine :
     (1 / 2048 : Fraction.Rational) = 512 * Dyadic.Grid.GridFineUnit :=
   Dyadic.Grid.scaledQuarticGrid 1 512 2048 (by omega) (by ring1)
-end Purelib.Examples.Riemann.ExplicitQuarticPreparedSixthCell
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedSixthCell
 
 end

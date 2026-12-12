@@ -15,7 +15,7 @@ import Purelib.Polynomial.Dense.Gaussian.Reciprocal.Bounds
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Inverse
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
@@ -64,10 +64,10 @@ open Purelib.Polynomial
 
 open Purelib.Polynomial.Dense.Gaussian
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Gaussian.Scale (scale normSq_scale)
 

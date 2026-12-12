@@ -1,15 +1,17 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Hinge
-public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Collar.Partition
-public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Phase.Sort
-public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Phase.WindowSchedule
-public import Purelib.Riemann.RootContinuation.CoherentRoot
-import Purelib.RootIsolation.Track.Transport
-import Purelib.RootIsolation.FTA.Positive.Input
+public import Purelib.Roots.Progressive.Braid.Projected.DirectionChange.Collar.Partition
+public import Purelib.Roots.Progressive.Braid.Projected.DirectionChange.Phase.Sort
+public import Purelib.Roots.Progressive.Braid.Projected.DirectionChange.Phase.WindowSchedule
+public import Purelib.Roots.Coherent.CoherentRoot
+import Purelib.Roots.Track.Transport
+import Purelib.Roots.FTA.Positive.Input
 import Purelib.Data.List.Attach
 import Purelib.Data.List.Map
 import Purelib.Data.List.Permutation
+
+open Purelib.Roots.Coherent
 
 /-! # Phase names and paid seams on the exact common winding boxes of two affine legs -/
 
@@ -24,11 +26,10 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Rotation (AlgebraicReading)
 open Purelib.Polynomial.Dense.Bivariate
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Owner.Family.Basic (OwnerFamily)
-open Purelib.RootIsolation.Owner.Family.Transport (castOwnerFamily)
-open Purelib.RootIsolation.Track.Basic (WindingOneTrack)
-open Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Owner.Family.Basic (OwnerFamily)
+open Purelib.Roots.Owner.Family.Transport (castOwnerFamily)
+open Purelib.Roots.Track.Basic (WindingOneTrack)
+open Purelib.Roots.Progressive.Braid.Projected.DirectionChange
 
 variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical}
   {interval : Interval.Bounds} {data : Prepared family origin direction interval}

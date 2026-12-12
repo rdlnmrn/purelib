@@ -4,7 +4,7 @@ public import Purelib.Curves.Superelliptic.Branches.MeshBoundary
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.Fibres
 import Purelib.Curves.Superelliptic.Branches.Mesh.Occurrences
 import Purelib.Curves.Superelliptic.Branches.Mesh.Sides
-import Purelib.RootIsolation.Power.Mesh
+import Purelib.Roots.Power.Mesh
 import Purelib.Data.Fin.Family.Sums
 import Purelib.Data.Int.Arithmetic
 import Purelib.Data.List.Filter
@@ -35,7 +35,7 @@ open Purelib.Data
 open Purelib.Data.List
 open Purelib.Data.Int
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Polygon
 
 variable {chosenDepth sheets : Nat}

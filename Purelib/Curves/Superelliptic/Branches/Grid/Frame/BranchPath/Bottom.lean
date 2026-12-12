@@ -6,7 +6,7 @@ import Purelib.Polynomial.Geometry.Grid.WindowAxes
 import Purelib.Polynomial.Geometry.Grid.AxisNeighbors
 import Purelib.Data.List.Attach.Words
 import Purelib.Data.List.Pairwise
-public import Purelib.RootIsolation.Power.Grid.EdgeBank.Frame
+public import Purelib.Roots.Power.Grid.EdgeBank.Frame
 public import Purelib.Data.Fin.Bijection.Path
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Append
@@ -28,7 +28,7 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
 open ClearGrid (Interval Cell HorizontalLine VerticalLine)
-open Purelib.RootIsolation.Power.Grid (EdgeBank FrameBank)
+open Purelib.Roots.Power.Grid (EdgeBank FrameBank)
 open AxisWalks (IncreasingWalk)
 open WindowAxes.IncreasingWalk (edges_eq_filter)
 

@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Fin
 import Purelib.Data.Rat.Fraction
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Data.Fin.Cases
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
@@ -23,8 +23,8 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Winding.Box.Affine
 import Purelib.Polynomial.Winding.Box.Basic
-public import Purelib.Riemann.Integration.PreparedRefinementPrograms
-import Purelib.RootIsolation.State.WindingOne.Basic
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementPrograms
+import Purelib.Roots.State.WindingOne.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Nat.Coprime.Basic
@@ -65,14 +65,14 @@ open Purelib
 
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Clearance.Box.Boundary.Basic (BoundaryClearance)
-open Purelib.RootIsolation.State.WindingOne.Basic (WindingOneState)
+open Purelib.Roots.State.WindingOne.Basic (WindingOneState)
 open Purelib.Curves
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry
 open Purelib.Polynomial
-open Purelib.Riemann
-open Purelib.RootIsolation
+open Purelib.Curves.Hyperelliptic
+open Purelib.Roots
 open Purelib.Examples
 
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian

@@ -7,9 +7,8 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PhysicalComponentValues
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideNeighborConsistency
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SplitLocations
 import Purelib.Polynomial.Dense.Basic
@@ -25,13 +24,13 @@ public section
 
 /-! Read exactly the hole part of a retained physical neighbor. -/
 
-namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces.SideNeighbor
+namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces.SideNeighbor
 
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 
-open Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces (SideNeighbor)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularFace)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces (SideNeighbor)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
   Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : Hyperelliptic.Branches.BranchCellBank curve branches higher}
@@ -103,4 +102,4 @@ theorem holeValue_components
     | regular _ _ => exact FiniteSum.Fin.sumFin_zero.symm
     | hole position _ => exact (FiniteSum.Fin.sumFin_ite_eq position (fun _ => value)).symm
 
-end Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces.SideNeighbor
+end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces.SideNeighbor

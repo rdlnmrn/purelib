@@ -53,7 +53,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 
 open Purelib.Approximation.Gaussian.Vector
 
-
 open Purelib.Approximation.Schedule
 
 open Purelib.Curves.Legendre
@@ -96,7 +95,7 @@ namespace Purelib.Curves.Legendre.Periods.Jets.Connection
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Geometric.Coherent
 open Purelib.Integration.Program
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Data.Fin
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)

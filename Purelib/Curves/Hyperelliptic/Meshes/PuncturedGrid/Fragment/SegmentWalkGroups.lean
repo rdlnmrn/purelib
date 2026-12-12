@@ -1,10 +1,11 @@
 module
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchGrid.Tours
 import Purelib.Data.List.Reverse
 import Purelib.Data.List.Append
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Paths.PreparedSegmentSources
-import Purelib.Riemann.Readings.PreparedBoundaryClosure
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Paths.PreparedSegmentSources
+import Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryClosure
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Name.Basic
@@ -14,8 +15,6 @@ import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchGrid
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchGridPaths
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -28,22 +27,21 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentAxisGroup
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.AxisWalkGroups
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
-import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RegularFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Readings.PreparedBoundaryGluing
-import Purelib.Riemann.Topology.PreparedCycleModels
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryGluing
+import Purelib.Curves.Hyperelliptic.Topology.PreparedCycleModels
+import Purelib.Roots.State.WindingOne.Basic
 public import Purelib.Polynomial.Geometry.Grid.AxisChainCoherence
 
 public section
@@ -70,7 +68,6 @@ open Purelib.Geometry
 open Purelib.Polynomial.Geometry
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FromStates
-open Purelib.Polynomial.Geometry.Grid.FromStates
 open Purelib.Polynomial.Geometry.Grid.Walks
 
 open Purelib.Data.List
@@ -82,12 +79,12 @@ open Purelib.Data.Rat.Fraction (Rational)
 open _root_.Purelib.Polynomial.Geometry (ClearPath)
 open _root_.Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open _root_.Purelib.Polynomial.Geometry.Grid.ClearGrid (HorizontalLine VerticalLine)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits (PrimitiveAxes)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RootedWords (LiftedFragment)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RootedWords.LiftedFragment (RootedWord)
 open Purelib.Polynomial.Geometry.Grid.AxisWalks (walk lookup)
@@ -99,16 +96,16 @@ open _root_.Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.WalkGroup
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SourceWords (PathSourceWords TourSourceWords)
 open _root_.Purelib.Polynomial.Geometry.Grid.FromStates (ContainsPathVertices)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchGrid.Grid (ContainsTourVertices)
-open Purelib.Riemann.Readings.PreparedBoundaryClosure (ClosedBoundaryDoublePath)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryClosure (ClosedBoundaryDoublePath)
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
-open Purelib.Riemann.Paths.PreparedSegmentSources (SegmentSource)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedSegmentSources (SegmentSource)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {base : FramedPuncturedGrid curve branches higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames base.bank.grid} {vertices :
-    Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank base.bank.grid} {edges :
-    Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
+  {frames : Roots.SquareRoot.Grid.RootFrames base.bank.grid} {vertices :
+    Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank base.bank.grid} {edges :
+    Purelib.Roots.SquareRoot.Grid.RootEdgeBank frames}
   {source : Differential genus} {axes :
     PrimitiveAxes base.bank.grid}
   {domains : FaceDomainBank frames

@@ -18,11 +18,15 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPr
 public import Purelib.Curves.Hyperelliptic.Differentials.Basic
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 public import Purelib.Geometry.Rational.Box.Basic
-public import Purelib.Integration.Path.BoundaryRibbon
+public import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 public import Purelib.LinearAlgebra.Gaussian.Energy
-public import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-public import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-public import Purelib.Riemann.Normalization.InverseRootPolynomial
+public import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+public import Purelib.Approximation.InverseRootPolynomial
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 /-!
 # Signed physical ribbon values from cached common-chart endpoint potentials
@@ -39,7 +43,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonRibbon
 open Purelib.Curves
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus}
   {differential : Differentials.Basic.Differential genus}
@@ -49,14 +53,14 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus}
   {data : UniformReciprocalModels.Data patch count}
   {cover : UniformReciprocalCover.Cover data} {covers : SourceLocations.BasisSourceCovers parent}
   {regular : RegularBounds.Data cap}
-  {depth floor sourceFloor : Nat} {target sourceTarget : Normalization.InverseRootPolynomial.Coordinate}
+  {depth floor sourceFloor : Nat} {target sourceTarget : InverseRootPolynomial.Coordinate}
   {index minimum stage : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
   {polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
   {anchorBank : UniformReciprocalPrimitives.PrimitiveCells data index cover.mesh.edges}
   {bank : SourceLocations.BasisSourceLocations.SampleBank covers index}
-  {joinTarget : Normalization.InverseRootPolynomial.Coordinate}
-  {energyTarget : Normalization.InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
+  {joinTarget : InverseRootPolynomial.Coordinate}
+  {energyTarget : InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
 
 namespace Connectors
 
@@ -78,7 +82,7 @@ Each ribbon retains both cached endpoint potentials and subtracts the actual con
     CommonEnergySamples.EnergySamples coefficients requests plans readings
       energies →
     CommonConnectorBank.Connectors coefficients energyDepth joinTarget
-      requests plans readings → List Normalization.InverseRootPolynomial.Gaussian
+      requests plans readings → List InverseRootPolynomial.Gaussian
   | _, .nil, _, _, _, _, _ => []
   | _, .cons _ .nil, _, _, _, _, _ => []
   | _, .cons _ (.cons next remaining), _, _, energies, samples, connectors =>

@@ -11,6 +11,8 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-!
 # Shared six-channel Legendre observations
 
@@ -34,16 +36,16 @@ open Purelib.Algebra.Quadratic.Pair.Polynomial (Coefficients Expression)
 open Purelib.Algebra.Quadratic.Pair.Gaussian (ReadingPrecision)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Curves.Hyperelliptic.Integration.Algebraic.Uniform
-open Purelib.Riemann.Normalization.ContinuedInverseRoot
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
 open ContinuedNeighborhood (UniformBounds UniformRequest)
 open ContinuedNeighborhood.Point
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedCell)
 open Purelib.Integration.Polynomial.Gaussian.Cell
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Dense.Power (OddPowers)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Model)
+open Purelib.Approximation.InverseRootPolynomial (Model)
 
-attribute [local irreducible] Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
+attribute [local irreducible] CertifiedSquareRoot.rawRoot
 
 variable {parameter : Canonical} {count : Nat}
     {patch : ContinuedNeighborhood (Paths.polynomial parameter) count} {point : Canonical}

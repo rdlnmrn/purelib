@@ -2,11 +2,14 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Endpoint
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
-public import Purelib.Riemann.Branches.PreparedSheetContinuation.CachedSource.Observation
-public import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+public import Purelib.Roots.PreparedSheetContinuation.CachedSource.Observation
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Retained factor-channel agreement at an actual prepared spatial entry
@@ -30,11 +33,10 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.Branches.PreparedSheetContinuation (StepRequest CachedSource)
-open Purelib.Riemann.Paths.PreparedClearPathModels (ownerAtStart zeroEndpoint)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.PreparedSheetContinuation (StepRequest CachedSource)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels (ownerAtStart zeroEndpoint)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}

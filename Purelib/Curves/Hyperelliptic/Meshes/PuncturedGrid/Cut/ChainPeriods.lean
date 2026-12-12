@@ -12,14 +12,14 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Periods.WeightedPeriods
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Approximation.Budget.WeightedPeriods
 import Purelib.Topology.Surface.Sewing.CutCycleChains
 import Purelib.Topology.Surface.Sewing.VertexSewing
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.CyclePrograms
-public import Purelib.Riemann.Periods.WeightedPeriodNames
+public import Purelib.Integration.Periods.WeightedPeriodNames
 import Init.Data.Int.Basic
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -39,13 +39,15 @@ import Purelib.Integration.Program.Gaussian.Approximation
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
+
+open Purelib.Integration.Periods
 
 open Purelib
 
@@ -61,11 +63,12 @@ open Purelib.Approximation.Gaussian.Sequence.Name
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.Periods.WeightedPeriodNames
+open Purelib.Approximation.Budget
+open Purelib.Integration.Periods.WeightedPeriodNames
 
-open Purelib.Riemann.Periods.WeightedPeriods
+open Purelib.Approximation.Budget.WeightedPeriods
 
 open Purelib.Topology.Surface.Sewing
 
@@ -90,16 +93,16 @@ open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Topology.Surface.Sewing.CutCycleChains (ClosedCutCycle CutCycleChain)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.CyclePrograms (CutCycleProgramBank)
-open Purelib.Riemann.Periods.PeriodMatrix (geometricNamed)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (geometricNamed)
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
-open Purelib.Riemann.Periods.WeightedPeriods (Coordinate GeometricApproximation Coefficients)
-open Purelib.Riemann.Periods.WeightedPeriodNames (programApproximation)
+open Purelib.Approximation.Budget.WeightedPeriods (Coordinate GeometricApproximation Coefficients)
+open Purelib.Integration.Periods.WeightedPeriodNames (programApproximation)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)

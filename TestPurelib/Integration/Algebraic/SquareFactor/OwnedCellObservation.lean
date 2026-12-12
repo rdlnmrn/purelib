@@ -5,6 +5,8 @@ import Purelib.Integration.Algebraic.SquareFactor.OwnedCells.Compilation
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Field
 
+open Purelib.Roots
+
 open Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 
 /-! # Original prepared-edge root and coefficient callbacks -/
@@ -14,7 +16,6 @@ namespace TestPurelib.Integration.Algebraic.SquareFactor.OwnedCellObservation
 open Purelib
 open Purelib.Integration.Algebraic.SquareFactor
 open Purelib.Integration.Algebraic.SquareFactor.OwnedCells
-open Purelib.Riemann.Branches
 
 /-- Check every retained edge's source calls, exact replay, and early wrong-position rejection. -/
 private def checkCompilation {polynomial : GaussianPolynomial}
@@ -103,7 +104,6 @@ private def check {polynomial : GaussianPolynomial}
       unless wrongNumerator.trace.length == 2 do
         throw (IO.userError "wrong numerator operation did not stop before the denominator callback")
   | _ => throw (IO.userError "cell checking lost its actual numerator operation failure")
-
 
 /-- Inspect the first actual prepared step while retaining its exact dependent endpoint and root owner. -/
 private def checkRun {polynomial : GaussianPolynomial}

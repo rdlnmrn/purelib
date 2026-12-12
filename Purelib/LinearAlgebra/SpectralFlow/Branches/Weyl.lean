@@ -29,7 +29,7 @@ open Multiplication (matrixVector scaleIdentity scaleIdentity_apply)
 open Hermitian
 open Purelib.LinearAlgebra.Gaussian
 open Purelib.LinearAlgebra.SpectralFlow.Algebra
-open Purelib.RootIsolation.Sturm.Cut
+open Purelib.Roots.Sturm.Cut
 
 /-! ## 1. Weyl monotonicity and Frobenius perturbation bounds -/
 
@@ -55,7 +55,7 @@ theorem eigenvalueCuts_shift_lt {n : Nat} {H : SquareMatrix Canonical n} (h : Is
     have hEqT : c.compareRat t = .eq := by
       obtain ⟨r⟩ := c.inhabited
       have hrEq : r.point = r.embedding.ringMap.toFun t :=
-        (Purelib.RootIsolation.Sturm.Count.scalar_root_eq c.singleton (.inl c.lowerClear) r
+        (Purelib.Roots.Sturm.Count.scalar_root_eq c.singleton (.inl c.lowerClear) r
           ⟨inside.1.le, inside.2.le⟩ zero).symm
       exact (c.compareRat_eq_iff t r).mpr hrEq
     let half := δ / 2

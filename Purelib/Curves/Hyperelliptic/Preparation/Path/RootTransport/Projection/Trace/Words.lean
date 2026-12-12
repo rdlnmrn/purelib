@@ -12,7 +12,7 @@ open Purelib.Data.Rat
 open Fraction (Rational)
 open Purelib.Integration
 open Purelib.Polynomial.Dense.Bivariate
-open Purelib.RootIsolation.Track
+open Purelib.Roots.Track
 open RootHinge (WordComparison appendWords)
 
 variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical}

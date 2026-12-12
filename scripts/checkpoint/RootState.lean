@@ -10,10 +10,10 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
 
-public import Purelib.RootIsolation.SquareRoot.Replay.PreparedRootStateReplay
+public import Purelib.Roots.SquareRoot.Replay.PreparedRootStateReplay
 public import scripts.checkpoint.Integration
 import Init.Prelude
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -23,7 +23,7 @@ open Purelib.Data.Rat
 
 open Purelib.Geometry
 
-open Purelib.RootIsolation.SquareRoot.Replay
+open Purelib.Roots.SquareRoot.Replay
 
 section
 open Purelib.Data (Json)

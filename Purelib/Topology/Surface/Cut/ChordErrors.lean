@@ -5,7 +5,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.Chord
@@ -31,9 +31,8 @@ open Purelib.Data.Rat
 
 open Purelib.Data.Rat.Fraction
 
-open Purelib.Riemann.Readings
-
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Topology.Polygon
 
@@ -70,7 +69,7 @@ open _root_.Purelib.Topology.Surface.Cut.Chord renaming CutBoundaryWord -> Chord
 open Purelib.Topology.Surface.Cut.WordErrors
 open Purelib.Topology.Surface.Sewing.ChordCycleBank
 open _root_.Purelib.Topology.Surface.Sewing renaming ChordCycleBank -> ChordCycleBank
-open Purelib.Riemann.Readings.PrimitiveAreaBounds (AreaCoordinate)
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds (AreaCoordinate)
 
 open Purelib.Topology.Polygon.Stokes (OrientedEdge PrimitivePoint)
 

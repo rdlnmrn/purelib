@@ -47,11 +47,11 @@ import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.RootBound
 import Purelib.Polynomial.Winding.Box.Residual
-import Purelib.RootIsolation.FTA.Squarefree.Basic
-import Purelib.RootIsolation.FTA.Squarefree.Build
-import Purelib.RootIsolation.Track.Approximation.Process
-import Purelib.RootIsolation.Track.Approximation.Sampling
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.FTA.Squarefree.Basic
+import Purelib.Roots.FTA.Squarefree.Build
+import Purelib.Roots.Track.Approximation.Process
+import Purelib.Roots.Track.Approximation.Sampling
+import Purelib.Roots.Track.Basic
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
@@ -104,8 +104,8 @@ open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseLipschitzBound denseLips
 open Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box (largeSquareBox)
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic (SquarefreeCertificate)
 open Purelib.Polynomial.Dense.RootBound.Extensionality (nodup_zeros_length_lt_degreeCount)
-open Purelib.RootIsolation.FTA.Squarefree.Build.BoxFTA (proveDegreeGtOne)
-open Purelib.RootIsolation.Track.Basic (WindingOneTrack)
+open Purelib.Roots.FTA.Squarefree.Build.BoxFTA (proveDegreeGtOne)
+open Purelib.Roots.Track.Basic (WindingOneTrack)
 
 /-! ## Section 1: Complex Conjugation and Real-Part Estimates on `BallValue` -/
 
@@ -1263,10 +1263,10 @@ private def squarefreeCertOfRational (m : DensePolynomial Rational)
 private def ballValueOfTrack {p : DensePolynomial Canonical}
     {ambient : Box} (track : WindingOneTrack p ambient) : BallValue where
   approx e _ :=
-    witnessAt (Purelib.RootIsolation.Track.Approximation.Process.toProcess track) track.initial
+    witnessAt (Purelib.Roots.Track.Approximation.Process.toProcess track) track.initial
       (firstQuarterBelow 4 0 e)
   cauchy e1 e2 h1 h2 := by
-    let P := Purelib.RootIsolation.Track.Approximation.Process.toProcess track
+    let P := Purelib.Roots.Track.Approximation.Process.toProcess track
     let k1 := firstQuarterBelow 4 0 e1
     let k2 := firstQuarterBelow 4 0 e2
     by_cases h : k1 ≤ k2
@@ -1368,13 +1368,13 @@ theorem fta_root_ballValue (m : DensePolynomial Rational)
     have hd2 : d ≤ δ2 := le_trans (rat_min_le_right_cc _ _) (rat_min_le_right_cc _ _)
     refine ⟨d, hdPos, hdTol, ?_⟩
     let k := firstQuarterBelow 4 0 d
-    let st := Purelib.RootIsolation.Track.Approximation.Sampling.stateAt track k
+    let st := Purelib.Roots.Track.Approximation.Sampling.stateAt track k
     have hApproxEq : z.approx d hdPos = st.box.anchor := rfl
     have hRes : normSq (mG.eval (z.approx d hdPos)) ≤ tol / 4 := by
       rw [hApproxEq]
       have hAnchor := Purelib.Polynomial.Winding.Box.Residual.anchor_residual_le_of_quadrupledBoxWinding_ne_zero
         mG hmGDegPos st.refinesAmbient st.proper st.raw.rawWinding_ne
-      have hDiag := Purelib.RootIsolation.Track.Approximation.Sampling.diagonal_lt track k
+      have hDiag := Purelib.Roots.Track.Approximation.Sampling.diagonal_lt track k
       have hQ1 : Purelib.Approximation.Gaussian.Process.Sampling.refinementTarget k = quarterRadius 4 k / 4 := by
         unfold Purelib.Approximation.Gaussian.Process.Sampling.refinementTarget quarterRadius
         rw [div_eq_mul_inv_direct,

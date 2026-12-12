@@ -1,0 +1,76 @@
+module
+import Purelib.Polynomial.Dense.Gaussian.Basic
+import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
+import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic
+import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side
+import Purelib.Roots.Exact.Ownership.Basic
+public import Purelib.Roots.Multiplicity.Observation.Basic
+import Purelib.Roots.Track.Basic
+
+import Purelib.Data.Gaussian.Basic
+import Purelib.Geometry.Rational.Box.Refinement
+import Purelib.Polynomial.Dense.Basic
+import Purelib.Polynomial.Dense.Evaluation
+import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive
+import Purelib.Polynomial.Dense.Gaussian.Roots.Certificate
+import Purelib.Polynomial.Dense.Gaussian.Squarefree.Part
+import Purelib.Roots.Exact.Basic
+import Purelib.Roots.FTA.Squarefree.Basic
+import Purelib.Roots.State.WindingOne.Basic
+
+open Purelib.Polynomial
+
+open Purelib.Roots
+
+section
+@[expose] public section
+
+/-!
+# Total finite rational-function zero and pole sites
+
+This module packages the signed multiplicity theorem over every finite
+degree branch.  Linear factors return only exact displayed Gaussian-rational
+zeros or poles.  Higher factors retain shrinking box tracks.  Constants have
+no finite sites, and the identically-zero numerator has its own constructor.
+-/
+
+namespace Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side
+namespace PositiveSideInput
+
+/-- Atomic completeness for one factor.  The linear branch retains its exact
+rational evaluation certificate.  For a higher branch, every alternative
+winding-one track supported by the isolation partition is constructively
+refined into a deterministically selected output owner. -/
+def
+  ObservationAtomicMaximality
+    {source opposite : Basic.CanonicalCoefficients.CoefficientPolynomial}
+    {input : PositiveSideInput source opposite}
+    {context : Context.Basic.PositiveContext input.entries}
+    (observation : FactorObservation input context) :
+      Type :=
+  match observation with
+  | .exact root _ _ =>
+      PLift (context.focus.part.polynomial.eval root.point = 0)
+  | .higher boxes _ =>
+      ∀ (track : Track.Basic.WindingOneTrack
+          context.focus.part.polynomial
+          (Bounds.RootRadius.Box.largeSquareBox
+            context.focus.part.polynomial)),
+        track.initial.box.Refines boxes.isolation.support →
+          Exact.Ownership.Basic.OwnerSelection boxes.isolation track
+
+/-- Read the retained factor observation's exact-root certificate or original deterministic ownership operation. -/
+def
+  observationAtomicMaximality
+    {source opposite : Basic.CanonicalCoefficients.CoefficientPolynomial}
+    {input : PositiveSideInput source opposite}
+    {context : Context.Basic.PositiveContext input.entries}
+    (observation : FactorObservation input context) :
+    ObservationAtomicMaximality observation := by
+  cases observation with
+  | exact root => exact ⟨root.root⟩
+  | higher boxes => exact boxes.ownership
+end PositiveSideInput
+end Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side
+
+end

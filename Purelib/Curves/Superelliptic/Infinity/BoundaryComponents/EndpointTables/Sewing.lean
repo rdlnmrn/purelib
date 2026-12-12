@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryComponents.EndpointTables
-public import Purelib.RootIsolation.Power.Mesh.Transport
+public import Purelib.Roots.Power.Mesh.Transport
 import Purelib.Curves.Superelliptic.Infinity.BoundaryComponents.EndpointTables.Sewing.Geometry
 import Purelib.Curves.Superelliptic.Infinity.BoundaryComponents.EndpointTables.Sewing.Labels
 import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
@@ -21,7 +21,7 @@ open OuterRadius
 open Purelib
 open Purelib.Data
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)

@@ -1,10 +1,12 @@
 module
 
 import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Riemann.RootContinuation.RootPathTransport
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Paths.PreparedPathWinding
+import Purelib.Roots.Continuation.RootPathTransport
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Block
+
+open Purelib.Roots.Continuation
 
 /- The complete former Block.build body is retained only for this private
    all-input kernel comparison. import all permits the original unexposed
@@ -20,9 +22,8 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Route.Acquisition
 
 variable {site : Fin 2} {parameter : Canonical} {unitQuarter : UnitCircuitQuarter}
@@ -74,11 +75,11 @@ open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Winding.Polygon.Basic (chainRaw)
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
 open Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider (AxisClearances)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.RootContinuation.RootOwnerFrames (OwnerFrame)
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Roots.Continuation.RootOwnerFrames (OwnerFrame)
 
 variable {degreeBound : Nat} {ambient : Box}
 variable {elimination : AxisEliminationCertificate (Paths.polynomial parameter) degreeBound}
@@ -273,20 +274,20 @@ end Steps.Acquisition
 
 end Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
 
-namespace Purelib.Riemann.RootContinuation.RootPathTransport.PathTransport
+namespace Purelib.Roots.Continuation.RootPathTransport.PathTransport
 
 open Purelib
 open scoped Purelib.Data.Nat
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 open Purelib.Data
 open Purelib.Approximation.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients renaming CoefficientPolynomial -> Dense
 open Purelib.Polynomial.Geometry (ClearPath)
-open Purelib.Riemann.Paths.PreparedPathTrace (TracedPath)
-open Purelib.Riemann.RootContinuation.RootOwnerFrames (OwnerFrame)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace (TracedPath)
+open Purelib.Roots.Continuation.RootOwnerFrames (OwnerFrame)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
 
 variable {polynomial : Dense} {ambient : Box} {start finish : Canonical}
 variable {path : ClearPath polynomial ambient start finish}
@@ -329,9 +330,9 @@ private def formerBijection {backPath : Polynomial.Geometry.ClearPath polynomial
 private theorem whole_former_bijection {backPath : ClearPath polynomial ambient finish start}
     (firstReference : WindingOneLoop polynomial start) (lastReference : WindingOneLoop polynomial finish)
     (forward : PathTransport path first last) (backward : PathTransport backPath last first)
-    (cancel : Paths.PreparedPathWinding.ClearPath.rawWinding path +
-      Paths.PreparedPathWinding.ClearPath.rawWinding backPath = 0) :
+    (cancel : Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath.rawWinding path +
+      Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath.rawWinding backPath = 0) :
     bijection firstReference lastReference forward backward cancel =
       formerBijection firstReference lastReference forward backward cancel := by rfl
 
-end Purelib.Riemann.RootContinuation.RootPathTransport.PathTransport
+end Purelib.Roots.Continuation.RootPathTransport.PathTransport

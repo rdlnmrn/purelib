@@ -1,15 +1,15 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.Holes.Lift
-public import Purelib.RootIsolation.Power.Mesh.Exterior.Words
+public import Purelib.Roots.Power.Mesh.Exterior.Words
 import Purelib.Geometry.Rational.Affine.Subdivision
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary.Walk.Subdivision
 import Purelib.Curves.Superelliptic.Branches.Mesh
 import Purelib.Curves.Superelliptic.Branches.Mesh.Sewing
 import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
-import Purelib.RootIsolation.Power.Mesh.Exterior
-import Purelib.RootIsolation.Power.Mesh.Transport
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Mesh.Exterior
+import Purelib.Roots.Power.Mesh.Transport
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Data.Nat.Subtraction
 import Purelib.Data.Fin.Bijection.Basic
@@ -33,10 +33,9 @@ open Purelib.Polynomial
 open Purelib.Geometry
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
-open Purelib.Riemann.Branches
 
 variable {sheets : Nat}
   {DegreeShape : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial → Type}
@@ -46,8 +45,8 @@ variable {sheets : Nat}
 namespace PuncturedFaces.CellMeshes.Refinement
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edgeBank : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edgeBank}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edgeBank : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edgeBank}
   {oldDepth newDepth : Nat} {source : Refinement cells oldDepth} {fine : Refinement cells newDepth}
 
 /-- A strict retained coordinate inequality rules out equality without a generic ordered-ring instance. -/
@@ -315,8 +314,8 @@ end PuncturedFaces.CellMeshes.Refinement
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary.LiftedOccurrence
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edgeBank : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edgeBank}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edgeBank : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edgeBank}
   {refined : Refinement cells} {exteriors : Exteriors refined}
   {neighbors : faces.HoleNeighborBank} {hole : Fin faces.holes.length}
   {sewing : exteriors.Sewing} {vertices : VertexBank refined} {identified : sewing.Vertices vertices}

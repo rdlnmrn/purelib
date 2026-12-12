@@ -7,6 +7,10 @@ public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterSources.Occurre
 import Purelib.Data.Fin
 import Purelib.Data.List.Flatten.Occurrence
 
+open Purelib.Roots.SquareRoot
+
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # Exact retained Block descent below the same global quarter occurrence
 
 One literal quarter occurrence determines its original Block flattening.
@@ -35,9 +39,9 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.List
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint finalTarget)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Meshes
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint finalTarget)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Meshes
 
 section ActualInputs
 
@@ -56,7 +60,7 @@ variable {sourceTargets : CellEndpoints.Targets sourcePath stage}
 
 attribute [local irreducible] coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 namespace Execution.Cache.Sources
 
@@ -234,7 +238,7 @@ variable {sourceTargets : CellEndpoints.Targets sourcePath stage}
 
 attribute [local irreducible] coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 namespace Execution.Sources
 

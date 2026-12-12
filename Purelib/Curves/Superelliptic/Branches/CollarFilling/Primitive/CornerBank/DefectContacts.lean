@@ -21,7 +21,7 @@ open Purelib.Data.Fin.Cyclic.Successor (cyclicSuccessor)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Polygon.Stokes (OrientedTriangle)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (SourceContact SourceEdge)
 open Purelib.Geometry.Rational (Box)

@@ -3,6 +3,8 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment
 public import Purelib.Polynomial.Geometry.ClearPath
 
+open Purelib.Roots.Continuation
+
 /-! # Retained factor preparations on original spatial paths
 
 The original finite ClearPath spine determines every physical edge and its
@@ -21,7 +23,6 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Polynomial.Geometry (ClearPath)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.RootContinuation
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}

@@ -2,7 +2,7 @@ module
 
 public import Purelib.Approximation.Gaussian.Acquisition.Expression.Basic
 public import Purelib.Approximation.Gaussian.Acquisition.Annotated.Arithmetic
-public import Purelib.RootIsolation.SquareRoot.Observation.Annotated
+public import Purelib.Roots.SquareRoot.Observation.Annotated
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 
 /-!

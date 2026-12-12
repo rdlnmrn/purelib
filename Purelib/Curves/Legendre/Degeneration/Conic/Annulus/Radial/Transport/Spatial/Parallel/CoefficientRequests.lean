@@ -25,6 +25,8 @@ import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Ce
 import Purelib.Curves.Legendre.Periods.Jets.Specification.Table
 import Purelib.Approximation.Rational.Geometric.Search
 
+open Purelib.Roots.Coherent
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Shared original coefficient requests along retained parallel moves
 
@@ -62,9 +64,9 @@ open Purelib.Curves.Legendre.Periods.Jets
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement (Piece Layer)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath (Blocks)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath (Blocks)
 open Purelib.Integration.Path.Dyadic
 open OwnerMove.PrimitiveTarget
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport
@@ -251,8 +253,8 @@ section
 
 attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
   DyadicTrace.tail
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Fraction.mul Fraction.add Fraction.div
 

@@ -2,7 +2,11 @@ module
 
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Trace.Request
 import Purelib.Curves.Legendre.Periods.Jets.Source.Row
-import Purelib.Riemann.Normalization.InverseModelPrimitiveResidual
+import Purelib.Integration.InverseModel.InverseModelPrimitiveResidual
+
+open Purelib.Integration.InverseModel
+
+open Purelib.Roots
 
 /-! # Actual scalar and connection primitive rows on one original prepared source
 
@@ -25,13 +29,13 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point
-open Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point
+open Purelib.Roots.OwnerTracePath.OwnerPath
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {parent : CenteredEdge (Periods.Fibre.frameCurve frame) basis} {patch : PreparedPatch parent}

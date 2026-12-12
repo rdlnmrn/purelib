@@ -8,7 +8,7 @@ import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 
 public import Purelib.Curves.Superelliptic.Differentials.Polynomial.Infinity
 public import Purelib.Curves.Superelliptic.Differentials.Combination
-public import Purelib.Riemann.Periods.PeriodMatrix
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Approximation.Gaussian.Coherent.FiniteSum
 import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Division.Power
@@ -49,7 +49,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Approximation.Gaussian.Coherent.FiniteSum
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Algebra.FiniteSum.Fin
 

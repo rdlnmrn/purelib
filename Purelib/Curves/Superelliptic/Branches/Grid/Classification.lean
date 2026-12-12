@@ -1,12 +1,12 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.Grid
-public import Purelib.RootIsolation.Grid.Branch.Classification
+public import Purelib.Roots.Grid.Branch.Classification
 public import Purelib.Polynomial.Clearance.Box.Region
-import Purelib.RootIsolation.Winding.Clearance
+import Purelib.Roots.Winding.Clearance
 import Purelib.Polynomial.Elimination.Axis.Separated
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Roots.State.WindingOne.Basic
 
 /-!
 # Exact branch winding of retained affine grid cells
@@ -25,8 +25,8 @@ open Purelib
 open Purelib.Data
 open Purelib.Polynomial
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Grid.Branch
+open Purelib.Roots
+open Purelib.Roots.Grid.Branch
 
 variable {sheets : Nat}
   {DegreeShape : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial → Type}

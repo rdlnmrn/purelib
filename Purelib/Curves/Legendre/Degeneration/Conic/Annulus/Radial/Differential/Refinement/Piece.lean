@@ -13,6 +13,8 @@ import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction.Field
 
+open Purelib.Roots.Continuation
+
 /-! # Ordered actual chart cells on one retained regular parallel quarter -/
 
 public section
@@ -28,7 +30,6 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Gaussian
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
-open Purelib.Riemann.RootContinuation
 open Purelib.Integration.Polynomial.Gaussian.Path
 open Purelib.Approximation
 

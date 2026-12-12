@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.ParameterTransport
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace.Coverage
-import Purelib.RootIsolation.Power.Frame.TraceComparison
+import Purelib.Roots.Power.Frame.Preparation.Budget.Trace.Coverage
+import Purelib.Roots.Power.Frame.TraceComparison
 
 /-! # The original signed reciprocal trace covers the whole original affine interval -/
 
@@ -17,8 +17,8 @@ open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
   {charts : ComponentCoordinates products} {coefficients : GaussianVector curve.differentialDimension}

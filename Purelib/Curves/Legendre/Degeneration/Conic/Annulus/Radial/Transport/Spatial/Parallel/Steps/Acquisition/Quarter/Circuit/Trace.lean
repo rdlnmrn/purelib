@@ -3,8 +3,13 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Circuit
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Seam.Trace
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Circuit.Seam.Trace
-import Purelib.Riemann.Paths.OwnerTracePath
+import Purelib.Roots.OwnerTracePath
 import Purelib.Geometry.Rational.Polygon.Chain
+
+open Purelib.Roots.SquareRoot
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # The same four paid traces in original geometric order
 
@@ -23,8 +28,8 @@ namespace Steps.Acquisition.Quarter.Circuit
 
 open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Roots.OwnerTracePath (OwnerPath)
 
 variable {site : Fin 2} {parameter : Canonical}
 section ActualInputs
@@ -41,7 +46,7 @@ variable (execution : Execution.Cache (site := site) (parameter := parameter) (c
 
 attribute [local irreducible] coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 namespace Trace.Result
 
@@ -89,8 +94,8 @@ namespace Trace.Result
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
 /-- Factory equalities for the four retained transported quarter paths and their ordered circuit append. -/
@@ -280,7 +285,7 @@ variable {fourthOriginal : Steps.Quarter circuit.fourth.actual circuit.fourth.re
 variable (execution : Execution initial secondOriginal thirdOriginal fourthOriginal)
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 namespace Trace
 

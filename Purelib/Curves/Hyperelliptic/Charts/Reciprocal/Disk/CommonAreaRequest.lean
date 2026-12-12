@@ -24,10 +24,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCov
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonBlockArea
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Basic
@@ -38,8 +38,10 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Integration.Path.PairedIncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 
@@ -57,7 +59,7 @@ open Purelib.Approximation
 open Purelib.Curves
 open Purelib.Data
 open Purelib.Geometry
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 /-! A computed model stage pays the uncorrected whole-parent area error.
 All constants depend on the retained cover, not on final spatial depth. -/
@@ -79,20 +81,20 @@ variable {genus count otherCount : Nat} {curve : Basic.HyperellipticCurve genus}
     UniformReciprocalCover.Cover otherData}
   {regular : RegularBounds.Data cap} {common :
     UniformReciprocalCommonCover.CommonCover firstCover secondCover}
-  {target : Normalization.InverseRootPolynomial.Coordinate} {minimum : Nat} {request :
+  {target : InverseRootPolynomial.Coordinate} {minimum : Nat} {request :
     CommonRibbonFamily.CommonRibbonRequest regular common target minimum}
 
 /-- Take the maximum of both original regular scales over the retained common ribbon plans. -/
-@[expose] def regularMaximum {allowance : Normalization.InverseRootPolynomial.Coordinate} : List
+@[expose] def regularMaximum {allowance : InverseRootPolynomial.Coordinate} : List
   (CommonRibbonFamily.CommonRibbonPlan regular firstCover secondCover allowance
-  minimum) → Normalization.InverseRootPolynomial.Coordinate
+  minimum) → InverseRootPolynomial.Coordinate
   | [] => 0
   | head :: tail => max (max (RegularComparison.Data.regularScale head.first)
     (RegularComparison.Data.regularScale head.second))
     (CommonAreaRequest.regularMaximum tail)
 
 /-- The maximum retained regular scale is nonnegative. -/
-private theorem regularMaximum_nonnegative {allowance : Normalization.InverseRootPolynomial.Coordinate}
+private theorem regularMaximum_nonnegative {allowance : InverseRootPolynomial.Coordinate}
     (plans : List (CommonRibbonFamily.CommonRibbonPlan regular firstCover
       secondCover allowance minimum)) : 0 ≤ regularMaximum plans
       := by
@@ -101,7 +103,7 @@ private theorem regularMaximum_nonnegative {allowance : Normalization.InverseRoo
   | cons head tail ih => exact ih.trans (Basic.le_max_right ..)
 
 /-- The original regular-scale maximum used by the area-request constructor is nonnegative. -/
-theorem regularMaximum_nonnegative_for_build {allowance : Normalization.InverseRootPolynomial.Coordinate}
+theorem regularMaximum_nonnegative_for_build {allowance : InverseRootPolynomial.Coordinate}
     (plans : List (CommonRibbonFamily.CommonRibbonPlan regular firstCover
       secondCover allowance minimum)) : 0 ≤ regularMaximum plans
       := by
@@ -110,7 +112,7 @@ theorem regularMaximum_nonnegative_for_build {allowance : Normalization.InverseR
   | cons head tail ih => exact ih.trans (Basic.le_max_right ..)
 
 /-- Each retained ribbon plan's two original regular scales are below the common maximum. -/
-private theorem regularMaximum_bounds {allowance : Normalization.InverseRootPolynomial.Coordinate}
+private theorem regularMaximum_bounds {allowance : InverseRootPolynomial.Coordinate}
     {plans : List (CommonRibbonFamily.CommonRibbonPlan regular firstCover
       secondCover allowance minimum)}
     {plan : CommonRibbonFamily.CommonRibbonPlan regular firstCover secondCover
@@ -131,17 +133,17 @@ private theorem regularMaximum_bounds {allowance : Normalization.InverseRootPoly
 /-- Cached regular and source scales, density, stage and geometric error for `AreaRequest`. -/
 structure AreaRequestData where
   /-- The maximum regular scale of the original ribbon plans. -/
-  regularScale : Normalization.InverseRootPolynomial.Coordinate
+  regularScale : InverseRootPolynomial.Coordinate
   /-- The maximum slope of the two original source models. -/
-  sourceSlope : Normalization.InverseRootPolynomial.Coordinate
+  sourceSlope : InverseRootPolynomial.Coordinate
   /-- The cached common increment-density allowance. -/
-  density : Normalization.InverseRootPolynomial.Coordinate
+  density : InverseRootPolynomial.Coordinate
   /-- The cached count-weighted scale of the original whole-parent area bound. -/
-  scale : Normalization.InverseRootPolynomial.Coordinate
+  scale : InverseRootPolynomial.Coordinate
   /-- The computed model stage paying the original area target. -/
   index : Nat
   /-- The cached geometric area allowance at the retained stage. -/
-  error : Normalization.InverseRootPolynomial.Coordinate
+  error : InverseRootPolynomial.Coordinate
 
 /-- Count, regular-scale, source-slope, density and weighted-scale laws for `AreaRequest`. -/
 structure AreaRequestScaleLaws (request : CommonRibbonFamily.CommonRibbonRequest regular
@@ -164,8 +166,8 @@ structure AreaRequestScaleLaws (request : CommonRibbonFamily.CommonRibbonRequest
     density. -/
   scale_eq :
     payload.scale =
-      32 * ((planCount : Normalization.InverseRootPolynomial.Coordinate) ^ 2 +
-        (planCount : Normalization.InverseRootPolynomial.Coordinate) ^ 4) *
+      32 * ((planCount : InverseRootPolynomial.Coordinate) ^ 2 +
+        (planCount : InverseRootPolynomial.Coordinate) ^ 4) *
         payload.regularScale * payload.density
 
 /-- Stage-selection, floor and geometric-error accuracy laws for `AreaRequest`. -/
@@ -203,19 +205,19 @@ constructive_injectivity AreaRequest
 namespace AreaRequest
 
 /-- The maximum regular scale of the original ribbon plans. -/
-abbrev regularScale (prepared : AreaRequest request) : Normalization.InverseRootPolynomial.Coordinate :=
+abbrev regularScale (prepared : AreaRequest request) : InverseRootPolynomial.Coordinate :=
   prepared.payload.regularScale
 
 /-- The maximum slope of the two original source models. -/
-abbrev sourceSlope (prepared : AreaRequest request) : Normalization.InverseRootPolynomial.Coordinate :=
+abbrev sourceSlope (prepared : AreaRequest request) : InverseRootPolynomial.Coordinate :=
   prepared.payload.sourceSlope
 
 /-- The cached common increment-density allowance. -/
-abbrev density (prepared : AreaRequest request) : Normalization.InverseRootPolynomial.Coordinate :=
+abbrev density (prepared : AreaRequest request) : InverseRootPolynomial.Coordinate :=
   prepared.payload.density
 
 /-- The cached count-weighted scale of the original whole-parent area bound. -/
-abbrev scale (prepared : AreaRequest request) : Normalization.InverseRootPolynomial.Coordinate :=
+abbrev scale (prepared : AreaRequest request) : InverseRootPolynomial.Coordinate :=
   prepared.payload.scale
 
 /-- The computed model stage paying the original area target. -/
@@ -223,7 +225,7 @@ abbrev index (prepared : AreaRequest request) : Nat :=
   prepared.payload.index
 
 /-- The cached geometric area allowance at the retained stage. -/
-abbrev error (prepared : AreaRequest request) : Normalization.InverseRootPolynomial.Coordinate :=
+abbrev error (prepared : AreaRequest request) : InverseRootPolynomial.Coordinate :=
   prepared.payload.error
 
 /-- The cached count is exactly the original retained plan-list length. -/
@@ -261,8 +263,8 @@ theorem density_nonnegative (prepared : AreaRequest request) : 0 ≤ prepared.de
   density. -/
 theorem scale_eq (prepared : AreaRequest request) :
     prepared.scale =
-      32 * ((prepared.count : Normalization.InverseRootPolynomial.Coordinate) ^ 2 +
-        (prepared.count : Normalization.InverseRootPolynomial.Coordinate) ^ 4) *
+      32 * ((prepared.count : InverseRootPolynomial.Coordinate) ^ 2 +
+        (prepared.count : InverseRootPolynomial.Coordinate) ^ 4) *
         prepared.regularScale * prepared.density :=
   prepared.scaleLaws.scale_eq
 
@@ -307,8 +309,8 @@ end AreaRequest
   let density := 2 * (sourceSlope + regularScale)
   have densityNonnegative : 0 ≤ density := Arithmetic.mul_nonneg_direct (by decide) (add_nonneg
     sourceNonnegative regularNonnegative)
-  let scale := 32 * ((count : Normalization.InverseRootPolynomial.Coordinate)^2 + (count :
-    Normalization.InverseRootPolynomial.Coordinate)^4) * regularScale * density
+  let scale := 32 * ((count : InverseRootPolynomial.Coordinate)^2 + (count :
+    InverseRootPolynomial.Coordinate)^4) * regularScale * density
   have scaleNonnegative : 0 ≤ scale := Arithmetic.mul_nonneg_direct
     (Arithmetic.mul_nonneg_direct
     (Arithmetic.mul_nonneg_direct (by decide +kernel) (add_nonneg
@@ -332,7 +334,7 @@ variable {stage depth : Nat} {box otherBox : Rational.Box}
     otherSample source otherSource depth}
 
 /-- The geometric quarter-radius is monotone in its rational scale at each fixed stage. -/
-private theorem quarter_mono {first last : Normalization.InverseRootPolynomial.Coordinate} (order : first ≤ last) (stage
+private theorem quarter_mono {first last : InverseRootPolynomial.Coordinate} (order : first ≤ last) (stage
   : Nat) : quarterRadius first stage ≤ quarterRadius last stage :=
   open Purelib.Data.Rat in by
   rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
@@ -401,7 +403,7 @@ theorem AreaRequest.entry_allowances (prepared : AreaRequest
     (Arithmetic.mul_nonneg_direct errorNonnegative prepared.density_nonnegative)
   rw [mul_one] at areaProduct
   have paid := Arithmetic.mul_le_mul_of_nonneg_left_direct areaProduct (show (0 :
-    Normalization.InverseRootPolynomial.Coordinate) ≤ 16 by decide)
+    InverseRootPolynomial.Coordinate) ≤ 16 by decide)
   refine ⟨?_, ?_, ?_⟩
   · exact (by
       unfold Entry.areaAllowance;
@@ -422,7 +424,7 @@ theorem AreaRequest.budget_bound (prepared : AreaRequest request)
     budget.error ≤ quarterRadius prepared.scale stage := open Purelib.Data.Rat in by
   have errorNonnegative := quarterRadius_nonneg prepared.regularScale_nonnegative stage
   have areaNonnegative := Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct (show
-    (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 16 by decide) errorNonnegative)
+    (0 : InverseRootPolynomial.Coordinate) ≤ 16 by decide) errorNonnegative)
     prepared.density_nonnegative
   have bound := budget.error_le areaNonnegative errorNonnegative prepared.density_nonnegative
     (fun entry member => (prepared.entry_allowances entry member).1)

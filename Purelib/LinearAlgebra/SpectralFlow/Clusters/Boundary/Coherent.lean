@@ -22,7 +22,7 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 open Purelib.Polynomial.Approximation.Evaluation
-open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
+open Purelib.Roots.Coherent.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
 
 /-- A paid cell bounds the determinant of its actual shifted matrix uniformly.
 

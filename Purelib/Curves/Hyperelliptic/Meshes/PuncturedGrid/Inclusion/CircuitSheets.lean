@@ -1,10 +1,9 @@
 module
 import Purelib.Data.Fin
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
+import Purelib.Roots.SquareRoot.Grid.Walk
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -13,15 +12,15 @@ import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Polynomial.Geometry.Grid.RowCircuitOrder
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CircuitAreas
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WindowRootTransport
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedFaceLookup
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedFaceLookup
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -32,7 +31,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits.Bra
 
 open Purelib.Polynomial.Geometry.Grid
 
-open Purelib.RootIsolation.SquareRoot.Grid.EdgeBank
+open Purelib.Roots.SquareRoot.Grid.EdgeBank
 
 public section
 
@@ -46,7 +45,7 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Curves.Hyperelliptic.Branches.Cuts (Ambient)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits.BranchCellBank (CircuitPartition)
 open Purelib.Polynomial.Geometry.Grid.CellBoundary (sumValues sumValues_append)
@@ -91,11 +90,11 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     Polynomial.Geometry.Grid.ClearGrid curve.polynomial (Ambient
     curve)}
   (included : Purelib.Polynomial.Geometry.Grid.Extension.CoordinateInclusion bank.grid grid)
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames grid} (edges :
-    Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames) (vertices :
-    Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank grid)
+  {frames : Roots.SquareRoot.Grid.RootFrames grid} (edges :
+    Purelib.Roots.SquareRoot.Grid.RootEdgeBank frames) (vertices :
+    Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank grid)
   (reference : ∀ point, Polynomial.Geometry.Grid.FromStates.ContainsVertex grid point →
-    Purelib.Riemann.Paths.OwnerLoopMonodromy.WindingOneLoop curve.polynomial point)
+    Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy.WindingOneLoop curve.polynomial point)
   {start : Purelib.Data.Gaussian.Basic.Canonical} (member :
     Polynomial.Geometry.Grid.FromStates.ContainsVertex bank.grid start)
 

@@ -7,7 +7,7 @@ import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Polynomial.Elimination.Axis.Certificate
 public import Purelib.RationalFunctions.Residual.Basic
 import Purelib.RationalFunctions.Residual.Local.Basic
-public import Purelib.RootIsolation.Approximation.Denominator
+public import Purelib.Roots.Approximation.Denominator
 public import Purelib.RationalFunctions.Residual.Local.Prepare
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 
@@ -28,7 +28,7 @@ namespace Purelib.RationalFunctions.Approximation.Height.Basic
 open Purelib.Data in
 open Purelib.Polynomial in
 open Purelib.Geometry in
-open Purelib.RootIsolation in
+open Purelib.Roots in
 open Purelib.RationalFunctions in
 /-- A denominator-controlled source approximation with its protected quotient-residual bound.
 

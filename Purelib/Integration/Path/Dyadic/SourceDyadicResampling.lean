@@ -4,20 +4,22 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Integration.Path.Dyadic.DyadicTrace
 import Purelib.Integration.Path.Dyadic.SourceResampling
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Integration.Path.Dyadic.SourceListResampling
 import Purelib.Integration.Path.Dyadic.DyadicSteps
 public import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Data.Rat.Fraction
-import Purelib.Integration.Path.PairedIncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
 
 public section
 
@@ -27,12 +29,12 @@ namespace Purelib.Integration.Path.Dyadic.SourceDyadicResampling
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Periods.CenteredBilinearPath
+open Purelib.Integration.Periods.CenteredBilinearPath
 
 open Purelib.Integration.Path.PairedIncrementArea (area)
 
 open Purelib.Integration.Path.Dyadic in
-open Purelib.Riemann.Periods in
+open Purelib.Curves.Hyperelliptic.Periods in
 /-- The original dyadic endpoint list terminates at its exact retained last endpoint. -/
 private theorem terminal_dyadic (depth : Nat) (first last : CenteredBilinearPath.Coordinate) :
     SourceListResampling.terminal first (DyadicTrace.tail depth first last) = last := by
@@ -41,7 +43,7 @@ private theorem terminal_dyadic (depth : Nat) (first last : CenteredBilinearPath
   | succ depth ih => rw [DyadicTrace.tail, SourceListResampling.terminal_append, ih, ih]
 
 open Purelib.Integration.Path.Dyadic in
-open Purelib.Riemann.Periods in
+open Purelib.Curves.Hyperelliptic.Periods in
 open Purelib.Topology.Polygon in
 /-- Source-list increments over the original dyadic targets equal the canonical paired dyadic increments. -/
 private theorem increments_dyadic (values : CenteredBilinearPath.Coordinate → Stokes.PrimitivePoint) (depth : Nat)
@@ -55,7 +57,7 @@ private theorem increments_dyadic (values : CenteredBilinearPath.Coordinate → 
 
 open Purelib.Geometry.Rectangle.Partition in
 open Purelib.Integration.Path.Dyadic in
-open Purelib.Riemann.Periods in
+open Purelib.Curves.Hyperelliptic.Periods in
 /-- Ordered endpoints give an ordered chain through the original dyadic target list. -/
 private theorem dyadic_chain (depth : Nat) {first last : CenteredBilinearPath.Coordinate} (ordered : first ≤ last) :
     SourceResampling.Chain first (DyadicTrace.tail depth first last) last := by
@@ -67,7 +69,7 @@ private theorem dyadic_chain (depth : Nat) {first last : CenteredBilinearPath.Co
 
 section
 open Purelib.Integration.Path.Dyadic
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 /-- An exact common step bounded by a width gives the same width bound on every retained step. -/
 private theorem steps_widths {first step width : CenteredBilinearPath.Coordinate} {points : List
   CenteredBilinearPath.Coordinate}
@@ -90,8 +92,8 @@ end
 
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Path.Dyadic in
-open Purelib.Riemann.Periods in
-open Purelib.Riemann.Readings in
+open Purelib.Curves.Hyperelliptic.Periods in
+open Purelib.Topology.Surface.Boundary in
 open Purelib.Topology.Polygon in
 /-- Compare an original unit-interval parameter chain with the dyadic chain at the supplied depth.
 

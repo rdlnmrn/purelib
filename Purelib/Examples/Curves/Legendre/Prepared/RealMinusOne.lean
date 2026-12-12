@@ -1,6 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-public import Purelib.Riemann.Paths.PreparedClearPathModels.Execution
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels.Execution
 import Purelib.Data.Fin
 import Purelib.Data.Fin.Cases
 import Purelib.Polynomial.Power.Gaussian
@@ -33,14 +33,14 @@ import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Winding.Box.Basic
-import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.Riemann.RootContinuation.SquareRootDegree
-public import Purelib.Riemann.Topology.PreparedCycleModels
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
-import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticAxisElimination
-import Purelib.RootIsolation.State.Raw
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+import Purelib.Roots.SquareRoot.Continuation.SquareRootDegree
+public import Purelib.Curves.Hyperelliptic.Topology.PreparedCycleModels
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Clearance.ExactQuadraticOwnerClearance
+import Purelib.Roots.SquareRoot.Clearance.QuadraticAxisElimination
+import Purelib.Roots.State.Raw
+import Purelib.Roots.State.WindingOne.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -51,6 +51,8 @@ import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Gaussian
 open Purelib.Curves.Hyperelliptic.Branches
@@ -78,7 +80,7 @@ namespace Purelib.Examples.Curves.Legendre.Prepared.RealMinusOne
 open Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius
 open Purelib.Polynomial.Winding
 open Purelib.Data.Fin
-open Purelib.Riemann.Paths.PreparedClearPathModels.PreparedPath
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels.PreparedPath
 open Purelib.Polynomial.Clearance.Box.Line.Basic (VerticalLineClearance)
 open Purelib.Polynomial.Clearance.Box.Line.Basic (HorizontalLineClearance)
 
@@ -89,11 +91,11 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry
 open Purelib.Polynomial
-open Purelib.Riemann
-open Purelib.RootIsolation
+open Purelib.Curves.Hyperelliptic
+open Purelib.Roots
 
 open Purelib.Polynomial.Clearance.Box.Boundary.Basic (BoundaryClearance)
-open Purelib.RootIsolation.State.WindingOne.Basic (WindingOneState)
+open Purelib.Roots.State.WindingOne.Basic (WindingOneState)
 open Purelib.Geometry.Rational.Box.Square
 
 open Purelib.Polynomial.Dense.Gaussian.Basic.ExplicitLegendrePreparedData (GaussianPolynomial)
@@ -533,7 +535,7 @@ theorem refinedTrackAnchor_eq_squareRootEndpointPoint : ∀ index : Fin 3,
 /-- The exact quadratic whose roots are the two square roots of the selected cubic endpoint value. -/
 @[expose] def squareRootPolynomial (index : Fin 3) : GaussianPolynomial :=
   Power.Gaussian.rootPolynomial (squareRootParameter index)
-    RootContinuation.SquareRootDegree.degreeTwo
+    SquareRootDegree.degreeTwo
 
 /-- The three displayed cubic endpoint values are all nonzero. -/
 theorem squareRootParameter_nonzero :
@@ -578,7 +580,7 @@ theorem squareRootOwner_windingFour :
 
 /-- Construct the exact quadratic sheet owner from its displayed square and four nonzero boundary determinants. -/
 @[expose] def squareRootOwner (index : Fin 3) (sheet : Fin 2) :
-    Topology.SquareRootContinuationChain.Owner
+    SquareRootContinuationChain.Owner
       (squareRootParameter index) :=
   SquareRoot.Clearance.ExactQuadraticOwnerClearance.directOwnerOfBox
     (squareRootParameter index) (squareRootParameter_nonzero index)
@@ -593,7 +595,7 @@ theorem squareRootOwner_windingFour :
 
 /-- Transport the selected exact quadratic owner to the retained branch-track anchor. -/
 @[expose] def branchSquareRootOwner (index : Fin 3) (sheet : Fin 2) :
-    Topology.SquareRootContinuationChain.Owner
+    SquareRootContinuationChain.Owner
       (curve.polynomial.eval
         (Cuts.refinedTrackAnchor branchData degreeGtOne
           (branchIndex index) 0)) := by
@@ -619,7 +621,7 @@ theorem workingRootDiameter_positive : 0 < workingRootDiameter := by decide
 abbrev WorkingBank {ambient : Box} {start finish : Gaussian}
     (path : Geometry.ClearPath curve.polynomial ambient
       start finish)
-    (owner : Topology.SquareRootContinuationChain.Owner
+    (owner : SquareRootContinuationChain.Owner
       (curve.polynomial.eval start)) :=
   DyadicBank
     workingInnerDepth workingRootDiameter workingRootDiameter_positive path
@@ -632,7 +634,7 @@ for inspection or continuation. -/
 abbrev WorkingAttempt {ambient : Box} {start finish : Gaussian}
     (path : Geometry.ClearPath curve.polynomial ambient start finish)
     (within : path.WithinAmbient)
-    (owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)) :=
+    (owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)) :=
   DyadicBank.Execution .direct workingInnerDepth
     workingRootDiameter workingRootDiameter_positive path within owner
 

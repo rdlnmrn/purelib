@@ -16,7 +16,7 @@ open Purelib.Data.List
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Geometry.Grid (ClearGrid)
 open Purelib.Polynomial.Geometry.Grid.Walks
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}

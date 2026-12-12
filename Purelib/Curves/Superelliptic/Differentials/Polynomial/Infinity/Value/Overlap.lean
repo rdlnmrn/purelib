@@ -3,7 +3,7 @@ module
 import Purelib.Curves.Superelliptic.Differentials.Polynomial.Infinity.Value.Affine
 public import Purelib.Curves.Superelliptic.Differentials.Polynomial.Infinity.Value
 public import Purelib.Curves.Superelliptic.Infinity.Coordinates
-public import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.Value
+public import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.Value
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Geometric
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
@@ -23,7 +23,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation)
 open Charts.Infinity
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}

@@ -32,7 +32,7 @@ open Purelib.Data.List
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
 open Purelib.Integration.Partition
 
 variable {radicand : CoefficientPolynomial}

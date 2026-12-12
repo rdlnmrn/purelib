@@ -15,7 +15,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Parity
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
@@ -23,7 +23,7 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Parity
-import Purelib.Riemann.RootContinuation.SquareRootProvenance
+import Purelib.Roots.SquareRoot.Continuation.SquareRootProvenance
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Coordinates
 import Init.ByCases
 import Init.Core
@@ -37,7 +37,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Owners
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
+
+open Purelib.Roots.SquareRoot.Continuation
 
 public section
 
@@ -69,8 +71,6 @@ open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 
 open Purelib.Polynomial.Dense.Gaussian.Primitive
 
-open Purelib.Riemann.RootContinuation
-
 /-!
 # Cached primitive readings at actual reciprocal disk points
 
@@ -79,7 +79,7 @@ polynomial factor. The finite square law identifies these direct readings
 with the actual cap primitive throughout the certified reciprocal disk.
 -/
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames (Gaussian)
@@ -96,7 +96,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   ReciprocalExteriorCollar.Data curve}
   {cap : ReciprocalInnerInverse.Data curve collar} {point :
     Gaussian}
-  {owner : Riemann.Topology.SquareRootContinuationChain.Owner
+  {owner : SquareRootContinuationChain.Owner
     ((HyperellipticReciprocal.polynomial curve).eval point)}
   {differential : Differential genus} {index : Nat} {box :
     Geometry.Rational.Box}

@@ -2,7 +2,7 @@ module
 
 public import Purelib.Topology.Surface.Cut.ClosedCycles.Primitive.IncrementRows
 public import Purelib.Topology.Surface.Cut.ClosedCycles.Primitive.Rows
-public import Purelib.Riemann.Readings.WeightedRowBudgets
+public import Purelib.Topology.Surface.Boundary.WeightedRowBudgets
 public import Purelib.Topology.Surface.Boundary.HandleAreaBudgets
 public import Purelib.Topology.Surface.Cut.WordErrors
 import Purelib.Topology.Surface.Cut.ClosedCycles.Primitive.Handles
@@ -22,13 +22,12 @@ public section
 
 namespace Purelib.Topology.Surface.Cut.BoundaryWord.ClosedCutWord.Normalization.Cycles
 
-open Purelib.Riemann.Readings.WeightedRowBudgets
+open Purelib.Topology.Surface.Boundary.WeightedRowBudgets
 open Purelib.Approximation.Rational.Budget
 open Purelib.Data
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction.Order
-open Purelib.Riemann.Readings
-open Purelib.Riemann.Readings.PrimitiveAreaBounds (AreaCoordinate)
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds (AreaCoordinate)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge PrimitivePoint)
 open Purelib.Topology.Surface.Boundary
 open Purelib.Topology.Surface.Boundary.HandleAreaBudgets (HandleAreaBudget)

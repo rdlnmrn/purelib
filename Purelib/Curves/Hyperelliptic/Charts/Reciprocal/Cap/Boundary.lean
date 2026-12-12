@@ -6,7 +6,7 @@ import Purelib.Polynomial.Geometry.ClearPath
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Init.Prelude
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Gaussian.Basic
@@ -15,6 +15,8 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Evaluation
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib
 
@@ -26,9 +28,7 @@ open Purelib.Polynomial.Clearance.Box.Boundary
 
 open Purelib.Polynomial.Geometry
 
-open Purelib.Riemann.Topology
-
-open Purelib.Riemann.Topology.SquareRootContinuationChain
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 
 @[expose] public section
 

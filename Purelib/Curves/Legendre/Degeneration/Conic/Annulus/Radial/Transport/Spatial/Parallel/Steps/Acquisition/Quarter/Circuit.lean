@@ -3,6 +3,11 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Continuation
 public import Purelib.Data.Sigma
 
+open Purelib.Roots.SquareRoot
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # Four actual paid quarters on the retained original circuit
 
 An existing first paid quarter is retained unchanged. Three total next
@@ -24,9 +29,9 @@ namespace Steps.Acquisition.Quarter.Circuit
 open Purelib
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (finalTarget)
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (finalTarget)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
 
 variable {site : Fin 2} {parameter : Canonical}
 section ActualInputs
@@ -74,8 +79,8 @@ end Cache
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
 /-- Factory and composition laws for the four paid circuit realizations and closing seam. -/
@@ -259,7 +264,7 @@ variable (fourthOriginal : Steps.Quarter circuit.fourth.actual circuit.fourth.re
   UniformPrimitiveMesh.firstEndpoint fourthReading fourthOriginalOwner)
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 /-- The old four-Steps-quarter entry specializes the SAME original six-cache execution to its exact inputs.
 

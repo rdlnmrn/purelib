@@ -4,6 +4,8 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transpor
 import Purelib.Curves.Legendre.Degeneration.Radial.ObservationSources.Support
 import Purelib.Curves.Legendre.Degeneration.Radial.DifferentialSources.Support
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # Intrinsic support for both actual original and finer quarter realizations -/
 
 public section
@@ -20,7 +22,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial
   renaming Acquisition → LayerAcquisition
 
@@ -32,7 +34,7 @@ variable {sourceTargets : CellEndpoints.Targets sourcePath stage}
 
 attribute [local irreducible] coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 namespace Sources
 

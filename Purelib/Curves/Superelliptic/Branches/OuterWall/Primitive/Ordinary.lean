@@ -9,6 +9,10 @@ import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision.Coordinates.Pri
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Payment
 import Purelib.Data.Fin.Product.Code
 
+open Purelib.Approximation
+
+open Purelib.Roots.Continuation
+
 /-!
 # Signed increments against the paid ordinary leaf primitives
 -/
@@ -19,8 +23,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.RootIsolation
-open Purelib.Riemann.Normalization
+open Purelib.Roots
 open Framed (ChartDomains)
 
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary.Continuations.Lift.Cycle.BranchOverlaps

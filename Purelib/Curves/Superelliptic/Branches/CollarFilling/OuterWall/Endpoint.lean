@@ -13,7 +13,7 @@ open PuncturedFaces
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary.Continuations.Lift.Cycle.BranchOverlaps
@@ -25,7 +25,7 @@ open Purelib.Data.Fin.Product
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 
 set_option cleanup.letToHave false in
 /-- Compare both actual annular endpoint images to the same retained common-bank vertex.

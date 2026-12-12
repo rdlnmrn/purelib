@@ -26,13 +26,13 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedExteriorReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PreparedBoundarySegments
-import Purelib.Riemann.Paths.PreparedPrimitivePaths
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
-import Purelib.Riemann.Readings.SeededPrimitiveBounds
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPrimitivePaths
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
+import Purelib.Curves.Hyperelliptic.Readings.SeededPrimitiveBounds
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -46,12 +46,12 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.InverseModelDerivativeBounds
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Integration.InverseModel.InverseModelDerivativeBounds
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
 import Purelib.Tactic.Ring
-public import Purelib.Riemann.Normalization.InverseRootComparison
+public import Purelib.Approximation.InverseRootPolynomial.Comparison
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
@@ -59,7 +59,6 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib
 
 open Purelib.Approximation.Budget
-
 
 open Purelib.Curves.Hyperelliptic.Branches
 
@@ -82,9 +81,9 @@ open _root_.Purelib.Polynomial.Dense.Basic renaming CoefficientPolynomial -> Den
 
 open Purelib.Polynomial.Dense.Gaussian
 
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Branches
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial
+open Purelib.Approximation.InverseRootPolynomial
 
 public section
 
@@ -100,15 +99,15 @@ or on a cut's continuation clearance. The source occurrence is retained.
 
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Paths.PreparedBoundarySegments (ParentOnBoundary)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Readings
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Model Gaussian Coordinate Box)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments (ParentOnBoundary)
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Readings
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Approximation.InverseRootPolynomial (Model Gaussian Coordinate Box)
 open Purelib.Curves.Hyperelliptic.Branches.Cuts (Ambient)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Polynomial.Dense.Basic.DensePolynomial (eval_constant)

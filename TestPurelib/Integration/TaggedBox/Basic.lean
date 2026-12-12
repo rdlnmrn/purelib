@@ -79,7 +79,6 @@ theorem boundary_signed_payment :
   change -(3 : Rational) ≤ -3 ∧ (-3 : Rational) ≤ 3
   exact ⟨by decide, by decide⟩
 
-
 /-- The polynomial moment differs from that actual sum and obeys the derived finite bound. -/
 theorem comparison :
     Sparse.rectangleIntegral Box.unit model = -2 ∧
@@ -429,6 +428,5 @@ theorem single_request_zero_residual_positive_program_scale
   exact ⟨Family.Integrates.outputRequestRadius_positive Box.unit positive,
     Family.Integrates.outputRequestTarget_positive positive,
     zeroSourcePositiveScale.output_request target positive state⟩
-
 
 end TestPurelib.Integration.TaggedBox.Basic

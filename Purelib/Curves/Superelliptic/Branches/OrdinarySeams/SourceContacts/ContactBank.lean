@@ -17,7 +17,7 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open Purelib.Data
 open Purelib.Data.List
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon.Stokes (OrientedEdge Triangulation)
 open Purelib.Topology.Surface.Sewing

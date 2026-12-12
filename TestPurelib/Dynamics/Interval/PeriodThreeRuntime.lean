@@ -2,8 +2,8 @@ module
 
 import Purelib.Examples.Dynamics.Interval.ThreeCycle.Validated
 import Purelib.Examples.Dynamics.Interval.LogisticThreeCycle.Input
-import Purelib.RootIsolation.Real.Bank
-import Purelib.RootIsolation.Real.TotalBank
+import Purelib.Roots.Real.Bank
+import Purelib.Roots.Real.TotalBank
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Geometric.SignBracket
 import Purelib.Polynomial.Approximation.Gaussian.Residual.SignBracket
@@ -36,7 +36,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent.RealOrder
 open Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Strict
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Provenance.Algebraic (Sidecar)
-open Purelib.RootIsolation.Real (TotalRealBank isolateTotal)
+open Purelib.Roots.Real (TotalRealBank isolateTotal)
 open Purelib.Dynamics.Interval
 open Purelib.Examples.Dynamics.Interval.ThreeCycle
 open Purelib.Examples.Dynamics.Interval.LogisticThreeCycle
@@ -231,7 +231,7 @@ public def checkRepeatedRootAndWrongConjugate : IO Unit := do
   let repeatedDense : Basic.CoordinatePolynomial := ⟨[1, 0, -2, 0, 1]⟩
   let repeatedGaussian := Map.Gaussian.gaussianPolynomial repeatedDense
   have repeatedNonzero : repeatedGaussian.isZero = false := by decide
-  match Purelib.RootIsolation.Real.tryIsolate repeatedGaussian ⟨0, 2, by decide⟩ with
+  match Purelib.Roots.Real.tryIsolate repeatedGaussian ⟨0, 2, by decide⟩ with
   | none => throw (IO.userError "1D real-root bank failed on (x^2-1)^2")
   | some bank =>
     match bank.sites with

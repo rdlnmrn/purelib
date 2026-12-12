@@ -4,14 +4,14 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Curves.Superelliptic.Basic
 
 public import Purelib.Curves.Superelliptic.Charts.Infinity
-public import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates
+public import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates
 public import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 
-open Purelib.RootIsolation.Power.Track
+open Purelib.Roots.Power.Track
 
-open Purelib.RootIsolation.Power
+open Purelib.Roots.Power
 
 /-!
 # Unit-root neighborhoods of the original infinity coordinate equation
@@ -30,12 +30,12 @@ open Purelib
 open Purelib.Data
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 
 /-- The original observation of the balanced infinity coordinate polynomial at its nonzero origin value. -/
 @[expose] def Curve.infinityObservation {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}

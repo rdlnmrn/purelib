@@ -6,14 +6,16 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
 
-public import Purelib.Riemann.Integration.RectangularPrimitiveGluing
-public import Purelib.Integration.Path.BoundaryRibbon
+public import Purelib.Integration.Rectangular.RectangularPrimitiveGluing
+public import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Rectangular
 
 @[expose] public section
 
@@ -133,7 +135,6 @@ theorem sum_forward_gaps {count : Nat} (low high : Fin (count + 1) → Gaussian)
 end
 
 open Purelib.Data in
-open Purelib.Riemann.Integration in
 /-- A retained rectangular vector grid of four-corner values for every cell. -/
 abbrev Values (columns rows : Nat) :=
   Data.Vector (Data.Vector RectangularPrimitiveGluing.CornerValues (rows + 1)) (columns + 1)

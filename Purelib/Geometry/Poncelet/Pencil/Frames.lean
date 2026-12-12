@@ -13,7 +13,6 @@ public import Purelib.Geometry.Poncelet.PencilCubic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
-
 /-!
 # Canonical 2-point and 3-point frames for Poncelet pencils
 
@@ -36,7 +35,6 @@ attribute [local instance high] SubNegMonoid.toNeg
 public section
 
 variable {K : Type*} [ExplicitField K]
-
 
 /-! ## Projective ratio helper and cross-product adjugate law -/
 
@@ -1285,7 +1283,6 @@ theorem frame3_exists [DecidableEq K] (hTwo : (2 : K) ≠ 0) (C : SmoothConic K)
     have hD111 : Dmat.mulVec ⟨1, 1, 1⟩ = v := by
       unfold Dmat Mat3.mulVec; exact Vec3.ext (by ring1) (by ring1) (by ring1)
     rw [hD111, hM2v]
-
 
 end
 

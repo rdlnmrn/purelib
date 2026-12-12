@@ -1,5 +1,5 @@
 module
-public import Purelib.RootIsolation.SquareRoot.Grid.Walk
+public import Purelib.Roots.SquareRoot.Grid.Walk
 import Purelib.Curves.Hyperelliptic.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -8,14 +8,14 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
-public import Purelib.Riemann.Meshes.PuncturedGridBoundary
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridBoundary
 
 open Purelib.Curves.Hyperelliptic.Branches
 
@@ -24,9 +24,9 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 open Purelib.Polynomial.Geometry.Grid.ClearGrid
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid
 
-open Purelib.RootIsolation.SquareRoot.Grid.EdgeBank
+open Purelib.Roots.SquareRoot.Grid.EdgeBank
 
 section
 @[expose] public section
@@ -40,11 +40,11 @@ winding of the original grid walk, so regular face boundaries act as the
 identity and branch-hole boundaries act as the swap on these shared maps.
 -/
 
-section Purelib.Riemann.RootContinuation.GridRootWalks.RootEdgeBank
+section Purelib.Curves.Hyperelliptic.RootContinuation.GridRootWalks.RootEdgeBank
 
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
@@ -52,21 +52,21 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 variable {polynomial : Purelib.Polynomial.Geometry.ClearPath.GaussianPolynomial} {ambient :
   Purelib.Geometry.Rational.Box} {grid : Grid polynomial
   ambient}
-  {frames : Purelib.RootIsolation.SquareRoot.Grid.RootFrames grid}
-end Purelib.Riemann.RootContinuation.GridRootWalks.RootEdgeBank
+  {frames : Purelib.Roots.SquareRoot.Grid.RootFrames grid}
+end Purelib.Curves.Hyperelliptic.RootContinuation.GridRootWalks.RootEdgeBank
 
-namespace Purelib.Riemann.RootContinuation.GridRootWalks
+namespace Purelib.Curves.Hyperelliptic.RootContinuation.GridRootWalks
 namespace BranchCellBank
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace BranchHole)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace BranchHole)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid}
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid}
 
 namespace RegularFace
 
@@ -96,6 +96,6 @@ theorem
 end BranchHole
 
 end BranchCellBank
-end Purelib.Riemann.RootContinuation.GridRootWalks
+end Purelib.Curves.Hyperelliptic.RootContinuation.GridRootWalks
 
 end

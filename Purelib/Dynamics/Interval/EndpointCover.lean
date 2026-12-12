@@ -5,7 +5,7 @@ import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealComparisonOrder
 public import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 public import Purelib.Polynomial.Dense.Rational.Ascending
 public import Purelib.Polynomial.Dense.Rational.Map.Gaussian
-public import Purelib.RootIsolation.Real.Bank
+public import Purelib.Roots.Real.Bank
 import Purelib.Approximation.Gaussian.Name.Coherent.Conjugation
 import Purelib.Approximation.Gaussian.Name.Coherent.RealProjection
 import Purelib.Data.Gaussian.RationalEmbedding
@@ -230,7 +230,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Provenance.Algebraic (Sidecar)
 open Purelib.Approximation.Gaussian.Provenance.Rational.Basic (RationalSidecar)
-open Purelib.RootIsolation.Real (fastIntervalOfOrigin dyadicOuter)
+open Purelib.Roots.Real (fastIntervalOfOrigin dyadicOuter)
 
 /-- The actual coherent Horner evaluation of an ascending rational polynomial. -/
 abbrev output (polynomial : Ascending.Rational.Basic.CoefficientPolynomial) (input : CoherentNamed) :

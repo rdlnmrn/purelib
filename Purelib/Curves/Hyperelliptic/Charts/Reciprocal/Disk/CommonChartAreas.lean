@@ -28,13 +28,13 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.Dyadic.DyadicTrace
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Integration.Periods.DyadicBilinearBoundaryRibbon
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartSources
 import Purelib.Topology.Surface.Boundary.HandleAreaBounds
@@ -58,17 +58,19 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
 
-open Purelib.Riemann.Readings
+open Purelib.Integration.Periods
 
+open Purelib.Curves.Hyperelliptic.Readings
+
+open Purelib.Topology.Surface.Boundary
 open Purelib.Data.Rat.Fraction.Order
 
 public section
@@ -86,9 +88,9 @@ open Purelib.Data.Rat
 open Purelib
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
 
 open Purelib.Data.Rat.Fraction.Compatibility
 
@@ -251,7 +253,7 @@ variable {firstComparison : ArcSamples.Data regular interval.first.cell}
 @[expose] def Evaluation.PullbackSample (evaluated :
   CommonChartSources.SourceChartRequest.Evaluation prepared first second requested)
   :=
-  Periods.CenteredBilinearPath.Sample
+  CenteredBilinearPath.Sample
     (Evaluation.pullbackValues evaluated)
 
 /-- Evaluate the original pair of pullback polynomials at the inverse original parent-edge coordinate. -/
@@ -268,7 +270,7 @@ theorem Evaluation.pullback_area_eq (evaluated :
   CommonChartSources.SourceChartRequest.Evaluation prepared first second requested)
     (pullback : Evaluation.PullbackSample
       evaluated) :
-    pullback.originalArea = Periods.DyadicBilinearBoundaryRibbon.dyadicArea
+    pullback.originalArea = DyadicBilinearBoundaryRibbon.dyadicArea
       (pullbackPolynomialValues first second)
       depth interval.edge.left.parameter interval.edge.right.parameter := by
   have pointEq (i : Fin (geometry.tail.length + 1)) :
@@ -279,9 +281,9 @@ theorem Evaluation.pullback_area_eq (evaluated :
     congrArg₂ PrimitivePoint.mk (evaluated.pullbacks.get i).first_eq (evaluated.pullbacks.get
       i).second_eq
   rw [pullback.originalArea_eq]
-  have indexedEq : Periods.CenteredBilinearPath.area
+  have indexedEq : CenteredBilinearPath.area
     (Evaluation.pullbackValues evaluated) =
-      Periods.CenteredBilinearPath.area (fun i =>
+      CenteredBilinearPath.area (fun i =>
         pullbackPolynomialValues first second
         (CommonChartSources.SourceChartRequest.Parameter (geometry := geometry) i))
         :=
@@ -303,7 +305,7 @@ theorem Evaluation.pullback_centered_eq (evaluated :
   CommonChartSources.SourceChartRequest.Evaluation prepared first second requested)
     (pullback : Evaluation.PullbackSample
       evaluated) :
-    pullback.centeredArea = Periods.DyadicBilinearBoundaryRibbon.dyadicArea
+    pullback.centeredArea = DyadicBilinearBoundaryRibbon.dyadicArea
       (fun parameter =>
         (pullbackPolynomialValues first second
         parameter).sub
@@ -326,8 +328,8 @@ theorem Evaluation.pullback_centered_eq (evaluated :
     (CommonChartSources.SourceChartRequest.Parameter (geometry := geometry) i) :=
     (pullback.centered_eq i).trans (congrArg₂ PrimitivePoint.sub (pointEq i) (pointEq 0))
   rw [pullback.centeredArea_eq]
-  have indexedEq : Periods.CenteredBilinearPath.area (fun i => pullback.centered i) =
-      Periods.CenteredBilinearPath.area (fun i => values
+  have indexedEq : CenteredBilinearPath.area (fun i => pullback.centered i) =
+      CenteredBilinearPath.area (fun i => values
         (CommonChartSources.SourceChartRequest.Parameter (geometry := geometry) i))
         :=
     FiniteSum.Fin.sumFin_congr (fun edge =>
@@ -377,7 +379,7 @@ theorem Evaluation.pullback_area_bound (evaluated :
       rw [Gaussian.Norm.Basic.normSq_eq_canonical] at left right
       exact ⟨left.trans errorLe, right.trans errorLe⟩
   rw [pullback.originalArea_eq, evaluated.area.evaluated.original.originalArea_eq]
-  unfold Periods.CenteredBilinearPath.area
+  unfold CenteredBilinearPath.area
   rw [← FiniteSum.Fin.sumFin_sub]
   exact Gaussian.Norm.Sum.Indexed.normSq_sumFin_le _ _ (fun edge =>
     Topology.Surface.Boundary.HandleAreaBounds.PrimitivePoint.area_difference_bound
@@ -620,7 +622,7 @@ certify its full area against the paired chart polygon at the requested error. -
       Evaluation request first second := by
   let retained := request.refined.evaluate first second modelLater (requested / 4)
     (Field.div_pos_direct request.positive (by decide)) readingFloor
-  let pullback := Periods.CenteredBilinearPath.Sample.build
+  let pullback := CenteredBilinearPath.Sample.build
     (SourceChartRequest.Evaluation.pullbackValues retained)
   have magnitudeEq : (SourceChartRequest.magnitude
     request.refined) = request.magnitude := by
@@ -681,7 +683,7 @@ theorem Evaluation.dyadic_bounded {request : SourceAreaRequest
     {second : ArcSamples.Sample secondComparison otherSample}
     (evaluated : Evaluation request first
       second) :
-    Gaussian.Norm.Basic.normSq (Periods.DyadicBilinearBoundaryRibbon.dyadicArea
+    Gaussian.Norm.Basic.normSq (DyadicBilinearBoundaryRibbon.dyadicArea
       (SourceChartRequest.pullbackPolynomialValues first second)
       depth interval.edge.left.parameter interval.edge.right.parameter -
         evaluated.retained.area.evaluated.chart.originalArea) < requested := by
@@ -696,7 +698,7 @@ theorem Evaluation.centered_dyadic_bounded {request :
     {second : ArcSamples.Sample secondComparison otherSample}
     (evaluated : Evaluation request first
       second) :
-    Gaussian.Norm.Basic.normSq (Periods.DyadicBilinearBoundaryRibbon.dyadicArea
+    Gaussian.Norm.Basic.normSq (DyadicBilinearBoundaryRibbon.dyadicArea
       (fun parameter =>
         (SourceChartRequest.pullbackPolynomialValues first second
         parameter).sub

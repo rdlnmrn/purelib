@@ -4,6 +4,8 @@ public import Purelib.Approximation.Gaussian.Acquisition.Annotated.Basic
 public import Purelib.Approximation.Gaussian.Provenance.QuadraticAdmission
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-!
 # Cached inspection of original annotated provenance
 
@@ -21,7 +23,6 @@ open Purelib.Approximation.Gaussian.Acquisition (Annotated Provenance)
 open Purelib.Approximation.Gaussian.Provenance
 open Purelib.Approximation.Gaussian.Provenance.Rational.Basic (RationalSidecar)
 open Purelib.Algebra.Quadratic.Pair.Gaussian (Realization)
-open Purelib.Riemann.RootContinuation
 open Purelib.Data.Rat.Fraction
 open Purelib.Data.Gaussian
 

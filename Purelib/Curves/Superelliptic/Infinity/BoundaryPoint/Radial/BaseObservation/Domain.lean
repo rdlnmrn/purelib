@@ -4,7 +4,7 @@ public import Purelib.Curves.Superelliptic.Infinity.Coordinates
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Radial.BaseObservation
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Radial.Named.Domain
 import Purelib.Curves.Superelliptic.Infinity.Reciprocal.OuterRadius.Domain
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.InverseModel
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.InverseModel
 import Purelib.Approximation.Gaussian.Geometric.Tail
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Nat.Order
@@ -29,7 +29,7 @@ open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Overlap (AtPoint)
 open Overlap.Neighborhood (AtCoordinates)
 open Overlap.Neighborhood.AtCoordinates (Inverse)

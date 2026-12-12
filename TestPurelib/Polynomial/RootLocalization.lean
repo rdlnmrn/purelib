@@ -11,16 +11,18 @@ import Purelib.Approximation.Gaussian.Sequence.Selection.Separation
 import scripts.checkpoint.RootSelection
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.SquareRoot.Radius.Dyadic
-import Purelib.Riemann.RootContinuation.CoherentRoot.Multiplicity.Index
-import Purelib.Riemann.RootContinuation.CoherentRoot.Multiplicity.Separation
+import Purelib.Roots.Coherent.CoherentRoot.Multiplicity.Index
+import Purelib.Roots.Coherent.CoherentRoot.Multiplicity.Separation
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.System.IO
 meta import Purelib.Polynomial.Approximation.Gaussian.Localization
-meta import Purelib.RootIsolation.Residual.Multiplicity
+meta import Purelib.Roots.Residual.Multiplicity
 meta import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Compute
 meta import Purelib.Data.Gaussian.Field
 meta import Purelib.Approximation.Gaussian.Geometric
+
+open Purelib.Roots.Coherent
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -36,7 +38,6 @@ namespace TestPurelib.Polynomial.RootLocalization
 open Purelib
 open Purelib.Polynomial
 open Purelib.Approximation.Gaussian
-open Purelib.Riemann.RootContinuation
 open Purelib.Polynomial.Approximation.Gaussian.Localization
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
@@ -146,7 +147,7 @@ private abbrev StateReaderFactory :=
   {polynomial : CoefficientPolynomial} → {source : GeometricApproximation} →
   (preparation : Preparation polynomial source) →
   (original : ∀ index, preparation.factors.factors.get index =
-    RootIsolation.Residual.Multiplicity.Factor.ofEntry (preparation.factors.entries.get index)) →
+    Roots.Residual.Multiplicity.Factor.ofEntry (preparation.factors.entries.get index)) →
   IO (CoherentRoot.Multiplicity.Family.StateReaders IO preparation.roots)
 
 /-- Check exact cross-factor table reads, ordered failure and selection from the actual retained caches.
@@ -236,7 +237,7 @@ private def checkCoverageUsing {source : GeometricApproximation}
     { savedOnly := true } { (inputControl.withPolicy false (pure ()) none) with savedOnly := true }
     { savedOnly := true, inputControl := inputControl } (System.FilePath.mk ".")
     preparation.factors.entries 0
-  let retained := RootIsolation.Residual.Multiplicity.Preparation.ofFamily preparation.decomposition
+  let retained := Roots.Residual.Multiplicity.Preparation.ofFamily preparation.decomposition
     preparation.factors.entries preparation.factors.entries_eq saved.val
     preparation.factors.unitQuadrance preparation.factors.unitQuadrance_eq
   unless retained.count = preparation.factors.count ∧ retained.unitQuadrance = preparation.factors.unitQuadrance ∧

@@ -12,9 +12,9 @@ import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 public import Purelib.Geometry.Rectangle.Partition.PreparedRectangleIndices
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-public import Purelib.Riemann.Topology.NewtonObservationSurfacePartition
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+public import Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfacePartition
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleSums
 import Init.Data.Fin.Basic
 import Init.Prelude
@@ -23,8 +23,8 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
 
 public section
 
@@ -47,15 +47,15 @@ open Purelib.Geometry.Rectangle.Partition
 
 open Purelib.Polynomial.Geometry.Grid
 
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Topology
 
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
-open Purelib.Riemann.RootContinuation.NewtonProtectedObservations (ProtectedObservations)
-open Purelib.Riemann.Topology.NewtonObservationSurfacePartition (SurfacePartition)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations (ProtectedObservations)
+open Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfacePartition (SurfacePartition)
 open Purelib.Polynomial.Geometry.Grid.AxisWalks (IncreasingWalk)
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus}

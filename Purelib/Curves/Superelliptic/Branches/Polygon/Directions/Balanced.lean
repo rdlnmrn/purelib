@@ -51,7 +51,7 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry
 open Purelib.Geometry.Rational
 open Purelib.Algebra.Field (ExplicitField)

@@ -16,9 +16,9 @@ import Purelib.Geometry.Rational.Box.Interior
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.RootIsolation.Owner.Local.Transport
-import Purelib.RootIsolation.Owner.Family.Basic
-import Purelib.RootIsolation.Progressive.Chamber.Frame
+import Purelib.Roots.Owner.Local.Transport
+import Purelib.Roots.Owner.Family.Basic
+import Purelib.Roots.Progressive.Chamber.Frame
 
 /-!
 # Original projection samples refining retained window owners
@@ -36,7 +36,7 @@ namespace Purelib.Curves.Legendre.Paths.AxisSegment.ProjectionCollision.OwnerWin
 open Purelib.Data.Rat
 open Purelib.Data
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial
 open Fraction.Order
 

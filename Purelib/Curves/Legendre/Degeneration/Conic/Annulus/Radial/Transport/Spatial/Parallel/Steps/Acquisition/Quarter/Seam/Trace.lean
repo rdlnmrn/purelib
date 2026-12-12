@@ -2,7 +2,11 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Seam
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Circuit.Seam.Trace
-import Purelib.Riemann.Paths.OwnerTracePath
+import Purelib.Roots.OwnerTracePath
+
+open Purelib.Roots.SquareRoot
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # The identical paid trace across an exact quarter seam
 
@@ -21,9 +25,9 @@ namespace Steps.Acquisition.Quarter.Seam.Receipt
 open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint finalTarget)
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint finalTarget)
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Roots.OwnerTracePath (OwnerPath)
 
 variable {site : Fin 2} {parameter : Canonical} {leftQuarter rightQuarter : UnitCircuitQuarter}
 variable {left : Transport.Leg site parameter leftQuarter} {right : Transport.Leg site parameter rightQuarter}
@@ -42,8 +46,8 @@ variable (receipt : Receipt (left := left) (right := right)
   previous previousInitial nextReading nextInitial directions stored)
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
-attribute [local irreducible] Purelib.Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] CertifiedSquareRoot.rawRoot
 
 /-- Transport only the identical previous paid trace's exact final endpoint and whole actual Owner across this seam. -/
 def trace : OwnerPath (Paths.polynomial parameter)

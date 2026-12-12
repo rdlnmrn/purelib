@@ -1,14 +1,13 @@
 module
-import Purelib.Riemann.Integration.RectangularOwnedTriangulation
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Integration.PrimitiveBasis
+import Purelib.Curves.Hyperelliptic.Integration.PrimitiveBasis
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
@@ -21,8 +20,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBasisEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-public import Purelib.Riemann.Periods.AffineBasisBilinear
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+public import Purelib.Curves.Hyperelliptic.Periods.AffineBasisBilinear
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainEnergyRequest
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -34,7 +33,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Readings.AffineBasisEnergy
+import Purelib.Curves.Hyperelliptic.Readings.AffineBasisEnergy
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Tactic.Ring
 
@@ -50,11 +49,11 @@ open Purelib.Data.Vector
 
 open Purelib.LinearAlgebra.Gaussian.Energy
 
-open Purelib.Riemann.Integration.PrimitiveBasis
+open Purelib.Curves.Hyperelliptic.Integration.PrimitiveBasis
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.Periods.AffineBasisBilinear
+open Purelib.Curves.Hyperelliptic.Periods.AffineBasisBilinear
 
 open Purelib.Topology.Polygon
 
@@ -68,13 +67,13 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainEnergyRequest.
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Geometry.Rational (Box)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
-open Purelib.Riemann.Meshes.RectangularObservationMesh (ObservationMesh)
-open Purelib.Riemann.Integration.RectangularOwnedTriangulation (ModelTriangle)
-open Purelib.Riemann.Readings.AffineBasisEnergy (AffineBasis)
-open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
+open Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh (ObservationMesh)
+open Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation (ModelTriangle)
+open Purelib.Curves.Hyperelliptic.Readings.AffineBasisEnergy (AffineBasis)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity (coefficientNormSq)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank (FaceModels)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods (PeriodDomain)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData (DomainPrimitives)
@@ -88,7 +87,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {face : RegularFace bank} {models :
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {face : RegularFace bank} {models :
     FaceModels frames face} {sheet :
     Fin 2}
   {domain : PeriodDomain models sheet} {box :

@@ -17,10 +17,9 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Vector.Dependent
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Refinement
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace.Interpolation
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord
+import Purelib.Geometry.Rectangle.Partition.ClearSheetSubdivisionRefinement
+import Purelib.Roots.Power.Frame.Preparation.Budget.Trace.Interpolation
 import Purelib.Curves.Superelliptic.Infinity.BoundaryComponents.ParameterBank
 import Purelib.Curves.Superelliptic.Infinity.BoundaryComponents.ParameterBank.EndpointPoints
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.EndpointWord
@@ -53,8 +52,8 @@ open Fraction.Order
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)

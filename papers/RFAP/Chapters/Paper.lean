@@ -1,8 +1,8 @@
 module
-public import Purelib.RootIsolation.Resource.Basic
-import Purelib.RootIsolation.Resource.Budget
-import Purelib.RootIsolation.Resource.Build
-import Purelib.RootIsolation.Resource.Input
+public import Purelib.Roots.Resource.Basic
+import Purelib.Roots.Resource.Budget
+import Purelib.Roots.Resource.Build
+import Purelib.Roots.Resource.Input
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
@@ -27,24 +27,24 @@ public import Purelib.RationalFunctions.Residual.Basic
 public import Purelib.RationalFunctions.Residual.Local.Basic
 public import Purelib.RationalFunctions.Winding.Box.Multiplicity.Observation
 public import Purelib.RationalFunctions.Winding.Box.Squarefree
-import Purelib.RootIsolation.FTA.Multiplicity.Basic
-public import Purelib.RootIsolation.FTA.Multiplicity.Build
-import Purelib.RootIsolation.FTA.Positive.Basic
-import Purelib.RootIsolation.FTA.Positive.Build
-import Purelib.RootIsolation.FTA.Positive.Input
-public import Purelib.RootIsolation.FTA.Squarefree.Basic
-import Purelib.RootIsolation.FTA.Squarefree.Input
-public import Purelib.RootIsolation.Exact.Basic
-public import Purelib.RootIsolation.Exact.Ownership.Basic
-public import Purelib.RootIsolation.Newton.Restart.Uniform.Budget
-public import Purelib.RootIsolation.Residual.Chordal.Adjustable
-public import Purelib.RootIsolation.Residual.Chordal.Basic
-import Purelib.RootIsolation.Residual.Chordal.Linear
-import Purelib.RootIsolation.Residual.Global.Assignment
-public import Purelib.RootIsolation.Residual.Global.Observation
-import Purelib.RootIsolation.State.Raw
-import Purelib.RootIsolation.State.WindingOne.Basic
-public import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.FTA.Multiplicity.Basic
+public import Purelib.Roots.FTA.Multiplicity.Build
+import Purelib.Roots.FTA.Positive.Basic
+import Purelib.Roots.FTA.Positive.Build
+import Purelib.Roots.FTA.Positive.Input
+public import Purelib.Roots.FTA.Squarefree.Basic
+import Purelib.Roots.FTA.Squarefree.Input
+public import Purelib.Roots.Exact.Basic
+public import Purelib.Roots.Exact.Ownership.Basic
+public import Purelib.Roots.Newton.Restart.Uniform.Budget
+public import Purelib.Roots.Residual.Chordal.Adjustable
+public import Purelib.Roots.Residual.Chordal.Basic
+import Purelib.Roots.Residual.Chordal.Linear
+import Purelib.Roots.Residual.Global.Assignment
+public import Purelib.Roots.Residual.Global.Observation
+import Purelib.Roots.State.Raw
+import Purelib.Roots.State.WindingOne.Basic
+public import Purelib.Roots.Track.Basic
 import Purelib.Polynomial.Dense.Gaussian.Irreducible.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Irreducible
 
@@ -90,7 +90,7 @@ open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition in
 /-- Exact zero, constant or squarefree-factor preprocessing of the original polynomial. -/
 abbrev Preprocessing (p : GaussianPolynomial) :=
   Compute.Preprocessing p
-open Purelib.RootIsolation.FTA.Multiplicity in
+open Purelib.Roots.FTA.Multiplicity in
 /-- Total box isolation retaining the original polynomial and exact multiplicities. -/
 abbrev GeneralBoxResult (p : GaussianPolynomial) :=
   Basic.BoxResult p
@@ -98,34 +98,34 @@ open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis in
 /-- A positive-degree squarefree factor with its retained positive multiplicity. -/
 abbrev MultiplicityEntry :=
   Positive.PositiveEntry
-open Purelib.RootIsolation.FTA.Positive in
+open Purelib.Roots.FTA.Positive in
 /-- Squarefree evidence and a positive-degree certificate for box isolation. -/
 abbrev BoxInput (p : GaussianPolynomial) :=
   Input.PositiveInput p
 
-open Purelib.RootIsolation.FTA.Squarefree in
+open Purelib.Roots.FTA.Squarefree in
 /-- The finite input for squarefree box isolation in degree greater than one. -/
 abbrev HigherBoxInput (p : GaussianPolynomial) :=
-  RootIsolation.FTA.Squarefree.Input p
+  Roots.FTA.Squarefree.Input p
 
-open Purelib.RootIsolation.FTA.Positive in
+open Purelib.Roots.FTA.Positive in
 /-- Standalone exact degree-many winding-box result and maximality theorem. -/
 abbrev BoxResult (p : GaussianPolynomial) :=
   Basic.PositiveResult p
 
-open Purelib.RootIsolation.FTA in
+open Purelib.Roots.FTA in
 /-- Degree-many squarefree root boxes with separation and maximality evidence. -/
 abbrev HigherBoxResult (p : GaussianPolynomial) :=
   Squarefree.BoxResult p
 
-open Purelib.RootIsolation.Resource in
+open Purelib.Roots.Resource in
 /-- Displayed RFAP-I data for the finite eliminant, clearing, Sturm,
 safe-cut, winding, and repeated-refinement resource calculation. -/
 abbrev StageThreeInput := Input.StageThreeInput
 
 open Purelib.Geometry.Rational (Box) in
-open Purelib.RootIsolation.Resource.Input in
-open Purelib.RootIsolation.State in
+open Purelib.Roots.Resource.Input in
+open Purelib.Roots.State in
 /-- Build the standard resource input from the same executable
 separated-Sylvester axis certificate used by RFAP-I subdivision. -/
 def separatedStageThreeInput
@@ -139,8 +139,8 @@ def separatedStageThreeInput
 section
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Elimination.Axis.Certificate
-open Purelib.RootIsolation.Residual.Chordal
-open Purelib.RootIsolation.State.WindingOne
+open Purelib.Roots.Residual.Chordal
+open Purelib.Roots.State.WindingOne
 /-- A retained local root-box result with the requested residual-to-chordal bound. -/
 abbrev ResidualChordalResult
     {p : GaussianPolynomial} {ambient : Box}
@@ -197,7 +197,7 @@ abbrev AdjustableLinearResidualChordalObservation
 end
 
 section
-open Purelib.RootIsolation.Residual.Global
+open Purelib.Roots.Residual.Global
 /-- Globally localized winding-one box and its finite isolation owner. -/
 abbrev GlobalResidualAssignedResult
     {p : GaussianPolynomial} (input : HigherBoxInput p)
@@ -209,7 +209,7 @@ failure for an arbitrary displayed sample. -/
 abbrev GlobalResidualObservation
     {p : GaussianPolynomial} (input : HigherBoxInput p)
     (sample : Gaussian) (epsilon : Coordinate) :=
-  RootIsolation.Residual.Global.Observation input sample epsilon
+  Roots.Residual.Global.Observation input sample epsilon
 
 end
 
@@ -288,7 +288,7 @@ def multiplicityEntries
 
 end
 
-open Purelib.RootIsolation.FTA.Multiplicity in
+open Purelib.Roots.FTA.Multiplicity in
 /-- Total box preprocessing and isolation for zero, constant, and
 positive-degree displayed polynomials, isolating each pairwise-coprime
 squarefree factor once with its exact multiplicity. -/
@@ -296,7 +296,7 @@ def isolateGeneralByBoxes (p : GaussianPolynomial) : GeneralBoxResult p :=
   Build.isolateByBoxes p
 
 open Purelib.Polynomial.Dense.Gaussian in
-open Purelib.RootIsolation.FTA.Multiplicity in
+open Purelib.Roots.FTA.Multiplicity in
 /-- A positive result of `isolateGeneralByBoxes` isolates the exact positive
 multiplicity entries of its retained squarefree preprocessing. -/
 theorem isolateGeneralByBoxes_factors_entries
@@ -315,7 +315,7 @@ theorem isolateGeneralByBoxes_factors_entries
   Build.isolateByBoxes_positive_factors_entries observed
 
 open Purelib.Polynomial.Dense.Gaussian in
-open Purelib.RootIsolation.FTA.Multiplicity in
+open Purelib.Roots.FTA.Multiplicity in
 /-- The multiplicity-weighted degrees of the factors returned by
 `isolateGeneralByBoxes` sum to the degree of the input polynomial. -/
 theorem isolateGeneralByBoxes_degree_sum
@@ -334,7 +334,7 @@ theorem isolateGeneralByBoxes_degree_sum
   Build.isolateByBoxes_positive_degree_sum observed
 
 open Purelib.Geometry.Rational (Box) in
-open Purelib.RootIsolation in
+open Purelib.Roots in
 /-- Every winding-one track has a unique owner index in an exact isolation partition. -/
 theorem ownerSelection_unique
     {p : GaussianPolynomial} {ambient : Box} {count : Nat}
@@ -345,7 +345,7 @@ theorem ownerSelection_unique
   first.owner_unique second
 
 section
-open Purelib.RootIsolation.FTA.Positive
+open Purelib.Roots.FTA.Positive
 /-- Box-only finite FTA in every positive degree.  Degree one returns its
 exact rational terminal; higher degree returns exact degree-many isolation,
 pairwise separation, zero-winding remainder evidence, and maximality. -/
@@ -376,8 +376,8 @@ def isolateIrreducibleByBoxes
 /-! ## Local residual-to-chordal converse -/
 
 open Purelib.Geometry.Rational (Box) in
-open Purelib.RootIsolation.Residual.Chordal in
-open Purelib.RootIsolation.State.WindingOne in
+open Purelib.Roots.Residual.Chordal in
+open Purelib.Roots.State.WindingOne in
 /-- Positive point-specific residual threshold for constructing a nearby
 winding-one box at a requested chordal scale. -/
 def residualChordalTarget
@@ -392,8 +392,8 @@ def residualChordalTarget
 open Purelib.Data.Gaussian.Norm.Basic in
 open Purelib.Geometry.Rational (Box) in
 open Purelib.Polynomial.Elimination.Axis.Certificate in
-open Purelib.RootIsolation.Residual.Chordal in
-open Purelib.RootIsolation.State.WindingOne in
+open Purelib.Roots.Residual.Chordal in
+open Purelib.Roots.State.WindingOne in
 /-- Local constructive converse to the box-to-residual estimate.  A small
 displayed residual inside a known winding-one state constructs a strictly
 nested winding-one box, its total RAT, and the explicit `18 * epsilon^2`
@@ -419,9 +419,9 @@ def isolateNearSmallResidual
 open Purelib.Data.Gaussian.Norm.Basic in
 open Purelib.Geometry.Rational (Box) in
 open Purelib.Polynomial.Elimination.Axis.Certificate in
-open Purelib.RootIsolation.Residual.Chordal in
-open Purelib.RootIsolation.State.WindingOne in
-open Purelib.RootIsolation.Newton.Restart.Uniform.Budget in
+open Purelib.Roots.Residual.Chordal in
+open Purelib.Roots.State.WindingOne in
+open Purelib.Roots.Newton.Restart.Uniform.Budget in
 /-- Point-independent local residual-to-chordal classifier for an ordinarily
 contained sample under the uniform anchored residual target. -/
 def isolateNearUniformSmallResidual
@@ -445,8 +445,8 @@ def isolateNearUniformSmallResidual
 
 section
 open Purelib.Geometry.Rational (Box)
-open Purelib.RootIsolation.Residual.Chordal
-open Purelib.RootIsolation.State.WindingOne
+open Purelib.Roots.Residual.Chordal
+open Purelib.Roots.State.WindingOne
 /-- Positive coefficient- and box-computed scale `mu` in the sharper local
 dyadic residual corollary. -/
 def linearResidualChordalScale
@@ -472,8 +472,8 @@ end
 open Purelib.Data.Gaussian.Norm.Basic in
 open Purelib.Geometry.Rational (Box) in
 open Purelib.Polynomial.Elimination.Axis.Certificate in
-open Purelib.RootIsolation.Residual.Chordal in
-open Purelib.RootIsolation.State.WindingOne in
+open Purelib.Roots.Residual.Chordal in
+open Purelib.Roots.State.WindingOne in
 /-- Factor-parameterized local converse.  For every displayed rational
 `factor > 1`, a precomputed finite number of rational comparisons gives
 `chi^2 <= ((18 * factor) / mu) * normSq (p.eval sample)` and
@@ -502,7 +502,7 @@ def isolateNearAdjustableLinearResidual
 /-! ## Global residual-to-box localization -/
 
 section
-open Purelib.RootIsolation.Residual.Global
+open Purelib.Roots.Residual.Global
 /-- Positive coefficient-computed threshold used to classify an arbitrary
 displayed sample globally. -/
 def globalResidualChordalThreshold
@@ -718,7 +718,7 @@ theorem squarefreeTrackPoleBoxWinding
 
 end
 
-open Purelib.RootIsolation.Resource
+open Purelib.Roots.Resource
 /-- Aggregate accounted-operation budget for the normalized RFAP-I
 eliminant, clearing, Sturm, winding, and repeated-refinement calculation. -/
 def stageThreeStepBudget (input : StageThreeInput) : Nat :=

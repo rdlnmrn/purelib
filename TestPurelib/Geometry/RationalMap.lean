@@ -200,5 +200,4 @@ example : (thirdValues.partials.get 0).get 0 =
     rewrite [expressions.second_original, Point.environment_one]
     decide
 
-
 end TestPurelib.Geometry.RationalMap

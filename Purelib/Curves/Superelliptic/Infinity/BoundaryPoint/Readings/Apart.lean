@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Readings
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates.Value
-public import Purelib.RootIsolation.Power.MeshCoords.Value
+import Purelib.Roots.Power.Mesh.Edges.Coordinates.Value
+public import Purelib.Roots.Power.MeshCoords.Value
 
 /-! # The original signed boundary Point's uniform ordinary division floor -/
 
@@ -15,9 +15,9 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.QueryAt (UniformPayment)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.QueryAt (UniformPayment)
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
   {charts : ComponentCoordinates products} {coefficients : GaussianVector curve.differentialDimension}

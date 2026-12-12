@@ -10,7 +10,7 @@ import Purelib.Integration.Polynomial.Gaussian.Partition.Cells.Continuous.Observ
 
 namespace TestPurelib.Integration.Polynomial.Gaussian.Partition.Continuous
 
-open Purelib.CCL.Progressive.IntegrationPrograms
+open Purelib.Integration.CCL.Programs
 open Purelib.Approximation
 open Purelib.Data.Rat
 open Purelib.Data.Gaussian

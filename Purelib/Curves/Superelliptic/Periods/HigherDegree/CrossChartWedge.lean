@@ -4,7 +4,7 @@ public import Purelib.Curves.Superelliptic.Periods.HigherDegree.GridHomotopy
 import Purelib.Curves.Superelliptic.Periods.HigherDegree.SubdividedStokes
 public import Purelib.Geometry.Rational.Affine
 import Purelib.Integration.Polynomial.Gaussian.Pullback.Signed
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord
+public import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
@@ -18,7 +18,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Riemann.Branches.ClearSheetContinuation
+public import Purelib.Geometry.Rational.Affine.ParameterSubdivision
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
@@ -651,13 +651,14 @@ public theorem crossChart_dyadic_defect_le
     ((Arithmetic.mul_le_mul_of_nonneg_left_direct
       (Arithmetic.add_le_add_direct hT12 hT3) (by decide : (0 : Rational) ≤ 3)).trans_eq hTotalEq)
 
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision midpoint midpoint_inside)
+open Purelib.Polynomial.ClearSheetContinuation (midpoint midpoint_inside)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
 
 /-- Exact length `2 ^ depth + 1` of any `EndpointWord`. -/
-public theorem endpointWord_length_eq {depth : Nat} {left right : Subdivision.Endpoint}
-    (word : Subdivision.EndpointWord depth left right) :
+public theorem endpointWord_length_eq {depth : Nat} {left right : Endpoint}
+    (word : EndpointWord depth left right) :
     word.val.length = 2 ^ depth + 1 :=
-  word.length_eq.trans (congrArg (· + 1) (Subdivision.dyadicEdges_length depth left right))
+  word.length_eq.trans (congrArg (· + 1) (dyadicEdges_length depth left right))
 
 /-- Identity `((2^d : Nat) : Rational) * (1/2)^d = 1`. -/
 private theorem cross_pow_two_mul_half_pow (d : Nat) :
@@ -705,21 +706,21 @@ private theorem list_getElem_append_right {α : Type _} :
 
 /-- Exact parameter formula for `dyadicTargets` at position `k : Fin (2 ^ depth)`. -/
 private theorem dyadicTargets_get_parameter :
-    ∀ (depth : Nat) (left right : Subdivision.Endpoint) (k : Fin (2 ^ depth)),
-      ((Subdivision.dyadicTargets depth left right)[k.val]'(k.isLt.trans_eq
-        (Subdivision.dyadicTargets_length depth left right).symm)).parameter =
+    ∀ (depth : Nat) (left right : Endpoint) (k : Fin (2 ^ depth)),
+      ((dyadicTargets depth left right)[k.val]'(k.isLt.trans_eq
+        (dyadicTargets_length depth left right).symm)).parameter =
         left.parameter + ((k.val + 1 : Nat) : Rational) * (1 / 2 : Rational) ^ depth *
           (right.parameter - left.parameter)
   | 0, left, right, k => by
     have hk0 : k.val = 0 := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ k.isLt)
-    have hGet : (Subdivision.dyadicTargets 0 left right)[k.val]'(k.isLt.trans_eq
-          (Subdivision.dyadicTargets_length 0 left right).symm) = right :=
+    have hGet : (dyadicTargets 0 left right)[k.val]'(k.isLt.trans_eq
+          (dyadicTargets_length 0 left right).symm) = right :=
       list_getElem_congr [right] hk0 _ (Nat.succ_pos 0)
     rw [hGet, hk0]
     change right.parameter = left.parameter + (1 : Rational) * 1 * (right.parameter - left.parameter)
     ring1
   | d + 1, left, right, k => by
-    let middle : Subdivision.Endpoint :=
+    let middle : Endpoint :=
       ⟨midpoint left.parameter right.parameter,
         midpoint_inside left.inside right.inside⟩
     have hMid : middle.parameter = left.parameter + (1 / 2 : Rational) * (right.parameter - left.parameter) := by
@@ -732,38 +733,38 @@ private theorem dyadicTargets_get_parameter :
         _ = left.parameter * 2 + 1 * (right.parameter - left.parameter) := by ring1
         _ = left.parameter * 2 + ((1 / 2 : Rational) * 2) * (right.parameter - left.parameter) := by rw [hHalf]
         _ = (left.parameter + (1 / 2 : Rational) * (right.parameter - left.parameter)) * 2 := by ring1
-    have hLenL : (Subdivision.dyadicTargets d left middle).length = 2 ^ d :=
-      Subdivision.dyadicTargets_length d left middle
+    have hLenL : (dyadicTargets d left middle).length = 2 ^ d :=
+      dyadicTargets_length d left middle
     have hHalfEq : (1 / 2 : Rational) ^ (d + 1) = (1 / 2 : Rational) ^ d * (1 / 2 : Rational) := pow_succ _ d
     by_cases hLt : k.val < 2 ^ d
-    · have hLtL : k.val < (Subdivision.dyadicTargets d left middle).length := hLt.trans_eq hLenL.symm
-      have hGet : (Subdivision.dyadicTargets (d + 1) left right)[k.val]'(k.isLt.trans_eq
-            (Subdivision.dyadicTargets_length (d + 1) left right).symm) =
-          (Subdivision.dyadicTargets d left middle)[k.val]'hLtL :=
-        list_getElem_append_left (Subdivision.dyadicTargets d left middle)
-          (Subdivision.dyadicTargets d middle right) hLtL _
+    · have hLtL : k.val < (dyadicTargets d left middle).length := hLt.trans_eq hLenL.symm
+      have hGet : (dyadicTargets (d + 1) left right)[k.val]'(k.isLt.trans_eq
+            (dyadicTargets_length (d + 1) left right).symm) =
+          (dyadicTargets d left middle)[k.val]'hLtL :=
+        list_getElem_append_left (dyadicTargets d left middle)
+          (dyadicTargets d middle right) hLtL _
       rw [hGet, dyadicTargets_get_parameter d left middle ⟨k.val, hLt⟩, hMid, hHalfEq]
       ring1
-    · have hGeL : (Subdivision.dyadicTargets d left middle).length ≤ k.val :=
+    · have hGeL : (dyadicTargets d left middle).length ≤ k.val :=
         hLenL.symm ▸ Nat.le_of_not_lt hLt
       have hSubLt : k.val - 2 ^ d < 2 ^ d :=
         Nat.sub_lt_left_of_lt_add (Nat.le_of_not_lt hLt)
           (k.isLt.trans_eq ((Nat.pow_succ 2 d).trans (Nat.mul_two (2 ^ d))))
-      have hSubLtLen : k.val - (Subdivision.dyadicTargets d left middle).length <
-          (Subdivision.dyadicTargets d middle right).length := by
-        rw [hLenL, Subdivision.dyadicTargets_length]; exact hSubLt
-      have hGet : (Subdivision.dyadicTargets (d + 1) left right)[k.val]'(k.isLt.trans_eq
-            (Subdivision.dyadicTargets_length (d + 1) left right).symm) =
-          (Subdivision.dyadicTargets d middle right)[
-            k.val - (Subdivision.dyadicTargets d left middle).length]'hSubLtLen :=
-        list_getElem_append_right (Subdivision.dyadicTargets d left middle)
-          (Subdivision.dyadicTargets d middle right) hGeL _ hSubLtLen
-      have hIdxEq : k.val - (Subdivision.dyadicTargets d left middle).length = k.val - 2 ^ d := by rw [hLenL]
-      have hGet2 : (Subdivision.dyadicTargets (d + 1) left right)[k.val]'(k.isLt.trans_eq
-            (Subdivision.dyadicTargets_length (d + 1) left right).symm) =
-          (Subdivision.dyadicTargets d middle right)[k.val - 2 ^ d]'(hSubLt.trans_eq
-            (Subdivision.dyadicTargets_length d middle right).symm) :=
-        hGet.trans (list_getElem_congr (Subdivision.dyadicTargets d middle right) hIdxEq hSubLtLen _)
+      have hSubLtLen : k.val - (dyadicTargets d left middle).length <
+          (dyadicTargets d middle right).length := by
+        rw [hLenL, dyadicTargets_length]; exact hSubLt
+      have hGet : (dyadicTargets (d + 1) left right)[k.val]'(k.isLt.trans_eq
+            (dyadicTargets_length (d + 1) left right).symm) =
+          (dyadicTargets d middle right)[
+            k.val - (dyadicTargets d left middle).length]'hSubLtLen :=
+        list_getElem_append_right (dyadicTargets d left middle)
+          (dyadicTargets d middle right) hGeL _ hSubLtLen
+      have hIdxEq : k.val - (dyadicTargets d left middle).length = k.val - 2 ^ d := by rw [hLenL]
+      have hGet2 : (dyadicTargets (d + 1) left right)[k.val]'(k.isLt.trans_eq
+            (dyadicTargets_length (d + 1) left right).symm) =
+          (dyadicTargets d middle right)[k.val - 2 ^ d]'(hSubLt.trans_eq
+            (dyadicTargets_length d middle right).symm) :=
+        hGet.trans (list_getElem_congr (dyadicTargets d middle right) hIdxEq hSubLtLen _)
       rw [hGet2, dyadicTargets_get_parameter d middle right ⟨k.val - 2 ^ d, hSubLt⟩, hMid, hHalfEq]
       have hNatSplit : k.val + 1 = 2 ^ d + (k.val - 2 ^ d + 1) := by
         rw [← Nat.add_assoc, Nat.add_sub_of_le (Nat.le_of_not_lt hLt)]
@@ -789,8 +790,8 @@ private theorem dyadicTargets_get_parameter :
                 ((1 / 2 : Rational) ^ d * (1 / 2 : Rational)) * (right.parameter - left.parameter) := by ring1
 
 /-- Exact parameter formula for any `EndpointWord` at position `k : Fin (2 ^ depth + 1)`. -/
-public theorem endpointWord_get_parameter {depth : Nat} {left right : Subdivision.Endpoint}
-    (word : Subdivision.EndpointWord depth left right) (k : Fin (2 ^ depth + 1)) :
+public theorem endpointWord_get_parameter {depth : Nat} {left right : Endpoint}
+    (word : EndpointWord depth left right) (k : Fin (2 ^ depth + 1)) :
     (word.get (Fin.cast (endpointWord_length_eq word).symm k)).parameter =
       left.parameter + (k.val : Rational) * (1 / 2 : Rational) ^ depth * (right.parameter - left.parameter) := by
   cases word with
@@ -812,15 +813,15 @@ private theorem ofCoord_sub (x y : Rational) :
 
 /-- Affine line evaluated at reversed unit `EndpointWord` (`1 - param`) equals `dyadicPoint b a`. -/
 public theorem affineLine_rev_unit_endpointWord_eq_dyadicPoint (a b : Canonical)
-    {depth : Nat} (word : Subdivision.EndpointWord depth Subdivision.Endpoint.first Subdivision.Endpoint.last)
+    {depth : Nat} (word : EndpointWord depth Endpoint.first Endpoint.last)
     (k : Fin (2 ^ depth + 1)) :
     line a (b - a)
       (1 - (word.get (Fin.cast (endpointWord_length_eq word).symm k)).parameter) =
       dyadicPoint b a depth k := by
   rw [endpointWord_get_parameter word k]
-  have hParam : (1 : Rational) - (Subdivision.Endpoint.first.parameter +
+  have hParam : (1 : Rational) - (Endpoint.first.parameter +
       (k.val : Rational) * (1 / 2 : Rational) ^ depth *
-        (Subdivision.Endpoint.last.parameter - Subdivision.Endpoint.first.parameter)) =
+        (Endpoint.last.parameter - Endpoint.first.parameter)) =
       1 - (k.val : Rational) * (1 / 2 : Rational) ^ depth := by
     change 1 - (0 + (k.val : Rational) * (1 / 2 : Rational) ^ depth * (1 - 0)) = _; ring1
   rw [hParam]

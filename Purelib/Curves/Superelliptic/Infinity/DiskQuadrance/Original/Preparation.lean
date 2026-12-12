@@ -25,7 +25,7 @@ open BranchGrid.LiftedMeshes.VertexPreparation (Collars)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars (Caps)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps (rowTriangles)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps (FrameAttachment)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement
 
 open Purelib.Data.Rat.Fraction.Order
@@ -98,7 +98,7 @@ open BranchGrid.Framed (ChartDomains)
 open BranchGrid.LiftedMeshes.VertexPreparation (Collars)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars (Caps)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps (FrameAttachment)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Data.Rat.Fraction.Order
 
 variable {sheets : Nat} {curve : Curve sheets} {neighborhoods : Neighborhoods curve}
@@ -167,7 +167,7 @@ open BranchGrid.Framed (ChartDomains)
 open BranchGrid.LiftedMeshes.VertexPreparation (Collars)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars (Caps)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps (FrameAttachment)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Data.Rat.Fraction.Order
 
 variable {sheets : Nat} {curve : Curve sheets} {neighborhoods : Neighborhoods curve}

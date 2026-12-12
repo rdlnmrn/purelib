@@ -2,9 +2,11 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Route
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Payment
-public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.Acquisition
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
-import Purelib.Riemann.Paths.OwnerTracePath
+import Purelib.Roots.OwnerTracePath
+
+open Purelib.Roots.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Width-paid covered acquisition on an original sharp spatial route
@@ -25,10 +27,9 @@ open Purelib.Approximation.Gaussian
 open Purelib.Data.Rat
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Payment
   (widthRequest)
 

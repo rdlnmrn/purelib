@@ -3,7 +3,7 @@ import Purelib.Data.Rat.Fraction
 
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank
 public import Purelib.Curves.Hyperelliptic.Periods.Normalization.CurveOrderedDeterminantRequest
-public import Purelib.Riemann.Periods.PeriodCurves
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodCurves
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
@@ -19,11 +19,11 @@ open Purelib.Curves.Hyperelliptic.Periods.Normalization.CurveOrderedDeterminantR
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Curves.Hyperelliptic.Periods.Normalization.CurveOrderedDeterminantRequest.ClearGrid
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank (PairedPeriodBank)
-open Purelib.Riemann.Periods.PeriodCurves
+open Purelib.Curves.Hyperelliptic.Periods.PeriodCurves
 
 open Purelib.Curves.Hyperelliptic
 open Purelib.Data.Rat
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 /-- An ordered determinant request for the displayed quintic's original paired period bank.
 
 Retains differential indices zero and one, the positive rational error target and the requested minimum numerical index.

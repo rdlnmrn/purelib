@@ -29,16 +29,15 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Integration.Path.Dyadic.RadialTriangles
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.RootContinuation.RootRadialBoundary
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialBoundary
+import Purelib.Integration.Rectangular.RootRadialGeometry
+import Purelib.Integration.Surface.PreparedSurfaceCoercivity
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartEnergyBoundary
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartEndpointReadings
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.JunctionRequests
@@ -57,13 +56,21 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Rectangular
+open Purelib.Integration.Surface
+
+open Purelib.Approximation
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -79,7 +86,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -108,14 +115,14 @@ variable {genus count otherCount : Nat} {curve : Basic.HyperellipticCurve genus}
     Branches.UniformPrimitiveSheetCompatibility.PreparedPatch otherParent}
   {data : UniformReciprocalModels.Data patch count} {otherData :
     UniformReciprocalModels.Data otherPatch otherCount}
-  {edge otherEdge : Branches.ClearSheetContinuation.Subdivision.ParameterEdge}
+  {edge otherEdge : ClearSheetContinuation.Subdivision.ParameterEdge}
   {cell : UniformReciprocalCover.Cell data edge} {otherCell :
     UniformReciprocalCover.Cell otherData otherEdge}
   {owners : ParentOwners.OwnedEndpoints regular cell}
   {otherOwners : ParentOwners.OwnedEndpoints regular otherCell}
   {comparison : ArcSamples.Data regular cell} {otherComparison :
     ArcSamples.Data regular otherCell}
-  {target otherTarget : Normalization.InverseRootPolynomial.Coordinate} {floor otherFloor joinFloor : Nat}
+  {target otherTarget : InverseRootPolynomial.Coordinate} {floor otherFloor joinFloor : Nat}
   {index depth otherDepth stage otherStage minimum otherMinimum : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
   {source : UniformReciprocalPrimitives.SourcePrimitive data index} {otherSource :
@@ -137,14 +144,14 @@ Containment comes from its actual chart-square certificate. -/
 theorem join_radial_close (first : ChartAreaRequest.AreaRequest.Evaluation charts
   original stage) (last : ChartAreaRequest.AreaRequest.Evaluation otherCharts
   otherOriginal otherStage)
-    {joinTarget : Normalization.InverseRootPolynomial.Coordinate}
+    {joinTarget : InverseRootPolynomial.Coordinate}
     (joinRequest : JunctionRequests.Request owners.bounds.last joined joinTarget
       joinFloor)
     (branch : HyperellipticReciprocal.originOrder curve = 1) (later : joinRequest.index
       ≤ stage) (otherLater : joinRequest.index ≤ otherStage) (energyDepth : Nat) :
-    Gaussian.Norm.Basic.normSq (RootContinuation.RootRadialGeometry.radialArea capSample.primitive.value.eval
+    Gaussian.Norm.Basic.normSq (RootRadialGeometry.radialArea capSample.primitive.value.eval
       energyDepth last.vertices.first.root.coordinate -
-      RootContinuation.RootRadialGeometry.radialArea capSample.primitive.value.eval energyDepth
+      RootRadialGeometry.radialArea capSample.primitive.value.eval energyDepth
         first.vertices.last.root.coordinate -
       Path.BoundaryRibbon.area first.vertices.last.chartValue last.vertices.first.chartValue) < joinTarget := by
   let left := ChartEndpointReadings.Point.ReadingView.ofEqual first.last_owner
@@ -180,11 +187,11 @@ theorem join_radial_close (first : ChartAreaRequest.AreaRequest.Evaluation chart
 /-- Shared depth, path concatenation, energy sum and lower-bound laws for `JoinedEnergy`. -/
 structure JoinedEnergyLaws (first : ChartAreaRequest.AreaRequest.Evaluation charts original stage)
     (last : ChartAreaRequest.AreaRequest.Evaluation otherCharts otherOriginal otherStage)
-    (energyTarget : Normalization.InverseRootPolynomial.Coordinate) (energyFloor : Nat)
+    (energyTarget : InverseRootPolynomial.Coordinate) (energyFloor : Nat)
     (firstEnergy : RequestedEnergy first energyTarget energyFloor)
     (lastEnergy : RequestedEnergy last energyTarget energyFloor)
-    (radialDepth : Nat) (paths : List Normalization.InverseRootPolynomial.Gaussian)
-    (energy : Normalization.InverseRootPolynomial.Gaussian) : Prop where
+    (radialDepth : Nat) (paths : List InverseRootPolynomial.Gaussian)
+    (energy : InverseRootPolynomial.Gaussian) : Prop where
   /-- The first original fan uses the retained shared depth. -/
   first_depth : firstEnergy.request.depth = radialDepth
   /-- The second original fan uses the retained shared depth. -/
@@ -205,7 +212,7 @@ bound. -/
 structure JoinedEnergy (first : ChartAreaRequest.AreaRequest.Evaluation charts
   original stage) (last : ChartAreaRequest.AreaRequest.Evaluation otherCharts
   otherOriginal otherStage)
-    (energyTarget : Normalization.InverseRootPolynomial.Coordinate) (energyFloor : Nat) where
+    (energyTarget : InverseRootPolynomial.Coordinate) (energyFloor : Nat) where
   /-- The actual retained fan energy of the first chart. -/
   firstEnergy : RequestedEnergy first energyTarget energyFloor
   /-- The actual retained fan energy of the second chart. -/
@@ -213,11 +220,11 @@ structure JoinedEnergy (first : ChartAreaRequest.AreaRequest.Evaluation charts
   /-- The common radial subdivision depth of both retained fan computations. -/
   depth : Nat
   /-- The complete joined increment path including the original chart connector. -/
-  paths : List Normalization.InverseRootPolynomial.Gaussian
+  paths : List InverseRootPolynomial.Gaussian
   /-- The finite area summary of that exact retained joined path. -/
   polygon : Path.IncrementArea.Summary paths
   /-- The retained sum of both actual fan energies. -/
-  energy : Normalization.InverseRootPolynomial.Gaussian
+  energy : InverseRootPolynomial.Gaussian
   /-- Shared depth, path concatenation, energy sum and lower-bound laws for the joined energies. -/
   laws : JoinedEnergyLaws first last energyTarget energyFloor firstEnergy lastEnergy depth paths energy
 
@@ -233,11 +240,11 @@ cache and final parameter mesh are shared by the two actual cells. -/
     (branch : HyperellipticReciprocal.originOrder curve = 1)
     (firstOriented : 0 < Energy.AffineTriangle.crossEnergy (parent.edge.point 0) (parent.edge.point 1))
     (lastOriented : 0 < Energy.AffineTriangle.crossEnergy (otherParent.edge.point 0) (otherParent.edge.point 1))
-    (energyTarget : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < energyTarget) (energyFloor : Nat) :
+    (energyTarget : InverseRootPolynomial.Coordinate) (positive : 0 < energyTarget) (energyFloor : Nat) :
       JoinedEnergy first last energyTarget
       energyFloor := by
   let bounds := Cap.EnergyBounds.build capSample
-    RootContinuation.RootRadialGeometry.domain
+    RootRadialGeometry.domain
   let firstRequest := Cap.EnergyRequest.build bounds
     first.vertices.path.segments.length energyTarget positive energyFloor
   let lastRequest := Cap.EnergyRequest.build bounds
@@ -263,7 +270,7 @@ cache and final parameter mesh are shared by the two actual cells. -/
 variable {first : ChartAreaRequest.AreaRequest.Evaluation charts original stage}
   {last : ChartAreaRequest.AreaRequest.Evaluation otherCharts otherOriginal
   otherStage}
-  {energyTarget : Normalization.InverseRootPolynomial.Coordinate} {energyFloor : Nat}
+  {energyTarget : InverseRootPolynomial.Coordinate} {energyFloor : Nat}
 
 /-- The first original fan uses the retained shared depth. -/
 theorem first_depth (energy : JoinedEnergy first last energyTarget energyFloor) :
@@ -335,9 +342,9 @@ theorem boundary_close (energy :
       ≤ stage) (otherLater : joinRequest.index ≤ otherStage) :
     Gaussian.Norm.Basic.normSq (energy.energy - (-Path.IncrementArea.traceArea first.vertices.first.chartValue
       energy.paths +
-      RootContinuation.RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
+      RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
         last.vertices.last.root.coordinate -
-      RootContinuation.RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
+      RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
         first.vertices.first.root.coordinate)) < 2 * (2 * (target + otherTarget) + target) := by
   have firstClose :=
     ChartEnergyBoundary.AreaRequest.Evaluation.RequestedEnergy.chart_boundary_close
@@ -351,30 +358,30 @@ theorem boundary_close (energy :
     last joinRequest branch later otherLater energy.depth
   let firstReference := -first.vertices.path.chart.area - Path.BoundaryRibbon.area first.vertices.first.chartValue
     first.vertices.last.chartValue +
-    RootContinuation.RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
+    RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
       first.vertices.last.root.coordinate -
-    RootContinuation.RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
+    RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
       first.vertices.first.root.coordinate
   let lastReference := -last.vertices.path.chart.area - Path.BoundaryRibbon.area last.vertices.first.chartValue
     last.vertices.last.chartValue +
-    RootContinuation.RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
+    RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
       last.vertices.last.root.coordinate -
-    RootContinuation.RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
+    RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
       last.vertices.first.root.coordinate
-  let connector := RootContinuation.RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
+  let connector := RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
     last.vertices.first.root.coordinate -
-    RootContinuation.RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
+    RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
       first.vertices.last.root.coordinate -
     Path.BoundaryRibbon.area first.vertices.last.chartValue last.vertices.first.chartValue
   have pairClose : Gaussian.Norm.Basic.normSq ((energy.firstEnergy.area - firstReference) +
     (energy.lastEnergy.area - lastReference)) < 2 * (target + otherTarget) :=
     (Gaussian.Norm.Bounds.normSq_add_le_two _ _).trans_lt ((Arithmetic.mul_lt_mul_of_pos_left_direct (by
-      decide : (0 : Normalization.InverseRootPolynomial.Coordinate) < 2)
+      decide : (0 : InverseRootPolynomial.Coordinate) < 2)
       (Arithmetic.add_lt_add_direct firstClose lastClose)).trans_eq (by ring1))
   have estimate : Gaussian.Norm.Basic.normSq (((energy.firstEnergy.area - firstReference) +
     (energy.lastEnergy.area - lastReference)) - connector) < 2 * (2 * (target + otherTarget) + target) :=
     (Gaussian.Norm.Bounds.normSq_sub_le_two _ _).trans_lt ((Arithmetic.mul_lt_mul_of_pos_left_direct (by
-      decide : (0 : Normalization.InverseRootPolynomial.Coordinate) < 2)
+      decide : (0 : InverseRootPolynomial.Coordinate) < 2)
       (Arithmetic.add_lt_add_direct pairClose joinClose)).trans_eq (by ring1))
   rw [energy.energy_eq, energy.trace_eq]
   refine (congrArg Gaussian.Norm.Basic.normSq ?_).trans_lt estimate
@@ -390,14 +397,14 @@ theorem boundary_lower (energy :
       joinFloor)
     (branch : HyperellipticReciprocal.originOrder curve = 1) (later : joinRequest.index
       ≤ stage) (otherLater : joinRequest.index ≤ otherStage)
-    (budget : Normalization.InverseRootPolynomial.Coordinate) (nonnegative : 0 ≤ budget) (paid : 2 * (2 * (target +
+    (budget : InverseRootPolynomial.Coordinate) (nonnegative : 0 ≤ budget) (paid : 2 * (2 * (target +
       otherTarget) + target) ≤ (4 * budget) ^ 2) :
     -(2 * energyTarget) - budget < (-Path.IncrementArea.traceArea first.vertices.first.chartValue energy.paths +
-      RootContinuation.RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
+      RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
         last.vertices.last.root.coordinate -
-      RootContinuation.RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
+      RootRadialGeometry.radialArea capSample.primitive.value.eval energy.depth
         first.vertices.first.root.coordinate).im / 4 := by
-  have transfer := Topology.PreparedSurfaceCoercivity.boundaryEnergy_sub_budget_le energy.energy _ budget nonnegative
+  have transfer := PreparedSurfaceCoercivity.boundaryEnergy_sub_budget_le energy.energy _ budget nonnegative
     ((energy.boundary_close joinRequest branch later otherLater).le.trans paid)
   exact (show -(2 * energyTarget) - budget = -(2 * energyTarget) + -budget by ring1).trans_lt
     ((Arithmetic.add_lt_add_right_direct energy.lower (-budget)).trans_le transfer)

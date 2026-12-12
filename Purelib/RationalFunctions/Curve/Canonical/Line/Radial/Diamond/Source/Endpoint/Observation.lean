@@ -22,7 +22,7 @@ import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Peri
 import Purelib.Integration.CertifiedProgram
 import Purelib.Integration.Program.Comparison
 import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
@@ -32,6 +32,8 @@ public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Sour
 import Purelib.Approximation.Gaussian.Arithmetic.Distributive
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
+
+open Purelib.Approximation.Matrix.Operational
 
 /-!
 # Retained endpoint source observations
@@ -44,6 +46,8 @@ anchors when consecutive words are joined or genuinely reversed.
 public section
 
 namespace Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint
+
+open Purelib.Approximation.Matrix.Operational
 
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -371,7 +375,6 @@ open Purelib.Data.Gaussian
 open Purelib.Geometry.Plane (Point)
 open Purelib.Integration
 open Purelib.Data.Rat.Geometric.QuarterRadius
-open Purelib.Riemann.Periods
 open Purelib.Integration.Program
 
 variable {parameter : Rational}
@@ -476,8 +479,8 @@ def equivalent_ofComparisons (canonical : Source parameter)
     (periodGeometricOriginal : periodFold.2 = RefinementProgram.geometricSum canonical.word)
     (firstPhase lastPhase : Direction parameter) (same : firstPhase = lastPhase)
     (first : Observation canonical periodFold firstPhase) (last : Observation canonical periodFold lastPhase)
-    (firstCompared : NamedEquivalent first.fold.1.name (PeriodMatrix.geometricNamed first.fold.2).name)
-    (lastCompared : NamedEquivalent last.fold.1.name (PeriodMatrix.geometricNamed last.fold.2).name) :
+    (firstCompared : NamedEquivalent first.fold.1.name (Named.geometricNamed first.fold.2).name)
+    (lastCompared : NamedEquivalent last.fold.1.name (Named.geometricNamed last.fold.2).name) :
     NamedEquivalent first.fold.1.name last.fold.1.name := by
   let firstScale := 4 * ((first.initial.time - 0) ^ 2 *
     (canonical.programs first.initial.quadrant).errorScale + first.initial.program.errorScale)
@@ -847,7 +850,6 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Gaussian
 open Purelib.Integration
 open Purelib.Data.Rat.Geometric.QuarterRadius
-open Purelib.Riemann.Periods
 open Purelib.Integration.Program
 
 /-- A retained positive-axis endpoint has the original zero-based canonical primitive sample bound. -/
@@ -907,7 +909,7 @@ def zero_ofComparison {parameter : Rational} (canonical : Source parameter)
     (periodGeometricOriginal : periodFold.2 = RefinementProgram.geometricSum canonical.word)
     (phase : Direction parameter) (initial : phase.value = ⟨1, 0⟩)
     (actual : Observation canonical periodFold phase)
-    (compared : NamedEquivalent actual.fold.1.name (PeriodMatrix.geometricNamed actual.fold.2).name) :
+    (compared : NamedEquivalent actual.fold.1.name (Named.geometricNamed actual.fold.2).name) :
     NamedEquivalent actual.fold.1.name (CoherentNamed.Coherence.exact 0).name := by
   let scale := 4 * ((actual.initial.time - 0) ^ 2 *
     (canonical.programs actual.initial.quadrant).errorScale + actual.initial.program.errorScale)
@@ -1163,7 +1165,6 @@ open Purelib.Data.Gaussian
 open Purelib.Geometry.Plane (Point)
 open Purelib.Integration
 open Purelib.Data.Rat.Geometric.QuarterRadius
-open Purelib.Riemann.Periods
 open Purelib.Integration.Program
 
 variable {parameter : Rational}
@@ -1435,12 +1436,12 @@ def weighted_interval_output_equivalent_ofComparisons (canonical : Source parame
     (terminalObservation : Observation canonical periodFold lastPhase)
     (_quarterHeads : Purelib.Data.Vector CoherentNamed 4)
     (output : CoherentNamed) (geometric : GeometricApproximation)
-    (source : NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name)
-    (canonicalSource : NamedEquivalent periodFold.1.name (PeriodMatrix.geometricNamed periodFold.2).name)
+    (source : NamedEquivalent output.name (Named.geometricNamed geometric).name)
+    (canonicalSource : NamedEquivalent periodFold.1.name (Named.geometricNamed periodFold.2).name)
     (before : NamedEquivalent initialObservation.fold.1.name
-      (PeriodMatrix.geometricNamed initialObservation.fold.2).name)
+      (Named.geometricNamed initialObservation.fold.2).name)
     (after : NamedEquivalent terminalObservation.fold.1.name
-      (PeriodMatrix.geometricNamed terminalObservation.fold.2).name) :
+      (Named.geometricNamed terminalObservation.fold.2).name) :
     period = canonical.periodProgram →
     periodFold.2 = RefinementProgram.geometricSum canonical.word →
     (0 ≤ endpoints.startParam ∧ endpoints.startParam ≤ 1) →
@@ -1507,7 +1508,7 @@ def weighted_interval_output_equivalent_ofComparisons (canonical : Source parame
   let subtraction := Geometric.Coherent.Comparison.coherentSub_equivalent_geometricSub
     terminalObservation.fold.1 initialObservation.fold.1
     terminalObservation.fold.2 initialObservation.fold.2 after before
-  let multiplication := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+  let multiplication := Named.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
     (CoherentNamed.Coherence.exact factor) periodFold.1 (GeometricApproximation.exact factor) periodFold.2
     (Geometric.Coherent.Comparison.geometricExact_equivalent_exact factor).symm canonicalSource
   let operation := Geometric.Coherent.Comparison.coherentAdd_equivalent_geometricAdd
@@ -2054,7 +2055,6 @@ open Purelib.Approximation.Gaussian.Coherent.Additive
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Geometry.Rational.Plane.Turn (Direction)
 open Purelib.Geometry.Plane (Quadrant)
-open Purelib.Riemann.Periods
 
 /-- A canonical endpoint observation adopts its original quarter, prefix and period comparison factors.
 
@@ -2071,11 +2071,11 @@ def compared_ofHeadComparisons {parameter : Rational} (canonical : Source parame
     (quarterViews : Purelib.Data.Vector GeometricApproximation 4)
     (viewsOriginal : ∀ entry, quarterViews entry = (canonical.programs entry).geometric)
     (quarters : ∀ entry : Quadrant, NamedEquivalent (quarterHeads entry).name
-      (PeriodMatrix.geometricNamed (quarterViews entry)).name)
+      (Named.geometricNamed (quarterViews entry)).name)
     (prefixView : GeometricApproximation) (prefixOriginal : prefixView = actual.initial.program.geometric)
-    (prefixCompared : NamedEquivalent actual.head.name (PeriodMatrix.geometricNamed prefixView).name)
-    (whole : NamedEquivalent period.1.name (PeriodMatrix.geometricNamed period.2).name) :
-    NamedEquivalent actual.fold.1.name (PeriodMatrix.geometricNamed actual.fold.2).name := by
+    (prefixCompared : NamedEquivalent actual.head.name (Named.geometricNamed prefixView).name)
+    (whole : NamedEquivalent period.1.name (Named.geometricNamed period.2).name) :
+    NamedEquivalent actual.fold.1.name (Named.geometricNamed actual.fold.2).name := by
   let programs := Endpoint.program canonical actual.initial.program
   let heads := Endpoint.observation quarterHeads actual.head
   let views : Option Quadrant → GeometricApproximation := fun item =>
@@ -2084,7 +2084,7 @@ def compared_ofHeadComparisons {parameter : Rational} (canonical : Source parame
     | some entry => quarterViews entry
   let word := Endpoint.occurrences actual.initial.quadrant
   have factors (item : Option Quadrant) : NamedEquivalent (heads item).name
-      (PeriodMatrix.geometricNamed (views item)).name := by
+      (Named.geometricNamed (views item)).name := by
     cases item with
     | none => exact prefixCompared
     | some entry => exact quarters entry

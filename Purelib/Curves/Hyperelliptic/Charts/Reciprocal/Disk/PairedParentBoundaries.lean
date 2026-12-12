@@ -27,9 +27,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Periods.DyadicBilinearBoundaryRibbon
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentCharts
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
@@ -45,8 +45,10 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -72,11 +74,11 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRibbonFamily
 open Purelib.Data.Gaussian.Norm.Sum
 open Purelib.Data.Rat
 open Purelib.Data.Vector
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_add sumFin_sub)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest (Request)
@@ -92,7 +94,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential other :
   {collar : ReciprocalExteriorCollar.Data curve} {cap :
     ReciprocalInnerInverse.Data curve collar}
   {regular : RegularBounds.Data cap}
-  {parents : List (Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)}
+  {parents : List (Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)}
   {target : Coordinate} {minimum : Nat}
   (original : Request regular other parents
     target minimum)

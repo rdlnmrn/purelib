@@ -15,8 +15,8 @@ open Purelib.Data
 open Purelib.Data.List
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Roots
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 
 variable {chosenDepth sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}

@@ -14,11 +14,11 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-public import Purelib.Riemann.Paths.PreparedPrimitivePaths
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPrimitivePaths
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
 public import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Riemann.Integration.PreparedParentSplitting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
 import Init.Data.List.Lemmas
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -30,7 +30,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGridCoverage
-import Purelib.Riemann.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
 
 section
 
@@ -68,16 +68,16 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCell
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open _root_.Purelib.Geometry.Rectangle renaming AxisPartition -> Partition
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 open Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts (crossings crossings_mono)
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Branches
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open _root_.Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits (PrimitiveAxes PrimitiveSplits)
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (Interval)
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 

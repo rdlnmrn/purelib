@@ -5,14 +5,14 @@ import Purelib.Polynomial.Dense.Gaussian.Coprime.Operations
 public import Purelib.RationalFunctions.Reduction.Build
 import Purelib.RationalFunctions.Reduction.Nonzero
 import Purelib.RationalFunctions.Winding.Box.Basic
-import Purelib.RootIsolation.Multiplicity.Side.Basic
-public import Purelib.RootIsolation.Multiplicity.Side.Build
-public import Purelib.RootIsolation.Multiplicity.Side.Separation
+import Purelib.Roots.Multiplicity.Side.Basic
+public import Purelib.Roots.Multiplicity.Side.Build
+public import Purelib.Roots.Multiplicity.Side.Separation
 
 import Purelib.RationalFunctions.Bounds.Outer.Box
 public import Purelib.RationalFunctions.Winding.Box.Outer
 public import Purelib.RationalFunctions.Reduction.Coprime
-public import Purelib.RootIsolation.Multiplicity.Side.Degree
+public import Purelib.Roots.Multiplicity.Side.Degree
 
 open Purelib.Data.Rat.Fraction (Rational)
 
@@ -31,7 +31,7 @@ no finite sites, and the identically-zero numerator has its own constructor.
 namespace Purelib.RationalFunctions.ArgumentPrinciple.General
 
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.RationalFunctions
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 

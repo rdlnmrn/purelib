@@ -20,15 +20,14 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Paths.PreparedExteriorPathGeometry
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Paths.PreparedExteriorPathGeometry
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -39,8 +38,8 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
 import Purelib.Geometry.Triangles.SignedArea
@@ -63,7 +62,6 @@ open Purelib.Data.Rat
 
 open Purelib.Geometry.Rational.Box
 
-open Purelib.Integration.Energy
 open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 open Purelib.Polynomial.Geometry.ClearPath
@@ -76,15 +74,14 @@ open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 
-open Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 
 open Purelib.Polynomial.Geometry.Grid.Walks
 
-open Purelib.Riemann.Paths.PreparedExteriorPathGeometry
+open Purelib.Curves.Hyperelliptic.Paths.PreparedExteriorPathGeometry
 
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid
 
-open Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+open Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 @[expose] public section
 
@@ -103,7 +100,7 @@ open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open _root_.Purelib.Polynomial.Geometry.Grid.ClearGrid (VerticalLine HorizontalLine)
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
 open Purelib.Polynomial.Geometry.Grid.AxisWalks (IncreasingWalk lookup)
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices (VertexBank)
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices (VertexBank)
 
 variable {polynomial : GaussianPolynomial} {ambient :
   Geometry.Rational.Box} {grid : ClearGrid polynomial
@@ -208,7 +205,7 @@ theorem onBoxBoundary : {start finish : Basic.Canonical} → (walk : Walk grid s
 end Edgewise
 end Purelib.Polynomial.Geometry.Grid.Walks.Walk
 
-namespace Purelib.Riemann.Topology.PreparedEnergySurface
+namespace Purelib.Curves.Hyperelliptic.Topology.PreparedEnergySurface
 
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open _root_.Purelib.Data.Gaussian.Field (inv)
@@ -280,7 +277,7 @@ theorem reciprocal_origin_positive {first last : Basic.Canonical}
     (Arithmetic.mul_pos_direct (Norm.Basic.normSq_pos firstNonzero)
       (Norm.Basic.normSq_pos lastNonzero))
 
-end Purelib.Riemann.Topology.PreparedEnergySurface
+end Purelib.Curves.Hyperelliptic.Topology.PreparedEnergySurface
 
 namespace Purelib.Polynomial.Geometry.Grid.FramedClearGrid.AmbientFrame
 
@@ -288,8 +285,8 @@ open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open _root_.Purelib.Polynomial.Geometry.Grid.ClearGrid (VerticalLine HorizontalLine)
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
 open Purelib.Polynomial.Geometry.Grid.AxisWalks (IncreasingWalk lookup)
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices (VertexBank)
-open Purelib.Riemann.Topology.PreparedEnergySurface (origin_area_horizontal origin_area_vertical)
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices (VertexBank)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedEnergySurface (origin_area_horizontal origin_area_vertical)
 open _root_.Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame)
 open _root_.Purelib.Polynomial.Geometry.Grid.FramedClearGrid.AmbientFrame (Axes)
 
@@ -333,14 +330,14 @@ theorem boundary_oriented (frame : AmbientFrame grid)
   apply Walk.Edgewise.append
   · apply horizontal_oriented
     intro first last increasing
-    rw [Riemann.Topology.PreparedEnergySurface.origin_area_horizontal]
+    rw [Curves.Hyperelliptic.Topology.PreparedEnergySurface.origin_area_horizontal]
     exact Field.div_pos_direct
       (Arithmetic.mul_pos_direct ((Arithmetic.sub_pos_direct bottom).trans_eq (by ring1))
         (Arithmetic.sub_pos_direct increasing)) (by decide)
   · apply Walk.Edgewise.append
     · apply vertical_oriented
       intro first last increasing
-      rw [Riemann.Topology.PreparedEnergySurface.origin_area_vertical]
+      rw [Curves.Hyperelliptic.Topology.PreparedEnergySurface.origin_area_vertical]
       exact Field.div_pos_direct
         (Arithmetic.mul_pos_direct right (Arithmetic.sub_pos_direct increasing)) (by
           decide)
@@ -348,7 +345,7 @@ theorem boundary_oriented (frame : AmbientFrame grid)
       · apply Walk.Edgewise.reverse
         apply horizontal_oriented
         intro first last increasing
-        rw [Riemann.Topology.PreparedEnergySurface.origin_area_horizontal]
+        rw [Curves.Hyperelliptic.Topology.PreparedEnergySurface.origin_area_horizontal]
         have equal : -ambient.yUpper * (first - last) = ambient.yUpper * (last - first) := by ring1
         rw [equal]
         exact Field.div_pos_direct
@@ -357,7 +354,7 @@ theorem boundary_oriented (frame : AmbientFrame grid)
       · apply Walk.Edgewise.reverse
         apply vertical_oriented
         intro first last increasing
-        rw [Riemann.Topology.PreparedEnergySurface.origin_area_vertical]
+        rw [Curves.Hyperelliptic.Topology.PreparedEnergySurface.origin_area_vertical]
         have equal : ambient.xLower * (first - last) = -ambient.xLower * (last - first) := by ring1
         rw [equal]
         exact Field.div_pos_direct
@@ -370,9 +367,9 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodProgr
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Topology.PreparedEnergySurface (reciprocal_origin_positive)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Topology.PreparedEnergySurface (reciprocal_origin_positive)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms (ExteriorProgram exteriorWalk
   exteriorWalk_sides)
 open _root_.Purelib.Polynomial.Geometry.Grid.FramedClearGrid.AmbientFrame (boundary_oriented)
@@ -417,7 +414,8 @@ theorem indexed_reciprocal_oriented (program : ExteriorProgram lifted differenti
   program.indexed,
     0 < coordinateTriangleArea 0 (lifted.vertices.coordinate edge.finish)⁻¹ (lifted.vertices.coordinate
       edge.start)⁻¹ :=
-  fun edge member => Riemann.Topology.PreparedEnergySurface.reciprocal_origin_positive (program.indexed_oriented edge
+  fun edge member => Curves.Hyperelliptic.Topology.PreparedEnergySurface.reciprocal_origin_positive
+    (program.indexed_oriented edge
     member)
 
 /-- Both actual endpoints of every indexed exterior-program edge lie on the original curve ambient boundary. -/

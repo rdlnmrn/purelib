@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Curves.Superelliptic.Differentials.FacePrimitives.Canonical
-public import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle
-import Purelib.RootIsolation.Power.MeshCoords.Evaluation
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle
+import Purelib.Roots.Power.MeshCoords.Evaluation
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
@@ -34,10 +34,9 @@ open Dense.Gaussian
 open Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Geometry.Rational
 open Purelib.Approximation.Rational.Geometric
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
-open Purelib.Riemann.Normalization
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector NonzeroGaussianVector)
 open Purelib.Algebra.FiniteSum.Fin
 
@@ -52,7 +51,7 @@ variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial
   {value : Value prepared sourcePolynomial sampled} {cap : Fraction.Rational}
   {spatialStart start : Nat}
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
 variable {spatial : SpatialNeighborhood prepared sourcePolynomial sampled value spatialStart cap}
   {mixedPayment : SpatialNeighborhood.MixedPayment spatial}

@@ -29,22 +29,21 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalSideArea
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedRefinementMovement
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.PreparedWeightedCoefficientBudget
-import Purelib.Riemann.Integration.PreparedWeightedScheduleBudgets
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PreparedScheduledPrimitivePaths
-import Purelib.Riemann.Paths.PreparedWeightedTraceAllocation
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.Topology.PreparedRefinementRootChains
-import Purelib.Riemann.Topology.PreparedRootSafeCycleStates
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementMovement
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedWeightedCoefficientBudget
+import Purelib.Curves.Hyperelliptic.Integration.PreparedWeightedScheduleBudgets
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.PreparedScheduledPrimitivePaths
+import Purelib.Roots.Continuation.PreparedWeightedTraceAllocation
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRootSafeCycleStates
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.ScheduledTraceComparison
-public import Purelib.Riemann.Paths.PreparedWeightedTraceStage
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedWeightedTraceStage
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction
@@ -54,10 +53,13 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedSwitchedRefinements
-import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSwitchedRefinements
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveChargeBounds
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
@@ -74,7 +76,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -85,7 +87,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.ScheduledTra
 
 open Purelib.Data.Rat.Fraction.Order
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
 
 variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
   Differentials.Basic.Differential genus}
@@ -136,10 +138,11 @@ chosen origin ceiling, before any source polynomial acquisition. -/
       SourceLocations.BasisParentSourceCovers parents)
     (target originBound : Coordinate) (positive : 0 < target) (originNonnegative : 0
       ≤ originBound) :
-    Paths.PreparedWeightedTraceAllocation.WeightedTraceAllocation target
+    PreparedWeightedTraceAllocation.WeightedTraceAllocation target
       (traceSourceBound sources) originBound
       (traceResamplingScale anchors sources) :=
-  open Purelib.Data.Rat in Paths.PreparedWeightedTraceAllocation.WeightedTraceAllocation.build _ _ _ _ positive
+  open Purelib.Data.Rat in
+  Purelib.Roots.Continuation.PreparedWeightedTraceAllocation.WeightedTraceAllocation.build _ _ _ _ positive
     (Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct
       (Arithmetic.sq_nonneg_direct _) (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le genus)))
       (FiniteSum.Fin.sumFin_zero.symm.trans_le
@@ -183,7 +186,7 @@ variable {root : Topology.PreparedRefinementRootChains.Named} {target originBoun
     root) (targets : List (Differentials.Basic.Differential genus))
   (anchors : UniformReciprocalCover.ParentCovers initial.state.parents) (sources :
     SourceLocations.BasisParentSourceCovers initial.state.parents)
-  (allocation : Paths.PreparedWeightedTraceAllocation.WeightedTraceAllocation target
+  (allocation : PreparedWeightedTraceAllocation.WeightedTraceAllocation target
     (traceSourceBound sources)
     originBound
     (traceResamplingScale
@@ -235,7 +238,7 @@ open Purelib.Data.Rat in
 /-- The selected original stage pays the requested homogeneous error on the
 literal cached prepared source trace and actual weighted period children. -/
 theorem accurate (coverLater : allocation.coverFloor ≤ coverFloor) (start :
-  Normalization.InverseRootPolynomial.Gaussian)
+  InverseRootPolynomial.Gaussian)
     (origin : Gaussian.Norm.Basic.normSq start ≤ originBound *
       Readings.PreparedObservationCoercivity.coefficientNormSq coefficients)
     (predecessor : Nat)

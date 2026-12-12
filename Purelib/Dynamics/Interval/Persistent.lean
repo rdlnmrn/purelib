@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Dynamics.Interval.PeriodicOrbit
-public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Contract
+public import Purelib.Roots.Multiplicity.CCL.Polynomial.Contract
 public import Purelib.Data.CCL.Progressive.Cursor.Request
 public import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealBracket
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -49,11 +49,11 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Provenance.Algebraic
-open Purelib.Riemann.RootContinuation.CoherentRoot (CertifiedName)
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Basic (NonzeroResult)
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Index.NonzeroResult (RootIndex)
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Persistent.NonzeroResult
+open Purelib.Roots.Coherent.CoherentRoot (CertifiedName)
+open Purelib.Roots.Multiplicity.CCL.Polynomial
+open Purelib.Roots.Multiplicity.CCL.Polynomial.Basic (NonzeroResult)
+open Purelib.Roots.Multiplicity.CCL.Polynomial.Index.NonzeroResult (RootIndex)
+open Purelib.Roots.Multiplicity.CCL.Polynomial.Persistent.NonzeroResult
 
 /-- Persistent pure-rational bisection box and CCL cursor state for a real-bracketed isolated root. -/
 structure BracketState {channel : CoherentNamed} (view : CertifiedName.View channel)
@@ -256,7 +256,7 @@ end IsolatedCursor
 
 /-- Optional stage-zero real-axis sign bracket for a real-bank site. -/
 @[expose] def realSiteBracket? {p : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
-    (bank : Purelib.RootIsolation.Real.RealBank p) (index : bank.SiteIndex) :
+    (bank : Purelib.Roots.Real.RealBank p) (index : bank.SiteIndex) :
     Option ((view : CertifiedName.View (bank.siteAt index).channel) × RealBracket.RealRootData view) :=
   match (bank.siteAt index).view? with
   | some view =>
@@ -267,7 +267,7 @@ end IsolatedCursor
 
 /-- Persistent cursor for a 1D real-bank isolated site (pure rational bisection or exact progressive cursor). -/
 @[expose] def RealIsolatedCursor {p : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
-    (bank : Purelib.RootIsolation.Real.RealBank p) (index : bank.SiteIndex)
+    (bank : Purelib.Roots.Real.RealBank p) (index : bank.SiteIndex)
     (opt : Option ((view : CertifiedName.View (bank.siteAt index).channel) × RealBracket.RealRootData view)) : Type 1 :=
   match opt with
   | some ⟨view, data⟩ => BracketState view data
@@ -276,7 +276,7 @@ end IsolatedCursor
 namespace RealIsolatedCursor
 
 variable {p : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
-variable {bank : Purelib.RootIsolation.Real.RealBank p} {index : bank.SiteIndex}
+variable {bank : Purelib.Roots.Real.RealBank p} {index : bank.SiteIndex}
 
 /-- Initial persistent cursor for a 1D real-bank site. -/
 def initial :
@@ -309,7 +309,7 @@ def box? :
   | none, _ => none
 
 /-- Exact raw-parser semantics statement for a 1D real-bank site cursor machine. -/
-@[expose] def Exact (bank : Purelib.RootIsolation.Real.RealBank p) (index : bank.SiteIndex)
+@[expose] def Exact (bank : Purelib.Roots.Real.RealBank p) (index : bank.SiteIndex)
     (opt : Option ((view : CertifiedName.View (bank.siteAt index).channel) × RealBracket.RealRootData view))
     (m : Purelib.Data.CCL.Transducer.Machine) : Prop :=
   match opt with

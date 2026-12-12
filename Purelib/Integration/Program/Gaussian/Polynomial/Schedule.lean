@@ -1,7 +1,7 @@
 module
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
-public import Purelib.CCL.Progressive.IntegrationPrograms
+public import Purelib.Integration.CCL.Programs
 import Purelib.Data.Nat.Schedule.PositiveStride
 import Purelib.Integration.Polynomial.Gaussian.Partition.Source
 public import Purelib.Integration.Program.Gaussian.Cached.Schedule
@@ -33,7 +33,7 @@ finite coefficients and cuts; its caller supplies no comparison evidence.
 namespace Purelib.Integration.Program.Gaussian.Polynomial.Schedule
 
 open Purelib.Approximation.Gaussian in
-open Purelib.CCL.Progressive in
+open Purelib.Integration.CCL in
 open Purelib.Data.Nat in
 open Purelib.Integration.Polynomial.Gaussian.Partition in
 open Purelib.Integration.Program in
@@ -43,20 +43,20 @@ Both retained scheduled programs read the exact original source sample at every 
 schedules remain unchanged. -/
 def polynomial_scheduled_outputs_equivalent
     (source : Source.PolynomialPath)
-    (left right : IntegrationPrograms.PartitionPolicy source)
+    (left right : Programs.PartitionPolicy source)
     (leftSchedule rightSchedule : Data.Nat.Schedule.PositiveStride) :
     Equivalence.NamedEquivalent
-      (Gaussian.Cached.Schedule.reindexCached (IntegrationPrograms.polynomialProgram source left)
+      (Gaussian.Cached.Schedule.reindexCached (Programs.polynomialProgram source left)
         leftSchedule).output.name
-      (Gaussian.Cached.Schedule.reindexCached (IntegrationPrograms.polynomialProgram source right)
+      (Gaussian.Cached.Schedule.reindexCached (Programs.polynomialProgram source right)
         rightSchedule).output.name := by
   apply Equivalence.Equivalent.toNamed (inspect := false)
   apply Equivalence.Equivalent.of_constant_samples _ _
     (Source.sourceSample source)
   · intro index
-    rw [Gaussian.Cached.Schedule.reindexCached_sample, IntegrationPrograms.polynomialProgram_sample]
+    rw [Gaussian.Cached.Schedule.reindexCached_sample, Programs.polynomialProgram_sample]
   · intro index
-    rw [Gaussian.Cached.Schedule.reindexCached_sample, IntegrationPrograms.polynomialProgram_sample]
+    rw [Gaussian.Cached.Schedule.reindexCached_sample, Programs.polynomialProgram_sample]
 
 end Purelib.Integration.Program.Gaussian.Polynomial.Schedule
 

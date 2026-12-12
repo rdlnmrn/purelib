@@ -19,7 +19,7 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (SourceEdge)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Integration.Energy
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Primitive.Certificate (DensePrimitive)

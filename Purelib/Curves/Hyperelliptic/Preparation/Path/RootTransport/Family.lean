@@ -1,9 +1,9 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Step
-import Purelib.RootIsolation.Newton.Restart.Separated.Overlap.Separation
-public import Purelib.RootIsolation.Owner.Family.Basic
-public import Purelib.RootIsolation.Exact.Basic
+import Purelib.Roots.Newton.Restart.Separated.Overlap.Separation
+public import Purelib.Roots.Owner.Family.Basic
+public import Purelib.Roots.Exact.Basic
 public import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Affine
 import Purelib.Data.Gaussian.Norm.Basic
@@ -28,7 +28,7 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Geometry.Rational
 open Purelib.Integration
 open Purelib.Polynomial.Dense.Bivariate
-open Purelib.RootIsolation
+open Purelib.Roots
 open Owner.Family.Basic (OwnerFamily)
 open Owner.Bridge.Basic (OwnerBridge)
 open Track.Basic (WindingOneTrack)

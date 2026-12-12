@@ -1,8 +1,8 @@
 module
 import Purelib.Data.Gaussian.Norm.Basic
 
-public import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+public import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
@@ -34,7 +34,7 @@ open Purelib.Data.Gaussian.Norm.Basic
 
 open Purelib.Integration.Path
 
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Topology.Polygon
 
@@ -60,7 +60,7 @@ open Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces (Coordinate FaceBank)
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)
 open Purelib.Topology.Surface.Sewing.SewnPrimitivePaths.SewnPrimitiveFaces (PathSources)
 open Purelib.Topology.Surface.Sewing.SewnPathAreaRequests (PathAreaRequest)
-open Purelib.Riemann.Readings.PrimitiveAreaBounds.PrimitivePoint (Bounded)
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds.PrimitivePoint (Bounded)
 
 open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle PrimitivePoint)
 

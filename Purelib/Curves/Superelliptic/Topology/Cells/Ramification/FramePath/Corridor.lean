@@ -5,9 +5,9 @@ public import Purelib.Curves.Superelliptic.Topology.Cells.Components
 public import Purelib.Curves.Superelliptic.Branches.Grid.Frame.BranchPath
 import Purelib.Polynomial.Geometry.Grid.Walks.Refinement.Paths
 public import Purelib.Polynomial.Geometry.Grid.Walks.Refinement
-public import Purelib.RootIsolation.Power.Grid.EdgeBank
-import Purelib.RootIsolation.Power.Grid.EdgeBank.Frame
-import Purelib.RootIsolation.Power.Grid.EdgeBank.Walk.Iteration
+public import Purelib.Roots.Power.Grid.EdgeBank
+import Purelib.Roots.Power.Grid.EdgeBank.Frame
+import Purelib.Roots.Power.Grid.EdgeBank.Walk.Iteration
 
 /-!
 # Signed corridors between the original finite branch anchors
@@ -25,7 +25,7 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods (BranchGrid)
 open Purelib.Data.Fin.Cyclic.Successor
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.RootIsolation.Power.Grid
+open Purelib.Roots.Power.Grid
 open Purelib.Topology.BranchedCover
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 

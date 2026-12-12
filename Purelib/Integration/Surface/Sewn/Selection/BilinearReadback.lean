@@ -5,7 +5,7 @@ import Purelib.Data.Gaussian.Basic
 
 public import Purelib.Integration.Surface.Sewn.Selection.Basic
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.Bilinear.Errors
 public import Purelib.Topology.Surface.Sewing.Bilinear.Requests
@@ -17,13 +17,15 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveRequests
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 import Purelib.Integration.Surface.Sewn.Selection.Paired
-import Purelib.Riemann.Periods.SelectedBilinearRequests
+import Purelib.Integration.Periods.SelectedBilinearRequests
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
 
 public section
 
@@ -66,8 +68,7 @@ theorem paired_area_eq_masked (selected : Basic.SewnPrimitiveFaces.CachedSample.
 open Purelib.Algebra in
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Surface.Sewn.Selection in
-open Purelib.Riemann.Periods in
-open Purelib.Riemann.Readings in
+open Purelib.Topology.Surface.Boundary in
 open Purelib.Topology.Polygon in
 open Purelib.Topology.Surface.Sewing in
 /-- A retained paired-area request certifies selected sewn area against the original selected local wedge sum.

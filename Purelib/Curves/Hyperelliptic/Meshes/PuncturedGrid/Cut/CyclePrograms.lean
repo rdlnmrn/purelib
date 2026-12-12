@@ -3,8 +3,8 @@ module
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.LinearAlgebra.Alternating.Handle.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryPairs
 import Purelib.Topology.Surface.Cut.Chord
@@ -25,8 +25,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingConnected
@@ -36,22 +36,22 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks
-public import Purelib.RootIsolation.SquareRoot.Grid.Walk.Closure
-public import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
+public import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure.VertexWalk
+public import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.Vertex
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Roots.SquareRoot.Grid.Walk.Vertex
 
 section
 
 open Purelib.LinearAlgebra.Alternating
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Topology.Polygon
 
@@ -96,8 +96,8 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
-open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (LiftedPuncturedGrid)
 open Purelib.Topology.Surface.Word.NormalForm (WordNormalForm)
 open Purelib.Topology.Surface.Sewing.CutCycleChains (ClosedCutCycle)
 open Purelib.Topology.Surface.Cut.JumpPaths
@@ -106,7 +106,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {base : FramedPuncturedGrid curve branches higher}
 
-namespace Purelib.Riemann.Meshes.LiftedPuncturedGrid
+namespace Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 /-- Construct the occurrence-preserving paired cut chord for an actual retained normal-form handle index. -/
 def handleChord (lifted : Meshes.LiftedPuncturedGrid base)
@@ -135,7 +135,7 @@ theorem cutCycle_supported (lifted : Meshes.LiftedPuncturedGrid base)
     exact SinglePolygon.boundary_member lifted.cutPolygon (by
       simpa only [lifted.cutPolygon.patch.cut.boundary_eq] using member))
 
-end Purelib.Riemann.Meshes.LiftedPuncturedGrid
+end Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.ChordJumps
 
@@ -171,15 +171,15 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
 
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.Periods.PreparedGridPeriodPrograms
+open Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
 
 open Purelib.Topology.Polygon
 
@@ -207,8 +207,8 @@ open Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period.Basis (CertifiedP
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
-open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (LiftedPuncturedGrid)
 open Purelib.Topology.Surface.Sewing.CutCycleChains (ClosedCutCycle)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks (RoutedPath)
 open Purelib.Topology.Surface.Cut.JumpPaths

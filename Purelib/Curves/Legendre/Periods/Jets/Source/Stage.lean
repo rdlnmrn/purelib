@@ -12,6 +12,8 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Roots.SquareRoot.Continuation
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Admitted original Legendre source stages
@@ -33,13 +35,13 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedCell LiftedPath)
 open Purelib.Geometry.Path.Gaussian.Lifted.Closed (ClosedLiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 
-attribute [local irreducible] Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
+attribute [local irreducible] CertifiedSquareRoot.rawRoot
 
 namespace Cell
 

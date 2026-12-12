@@ -4,7 +4,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 
 import Purelib.Topology.Polygon.Stokes
-public import Purelib.Integration.Path.PairedIncrementArea
+public import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Tactic.Ring
 
 @[expose] public section

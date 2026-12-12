@@ -1,6 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Integration.CertifiedProgram
 import Purelib.Computation.Query.Basic
 import Purelib.Computation.Query.Computation
@@ -26,7 +26,7 @@ it with the original receipt gives the same complete uninterrupted observation.
 
 section
 
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 open Purelib.Integration.CertifiedProgram (Request InvalidRequest)
 open Purelib.Integration.Program.Gaussian.CCL.Replay
 open Purelib.Computation.Query
@@ -40,7 +40,7 @@ namespace Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Resume
 
 The retained selected reading is reused, and the existing saved
 machine advances for exactly the supplied additional bit count. -/
-@[expose] public def IntegrationReplay.resumeComputation (control : Control) (saved : Observation)
+@[expose] public def Queries.resumeComputation (control : Control) (saved : Observation)
   (extra : Nat) :
     QueryComputation (Except Replay.Failure Observation) :=
   (Machine.advance control saved.machine extra).map fun result =>
@@ -50,18 +50,18 @@ machine advances for exactly the supplied additional bit count. -/
 
 Zero additional bits invoke no source query and retain the exact
 selected reading, machine and empty new transcript. -/
-public theorem IntegrationReplay.resume_zero_run (control : Control) (saved : Observation) (oracle :
+public theorem Queries.resume_zero_run (control : Control) (saved : Observation) (oracle :
   Nat → CachedModel) :
-    (IntegrationReplay.resumeComputation control saved 0).run oracle = ⟨.ok saved, []⟩ := rfl
+    (Queries.resumeComputation control saved 0).run oracle = ⟨.ok saved, []⟩ := rfl
 
 /-- A pending bit is emitted from the saved buffer without querying the source or replacing the selected reading.
 
 The supplied pending-bit equation identifies the original buffer.
 Its head is appended to the emitted word while the retained tail remains pending. -/
-public theorem IntegrationReplay.resume_buffered_one_run (control : Control) (saved : Observation)
+public theorem Queries.resume_buffered_one_run (control : Control) (saved : Observation)
     (bit : Bool) (rest : List Bool) (buffered : saved.machine.pending = bit :: rest)
     (oracle : Nat → CachedModel) :
-    (IntegrationReplay.resumeComputation control saved 1).run oracle =
+    (Queries.resumeComputation control saved 1).run oracle =
       ⟨.ok ⟨saved.selected, ⟨saved.machine.mode, saved.machine.emitted ++ [bit], rest⟩⟩, []⟩ := by
   cases saved with
   | mk selected machine =>
@@ -75,7 +75,7 @@ public theorem IntegrationReplay.resume_buffered_one_run (control : Control) (sa
 
 The original request contributes its selected-stage exchange before
 the unchanged machine-prefix value and ordered trace. -/
-private theorem IntegrationReplay.computation_run (program : CachedProgram) (request : Request) (count : Nat) :
+private theorem Queries.computation_run (program : CachedProgram) (request : Request) (count : Nat) :
     (Basic.computation (control program) request count).run program.stage =
       let prefixExecution := (Machine.advance (control program)
         (.initial (selectedIndex (control program) request)) count).run program.stage
@@ -93,22 +93,22 @@ private theorem IntegrationReplay.computation_run (program : CachedProgram) (req
 /-- Resuming the saved observation equals the full longer execution with the original and resumed transcripts appended.
 
 The saved machine and selected reading are reused; the equation identifies the exact value and ordered query history. -/
-public theorem IntegrationReplay.resume_execution (program : CachedProgram) (request : Request) (count extra : Nat)
+public theorem Queries.resume_execution (program : CachedProgram) (request : Request) (count extra : Nat)
     (saved : Record.Recorded program request count) :
     (Basic.computation (control program) request (count + extra)).run program.stage =
-      let after := (IntegrationReplay.resumeComputation (control program) saved.observation extra).run program.stage
+      let after := (Queries.resumeComputation (control program) saved.observation extra).run program.stage
       ⟨after.value, saved.trace ++ after.trace⟩ := by
   obtain ⟨machine, success, _⟩ := MachineProjection.initial_advance_rep
     program (selectedIndex (control program) request) count
-  have before := IntegrationReplay.computation_run program request count
+  have before := Queries.computation_run program request count
   dsimp only at before
   rewrite [success, Except.map] at before
   have observation_eq : saved.observation = ⟨requestedReading program request, machine⟩ :=
     Except.ok.inj (saved.value_eq.symm.trans (congrArg Basic.Execution.value before))
   have trace_eq := saved.trace_eq.trans (congrArg Basic.Execution.trace before)
-  rw [IntegrationReplay.computation_run, Machine.ReplayController.advance_run_add_of_ok _ _ _ _ extra _ success,
+  rw [Queries.computation_run, Machine.ReplayController.advance_run_add_of_ok _ _ _ _ extra _ success,
     observation_eq, trace_eq]
-  rewrite [IntegrationReplay.resumeComputation]
+  rewrite [Queries.resumeComputation]
   dsimp only
   rewrite [Protocol.map_run_value,
     Protocol.map_run_trace, List.cons_append]
@@ -120,18 +120,18 @@ public theorem IntegrationReplay.resume_execution (program : CachedProgram) (req
 
 The original successful continuation and trace equations bind both fields
 to that same saved machine, selected reading and additional bit count. -/
-structure IntegrationReplay.Resumed {program : CachedProgram} {request : Request} {count : Nat}
+structure Queries.Resumed {program : CachedProgram} {request : Request} {count : Nat}
     (saved : Record.Recorded program request count) (extra : Nat) where
   /-- The retained successful observation after the exact saved-machine continuation. -/ observation :
     Observation
   /-- The retained new query transcript from resuming the original saved machine. -/ trace : Trace
   /-- The exact saved-machine continuation returns this retained successful observation. -/ value_eq :
-    ((IntegrationReplay.resumeComputation (control program) saved.observation extra).run program.stage).value =
+    ((Queries.resumeComputation (control program) saved.observation extra).run program.stage).value =
     .ok observation
   /-- The retained new transcript equals the exact saved-machine continuation trace. -/ trace_eq : trace =
-    ((IntegrationReplay.resumeComputation (control program) saved.observation extra).run program.stage).trace
+    ((Queries.resumeComputation (control program) saved.observation extra).run program.stage).trace
 
-constructive_injectivity IntegrationReplay.Resumed
+constructive_injectivity Queries.Resumed
 
 end
 
@@ -145,8 +145,8 @@ The continuation uses the original selected reading and saved machine. Its
 success and trace equations retain the exact result of that single execution. -/
 @[expose] public def Recorded.resume {program : CachedProgram} {request : Request} {count : Nat}
     (saved : Recorded program request count) (extra : Nat) :
-      Resume.IntegrationReplay.Resumed saved extra :=
-  let execution := (Resume.IntegrationReplay.resumeComputation (control program) saved.observation
+      Resume.Queries.Resumed saved extra :=
+  let execution := (Resume.Queries.resumeComputation (control program) saved.observation
     extra).run program.stage
   match result : execution.value with
   | .ok observation =>
@@ -155,9 +155,9 @@ success and trace equations retain the exact result of that single execution. -/
       have impossible : False := by
         obtain ⟨machine, success, _⟩ := MachineProjection.advance_rep extra saved.rep.2
         have successful : execution.value = .ok ⟨saved.observation.selected, machine⟩ := by
-          change ((Resume.IntegrationReplay.resumeComputation (control program) saved.observation extra).run
+          change ((Resume.Queries.resumeComputation (control program) saved.observation extra).run
             program.stage).value = _
-          rw [Resume.IntegrationReplay.resumeComputation, Protocol.map_run_value, success]
+          rw [Resume.Queries.resumeComputation, Protocol.map_run_value, success]
           rfl
         have unequal := result.symm.trans successful
         nomatch unequal
@@ -171,18 +171,18 @@ namespace Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Resume
 
 The exact new observation is retained, and the original saved trace
 is concatenated with the new trace in execution order. -/
-@[expose] public def IntegrationReplay.Resumed.recorded {program : CachedProgram} {request : Request} {count extra :
+@[expose] public def Queries.Resumed.recorded {program : CachedProgram} {request : Request} {count extra :
   Nat}
-    {saved : Record.Recorded program request count} (resumed : IntegrationReplay.Resumed saved extra) :
+    {saved : Record.Recorded program request count} (resumed : Queries.Resumed saved extra) :
     Record.Recorded program request (count + extra) where
   observation := resumed.observation
   trace := saved.trace ++ resumed.trace
   value_eq := (congrArg Basic.Execution.value
-    (IntegrationReplay.resume_execution program request count extra saved)).trans resumed.value_eq
+    (Queries.resume_execution program request count extra saved)).trans resumed.value_eq
   trace_eq := by
     rw [resumed.trace_eq]
     exact (congrArg Basic.Execution.trace
-      (IntegrationReplay.resume_execution program request count extra saved)).symm
+      (Queries.resume_execution program request count extra saved)).symm
 
 end Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Resume
 
@@ -211,8 +211,8 @@ namespace Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Resume
 
 The joined successful observation and trace identify the same
 deterministic complete run at the extended bit count. -/
-public theorem IntegrationReplay.Resumed.recorded_eq {program : CachedProgram} {request : Request} {count extra : Nat}
-    {saved : Record.Recorded program request count} (resumed : IntegrationReplay.Resumed saved extra) :
+public theorem Queries.Resumed.recorded_eq {program : CachedProgram} {request : Request} {count extra : Nat}
+    {saved : Record.Recorded program request count} (resumed : Queries.Resumed saved extra) :
     resumed.recorded = Record.record program request (count + extra) :=
   resumed.recorded.eq_record
 
@@ -220,8 +220,8 @@ public theorem IntegrationReplay.Resumed.recorded_eq {program : CachedProgram} {
 
 The resumed record represents the same requested reading as the
 original saved record, without making a new source selection. -/
-public theorem IntegrationReplay.Resumed.selected_eq {program : CachedProgram} {request : Request} {count extra : Nat}
-    {saved : Record.Recorded program request count} (resumed : IntegrationReplay.Resumed saved extra) :
+public theorem Queries.Resumed.selected_eq {program : CachedProgram} {request : Request} {count extra : Nat}
+    {saved : Record.Recorded program request count} (resumed : Queries.Resumed saved extra) :
     resumed.observation.selected = saved.observation.selected :=
   resumed.recorded.rep.1.trans saved.rep.1.symm
 
@@ -229,22 +229,22 @@ public theorem IntegrationReplay.Resumed.selected_eq {program : CachedProgram} {
 
 The new transcript retains the exact saved-machine execution. Its
 query membership identifies the corresponding original stage reply. -/
-public theorem IntegrationReplay.Resumed.reply {program : CachedProgram} {request : Request} {count extra : Nat}
-    {saved : Record.Recorded program request count} (resumed : IntegrationReplay.Resumed saved extra)
+public theorem Queries.Resumed.reply {program : CachedProgram} {request : Request} {count extra : Nat}
+    {saved : Record.Recorded program request count} (resumed : Queries.Resumed saved extra)
     (exchange : Basic.Exchange Nat CachedModel) (member : exchange ∈ resumed.trace) :
     exchange.reply = program.stage exchange.query := by
   rw [resumed.trace_eq] at member
-  exact ((IntegrationReplay.resumeComputation (control program) saved.observation extra).answers_run
+  exact ((Queries.resumeComputation (control program) saved.observation extra).answers_run
     program.stage exchange member).symm
 
 /-- Replay the saved machine continuation against the exact supplied new transcript, preserving explicit failure types.
 
 The same saved observation and additional bit count determine the
 computation; transcript and numerical failures retain their original outcomes. -/
-@[expose] public def IntegrationReplay.replayResume (control : Control) (saved : Observation) (extra :
+@[expose] public def Queries.replayResume (control : Control) (saved : Observation) (extra :
   Nat) (trace : Trace) :
     Except Transcript.ReplayFailure Observation :=
-  match (IntegrationReplay.resumeComputation control saved extra).replayExact trace with
+  match (Queries.resumeComputation control saved extra).replayExact trace with
   | .error error => .error (.transcript error)
   | .ok (.error error) => .error (.invalid error)
   | .ok (.ok observation) => .ok observation
@@ -253,27 +253,27 @@ computation; transcript and numerical failures retain their original outcomes. -
 
 The empty transcript matches a zero-query continuation and returns
 the same saved observation without replacing its machine. -/
-public theorem IntegrationReplay.replayResume_zero (control : Control) (saved : Observation) :
-    IntegrationReplay.replayResume control saved 0 [] = .ok saved := rfl
+public theorem Queries.replayResume_zero (control : Control) (saved : Observation) :
+    Queries.replayResume control saved 0 [] = .ok saved := rfl
 
 /-- A zero-step continuation rejects a nonempty transcript as trailing at its first query.
 
 The first retained exchange is unconsumed by the zero-query
 continuation, so its original query identifies the trailing failure. -/
-public theorem IntegrationReplay.replayResume_zero_trailing (control : Control) (saved : Observation)
+public theorem Queries.replayResume_zero_trailing (control : Control) (saved : Observation)
     (exchange : Basic.Exchange Nat CachedModel) (rest : Trace) :
-    IntegrationReplay.replayResume control saved 0 (exchange :: rest) = .error (.transcript (.trailing exchange.query))
+    Queries.replayResume control saved 0 (exchange :: rest) = .error (.transcript (.trailing exchange.query))
       := rfl
 
 /-- The retained resumed transcript replays to the exact resumed observation.
 
 The retained successful continuation value and exact new trace
 supply the original source-free replay equation. -/
-public theorem IntegrationReplay.Resumed.replay {program : CachedProgram} {request : Request} {count extra : Nat}
-    {saved : Record.Recorded program request count} (resumed : IntegrationReplay.Resumed saved extra) :
-    IntegrationReplay.replayResume (control program) saved.observation extra resumed.trace = .ok resumed.observation :=
+public theorem Queries.Resumed.replay {program : CachedProgram} {request : Request} {count extra : Nat}
+    {saved : Record.Recorded program request count} (resumed : Queries.Resumed saved extra) :
+    Queries.replayResume (control program) saved.observation extra resumed.trace = .ok resumed.observation :=
       by
-  rw [IntegrationReplay.replayResume, resumed.trace_eq, Protocol.replayExact_run, resumed.value_eq]
+  rw [Queries.replayResume, resumed.trace_eq, Protocol.replayExact_run, resumed.value_eq]
 
 end Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Resume
 

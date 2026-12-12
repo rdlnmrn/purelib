@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Integration.Polynomial.Gaussian.Cell.Restriction
-public import Purelib.Integration.Partition.Interval.Chain.Indexed
+public import Purelib.Data.Rat.Interval.Partition.Chain.Indexed
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Tactic.Ring

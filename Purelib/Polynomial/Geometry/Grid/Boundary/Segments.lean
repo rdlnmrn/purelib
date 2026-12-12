@@ -8,7 +8,7 @@ import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
 public import Purelib.Polynomial.Geometry.Grid.WindowBoundary
-public import Purelib.Riemann.Paths.PreparedBoundarySegments
+public import Purelib.Geometry.Rectangle.Partition.SameSide
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
@@ -36,21 +36,6 @@ Newton comparison of its retained integration parents without new geometry.
 
 namespace Purelib
 
-namespace Riemann.Paths.PreparedBoundarySegments.SameSide
-
-/-- Exchanging two endpoints preserves their membership on a common box side. -/
-theorem reverse
-    {box : Box} {first last : Gaussian.Basic.Canonical}
-    (side : SameSide box first last) :
-      SameSide box last first := by
-  rcases side with side | side | side | side
-  · exact Or.inl side.symm
-  · exact Or.inr (Or.inl side.symm)
-  · exact Or.inr (Or.inr (Or.inl side.symm))
-  · exact Or.inr (Or.inr (Or.inr side.symm))
-
-end Riemann.Paths.PreparedBoundarySegments.SameSide
-
 namespace Polynomial.Geometry.Grid.Boundary.Segments.PreparedBoundarySegments
 
 /-- A proposition about the actual segment spine, not a replacement path. -/
@@ -59,7 +44,8 @@ def OnBoundary (box : Box) {polynomial : GaussianPolynomial} {ambient :
     {start finish : Gaussian.Basic.Canonical} → ClearPath polynomial ambient start finish → Prop
   | _, _, .nil _ => True
   | start, _, .cons (middle := middle) _ tail =>
-      box.Contains start ∧ box.Contains middle ∧ Riemann.Paths.PreparedBoundarySegments.SameSide box start middle ∧
+      box.Contains start ∧ box.Contains middle ∧ Curves.Hyperelliptic.Paths.PreparedBoundarySegments.SameSide box start
+        middle ∧
         OnBoundary box tail
 
 end Polynomial.Geometry.Grid.Boundary.Segments.PreparedBoundarySegments

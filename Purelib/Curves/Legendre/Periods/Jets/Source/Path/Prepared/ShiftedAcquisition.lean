@@ -3,11 +3,14 @@ module
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Chain
 public import Purelib.Curves.Legendre.Periods.Jets.Variation.Point.Range.Shifted
 public import Purelib.Polynomial.Geometry.ClearPath.Region
-public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.Acquisition.Parents
 import Purelib.Data.Rat.AccuracyRequest
-import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
 import Purelib.Data.Gaussian.Norm.Basic
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Whole shifted physical parents from the original total acquisition chain
@@ -32,16 +35,16 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath
-open Purelib.Riemann.Paths.PreparedClearPathModels (ownerAtStart)
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels (ownerAtStart)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
+attribute [local irreducible] CertifiedSquareRoot.rawRoot
 
 variable {parameter increment : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
     {parent : CenteredEdge (Fibre.frameCurve frame) basis} {patch : PreparedPatch parent} {count : Nat}
@@ -59,12 +62,11 @@ variable {parameter increment : Canonical} {frame : Paths.Frame parameter} {basi
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation
 open Purelib.Data.Rat
 
 attribute [local irreducible]
   Paths.polynomial
-  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
   Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
   Fraction.square
   CoherentRoot.StateCache.Entry.next CoherentRoot.StateCache.first
@@ -179,7 +181,7 @@ theorem point_eq (fraction : Paths.Coordinate) : retained.segment.pointAt fracti
 /-- The original internal pointAt-zero owner transport preserves the exact retained target Step's initial root name. -/
 theorem initial_name_eq : ownerRootName (ownerAtStart retained.segment firstStep.owner).parameterNonzero
     (ownerAtStart retained.segment firstStep.owner) = firstStep.root.value.name := by
-  have original := Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName_castOwnerParameter
+  have original := SquareRootTrackEquivalence.ownerRootName_castOwnerParameter
     (congrArg (Fibre.frameCurve target).polynomial.eval retained.segment.pointAt_zero.symm) firstStep.owner
   change ownerRootName (ownerAtStart retained.segment firstStep.owner).parameterNonzero
     (ownerAtStart retained.segment firstStep.owner) = ownerRootName firstStep.owner.parameterNonzero firstStep.owner
@@ -196,12 +198,11 @@ theorem finish_name_eq : ownerRootName retained.acquired.traced.finishOwner.para
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation
 open Purelib.Data.Rat
 
 attribute [local irreducible]
   Paths.polynomial
-  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
   Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
   Fraction.square
   CoherentRoot.StateCache.Entry.next CoherentRoot.StateCache.first

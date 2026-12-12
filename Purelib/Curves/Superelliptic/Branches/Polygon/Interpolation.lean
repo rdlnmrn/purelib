@@ -6,7 +6,6 @@ import Purelib.Curves.Superelliptic.Branches.ParameterPath.Directions.Curve
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Cast
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -30,10 +29,10 @@ open Purelib.Data.Rat
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Rational
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Data.Rat.Geometric.QuarterRadius
   (quarterRadius quarterRadius_nonneg quarterRadius_le_scale quarterRadius_antitone)

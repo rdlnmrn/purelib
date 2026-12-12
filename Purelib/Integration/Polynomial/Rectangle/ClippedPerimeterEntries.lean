@@ -1,17 +1,28 @@
 module
 import Purelib.Algebra.FiniteSum.Fin
 
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Readings.RectangularObservationAssembly
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Integration.Readings.RectangularObservationAssembly
 import Purelib.Topology.Polygon.Stokes
-public import Purelib.Riemann.Integration.RectangularStitchedPerimeter
+public import Purelib.Integration.Rectangular.RectangularStitchedPerimeter
 public import Purelib.Integration.Polynomial.Rectangle.StitchedSideAreas
-import Purelib.Riemann.Periods.BilinearGridBoundary
+import Purelib.Integration.Periods.BilinearGridBoundary
 import Purelib.Integration.Polynomial.Rectangle.Boundary.Assembly
 import Purelib.Data.Vector.Basic
+
+open Purelib.Integration.InverseModel
+open Purelib.Integration.Readings
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Geometry.Rectangle.Partition
 
 @[expose] public section
 
@@ -21,14 +32,14 @@ cuts without recomputing a trace or losing its joining edges. -/
 
 namespace Purelib.Integration.Polynomial.Rectangle.ClippedPerimeterEntries
 
-open Purelib.Riemann.Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly (Perimeter)
+open Purelib.Integration.Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly (Perimeter)
 open Purelib.Integration.Polynomial.Rectangle.StitchedSideAreas (Entry)
 
-variable {columns rows : Nat} {geometry : Riemann.Normalization.RectangularInverseModels.Geometry columns rows}
-  {cuts : Riemann.Paths.RectangularSegmentSplitting.GridCuts geometry} {box :
-  Riemann.Normalization.InverseRootPolynomial.Box}
-  {mesh : Riemann.Meshes.RectangularObservationMesh.ObservationMesh cuts box}
-  {values : Fin (columns + 1) → Fin (rows + 1) → Riemann.Normalization.InverseRootPolynomial.Gaussian →
+variable {columns rows : Nat} {geometry : RectangularInverseModels.Geometry columns rows}
+  {cuts : RectangularSegmentSplitting.GridCuts geometry} {box :
+  InverseRootPolynomial.Box}
+  {mesh : RectangularObservationMesh.ObservationMesh cuts box}
+  {values : Fin (columns + 1) → Fin (rows + 1) → InverseRootPolynomial.Gaussian →
     Topology.Polygon.Stokes.PrimitivePoint}
 
 open Purelib.Algebra in
@@ -48,7 +59,6 @@ private theorem concatenate_eq {count : Nat} (entries : Fin (count + 1) → Entr
     ((Entry.concatenate_finish entries).trans finish)
 
 section
-open Purelib.Riemann.Readings
 /-- Read a bottom boundary cell's exact side area and lower corner endpoints as an area entry. -/
 def bottomCells (assembly : RectangularObservationAssembly.ObservationMesh.ClippedAssembly mesh values) (index : Fin
   (mesh.boundaryColumns + 1)) : Entry :=
@@ -64,7 +74,6 @@ def Perimeter.bottomEntry {assembly : RectangularObservationAssembly.Observation
 end
 
 open Purelib.Integration.Polynomial.Rectangle in
-open Purelib.Riemann.Readings in
 /-- The exact bottom cell entries concatenate to the retained stitched bottom perimeter entry. -/
 def BottomEntryEq {assembly : RectangularObservationAssembly.ObservationMesh.ClippedAssembly mesh values} (perimeter :
   Perimeter assembly) : Prop :=
@@ -73,7 +82,6 @@ def BottomEntryEq {assembly : RectangularObservationAssembly.ObservationMesh.Cli
 
 open Purelib.Algebra in
 open Purelib.Integration.Polynomial.Rectangle in
-open Purelib.Riemann.Readings in
 open Purelib.Topology.Polygon in
 /-- The original bottom cell entries concatenate to the retained bottom perimeter entry. -/
 theorem Perimeter.bottomEntry_eq {assembly : RectangularObservationAssembly.ObservationMesh.ClippedAssembly mesh values}
@@ -97,7 +105,6 @@ theorem Perimeter.bottomEntry_eq {assembly : RectangularObservationAssembly.Obse
   · rfl
 
 section
-open Purelib.Riemann.Readings
 /-- Read a top boundary cell's exact side area and upper corner endpoints as an area entry. -/
 def topCells (assembly : RectangularObservationAssembly.ObservationMesh.ClippedAssembly mesh values) (index : Fin
   (mesh.boundaryColumns + 1)) : Entry :=
@@ -115,7 +122,6 @@ end
 
 open Purelib.Algebra in
 open Purelib.Integration.Polynomial.Rectangle in
-open Purelib.Riemann.Readings in
 open Purelib.Topology.Polygon in
 /-- The original top cell entries concatenate to the retained top perimeter entry. -/
 theorem Perimeter.topEntry_eq {assembly : RectangularObservationAssembly.ObservationMesh.ClippedAssembly mesh values}
@@ -139,7 +145,6 @@ theorem Perimeter.topEntry_eq {assembly : RectangularObservationAssembly.Observa
   · rfl
 
 section
-open Purelib.Riemann.Readings
 /-- Read a left boundary cell's exact side area and left corner endpoints as an area entry. -/
 def leftCells (assembly : RectangularObservationAssembly.ObservationMesh.ClippedAssembly mesh values) (index : Fin
   (mesh.boundaryRows + 1)) : Entry :=
@@ -156,7 +161,6 @@ end
 
 open Purelib.Algebra in
 open Purelib.Integration.Polynomial.Rectangle in
-open Purelib.Riemann.Readings in
 open Purelib.Topology.Polygon in
 /-- The original left cell entries concatenate to the retained left perimeter entry. -/
 theorem Perimeter.leftEntry_eq {assembly : RectangularObservationAssembly.ObservationMesh.ClippedAssembly mesh values}
@@ -180,7 +184,6 @@ theorem Perimeter.leftEntry_eq {assembly : RectangularObservationAssembly.Observ
   · rfl
 
 section
-open Purelib.Riemann.Readings
 /-- Read a right boundary cell's exact side area and right corner endpoints as an area entry. -/
 def rightCells (assembly : RectangularObservationAssembly.ObservationMesh.ClippedAssembly mesh values) (index : Fin
   (mesh.boundaryRows + 1)) : Entry :=
@@ -198,7 +201,6 @@ end
 
 open Purelib.Algebra in
 open Purelib.Integration.Polynomial.Rectangle in
-open Purelib.Riemann.Readings in
 open Purelib.Topology.Polygon in
 /-- The original right cell entries concatenate to the retained right perimeter entry. -/
 theorem Perimeter.rightEntry_eq {assembly : RectangularObservationAssembly.ObservationMesh.ClippedAssembly mesh values}

@@ -19,9 +19,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
-import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.EnergyEndReadback
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction
@@ -29,6 +29,10 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.EnergyEndReadback.ChartReplacements
 
@@ -38,7 +42,7 @@ open Purelib.Data
 
 open Purelib.Geometry
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
@@ -60,7 +64,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
     ReciprocalInnerInverse.Data curve collar}
   {regular : RegularBounds.Data cap}
   {sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget target energyTarget joining :
-    Normalization.InverseRootPolynomial.Coordinate}
+    InverseRootPolynomial.Coordinate}
   {minimum index depth readingIndex energyFloor energyDepth joinFloor : Nat} {box : Rational.Box}
   {sample : Cap.Primitives.Sample cap differential index box}
 
@@ -75,7 +79,7 @@ theorem joinErrors_length {parents : List (Integration.PreparedSubdivisionModelC
     (evaluated : SideRequests.SideBank.Evaluations sample depth readingIndex
       requests) (charts : SideChartRequests.ChartReplacements target evaluated)
     (energies : SideEnergyRequests.EnergyData energyTarget energyFloor energyDepth
-      evaluated charts) (previous previousPotential : Normalization.InverseRootPolynomial.Gaussian) :
+      evaluated charts) (previous previousPotential : InverseRootPolynomial.Gaussian) :
     (EnergyData.joinErrors evaluated charts
       energies previous previousPotential).length = parents.length := by
   induction evaluated generalizing previous previousPotential with
@@ -93,7 +97,7 @@ theorem boundary_identity {parents : List (Integration.PreparedSubdivisionModelC
     (evaluated : SideRequests.SideBank.Evaluations sample depth readingIndex
       requests) (charts : SideChartRequests.ChartReplacements target evaluated)
     (energies : SideEnergyRequests.EnergyData energyTarget energyFloor energyDepth
-      evaluated charts) (previous previousPotential : Normalization.InverseRootPolynomial.Gaussian) :
+      evaluated charts) (previous previousPotential : InverseRootPolynomial.Gaussian) :
     Gaussian.Norm.Sum.Basic.gaussianSum (SideEnergy.EnergyData.boundaryTerms
       evaluated charts energies previous) =
       EnergyData.lastPotential evaluated charts
@@ -103,7 +107,7 @@ theorem boundary_identity {parents : List (Integration.PreparedSubdivisionModelC
         energies previous previousPotential) := open Purelib.Integration in by
   induction evaluated generalizing previous previousPotential with
   | nil =>
-    cases charts; change (0 : Normalization.InverseRootPolynomial.Gaussian) = previousPotential - previousPotential - 0;
+    cases charts; change (0 : InverseRootPolynomial.Gaussian) = previousPotential - previousPotential - 0;
       ring1
   | cons first rest ih =>
       cases charts with
@@ -139,7 +143,7 @@ theorem joins_bounded (branch : HyperellipticReciprocal.originOrder curve = 1)
       evaluated charts) {links : ParentJoins.SideBank.Links prepared}
     (junctions : SideConnections.JunctionRequests joining joinFloor prepared links)
       (later : junctions.maximum ≤ readingIndex)
-    (previous previousPotential : Normalization.InverseRootPolynomial.Gaussian)
+    (previous previousPotential : InverseRootPolynomial.Gaussian)
     (small : EnergyData.FirstJoinBound
       evaluated charts energies previous previousPotential (80 * target + 2 * joining)) :
     ∀ error ∈ EnergyData.joinErrors evaluated

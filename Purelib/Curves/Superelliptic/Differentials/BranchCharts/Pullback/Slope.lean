@@ -17,7 +17,7 @@ open Rat.Fraction.Order.Arithmetic
 open Purelib.Geometry.Rational
 open Purelib.Polynomial.Dense.Gaussian
 open Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Track.Inverse.Neighborhood (CoordinateSamples Sample)
+open Purelib.Roots.Track.Inverse.Neighborhood (CoordinateSamples Sample)
 
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {family : Neighborhoods curve}

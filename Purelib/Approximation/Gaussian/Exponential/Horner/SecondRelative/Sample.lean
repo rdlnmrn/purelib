@@ -24,7 +24,6 @@ open Purelib
 
 open Purelib.Approximation.Gaussian.Exponential
 
-
 open Purelib.Data.Gaussian
 
 open Purelib.Data.Rat

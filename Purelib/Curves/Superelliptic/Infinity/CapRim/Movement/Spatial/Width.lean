@@ -10,7 +10,7 @@ import Purelib.Algebra.FiniteSum.Fin.Rational
 import Purelib.Curves.Superelliptic.Infinity.SourcePerimeter.RimParameters.Movement.Total
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Dyadic
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Dyadic
 import Purelib.Tactic.Ring
 
 /-! # A common dyadic width for the original capped rim motion -/
@@ -28,7 +28,7 @@ open BranchGrid.Framed (ChartDomains)
 open BranchGrid.LiftedMeshes.VertexPreparation (Collars)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars (Caps)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps (FrameAttachment)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement
 open Exteriors.Sewing.Vertices.Meshes (Incidence)
 open Exteriors.Sewing.Vertices.Meshes.Incidence.BoundaryPreparation

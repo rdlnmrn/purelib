@@ -1,0 +1,174 @@
+module
+import Purelib.Data.Gaussian.Norm.Bounds
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Readings.RectangularMatchedObservationSides
+
+import Purelib.LinearAlgebra.Grid.Offsets
+import Purelib.Topology.Grid.Signs
+public import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Integration.Rectangular.RectangularPrimitiveOverlap
+import Purelib.Integration.Rectangular.RectangularPrimitiveMagnitude
+import Purelib.Integration.Path.SuccessiveMagnitude
+import Purelib.Tactic.Ring
+public import Purelib.Integration.Readings.RectangularSeamBounds
+
+open Purelib.Integration.Readings
+open Purelib.Integration.Rectangular
+
+open Purelib.Data.Rat.Fraction.Order
+
+section
+
+open Purelib.Approximation.InverseRootPolynomial
+
+public section
+
+/-! Whole-side displacement pays each retained coarse segment and owner gap. -/
+open Purelib.Data.Gaussian.Basic.Canonical
+open Purelib.Integration.InverseModel.RectangularInverseModels (Geometry Bank Transitions)
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison (RegionClearance PrimitiveOverlapBounds)
+open Purelib.Integration.Rectangular.RectangularPrimitiveModels (Primitives)
+open Purelib.Integration.Rectangular.RectangularPrimitiveGluing (PrimitiveAnchors)
+open Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy (GridPrimitiveAccuracy)
+open Purelib.Integration.Rectangular.RectangularSegmentSplitting (GridCuts)
+open Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh (ObservationMesh)
+
+variable {polynomial numerator : Polynomial} {ambient : Box} {clearance : RegionClearance polynomial ambient}
+  {bounds : PrimitiveOverlapBounds clearance numerator} {columns rows : Nat} {target : Coordinate}
+  {geometry : Geometry columns rows} {bank : Bank polynomial geometry}
+  {leftColumns leftRows : Nat} {leftGeometry : Geometry leftColumns leftRows}
+  {leftCuts : GridCuts leftGeometry} {rightCuts : GridCuts geometry} {leftBox rightBox : Box}
+  {left : ObservationMesh leftCuts leftBox} {right : ObservationMesh rightCuts rightBox}
+  {leftRow : Fin left.partition.y.intervals.length} {rightRow : Fin right.partition.y.intervals.length}
+  {height : Coordinate} {side :
+    RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide left right leftRow
+    rightRow height} {depth : Nat}
+
+open Purelib.Integration.Readings.RectangularSeamBounds (boundarySlope)
+
+namespace Purelib.Curves.Hyperelliptic.Integration.RectangularWholeSideMagnitude
+
+/-- Cancel the intermediate Gaussian value in two successive differences. -/
+private theorem cancel (a b c : Gaussian) : (a - b) + (b - c) = a - c := by ring1
+
+end Purelib.Curves.Hyperelliptic.Integration.RectangularWholeSideMagnitude
+
+namespace Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy.GridPrimitiveAccuracy
+
+open Purelib.Curves.Hyperelliptic.Integration.RectangularWholeSideMagnitude (cancel)
+
+open Purelib.Curves.Hyperelliptic in
+open Purelib.Integration in
+open Purelib.Topology in
+open Purelib.Data in
+open Purelib.LinearAlgebra in
+/-- Bound displacement along an actual matched horizontal side from its first retained piece.
+
+The original global error is at most one and every owner box refines the clearance box. Local slope bounds and gaps
+between successive owners give the squared coarse column count, independently of fine trace depth. -/
+theorem matched_side_magnitude (request : GridPrimitiveAccuracy bounds columns target)
+    {transitions : Transitions (bank.refine request.index)} {gauge : Grid.Signs.Gauge transitions.flatGrid}
+    {primitives : Primitives (RectangularSheetGauge.Transitions.oriented transitions gauge) numerator} (anchors
+      : PrimitiveAnchors primitives)
+    (offsets : Grid.Offsets anchors.edges) (refines : ∀ column row, (geometry.box column row).Refines
+      ambient)
+    (small : request.globalBound ≤ 1) (trace : side.Trace depth) (vertex : side.Vertex depth) :
+    let origin := side.pieces (Fin.cast left.boundaryColumns_eq 0)
+    normSq (anchors.alignedValue offsets (side.pieces vertex.1).rightColumn (side.pieces
+      vertex.1).rightRow (trace.point vertex) -
+      anchors.alignedValue offsets origin.rightColumn origin.rightRow origin.first) ≤
+      2 * (boundarySlope bounds + (left.boundaryColumns : Coordinate) ^ 2 * (2 * (4 + boundarySlope bounds))) := by
+  let startValue := fun column : Fin (left.boundaryColumns + 1) =>
+    let piece := side.pieces (Fin.cast left.boundaryColumns_eq column)
+    anchors.alignedValue offsets piece.rightColumn piece.rightRow piece.first
+  have slopeNonnegative : 0 ≤ boundarySlope bounds :=
+    Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct (by decide)
+      (Arithmetic.mul_nonneg_direct bounds.numeratorUpper_nonnegative
+      bounds.inverseUpper_positive.le)) ambient.diagonalSq_nonneg
+  have increment (column : Fin (columns + 1)) (row : Fin (rows + 1)) {first last : Gaussian}
+      (firstInside : (geometry.box column row).Contains first) (lastInside : (geometry.box column row).Contains last) :
+      normSq (anchors.alignedValue offsets column row last - anchors.alignedValue offsets
+        column row first) ≤ boundarySlope bounds := by
+    rw [show anchors.alignedValue offsets column row last -
+        anchors.alignedValue offsets column row first =
+        primitives.value column row last - primitives.value column row first by
+      dsimp only [PrimitiveAnchors.alignedValue]
+      ring1]
+    exact primitives.local_increment_bound bounds refines column row firstInside lastInside
+  have steps (column : Fin left.boundaryColumns) :
+      normSq (startValue column.succ - startValue column.castSucc) ≤ 2 * (4 + boundarySlope
+        bounds) := by
+    let before := side.pieces (Fin.cast left.boundaryColumns_eq column.castSucc)
+    let after := side.pieces (Fin.cast left.boundaryColumns_eq column.succ)
+    have joined : before.last = after.first :=
+      side.consecutive column.val (by rw [← left.boundaryColumns_eq]; exact column.succ.isLt)
+    have gap := request.overlap_bound anchors offsets refines after.rightColumn before.rightColumn after.rightRow
+      before.rightRow
+      after.rightFirst (joined ▸ before.rightLast)
+    have gapLe : normSq (anchors.alignedValue offsets after.rightColumn after.rightRow
+      after.first -
+        anchors.alignedValue offsets before.rightColumn before.rightRow before.last) ≤ 4 := by
+      rw [joined]
+      exact gap.trans ((Arithmetic.mul_le_mul_of_nonneg_left_direct small (show (0 : Coordinate) ≤ 4
+        by decide)).trans_eq (by ring1))
+    have localLe := increment before.rightColumn before.rightRow before.rightFirst before.rightLast
+    have estimate := (Gaussian.Norm.Bounds.normSq_add_le_two
+      (anchors.alignedValue offsets after.rightColumn after.rightRow after.first - anchors.alignedValue offsets
+        before.rightColumn before.rightRow before.last)
+      (anchors.alignedValue offsets before.rightColumn before.rightRow before.last - anchors.alignedValue offsets
+        before.rightColumn before.rightRow before.first))
+    simp only [Gaussian.Norm.Basic.normSq_eq_canonical] at estimate
+    have estimate := estimate.trans
+      (Arithmetic.mul_le_mul_of_nonneg_left_direct (add_le_add gapLe localLe) (by decide))
+    rw [cancel] at estimate
+    exact estimate
+  let column := Fin.cast left.boundaryColumns_eq.symm vertex.1
+  have origins := Path.SuccessiveMagnitude.successive_magnitude startValue
+    (Arithmetic.mul_nonneg_direct
+      (by decide : (0 : Rat.Fraction.Rational) ≤ 2)
+      (add_nonneg (by decide : (0 : Rat.Fraction.Rational) ≤ 4) slopeNonnegative))
+    (fun index => by
+      have scalar := steps index
+      simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using scalar) column
+  simp only [Gaussian.Norm.Basic.normSq_eq_canonical] at origins
+  have localLe := increment (side.pieces vertex.1).rightColumn (side.pieces vertex.1).rightRow
+    (side.pieces vertex.1).rightFirst ((trace.segments.get vertex.1).right_contains vertex.2)
+  have estimate := (Gaussian.Norm.Bounds.normSq_add_le_two
+    (anchors.alignedValue offsets (side.pieces vertex.1).rightColumn (side.pieces vertex.1).rightRow (trace.point
+      vertex) - startValue column)
+    (startValue column - startValue 0))
+  simp only [Gaussian.Norm.Basic.normSq_eq_canonical] at estimate
+  have estimate := estimate.trans (Arithmetic.mul_le_mul_of_nonneg_left_direct (add_le_add localLe
+    origins) (by decide))
+  rw [cancel] at estimate
+  exact estimate
+
+end Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy.GridPrimitiveAccuracy
+
+namespace Purelib.Curves.Hyperelliptic.Integration.RectangularWholeSideMagnitude
+
+open Purelib.Curves.Hyperelliptic in
+open Purelib.Topology in
+open Purelib.Data in
+open Purelib.LinearAlgebra in
+/-- Bound the cached right-owner readings along the matched horizontal trace.
+
+Exact vertex and initial-point readback transports the whole-side estimate to the retained reading array, with the
+original coarse column count and primitive accuracy request. -/
+theorem matched_readings_magnitude (request : GridPrimitiveAccuracy bounds columns target)
+    {transitions : Transitions (bank.refine request.index)} {gauge : Grid.Signs.Gauge transitions.flatGrid}
+    {primitives : Primitives (RectangularSheetGauge.Transitions.oriented transitions gauge) numerator} (anchors
+      : PrimitiveAnchors primitives)
+    (offsets : Grid.Offsets anchors.edges) (refines : ∀ column row, (geometry.box column row).Refines
+      ambient)
+    (small : request.globalBound ≤ 1) (trace : side.Trace depth) (vertex : Fin (trace.vertices.rest.length + 1)) :
+    normSq ((trace.rightReadings anchors offsets).values vertex - (trace.rightReadings anchors
+      offsets).values 0) ≤
+      2 * (boundarySlope bounds + (left.boundaryColumns : Coordinate) ^ 2 * (2 * (4 + boundarySlope bounds))) := by
+  rw [trace.rightReadings_value, trace.rightReadings_value, trace.first_point, trace.first_index]
+  exact request.matched_side_magnitude anchors offsets refines small trace (trace.vertices.indexed vertex)
+
+end Purelib.Curves.Hyperelliptic.Integration.RectangularWholeSideMagnitude
+
+end

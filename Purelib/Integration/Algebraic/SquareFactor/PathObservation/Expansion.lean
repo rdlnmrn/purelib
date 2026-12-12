@@ -4,7 +4,7 @@ public import Purelib.Integration.Algebraic.SquareFactor.PathObservation
 public import Purelib.Integration.Algebraic.SquareFactor.IntegrationProgram.Observation
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Expansion
 
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 
 /-!
 # Canonical path observations with original source construction displayed
@@ -144,7 +144,7 @@ private def continueObservation (safe : data.Safe) (sheet : Fin 2) (query : Obse
   | .error invalid => .pure (.error invalid)
   | .ok start =>
       let source := Source.ofInitial safe sheet start.val start.property
-      let control := IntegrationReplay.control source.value
+      let control := Queries.control source.value
       Observation.Expansion.computationChecked (modelConstruction safe sheet start) control query count
 
 /-- Record the original observer, its complete model log and ordered initialization/refinement source trace. -/
@@ -189,7 +189,7 @@ private theorem modelConstruction_value (safe : data.Safe) (sheet : Fin 2)
 private theorem continueObservation_value (safe : data.Safe) (sheet : Fin 2) (query : ObservationRequest) (count : Nat)
     (start : IntegrationLayers.Observation.InitialRealization safe sheet) :
     ((continueObservation safe sheet query count (.ok start)).run (answer safe sheet)).value =
-      .ok ((Observation.Basic.computation (IntegrationReplay.control
+      .ok ((Observation.Basic.computation (Queries.control
         (IntegrationProgram.cached safe sheet)) query count).run (IntegrationProgram.cached safe sheet).stage) := by
   unfold continueObservation
   rewrite [Observation.Expansion.computationChecked_value _ _ _ _ _ _
@@ -200,7 +200,7 @@ private theorem continueObservation_value (safe : data.Safe) (sheet : Fin 2) (qu
 /-- Canonical source replies retain the complete original observation and every model-query occurrence. -/
 theorem computation_value (safe : data.Safe) (sheet : Fin 2) (query : ObservationRequest) (count : Nat) :
     ((computation safe sheet query count).run (answer safe sheet)).value =
-      .ok ((Observation.Basic.computation (IntegrationReplay.control
+      .ok ((Observation.Basic.computation (Queries.control
         (IntegrationProgram.cached safe sheet)) query count).run (IntegrationProgram.cached safe sheet).stage) := by
   unfold computation
   rewrite [Protocol.bind_run_value, initialConstruction_value]
@@ -211,7 +211,7 @@ theorem computation_execution (safe : data.Safe) (sheet : Fin 2) (query : Observ
     let computation := computation safe sheet query count
     let oracle := answer safe sheet
     computation.run oracle =
-      ⟨.ok ((Observation.Basic.computation (IntegrationReplay.control
+      ⟨.ok ((Observation.Basic.computation (Queries.control
         (IntegrationProgram.cached safe sheet)) query count).run (IntegrationProgram.cached safe sheet).stage),
         (computation.run oracle).trace⟩ :=
   Basic.Execution.ext (computation_value safe sheet query count) rfl
@@ -221,7 +221,7 @@ theorem computation_replay (safe : data.Safe) (sheet : Fin 2) (query : Observati
     let computation := computation safe sheet query count
     let oracle := answer safe sheet
     computation.replayExact (computation.run oracle).trace =
-      .ok (.ok ((Observation.Basic.computation (IntegrationReplay.control
+      .ok (.ok ((Observation.Basic.computation (Queries.control
         (IntegrationProgram.cached safe sheet)) query count).run (IntegrationProgram.cached safe sheet).stage)) :=
   ((computation safe sheet query count).replayExact_run _).trans
     (congrArg Except.ok (computation_value safe sheet query count))

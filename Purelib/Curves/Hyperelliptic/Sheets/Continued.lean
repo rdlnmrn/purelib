@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Sheets.Basic
-public import Purelib.Riemann.Normalization.ContinuedInverseRoot
+public import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 
@@ -19,7 +19,7 @@ namespace Purelib.Curves.Hyperelliptic.Sheets.Basic.AlgebraicSheetValue
 
 open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 
 /-- Retain the original continued point's root certificate under its supplied lifted-sheet label. -/

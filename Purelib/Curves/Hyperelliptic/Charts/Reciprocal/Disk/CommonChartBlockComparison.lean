@@ -28,15 +28,15 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.CenteredPathIncrements
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Integration.Path.PairedAreaBlocks
-import Purelib.Integration.Path.PairedIncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Integration.Path.PairedIncrementComparison
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.ReciprocalDiskCommonSourceCharts
-import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Normalization.ReciprocalDiskCommonSourceCharts
+import Purelib.Integration.Periods.DyadicBilinearBoundaryRibbon
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartBank
 public import Purelib.Integration.Path.PairedBlockComparison
@@ -56,9 +56,10 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Path.Dyadic.DyadicTrace
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Periods.CenteredBilinearPath
+import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
 
 open Purelib.Data.Gaussian.Basic (Canonical)
 
@@ -84,34 +85,34 @@ open Purelib.Data.Rat
 open Purelib.Data.Vector
 open Purelib.Integration.Path
 open Purelib.Integration.Path.Dyadic
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Normalization.ReciprocalDiskCommonSourceCharts
-open Purelib.Riemann.Normalization.ReciprocalDiskCommonSourceCharts.SourceComparisonRequest
-open Purelib.Riemann.Periods
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization.ReciprocalDiskCommonSourceCharts
+open Purelib.Curves.Hyperelliptic.Normalization.ReciprocalDiskCommonSourceCharts.SourceComparisonRequest
+open Purelib.Curves.Hyperelliptic.Periods
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 open Purelib.Topology.Polygon
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
-open Purelib.Riemann.Integration.PreparedEdgeRecasting (recastCenteredEdge)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting (recastCenteredEdge)
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 open Purelib.Data.Rat.Fraction.Compatibility
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Gaussian.Norm.Basic (normSq_nonneg)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels (Data)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover (Cover)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover (CommonCover)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartBank (ChartRequest)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartBank.ChartRequest (Evaluation)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartPreparation (IntervalAt)
-open Purelib.Riemann.Normalization.ReciprocalDiskCommonSourceCharts (SourceComparisonRequest)
+open Purelib.Curves.Hyperelliptic.Normalization.ReciprocalDiskCommonSourceCharts (SourceComparisonRequest)
 variable {genus count otherCount depth floor index : Nat} {curve : HyperellipticCurve
   genus}
   {differential other : Differential genus}
   {collar : ReciprocalExteriorCollar.Data curve} {cap :
     ReciprocalInnerInverse.Data curve collar}
-  {parent : Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
+  {parent : Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : PreparedPatch parent}
   {otherPatch : PreparedPatch
     (recastCenteredEdge other parent)}

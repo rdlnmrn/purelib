@@ -5,29 +5,28 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Mesh.EdgeCancellation
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.CellularHomology
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.Reversal
+import Purelib.Roots.SquareRoot.Grid.Walk.Reversal
 import Purelib.Topology.Surface.Sewing.PolygonSewing
-import Purelib.Riemann.Topology.PreparedCycleModels
+public import Purelib.Curves.Hyperelliptic.Topology.PreparedCycleModels
 import Init.Data.List.Lemmas
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
-import Purelib.Riemann.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
 import Purelib.Tactic.Ring
-public import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
 import Purelib.Data.List.Append
 
 open Purelib
@@ -42,11 +41,11 @@ open Purelib.Polynomial.Geometry.Grid
 
 open Purelib.Polynomial.Geometry.Grid.FromStates
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Topology
 
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid
 
 open Purelib.Topology.Mesh
 
@@ -117,7 +116,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RetracedBridgeCancel
 open Purelib.Polynomial.Geometry.ClearPath (GaussianPolynomial)
 open Purelib.Geometry.Rational (Box)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices (VertexBank)
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices (VertexBank)
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
 open Purelib.Polynomial.Geometry.Grid.CellBoundary (sumValues sumValues_append)
 open _root_.Purelib.Topology.Mesh (EdgeCancellation)
@@ -201,11 +200,11 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RetracedBridgeCancel
 open Purelib.Polynomial.Geometry.ClearPath (GaussianPolynomial)
 open Purelib.Geometry.Rational (Box)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices (VertexBank)
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices (VertexBank)
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
 open Purelib.Polynomial.Geometry.Grid.CellBoundary (sumValues sumValues_append)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
-open Purelib.Riemann.Topology.PreparedCycleModels (PreparedDoublePath)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedCycleModels (PreparedDoublePath)
 open Purelib.Polynomial.Geometry.Grid.CellBoundary (sumValues)
 
 /-- Apply the actual-root cancellation to the stored legacy connector on a shared grid. This uses its full split path,

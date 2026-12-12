@@ -5,8 +5,8 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Integration.Path.Dyadic.SourceResampling
 import Purelib.Integration.Polynomial.Rectangle.SampleReadback
@@ -17,6 +17,8 @@ import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Integration.Periods
+
 public section
 
 /-! Mesh-width resampling estimates for the actual cached centered samples.
@@ -26,8 +28,7 @@ namespace Purelib.Integration.Path.Dyadic.SourceSampleResampling
 open Purelib.Data.Rat
 open Purelib.Integration.Path.Dyadic
 open Purelib.Data.Gaussian
-open Purelib.Riemann.Periods
-open Purelib.Riemann.Readings
+open Purelib.Topology.Surface.Boundary
 open Purelib.Topology.Polygon
 open Purelib.Integration.Polynomial.Rectangle
 
@@ -37,7 +38,6 @@ open Purelib.Integration.Path.Dyadic.SourceResampling
 
 /-- The rational carrier for oriented source parameters and mesh-width bounds. -/
 private abbrev Coordinate := Fraction.Rational
-open Purelib.Data.Rat.Fraction.Compatibility
 
 /-- Read the exact directed parameter difference in the supplied orientation. -/
 @[expose] def parameterStep (forward : Bool) (first last : Coordinate) : Coordinate :=

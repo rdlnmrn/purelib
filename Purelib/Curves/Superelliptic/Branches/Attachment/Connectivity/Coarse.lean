@@ -8,7 +8,7 @@ import Purelib.Curves.Superelliptic.Branches.Punctures.Location
 import Purelib.Curves.Superelliptic.Branches.Attachment.Connectivity
 import Purelib.Polynomial.Geometry.Grid.ClearGrid.Cell.Connectivity
 import Purelib.Polynomial.Geometry.Grid.CellBoundary.Sides
-import Purelib.RootIsolation.Grid.Branch.Preparation
+import Purelib.Roots.Grid.Branch.Preparation
 
 /-! # Reachability throughout the finite branch-capped grid -/
 
@@ -16,12 +16,12 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Grid.Branch.Preparation (FaceKind)
+open Purelib.Roots.Grid.Branch.Preparation (FaceKind)
 open Purelib.Topology.Mesh.DualWalks
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Boundary.BoundaryCaps.Attachment (FamilyPreparation)
 open Framed (ChartDomains)

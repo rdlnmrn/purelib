@@ -43,7 +43,7 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Polynomial
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget (Vertices)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget (Vertices)
 open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 

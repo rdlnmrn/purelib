@@ -6,9 +6,9 @@ import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-public import Purelib.Riemann.Integration.RectangularOwnedTriangulation
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+public import Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
 import Init.Data.List.Lemmas
 import Init.Prelude
@@ -39,14 +39,11 @@ open Purelib.Data.List
 
 open Purelib.Geometry.Rectangle.Partition
 
-open Purelib.Riemann.Integration
+open Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
 
-open Purelib.Riemann.Integration.RectangularOwnedTriangulation
 
-open Purelib.Riemann.Normalization
-
-open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry)
-open Purelib.Riemann.Normalization.InverseRootPolynomial
+open Purelib.Integration.InverseModel.RectangularInverseModels (Geometry)
+open Purelib.Approximation.InverseRootPolynomial
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions (cells cells_refine cells_length)
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation (boxTriangles boxTriangles_length lowerTriangle
   upperTriangle)

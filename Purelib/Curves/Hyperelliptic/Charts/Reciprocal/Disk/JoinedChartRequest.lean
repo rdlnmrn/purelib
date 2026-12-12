@@ -22,9 +22,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartReplacementRequest
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Basic
@@ -36,9 +36,12 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentEndpoints
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Branches.ClearSheetContinuation
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib
 
@@ -50,7 +53,7 @@ open Purelib.Data.Rat
 
 open Purelib.Geometry
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -81,7 +84,7 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
 
 Retain both original requests, their common model stage and the required spatial depth. -/
 structure JoinedChartRequest (prepared : ParentComparison.Preparation regular
-  cover) (totalTarget areaTarget : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) where
+  cover) (totalTarget areaTarget : InverseRootPolynomial.Coordinate) (floor : Nat) where
   /-- The original join request with the retained total target and quarter area target. -/ joined :
     JoinedParent.JoinedRequest prepared totalTarget (areaTarget / 4) floor
   /-- The original chart replacement request with its quarter area target. -/ replacement :
@@ -106,12 +109,12 @@ Each original request receives the same quarter area target. The retained
 maximum model stage pays both requests, while the replacement charts determine
 the required spatial depth. -/
 @[expose] def build (prepared : ParentComparison.Preparation regular cover)
-  (totalTarget areaTarget : Normalization.InverseRootPolynomial.Coordinate)
+  (totalTarget areaTarget : InverseRootPolynomial.Coordinate)
     (totalPositive : 0 < totalTarget) (areaPositive : 0 < areaTarget) (floor : Nat) :
     JoinedChartRequest prepared totalTarget areaTarget floor :=
       by
   have quarterPositive := Fraction.Order.Field.div_pos_direct areaPositive (by
-      decide : (0 : Normalization.InverseRootPolynomial.Coordinate) < 4)
+      decide : (0 : InverseRootPolynomial.Coordinate) < 4)
   let joined := JoinedParent.JoinedRequest.build prepared totalTarget (areaTarget /
     4) totalPositive quarterPositive floor
   let replacement := ChartReplacementRequest.build prepared
@@ -119,7 +122,7 @@ the required spatial depth. -/
   exact ⟨joined, replacement, max joined.index replacement.charts.maximum, rfl, replacement.charts.depthMaximum, rfl⟩
 
 variable {prepared : ParentComparison.Preparation regular cover} {totalTarget
-  areaTarget : Normalization.InverseRootPolynomial.Coordinate} {floor index minimum : Nat}
+  areaTarget : InverseRootPolynomial.Coordinate} {floor index minimum : Nat}
   {box : Rational.Box} {capSample : Cap.Primitives.Sample cap
     differential index box}
   {request : JoinedChartRequest prepared
@@ -160,7 +163,7 @@ builder. The shared maximum stage also pays the joined endpoint request. -/
     request.replacement.charts
   ⟨charts, max request.joined.readingIndex charts.maximum, rfl⟩
 
-variable {depth readingIndex : Nat} {originalTarget : Normalization.InverseRootPolynomial.Coordinate}
+variable {depth readingIndex : Nat} {originalTarget : InverseRootPolynomial.Coordinate}
   {original : ReciprocalBoundaryArea.Cover.AreaRequest cover depth originalTarget}
   {capSample : Cap.Primitives.Sample cap differential original.index box}
 
@@ -238,7 +241,7 @@ fine-mesh and reading stage. Every joining equality is constructed internally. -
   · exact (Gaussian.Norm.Bounds.normSq_sub_le_via polynomial.left.area joined.joined.summary.area
       replacement.summary.area).trans_lt
       ((Fraction.Order.Arithmetic.mul_lt_mul_of_pos_left_direct (by
-          decide : (0 : Normalization.InverseRootPolynomial.Coordinate) < 2)
+          decide : (0 : InverseRootPolynomial.Coordinate) < 2)
         (Fraction.Order.Arithmetic.add_lt_add_direct joined.area_close replacementError)).trans_eq (by
         rw [show 2 * (areaTarget / 4 + areaTarget / 4) = areaTarget / 4 * 4 by ring1]
         exact Fraction.Field.div_mul_cancel_of_ne _ _ (by decide)))

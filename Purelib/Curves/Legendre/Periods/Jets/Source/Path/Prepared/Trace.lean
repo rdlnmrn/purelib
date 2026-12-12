@@ -2,14 +2,18 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Row
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility.Endpoints
-public import Purelib.Riemann.Paths.OwnerTracePath.Primitive
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility.Endpoints
+public import Purelib.Roots.OwnerTracePath.Primitive
 import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian.Comparison
 import Purelib.Approximation.Gaussian.Equivalence.Observation
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+
+open Purelib.Roots
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Original primitive-row increments on a retained moving trace edge
 
@@ -38,14 +42,13 @@ open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point
-open Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point
+open Purelib.Roots.OwnerTracePath.OwnerPath
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {parent : CenteredEdge (Fibre.frameCurve frame) basis} {patch : PreparedPatch parent} {count floor : Nat}

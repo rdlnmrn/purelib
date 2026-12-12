@@ -22,9 +22,8 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Geometric
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.RootIsolation.Power.Localization
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.Power.Localization
 import Purelib.Tactic.Ring
 
 /-!
@@ -58,9 +57,9 @@ open Geometric (GeometricApproximation PositivePowerRoot)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
-open Purelib.RootIsolation.Power.Localization (ownerIndex)
+open Purelib.Roots.Power.Localization (ownerIndex)
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation.Geometric (exact_equivalent)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   {charts : ComponentCoordinates prepared} {coefficients : GaussianVector curve.differentialDimension}

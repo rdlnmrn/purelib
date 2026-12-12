@@ -21,9 +21,13 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasi
 public import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Integration.Path.HomogeneousTraceConnection
 public import Purelib.LinearAlgebra.Gaussian.Energy
-public import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-public import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-public import Purelib.Riemann.Normalization.InverseRootPolynomial
+public import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+public import Purelib.Approximation.InverseRootPolynomial
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 /-!
 # Common-chart homogeneous trace family and corrected-area readback
@@ -42,7 +46,7 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartReadin
 open Purelib.Curves
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus}
   {differential : Differentials.Basic.Differential genus}
@@ -52,20 +56,20 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus}
   {data : UniformReciprocalModels.Data patch count}
   {cover : UniformReciprocalCover.Cover data} {covers : SourceLocations.BasisSourceCovers parent}
   {regular : RegularBounds.Data cap}
-  {depth floor sourceFloor : Nat} {target sourceTarget : Normalization.InverseRootPolynomial.Coordinate}
+  {depth floor sourceFloor : Nat} {target sourceTarget : InverseRootPolynomial.Coordinate}
   {index minimum stage : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
   {polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
   {anchorBank : UniformReciprocalPrimitives.PrimitiveCells data index cover.mesh.edges}
   {bank : SourceLocations.BasisSourceLocations.SampleBank covers index}
-  {energyTarget : Normalization.InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
+  {energyTarget : InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
   {originals : CommonPrimitiveSamples.BasisSourceLocations.PrimitiveBank covers index}
   {coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus}
 
 /-- The dependent homogeneous trace certificates for the original common-chart polygons.
 
 Each certificate keeps its actual polynomial endpoints, cached fan potentials and separately paid fan and arc errors. -/
-@[expose] def Traces (arcAllowance : Normalization.InverseRootPolynomial.Coordinate) :
+@[expose] def Traces (arcAllowance : InverseRootPolynomial.Coordinate) :
     {intervals : List (CommonCover.BasisCommonInterval cover covers)} →
     (requests : CommonChartSchedule.BasisCommonChartRequests regular depth
       target sourceTarget floor sourceFloor intervals) →
@@ -90,7 +94,7 @@ Each certificate keeps its actual polynomial endpoints, cached fan potentials an
 
 namespace Traces
 
-variable {arcAllowance : Normalization.InverseRootPolynomial.Coordinate}
+variable {arcAllowance : InverseRootPolynomial.Coordinate}
 
 /-- Read the cached corrected chart areas in original interval order. -/
 @[expose] def correctedAreas : {intervals : List
@@ -108,7 +112,7 @@ variable {arcAllowance : Normalization.InverseRootPolynomial.Coordinate}
     {samples : CommonEnergySamples.EnergySamples coefficients requests plans
       readings energies} →
     Traces arcAllowance requests plans readings paths
-      energies samples → List Normalization.InverseRootPolynomial.Gaussian
+      energies samples → List InverseRootPolynomial.Gaussian
   | _, .nil => fun _ => []
   | _, .cons _ tail => fun traces =>
       let headTrace := traces.1

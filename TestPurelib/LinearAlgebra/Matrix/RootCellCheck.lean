@@ -30,8 +30,8 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Matrix.Arithmetic
-public import Purelib.RootIsolation.Newton.Extraction.Source.Replay
-public import Purelib.RootIsolation.Newton.Band.State
+public import Purelib.Roots.Newton.Extraction.Source.Replay
+public import Purelib.Roots.Newton.Band.State
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! Bounded execution of classified interior cell preparations. -/
@@ -45,15 +45,15 @@ open Purelib.LinearAlgebra renaming Matrix → MatrixOwner
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.LinearAlgebra.Matrix.Determinant.Coherent (Reading)
 open Purelib.LinearAlgebra.SpectralFlow.Clusters
-open Purelib.Riemann.RootContinuation.CoherentRoot
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Newton.Extraction.Source
+open Purelib.Roots.Coherent.CoherentRoot
+open Purelib.Roots
+open Purelib.Roots.Newton.Extraction.Source
 open Purelib.Polynomial
 open Purelib.Polynomial.Approximation.Gaussian
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Provenance
 open Dense.Gaussian.Squarefree
-open Purelib.RootIsolation.FTA.Positive
+open Purelib.Roots.FTA.Positive
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Topology.Surface.Cut.ClosedCycles.Spanning
-public import Purelib.Riemann.Periods.WeightedPeriods
+public import Purelib.Approximation.Budget.WeightedPeriods
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Data.Fin
@@ -25,7 +25,7 @@ open Purelib.Algebra.Ring
 open Purelib.Data
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
-open Purelib.Riemann.Periods.WeightedPeriods (Coefficients)
+open Purelib.Approximation.Budget.WeightedPeriods (Coefficients)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle)
 open Purelib.Topology.Surface.Boundary.BoundaryCoordinates (WordCoordinates)
 open Purelib.Topology.Surface.Chord.Spanning

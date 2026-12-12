@@ -6,7 +6,7 @@ import Purelib.Integration.Program.Gaussian.Query.Recipe
 import Purelib.Computation.Query.Basic
 import Purelib.Computation.Query.Computation
 
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Computation.Query.Replay
 import Purelib.Integration.CertifiedProgram
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic

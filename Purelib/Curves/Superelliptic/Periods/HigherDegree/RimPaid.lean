@@ -8,6 +8,11 @@ import Purelib.Data.Fin.Cyclic.Successor
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Cross-coefficient infinity-rim contact mismatch bound from a geometric `RimEdgeMatch` -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -20,10 +25,9 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseLipschitzBound)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (Disk)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)

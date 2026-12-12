@@ -18,8 +18,8 @@ public section
 namespace Purelib.Integration.Program.Gaussian.CCL.Replay.Observation
 
 open Purelib
-open Purelib.CCL.Progressive
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL
+open Purelib.Integration.CCL.Queries
 open Purelib.Data.CCL.Transducer
 open Purelib.Integration.CertifiedProgram (Request)
 open Purelib.Computation
@@ -53,9 +53,9 @@ private theorem read_recorded {Error : Type*}
       .ok (inner index, before ++ [⟨index, inner index⟩]))
     (control : Control) (index : Nat) (before : Trace) :
     ((readUsing control acquire index before).run outer).value =
-      .ok (((IntegrationReplay.read control index).run inner).value,
-        before ++ ((IntegrationReplay.read control index).run inner).trace) := by
-  unfold readUsing IntegrationReplay.read
+      .ok (((Queries.read control index).run inner).value,
+        before ++ ((Queries.read control index).run inner).trace) := by
+  unfold readUsing Queries.read
   rw [Protocol.map_run_value, correct]
   rfl
 
@@ -242,7 +242,7 @@ private theorem observation_recorded {Error : Type*}
   unfold Basic.computationUsing Basic.computation requestReadingUsing requestReading
   rw [Protocol.bind_run_value, read_recorded acquire inner outer correct,
     Protocol.bind_run_value, Protocol.bind_run_trace]
-  cases selected : ((IntegrationReplay.read control (selectedIndex control request)).run
+  cases selected : ((Queries.read control (selectedIndex control request)).run
       inner).value with
   | error error =>
       simp only [-eq_self, -iff_self, Basic.continueObservation, Protocol.pure, Append.append_nil]

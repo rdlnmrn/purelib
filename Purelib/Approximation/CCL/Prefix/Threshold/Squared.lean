@@ -1,5 +1,5 @@
 module
-public import Purelib.CCL.Measure.Basic
+public import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.CCL.Cylinder.Spread
 import Purelib.Approximation.CCL.Prefix.SquaredSensitivity
 import Purelib.Data.CCL.Encoding.Block.Basic
@@ -20,7 +20,7 @@ open Purelib.Geometry.Projective.Line (GaussianLine)
 
 open Purelib.Approximation.CCL
 
-open Purelib.CCL.Measure
+open Purelib.Data.Rat.Fraction (Rational)
 
 open Purelib.Data.CCL.Encoding
 
@@ -54,10 +54,10 @@ theorem realizedSquaredProbe_atLeastDecision_eq_of_margin
     {blocks : List Data.CCL.Encoding.Block} {witness point : GaussianLine}
     (witnessRealizes : Cylinder.Basic.Realizes blocks witness)
     (pointRealizes : Cylinder.Basic.Realizes blocks point)
-    (probe : GaussianLine → Coordinate) (factor : Coordinate)
+    (probe : GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : Probe.SquaredProbeSensitive probe factor)
-    (threshold margin : Coordinate) (marginPositive : 0 < margin)
+    (threshold margin : Rational) (marginPositive : 0 < margin)
     (separated : threshold + margin ≤ probe witness ∨
       probe witness + margin ≤ threshold)
     (budgetSmall : factor * Cylinder.cylinderSpread blocks < margin ^ 2) :
@@ -74,10 +74,10 @@ theorem projectiveRealizedSquaredProbe_atLeastDecision_eq_of_margin
     {blocks : List Data.CCL.Encoding.Block} {witness point : GaussianLine}
     (witnessRealizes : Projective.ProjectiveRealizes blocks witness)
     (pointRealizes : Projective.ProjectiveRealizes blocks point)
-    (probe : GaussianLine → Coordinate) (factor : Coordinate)
+    (probe : GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : Probe.SquaredProbeSensitive probe factor)
-    (threshold margin : Coordinate) (marginPositive : 0 < margin)
+    (threshold margin : Rational) (marginPositive : 0 < margin)
     (separated : threshold + margin ≤ probe witness ∨
       probe witness + margin ≤ threshold)
     (budgetSmall : factor * Cylinder.cylinderSpread blocks < margin ^ 2) :

@@ -2,8 +2,10 @@ module
 
 public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Spectrum
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Classification
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Reambient.Family
-import Purelib.Riemann.RootContinuation.CoherentRoot.Reality
+public import Purelib.Roots.Coherent.CoherentRoot.Reambient.Family
+import Purelib.Roots.Coherent.CoherentRoot.Reality
+
+open Purelib.Roots.Coherent
 
 /-! Coherent root readbacks of the original spectral box classifications. -/
 
@@ -16,9 +18,8 @@ open Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece)
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
-open Purelib.Riemann.RootContinuation
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
 
 /-- Read the exact point box or cached shrinking box of the same factor root. -/

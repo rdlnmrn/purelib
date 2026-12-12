@@ -55,7 +55,6 @@ theorem minimum_le_right (first last : AccuracyRequest) : (first.minimum last).t
 
 end AccuracyRequest
 
-
 end Purelib.Data.Rat
 
 end

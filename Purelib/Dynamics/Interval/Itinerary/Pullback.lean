@@ -6,7 +6,7 @@ public import Purelib.Dynamics.Interval.Itinerary
 import Purelib.Dynamics.Interval.PolyIVT
 public import Purelib.Dynamics.Interval.ReturnSite
 public import Purelib.Polynomial.Ascending.Rational.Iteration.Return.Sign
-import Purelib.RootIsolation.Real.TotalBank
+import Purelib.Roots.Real.TotalBank
 import Purelib.Approximation.Gaussian.Name.Coherent.RealProjection
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealOrderSort
@@ -75,7 +75,7 @@ open Purelib.Approximation.Rational.Geometric
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_antitone)
 open Purelib.Dynamics.Interval.SelectedReturnSite (EndpointReturnBounds)
 open Purelib.Dynamics.Interval.EndpointCover
-open Purelib.RootIsolation.Real (TotalRealBank TotalRealSite isolateTotal)
+open Purelib.Roots.Real (TotalRealBank TotalRealSite isolateTotal)
 
 /-- Pulling out the last step of `iterateMap` equals applying `map` after `count` iterations. -/
 theorem iterateMap_last {α : Type u} (map : α → α) :

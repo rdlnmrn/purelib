@@ -18,10 +18,10 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Residual
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Polynomial.Winding.Box.Residual
-public import Purelib.RootIsolation.Approximation.Denominator
-import Purelib.RootIsolation.State.Raw
-import Purelib.RootIsolation.State.WindingOne.Basic
-public import Purelib.RootIsolation.Track.Basic
+public import Purelib.Roots.Approximation.Denominator
+import Purelib.Roots.State.Raw
+import Purelib.Roots.State.WindingOne.Basic
+public import Purelib.Roots.Track.Basic
 import Purelib.Data.GaussianInt.Fraction.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -32,7 +32,7 @@ import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients
 open Purelib.Data.Gaussian.Basic.Canonical.Fraction
 

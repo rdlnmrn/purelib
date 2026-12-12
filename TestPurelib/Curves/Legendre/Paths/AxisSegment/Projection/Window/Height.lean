@@ -4,8 +4,8 @@ import Purelib.Curves.Legendre.Paths.AxisSegment.Projection.Window.Height
 import Purelib.Curves.Legendre.Paths.AxisSegment.Projection.Window.Samples
 import Purelib.Curves.Legendre.Paths.AxisSegment.Projection.Crossing
 import Purelib.Curves.Legendre.Paths.AxisSegment.Projection.Window.Overlap
-import Purelib.RootIsolation.Progressive.Braid.Projected.Frame
-import Purelib.RootIsolation.Progressive.Chamber.Overlap
+import Purelib.Roots.Progressive.Braid.Projected.Frame
+import Purelib.Roots.Progressive.Chamber.Overlap
 import Purelib.Data.Rat.Interval.Basic
 import Purelib.Curves.Legendre.Paths.AxisSegment.Projection.Window
 import Purelib.Curves.Legendre.Paths.AxisSegment.Projection

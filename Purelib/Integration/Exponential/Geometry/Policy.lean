@@ -1,6 +1,6 @@
 module
 import Purelib.Data.Rat.Fraction
-public import Purelib.CCL.Progressive.IntegrationPrograms
+public import Purelib.Integration.CCL.Programs
 import Purelib.Integration.Partition.Unit.Basic
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Integration.Exponential.Polynomial.Source
@@ -31,7 +31,7 @@ namespace Purelib.Integration.Exponential.Geometry
 
 /-- The finite partition-policy syntax for the singleton depth-zero exponential polynomial source. -/
 abbrev Policy :=
-  Purelib.CCL.Progressive.IntegrationPrograms.PartitionPolicy
+  Purelib.Integration.CCL.Programs.PartitionPolicy
     [Purelib.Integration.Exponential.Polynomial.Source.source 0]
 
 namespace Policy
@@ -56,7 +56,7 @@ def partitions :
       fun _ => partition
   | .uniform initialExtra growth => fun stage =>
       Integration.Partition.Unit.Normalized.ofRequest
-        (CCL.Progressive.IntegrationPrograms.uniformCuts (initialExtra + growth * stage))
+        (Integration.CCL.Programs.uniformCuts (initialExtra + growth * stage))
   | .alternating left right =>
       let leftPartitions := Purelib.Integration.Exponential.Geometry.Policy.partitions left
       let rightPartitions := Purelib.Integration.Exponential.Geometry.Policy.partitions right

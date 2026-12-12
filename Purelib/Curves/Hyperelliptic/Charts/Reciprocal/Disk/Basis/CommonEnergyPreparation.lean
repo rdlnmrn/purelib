@@ -28,17 +28,20 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitive
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisBounds
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Integration.Path.Dyadic.RadialTriangles
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Rectangular.RootRadialGeometry
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonEnergySamples
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Approximation
 
@@ -50,7 +53,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -58,7 +61,7 @@ public section
 cache prepare every common-interval fan before the shared radial acquisition. -/
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonEnergyPreparation
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
   Differentials.Basic.Differential genus}
@@ -71,19 +74,19 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
     SourceLocations.BasisSourceCovers parent}
   {regular : RegularBounds.Data cap} {bounds :
     ReciprocalPaddedInverse.UniformBounds regular.padded}
-  {depth floor sourceFloor : Nat} {target sourceTarget : Normalization.InverseRootPolynomial.Coordinate}
+  {depth floor sourceFloor : Nat} {target sourceTarget : InverseRootPolynomial.Coordinate}
   {index minimum stage : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
   {polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
   {anchorBank : UniformReciprocalPrimitives.PrimitiveCells data index cover.mesh.edges}
   {bank : SourceLocations.BasisSourceLocations.SampleBank covers index}
   {basis : ReciprocalPaddedBasisBounds.BasisBounds bounds}
-  {joinTarget : Normalization.InverseRootPolynomial.Coordinate} {joinFloor : Nat}
+  {joinTarget : InverseRootPolynomial.Coordinate} {joinFloor : Nat}
 
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Basic.Canonical
 
-variable {energyTarget : Normalization.InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
+variable {energyTarget : InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
 
 variable {intervals : List (CommonCover.BasisCommonInterval cover covers)}
   {requests : CommonChartSchedule.BasisCommonChartRequests regular depth
@@ -103,17 +106,17 @@ structure EnergyPreparation
       polynomials minimum requests) (readings :
       CommonChartReadings.BasisCommonChartRequests.Plans.Readings anchorBank
       bank stage requests plans)
-    (energyTarget : Normalization.InverseRootPolynomial.Coordinate) (energyFloor : Nat) where
+    (energyTarget : InverseRootPolynomial.Coordinate) (energyFloor : Nat) where
   /-- The cached original polynomial bounds on the retained radial domain. -/ bounds :
     Meshes.PuncturedGrid.Exterior.CapBasisBounds.RegularBasisBounds polynomials
     RootRadialGeometry.domain
   /-- The cached energy allowance for each actual interval. -/ allowance :
-    Normalization.InverseRootPolynomial.Coordinate
+    InverseRootPolynomial.Coordinate
   /-- The local allowance uses the original parent target and actual interval count. -/ allowance_eq : allowance =
-    Rational.Budget.Weighted.allowance energyTarget (intervals.length : Normalization.InverseRootPolynomial.Coordinate)
+    Rational.Budget.Weighted.allowance energyTarget (intervals.length : InverseRootPolynomial.Coordinate)
   /-- The cached local energy allowance is positive. -/ positive : 0 < allowance
   /-- The actual interval count times its allowance is paid by the parent energy target. -/ paid : (intervals.length :
-    Normalization.InverseRootPolynomial.Coordinate) * allowance ≤ energyTarget
+    InverseRootPolynomial.Coordinate) * allowance ≤ energyTarget
   /-- The original interval energy requests sharing that bound cache and allowance. -/ energies :
     CommonChartEnergy.EnergyRequests bounds allowance energyFloor requests
     plans readings
@@ -132,14 +135,14 @@ namespace EnergyPreparation
       polynomials minimum requests) (readings :
       CommonChartReadings.BasisCommonChartRequests.Plans.Readings anchorBank
       bank stage requests plans)
-    (energyTarget : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < energyTarget) (energyFloor : Nat) :
+    (energyTarget : InverseRootPolynomial.Coordinate) (positive : 0 < energyTarget) (energyFloor : Nat) :
     EnergyPreparation requests plans readings
       energyTarget energyFloor := open Purelib.Data.Rat in by
   let bounds := Meshes.PuncturedGrid.Exterior.CapBasisBounds.RegularBasisBounds.build polynomials
     RootRadialGeometry.domain
   let allowance := Rational.Budget.Weighted.allowance energyTarget (intervals.length :
-    Normalization.InverseRootPolynomial.Coordinate)
-  have nonnegative : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ intervals.length :=
+    InverseRootPolynomial.Coordinate)
+  have nonnegative : (0 : InverseRootPolynomial.Coordinate) ≤ intervals.length :=
     Fraction.Cast.Order.natCast_le_direct (Nat.zero_le _)
   have allowancePositive : 0 < allowance := Rational.Budget.Weighted.allowance_positive positive nonnegative
   let energies := CommonChartEnergy.EnergyRequests.build bounds allowance
@@ -171,7 +174,7 @@ theorem lower (preparation : EnergyPreparation
   have nonnegative : 0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
     FiniteSum.Fin.sumFin_zero.symm.trans_le
     (FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ : Fin genus => (0 :
-      Normalization.InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg
+      InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg
       (coefficients row)))
   exact (Fraction.Order.Arithmetic.neg_le_neg_direct (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
     preparation.paid nonnegative)).trans sampled.lower

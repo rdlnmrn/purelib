@@ -11,11 +11,10 @@ import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision.Indexed
 import Purelib.Curves.Superelliptic.Branches.MeshCoords
 import Purelib.Curves.Superelliptic.Branches.Mesh
 import Purelib.Curves.Superelliptic.Branches.Mesh.Sewing
-import Purelib.RootIsolation.Power.Mesh
-import Purelib.RootIsolation.Power.Mesh.Edges
-import Purelib.RootIsolation.Power.Mesh.Exterior.Hosts
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
-import Purelib.Riemann.Branches.ClearSheetContinuation
+import Purelib.Roots.Power.Mesh
+import Purelib.Roots.Power.Mesh.Edges
+import Purelib.Roots.Power.Mesh.Exterior.Hosts
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -25,7 +24,7 @@ import Purelib.Topology.Chain.PathBoundary.Cyclic
 import Purelib.Geometry.Rational.Affine
 import Purelib.Data.Rat.Interval.ConvexCombination
 import Purelib.Geometry.Rational.Polygon.Collar.Strip.Parameters.Refinement
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
+import Purelib.Roots.Power.Mesh.Edges.Coordinates
 import Purelib.Tactic.Ring
 
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid.PuncturedFaces
@@ -42,11 +41,11 @@ open Purelib.Data.Rat
 open Purelib.Data.List
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Rational.Polygon.Collar (outerTriangleParameters_outer)
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)

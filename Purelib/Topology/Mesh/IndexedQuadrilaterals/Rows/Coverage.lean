@@ -2,8 +2,8 @@ module
 
 public import Purelib.Topology.Mesh.IndexedQuadrilaterals.Rows
 public import Purelib.Geometry.Rational.Affine.Triangle
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Interpolation.Interval
+public import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Interpolation.Interval
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 
@@ -25,7 +25,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Topology.Polygon
 open Purelib.Geometry.Rational.Affine
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 
 universe u v
 

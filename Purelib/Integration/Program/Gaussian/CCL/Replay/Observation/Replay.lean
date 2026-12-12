@@ -1,6 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Integration.CertifiedProgram
 import Purelib.Computation.Query.Basic
 import Purelib.Computation.Query.Computation
@@ -22,7 +22,7 @@ namespace Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Transcript
 -- The established stream and observation replay namespaces identify distinct
 -- operations; preserve both original public paths in this owner.
 
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 open Purelib.Integration.CertifiedProgram (Request InvalidRequest)
 open Purelib.Integration.Program.Gaussian.CCL.Replay
 open Purelib.Computation.Query

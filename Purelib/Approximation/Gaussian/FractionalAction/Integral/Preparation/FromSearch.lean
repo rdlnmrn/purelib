@@ -1,6 +1,6 @@
 module
-import Purelib.Approximation.Gaussian.Division.Partial.Equivalence
-import Purelib.Approximation.Gaussian.Division.Partial.Preparation
+public import Purelib.Approximation.Gaussian.Division.Partial.Preparation
+public import Purelib.Approximation.Gaussian.Division.Partial.Equivalence
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.State
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Process.Apart.Possible

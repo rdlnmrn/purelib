@@ -1,11 +1,13 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Variation
-public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Clearance
+public import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling.Clearance
 public import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Requested two-owner Legendre coefficient observations
 
@@ -32,8 +34,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Rational
 open Purelib.Polynomial
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling (Clearance)
+open Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling (Clearance)
 
 /-- The original positive residual request at the fourth-order increment scale. -/
 @[expose] def incrementRequest (increment : Canonical) (nonzero : increment ≠ 0) : AccuracyRequest :=
@@ -443,8 +444,8 @@ cache equality and the original box refinement; neither root is re-isolated.
 @[expose] def buildFromOwners (parameter increment point : Canonical)
     (source : CertifiedSquareRoot.Certificate (Polynomials.curveValue parameter point))
     (target : CertifiedSquareRoot.Certificate (Polynomials.curveValue (parameter + increment) point))
-    (sourceOwner : Riemann.Topology.SquareRootContinuationChain.Owner (Polynomials.curveValue parameter point))
-    (targetOwner : Riemann.Topology.SquareRootContinuationChain.Owner
+    (sourceOwner : SquareRootContinuationChain.Owner (Polynomials.curveValue parameter point))
+    (targetOwner : SquareRootContinuationChain.Owner
       (Polynomials.curveValue (parameter + increment) point))
     (sourceCache : source = sourceOwner.certificate sourceOwner.parameterNonzero)
     (targetCache : target = targetOwner.certificate targetOwner.parameterNonzero)

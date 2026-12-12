@@ -11,7 +11,7 @@ import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-public import Purelib.Riemann.Periods.CenteredBilinearPath
+public import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
@@ -19,13 +19,14 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Integration.Periods
+
 public section
 
 /-! A finite prefix of bounded increments controls displacement from its origin. -/
 namespace Purelib.Integration.Path.SuccessiveMagnitude
 
 open Purelib.Data.Gaussian in
-open Purelib.Riemann.Periods in
 /-- Express an original indexed displacement as a retained list of bounded successive increments.
 
 The witness list has the exact index length and sums to the original vertex value minus the first value. -/
@@ -60,7 +61,6 @@ private theorem prefix_terms {count : Nat} (values : Fin (count + 1) → Basic.C
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Periods in
 /-- Uniform successive-increment bounds control every original displacement from the initial vertex.
 
 The squared-norm estimate is the original edge count squared times the nonnegative common step bound. -/

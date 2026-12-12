@@ -32,11 +32,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.BoundaryCoordinates
 import Purelib.Topology.Surface.Cut.BoundaryWord
@@ -82,7 +82,7 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge triangleEdgeOccurrences)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Topology.Surface.Sewing.SewingRetraction (wordValue faceValue)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid (BasedBranchBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank (Ordered)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs.Ordered (Paired)
@@ -104,7 +104,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     sheet} {paired : Paired ordered}
     {prepared : Prepared paired}
 
-namespace Purelib.Riemann
+namespace Purelib.Curves.Hyperelliptic
 
 /-- Mapping the retained cut boundary to the original mesh vertices preserves distinct oriented edge occurrences. -/
 public theorem cut_unique :
@@ -114,7 +114,7 @@ public theorem cut_unique :
     (SinglePolygon.originalEdges_unique
       lifted.cutPolygon lifted.mesh.orientedEdges_unique)
 
-end Purelib.Riemann
+end Purelib.Curves.Hyperelliptic
 
 section
 
@@ -153,10 +153,11 @@ constructive_injectivity
     (matching : ∀ edge, edge ∈ lifted.cutBoundaryPairs.boundary.map (OrientedEdge.map
       lifted.cutPolygon.patch.cut.vertexLabels) ↔
       edge ∈ boundary.cycles.flatten) : data.LoopRows boundary :=
-  ⟨ProjectedEdgePairing.physicalCycles lifted.cutBoundaryPairs Purelib.Riemann.cut_unique boundary matching
+  ⟨ProjectedEdgePairing.physicalCycles lifted.cutBoundaryPairs Purelib.Curves.Hyperelliptic.cut_unique boundary matching
     data.aPhysical.physical
       data.aPhysical.physical_paired_zero data.a_physical_boundary_zero,
-    ProjectedEdgePairing.physicalCycles lifted.cutBoundaryPairs Purelib.Riemann.cut_unique boundary matching
+    ProjectedEdgePairing.physicalCycles lifted.cutBoundaryPairs Purelib.Curves.Hyperelliptic.cut_unique boundary
+      matching
       data.bPhysical.physical
       data.bPhysical.physical_paired_zero data.b_physical_boundary_zero⟩
 

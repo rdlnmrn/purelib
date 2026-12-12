@@ -5,6 +5,11 @@ import Purelib.Topology.Surface.BoundaryCaps.AttachmentFamily.SourceEdges.Contac
 public import Purelib.Topology.Surface.BoundaryCaps.AttachmentFamily
 import Purelib.Data.Fin.Cyclic.Successor
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # The original paid primitive bound under a retained cap-family inclusion -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -15,8 +20,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Cut.Patch (CutPatch)
 open Purelib.Topology.Surface.Sewing
@@ -82,7 +86,6 @@ public theorem attached_contact_mismatch_le (payment : OrdinaryCutPayment rows m
   exact read.trans_le (payment.contact_mismatch_le assembly ordered nonnegative native cyclic)
 
 end OrdinaryCutPayment
-
 
 end PuncturedFaces.CellMeshes.Refinement.Coordinates
 

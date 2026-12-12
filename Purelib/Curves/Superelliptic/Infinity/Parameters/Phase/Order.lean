@@ -5,7 +5,7 @@ public import Purelib.Curves.Superelliptic.Infinity.Parameters.Phase.Products.Ba
 
 import Purelib.Curves.Superelliptic.Ramification
 import Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts
-import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Preparation
+import Purelib.Roots.Progressive.Power.Unit.Circuit.Loop.Preparation
 import Purelib.Approximation.Gaussian.Name.Coherent.Power.Product
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Basic
@@ -39,10 +39,10 @@ open Purelib.Data.Fin.Cyclic
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Unit.Chain.Basic
-open Purelib.RootIsolation.Progressive.Power.Frame.Preparation (Prepared)
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
+open Purelib.Roots
+open Purelib.Roots.Power.Unit.Chain.Basic
+open Purelib.Roots.Progressive.Power.Frame.Preparation (Prepared)
+open Purelib.Roots.Progressive.Power.Unit.Circuit
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name

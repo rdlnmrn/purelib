@@ -14,18 +14,17 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Segment
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.PuncturedVertexStars
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.PuncturedVertexStars
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells
-public import Purelib.Riemann.Periods.StandardPeriodGridLines
-import Purelib.Riemann.Meshes.PuncturedEdgeFaces
+public import Purelib.Curves.Hyperelliptic.Periods.StandardPeriodGridLines
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedEdgeFaces
 import Init.Prelude
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -37,8 +36,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.EdgeSides
-import Purelib.Polynomial.Geometry.Grid.FromStates
-import Purelib.Riemann.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
 import Purelib.Tactic.Ring
 
 public section
@@ -73,27 +71,27 @@ open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 
 open Purelib.Polynomial.Geometry.Grid.Walks
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Integration.PuncturedVertexStars
+open Purelib.Curves.Hyperelliptic.Integration.PuncturedVertexStars
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Meshes.PuncturedEdgeFaces
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedEdgeFaces
 
 open Purelib.Polynomial.Geometry.ClearPath.ClearSegment (pointAt_eq_line)
 
-open Purelib.Riemann.Periods.StandardPeriodGridLines
+open Purelib.Curves.Hyperelliptic.Periods.StandardPeriodGridLines
 
-open Purelib.Riemann.Periods.StandardPeriodGridLines.Grid
+open Purelib.Curves.Hyperelliptic.Periods.StandardPeriodGridLines.Grid
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open _root_.Purelib.Geometry.Rectangle renaming AxisPartition -> Partition
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open _root_.Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell Interval HorizontalLine VerticalLine)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits (PrimitiveAxes PrimitiveSplits)

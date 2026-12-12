@@ -26,15 +26,15 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector NonzeroGaussianVector
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods (BranchGrid)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open Purelib.Geometry.Rational (Box)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve degree.value DegreeShape} {coefficients : GaussianVector curve.differentialDimension}
   {rows : curve.RowPolynomials coefficients} {nonzero : NonzeroGaussianVector coefficients}
   {neighborhoods : Branches.Neighborhoods curve} {higher : 1 < curve.polynomial.natDegree}
   {bank : BranchGrid neighborhoods higher} {faces : PuncturedFaces bank}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {chosenDepth : Nat}
 
 /-- The same stored ordinary neighbor and its actual retained nonzero face evaluation.
@@ -83,8 +83,8 @@ def findGridEvaluation (curve : Curve degree.value DegreeShape)
     {higher : 1 < curve.polynomial.natDegree} {bank : BranchGrid neighborhoods higher}
     (ambient : Box) (ambient_eq : ambient = bank.ambient) {faces : PuncturedFaces bank}
     (neighbors : faces.HoleNeighborBank)
-    {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-    {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges} {chosenDepth : Nat}
+    {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+    {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges} {chosenDepth : Nat}
     (refined : PuncturedFaces.CellMeshes.Refinement cells chosenDepth) (coordinates : refined.Coordinates) :
     GridEvaluation rows nonzero neighbors refined coordinates :=
   let neighbor := neighbors.firstBottom

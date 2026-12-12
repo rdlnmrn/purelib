@@ -13,7 +13,7 @@ import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Data.Rat.Distance.Basic
 
-public import Purelib.CCL.Measure.Basic
+public import Purelib.Data.Rat.Fraction
 public import Purelib.Measure.Distribution.Enclosure.Threshold
 import Purelib.Measure.Classified.Distribution
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -35,6 +35,8 @@ mass is the complete width of the returned event enclosure.
 
 namespace Purelib.Measure.CCL.Prefix
 
+open Purelib.Data.Rat.Fraction (Rational)
+
 section
 open Purelib
 open Purelib.Data.CCL.Encoding
@@ -47,12 +49,12 @@ its exact enclosure. -/
 def prefixFamilyThresholdFrontier
     (distribution :
       Measure.Distribution Cylinder.CompletedPrefixCertificate)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
         factor * Chordal.Basic.chordalSq left right)
-    (threshold : CCL.Measure.Coordinate) :
+    (threshold : Rational) :
     List (Measure.Classified Cylinder.CompletedPrefixCertificate) :=
   distribution.thresholdFrontier
     (fun certificate => certificate.probeBound probe factor
@@ -64,24 +66,24 @@ open Purelib.Measure in
 def prefixFamilyThresholdBound
     (distribution :
       Measure.Distribution Cylinder.CompletedPrefixCertificate)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
         factor * Chordal.Basic.chordalSq left right)
-    (threshold : CCL.Measure.Coordinate) : Data.Rat.Interval :=
+    (threshold : Rational) : Data.Rat.Interval :=
   Measure.eventBound
     (CCL.Prefix.prefixFamilyThresholdFrontier distribution probe factor
       factorNonnegative sensitive threshold)
 
 /-- Select certificates whose probe enclosure does not resolve the supplied threshold. -/
 def prefixFamilyThresholdUnresolvedEvent
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
         factor * Chordal.Basic.chordalSq left right)
-    (threshold : CCL.Measure.Coordinate) : Cylinder.CompletedPrefixCertificate → Bool :=
+    (threshold : Rational) : Cylinder.CompletedPrefixCertificate → Bool :=
   Measure.unresolvedStatusEvent fun certificate =>
     Measure.thresholdStatus
       (certificate.probeBound probe factor factorNonnegative sensitive)
@@ -93,12 +95,12 @@ open Purelib.Measure
 theorem prefixFamilyThresholdBound_width
     (distribution :
       Measure.Distribution Cylinder.CompletedPrefixCertificate)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
         factor * Chordal.Basic.chordalSq left right)
-    (threshold : CCL.Measure.Coordinate) :
+    (threshold : Rational) :
     (CCL.Prefix.prefixFamilyThresholdBound distribution probe factor
       factorNonnegative sensitive threshold).width =
       distribution.probability
@@ -111,12 +113,12 @@ theorem prefixFamilyThresholdBound_width
 theorem prefixFamilyThresholdBound_contains
     (distribution :
       Measure.Distribution Cylinder.CompletedPrefixCertificate)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
         factor * Chordal.Basic.chordalSq left right)
-    (threshold : CCL.Measure.Coordinate)
+    (threshold : Rational)
     (points : Cylinder.CompletedPrefixCertificate → Line.GaussianLine)
     (pointsRealize : ∀ atom, atom ∈ distribution.atoms →
       Cylinder.Basic.Realizes atom.item.blocks (points atom.item)) :
@@ -143,12 +145,12 @@ def extendedPrefixFamilyThresholdFrontier
     (extendedRealizes : ∀ certificate,
       Cylinder.Basic.Realizes
         (certificate.blocks ++ suffix certificate) certificate.witness)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
         factor * Chordal.Basic.chordalSq left right)
-    (threshold : CCL.Measure.Coordinate) :
+    (threshold : Rational) :
     List (Measure.Classified Cylinder.CompletedPrefixCertificate) :=
   distribution.thresholdFrontier
     (fun certificate => Approximation.CCL.Prefix.completedPrefixProbeBound
@@ -165,12 +167,12 @@ theorem extendedPrefixFamilyThresholdFrontier_refines
     (extendedRealizes : ∀ certificate,
       Cylinder.Basic.Realizes
         (certificate.blocks ++ suffix certificate) certificate.witness)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
         factor * Chordal.Basic.chordalSq left right)
-    (threshold : CCL.Measure.Coordinate) :
+    (threshold : Rational) :
     Interval.Refines
       (Measure.eventBound
         (CCL.Prefix.extendedPrefixFamilyThresholdFrontier distribution suffix
@@ -189,12 +191,12 @@ theorem extendedPrefixFamilyThresholdFrontier_refines
 theorem prefixFamilyThresholdBound_width_eq_zero_of_resolved
     (distribution :
       Measure.Distribution Cylinder.CompletedPrefixCertificate)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
         factor * Chordal.Basic.chordalSq left right)
-    (threshold : CCL.Measure.Coordinate)
+    (threshold : Rational)
     (resolved : ∀ atom, atom ∈ distribution.atoms →
       Measure.ThresholdResolved
         (atom.item.probeBound probe factor factorNonnegative sensitive)
@@ -211,12 +213,12 @@ theorem prefixFamilyThresholdBound_width_eq_zero_of_resolved
 theorem prefixFamilyThresholdProbability_eq_of_width_eq_zero
     (distribution :
       Measure.Distribution Cylinder.CompletedPrefixCertificate)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
         factor * Chordal.Basic.chordalSq left right)
-    (threshold : CCL.Measure.Coordinate)
+    (threshold : Rational)
     (leftPoints rightPoints : Cylinder.CompletedPrefixCertificate → Line.GaussianLine)
     (leftRealize : ∀ atom, atom ∈ distribution.atoms →
       Cylinder.Basic.Realizes atom.item.blocks (leftPoints atom.item))
@@ -241,12 +243,12 @@ theorem prefixFamilyThresholdProbability_eq_of_width_eq_zero
 theorem prefixFamilyThresholdBound_width_lt_of_unresolved_budget
     (distribution :
       Measure.Distribution Cylinder.CompletedPrefixCertificate)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
         factor * Chordal.Basic.chordalSq left right)
-    (threshold target : CCL.Measure.Coordinate)
+    (threshold target : Rational)
     (budget : distribution.probability
       (CCL.Prefix.prefixFamilyThresholdUnresolvedEvent probe factor
         factorNonnegative sensitive threshold) < target) :

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence
-public import Purelib.RootIsolation.Power.Mesh.Exterior.Hosts
+public import Purelib.Roots.Power.Mesh.Exterior.Hosts
 public import Purelib.Topology.Polygon.Stokes.ActiveVertices
 import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
 import Purelib.Curves.Superelliptic.Branches.Mesh
@@ -26,7 +26,7 @@ open Purelib.Data
 open Purelib.Polynomial
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
-open RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior
+open Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior
 
 variable {chosenDepth : Nat} {sheets : Nat}
   {DegreeShape : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial → Type}
@@ -36,8 +36,8 @@ variable {chosenDepth : Nat} {sheets : Nat}
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : Refinement cells chosenDepth} {exteriors : Exteriors refined}
   {sewing : exteriors.Sewing} {vertices : VertexBank refined} {identified : sewing.Vertices vertices}
   {meshes : identified.Meshes}

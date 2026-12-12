@@ -2,12 +2,11 @@ module
 
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.RowHeader
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.ParameterFrames
-import Purelib.RootIsolation.Power.Frame
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
+import Purelib.Roots.Power.Frame
+import Purelib.Roots.Power.Frame.Preparation.Budget
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Nat.Positive
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.LinearAlgebra.Gaussian.Energy
 
 /-! Frame identities of the supplied native parameter row. -/
@@ -23,9 +22,9 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.RootIsolation.Power (Frame)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Roots.Power (Frame)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}

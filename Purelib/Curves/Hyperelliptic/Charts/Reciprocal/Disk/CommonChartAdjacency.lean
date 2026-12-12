@@ -7,16 +7,19 @@ import Purelib.Topology.Chain.PathBoundary
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.UniformPrimitiveMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Roots.SquareRoot.UniformPrimitiveMesh
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
 import Init.Prelude
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.QuotientFreeOmega
-public import Purelib.Riemann.Paths.UniformPreparedBoundarySegments
+public import Purelib.Curves.Hyperelliptic.Paths.UniformPreparedBoundarySegments
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 public section
 
@@ -29,19 +32,18 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
 
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 
-open Purelib.Riemann.Meshes
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Topology.Chain
 open Purelib.Data.List
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint ParameterEdge dyadicEdges)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint ParameterEdge dyadicEdges)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
-open Purelib.Riemann.Meshes.UniformPrimitiveMesh (firstEndpoint lastEndpoint)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Roots.SquareRoot.UniformPrimitiveMesh (firstEndpoint lastEndpoint)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels (Data)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover (Cover)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover (CommonCover CommonInterval)
@@ -128,8 +130,8 @@ private theorem path_adjacent {edges : List ParameterEdge} {start finish : Inver
 
 variable {genus count otherCount : Nat} {curve : Basic.HyperellipticCurve genus}
   {differential other : Differentials.Basic.Differential genus}
-  {parent : Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
-  {otherParent : Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve other}
+  {parent : Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
+  {otherParent : Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore.CenteredEdge curve other}
   {patch : PreparedPatch parent}
   {otherPatch : PreparedPatch otherParent}
   {data : Data patch count} {otherData :

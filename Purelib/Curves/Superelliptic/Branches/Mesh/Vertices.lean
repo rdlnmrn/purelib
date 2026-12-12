@@ -5,8 +5,8 @@ public import Purelib.Curves.Superelliptic.Branches.Mesh.Corners
 public import Purelib.Data.Fin.Family
 public import Purelib.Topology.Surface.Sewing.VertexSewing.Identification
 public import Purelib.Topology.Polygon.Stokes.Map
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
-import Purelib.RootIsolation.Power.Frame
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Frame
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Approximation.Gaussian.Equivalence
@@ -15,8 +15,8 @@ import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Membership
 import Purelib.Topology.Surface.Sewing.VertexSewing
-import Purelib.RootIsolation.Power.Mesh
-import Purelib.RootIsolation.Power.Frame.Preparation.Region
+import Purelib.Roots.Power.Mesh
+import Purelib.Roots.Power.Frame.Preparation.Region
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Clearance.Box.Region
 
@@ -33,7 +33,7 @@ open Purelib.Data
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid (ClearGrid)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Topology.Surface.Sewing
@@ -53,8 +53,8 @@ variable {sheets : Nat}
 namespace PuncturedFaces.CellMeshes.Refinement
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
 
 /-- An original ordinary face and one of that same cell's original bounded lifted vertices. -/
 @[expose] def LocalVertex (refined : Refinement cells chosenDepth) : Type :=
@@ -182,7 +182,7 @@ theorem nonzero (vertices : VertexBank refined) (index : Fin vertices.count) :
 
 /-- Read the original power-root occurrence belonging to the common vertex's retained face and local sheet index. -/
 @[expose] def occurrence (vertices : VertexBank refined) (index : Fin vertices.count) :
-    RootIsolation.Power.Occurrence (curve.polynomial.eval (vertices.coordinate index)) degree :=
+    Roots.Power.Occurrence (curve.polynomial.eval (vertices.coordinate index)) degree :=
   let original := vertices.decode index
   (refined.mesh original.1).vertices.occurrence original.2
 

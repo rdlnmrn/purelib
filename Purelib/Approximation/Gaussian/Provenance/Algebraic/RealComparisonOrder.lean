@@ -9,7 +9,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Prepared
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Approximation.Gaussian.Coherent.Additive
-import Purelib.Riemann.RootContinuation.CoherentRoot.PointComparison
+import Purelib.Roots.Coherent.CoherentRoot.PointComparison
 import Purelib.Data.Gaussian.Norm.Coordinates
 import Purelib.Data.Rat.Bounds.Quarter
 import Purelib.Data.Rat.Fraction.Field
@@ -40,7 +40,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
 open Purelib.Data.Rat.Fraction.Field (div_eq_mul_inv_direct)
-open Purelib.Riemann.RootContinuation.CoherentRoot (CertifiedName)
+open Purelib.Roots.Coherent.CoherentRoot (CertifiedName PointComparison)
 
 namespace RotationResult
 
@@ -400,7 +400,7 @@ private def tryScalarRootOrder {first second : CoherentNamed} (left : Sidecar fi
       | none => none
       | some rView =>
         if _isRoot : rView.polynomial.eval ls.value = 0 then
-          let pointCmp := Riemann.RootContinuation.CoherentRoot.PointComparison.prepare
+          let pointCmp := PointComparison.prepare
             rView.root rView.input ls.value 0
           let negEq : NamedEquivalent (CoherentNamed.neg first).name
               (CoherentNamed.Coherence.exact (-ls.value)).name :=
@@ -427,7 +427,7 @@ private def tryScalarRootOrder {first second : CoherentNamed} (left : Sidecar fi
       | none => none
       | some lView =>
         if _isRoot : lView.polynomial.eval rs.value = 0 then
-          let pointCmp := Riemann.RootContinuation.CoherentRoot.PointComparison.prepare
+          let pointCmp := PointComparison.prepare
             lView.root lView.input rs.value 0
           match pointCmp with
           | .root _ _ _ (.equal equal) =>

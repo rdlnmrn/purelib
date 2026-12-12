@@ -34,8 +34,8 @@ open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece)
 open Purelib.LinearAlgebra.PolynomialMatrix
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic (CoefficientCache)
 open Purelib.Polynomial.Dense
-open Purelib.RootIsolation
-open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
+open Purelib.Roots
+open Purelib.Roots.Coherent.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)
 open Purelib.LinearAlgebra.Matrix.Determinant.Coherent (Reading)
 

@@ -5,10 +5,10 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Gaussian.Norm.Weighted
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Integration.Path.WeightedPathArea
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Integration.Path.NoisyPathArea
 import Purelib.Data.Rat.Fraction
@@ -19,6 +19,8 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -32,11 +34,10 @@ open Purelib.Data.Gaussian
 open Purelib.Topology.Polygon
 open Purelib.Algebra
 open Purelib.Integration.Path
-open Purelib.Riemann.Periods
 open Purelib.Data.Rat
-open Purelib.Riemann.Readings
 
-open Purelib.Riemann.Periods.CenteredBilinearPath (Coordinate Sample)
+open Purelib.Topology.Surface.Boundary
+open Purelib.Integration.Periods.CenteredBilinearPath (Coordinate Sample)
 open Purelib.Integration.Path.NoisyPathArea (LengthErrorBudget)
 
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint edgeArea)

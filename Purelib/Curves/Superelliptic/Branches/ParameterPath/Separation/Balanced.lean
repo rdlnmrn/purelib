@@ -37,7 +37,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 
 /-- A paid quadratic error leaves a quantitative fraction of the original affine margin.
@@ -282,7 +282,7 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Rational
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Data.Fin.Cyclic
 open Purelib.Data.Rat.Geometric.QuarterRadius
   (quarterRadius quarterRadius_pos quarterRadius_nonneg quarterRadius_le_scale)
@@ -713,7 +713,7 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Rational
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Data.Fin.Cyclic
 open Purelib.Data.Rat.Geometric.QuarterRadius
   (quarterRadius quarterRadius_pos quarterRadius_nonneg quarterRadius_le_scale)

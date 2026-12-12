@@ -4,7 +4,7 @@ public import Purelib.Geometry.Plane.PolynomialForm.Green
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Data.List.Permutation
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
-public import Purelib.Riemann.Periods.PeriodMatrix
+public import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Map
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
@@ -27,6 +27,8 @@ public section
 
 namespace Purelib.Geometry.Plane.PolynomialForm.Pullback.Family
 
+open Purelib.Approximation.Matrix.Operational
+
 open Purelib.Approximation.Gaussian.Coherent.Additive.Sum (sumNamed sumNamed_equivalent_geometricSum)
 
 open Purelib.Data renaming Vector → VectorData
@@ -43,10 +45,9 @@ open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr)
 open Purelib.Integration.Polynomial.Gaussian.Partition
 open Purelib.Integration.Polynomial.Gaussian.Segment.Basic (PolynomialSegment)
 open Purelib.Integration.Program.Gaussian.Cached.Basic (CachedProgram)
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Riemann.Periods
 
 /-- The original dependent expression banks retain each original bounded map as their index. -/
 abbrev Expressions {count : Nat} (maps : VectorData RationalMap count) :=
@@ -236,7 +237,7 @@ theorem density_outer (boundaries : Boundaries maps boxes expressions original)
 
 /-- The original finite policies retain the same already cached source rows. -/
 abbrev Policies {count : Nat} (sources : VectorData Source.PolynomialPath count) :=
-  DependentVector (fun index => IntegrationPrograms.PartitionPolicy (sources.get index))
+  DependentVector (fun index => Programs.PartitionPolicy (sources.get index))
 
 /-- The finite sum of supplied original program outputs realizes the derived outer source stream.
 
@@ -254,12 +255,12 @@ def outputs_outer (boundaries : Boundaries maps boxes expressions original)
       (maps.get seam.1).RightTopSeam (boxes.get seam.1) (maps.get seam.2) (boxes.get seam.2))
     (policies : Policies sources) (programs : VectorData CachedProgram count)
     (programsOriginal : ∀ index, programs.get index =
-      IntegrationPrograms.polynomialProgram (sources.get index) (policies.get index))
+      Programs.polynomialProgram (sources.get index) (policies.get index))
     (target : GeometricApproximation)
     (targetSamples : ∀ stage, target.sample stage =
       Basic.gaussianSum (outer.map (fun occurrence => (side sources same occurrence).integralSample))) :
     Equivalence.NamedEquivalent (sumNamed (fun index => (programs.get index).output)).name
-      (PeriodMatrix.geometricNamed target).name := by
+      (Named.geometricNamed target).name := by
   have total := sumNamed_equivalent_geometricSum
     (fun index => (programs.get index).output) (fun index => (programs.get index).geometric)
     (fun index => (programs.get index).output_equivalent_geometric)
@@ -272,7 +273,7 @@ def outputs_outer (boundaries : Boundaries maps boxes expressions original)
   rewrite [GeometricApproximation.sum_sample]
   have each (index : Fin count) : ((programs.get index).geometric).sample stage =
       (boundaries.get index).integral := by
-    have sample := IntegrationPrograms.polynomialProgram_sample (sources.get index) (policies.get index) stage
+    have sample := Programs.polynomialProgram_sample (sources.get index) (policies.get index) stage
     rewrite [← programsOriginal index, same index] at sample
     exact sample.trans (boundaries.get index).source_sample
   rewrite [sumFin_congr each, integrals_outer boundaries sources same unit outer seams incidence geometry,

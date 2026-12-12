@@ -3,6 +3,8 @@ module
 -- Verification-only former bodies reduce the original private certifier and its scalar proof providers.
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Program
 
+open Purelib.Integration.InverseModel
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Complete original cap programme defaults after factoring its retained family -/
 
@@ -21,8 +23,8 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.RationalFunctions.Curve.Canonical.Circle
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
-open Purelib.Riemann.Normalization
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Integration
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)

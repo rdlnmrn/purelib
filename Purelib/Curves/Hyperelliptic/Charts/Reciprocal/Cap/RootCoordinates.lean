@@ -6,7 +6,7 @@ import Purelib.Geometry.Rational.Box.Subdivision
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Bridge
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Sum.Congruence
-import Purelib.Riemann.Normalization.InverseModelPrimitiveBounds
+import Purelib.Integration.InverseModel.InverseModelPrimitiveBounds
 import Purelib.Data.Rat.SmallWidth
 import Purelib.Data.Gaussian.Norm.Power
 import Purelib.Data.Rat.Fraction.Power.Order
@@ -36,14 +36,14 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalCollarTransport
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Owners
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootOwners
-import Purelib.Riemann.RootContinuation.SquareRootProvenance
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Normalization.InverseModelRootChannels
+import Purelib.Roots.SquareRoot.Continuation.SquareRootProvenance
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Integration.InverseModel.InverseModelRootChannels
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
@@ -52,7 +52,11 @@ import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Paths.ClearBoxPaths
+import Purelib.Roots.Continuation.ClearBoxPaths
+
+open Purelib.Integration.InverseModel
+
+open Purelib.Roots.SquareRoot.Continuation
 
 public section
 
@@ -83,13 +87,9 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Normalization.InverseModelRootChannels
-
-open Purelib.Riemann.RootContinuation
-
-open Purelib.Riemann.Topology
+open Purelib.Integration.InverseModel.InverseModelRootChannels
 
 open Purelib.Approximation.Gaussian
 
@@ -103,9 +103,9 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed (mul div)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence (coherentMul_respects)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws (coherentMul_comm
   coherentMul_squares_interchange)
-open Purelib.Riemann.RootContinuation.SquareRootProvenance (SquareIdentity)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootProvenance (SquareIdentity)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence (coherentAdd_respects)
-open Purelib.Riemann.RootContinuation.CertifiedSquareRoot (Certificate)
+open Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot (Certificate)
 
 /-- The quotient of the two retained root channels squares to the exact target fixed by their parameter identity.
 
@@ -477,7 +477,7 @@ def originJetFactor_prepared (origin : Owners.Point cap 0) (jet : JetAtOrder cur
 
 section JetFactorComparison
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
@@ -796,7 +796,7 @@ end Overlap
 
 section LocalJetFactors
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Data.Rat
 open Purelib.Data.Gaussian
 

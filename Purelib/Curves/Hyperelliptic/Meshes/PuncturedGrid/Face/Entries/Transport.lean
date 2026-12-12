@@ -1,13 +1,15 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
-public import Purelib.RootIsolation.SquareRoot.Grid.Walk
-import Purelib.Riemann.Paths.ClearBoxPathWinding
-import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.Riemann.RootContinuation.RootPathTransport
-import Purelib.Riemann.Paths.OwnerTraceReadings
+public import Purelib.Roots.SquareRoot.Grid.Walk
+import Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
+import Purelib.Roots.Continuation.RootPathTransport
+import Purelib.Roots.OwnerTraceReadings
 import Purelib.Polynomial.Winding.Polygon.Stationary
 import Purelib.Data.Int.Arithmetic
+
+open Purelib.Roots
 
 /-! # Original face entries along retained contained transport rows
 
@@ -31,15 +33,15 @@ open Purelib.Polynomial.Geometry.ClearPath (InBox)
 open Purelib.Polynomial.Geometry.Grid.FromStates (ContainsVertex)
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
 open Purelib.Polynomial.Winding
-open Purelib.Riemann
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Paths.PreparedPathTrace (TracedPath)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath OwnerLink)
-open Purelib.Riemann.Paths.OwnerTraceReadings (OwnerJoin)
-open Purelib.Riemann.RootContinuation.RootOwnerFrames (OwnerFrame)
-open Purelib.Riemann.RootContinuation.RootPathTransport (TransportRow)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Curves.Hyperelliptic
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace (TracedPath)
+open Purelib.Roots.OwnerTracePath (OwnerPath OwnerLink)
+open Purelib.Roots.OwnerTraceReadings (OwnerJoin)
+open Purelib.Roots.Continuation.RootOwnerFrames (OwnerFrame)
+open Purelib.Roots.Continuation.RootPathTransport (TransportRow)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Grid
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches : BranchIsolation.Data curve}
 variable {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches higher}
@@ -79,7 +81,7 @@ theorem followTrace_sheet {ambient : Box} {first last : Canonical}
 def followEquivalent {point : Canonical} {first last : Owner (curve.polynomial.eval point)}
     (entry : Entry models point first)
     (equivalent : Approximation.Gaussian.Equivalence.NamedEquivalent
-      (Paths.OwnerTraceReadings.ownerName first) (Paths.OwnerTraceReadings.ownerName last)) :
+      (OwnerTraceReadings.ownerName first) (OwnerTraceReadings.ownerName last)) :
     Entry models point last :=
   ⟨entry.sheet, entry.reached.append (Reached.ofEquivalent equivalent)⟩
 
@@ -87,7 +89,7 @@ def followEquivalent {point : Canonical} {first last : Owner (curve.polynomial.e
 theorem followEquivalent_sheet {point : Canonical} {first last : Owner (curve.polynomial.eval point)}
     (entry : Entry models point first)
     (equivalent : Approximation.Gaussian.Equivalence.NamedEquivalent
-      (Paths.OwnerTraceReadings.ownerName first) (Paths.OwnerTraceReadings.ownerName last)) :
+      (OwnerTraceReadings.ownerName first) (OwnerTraceReadings.ownerName last)) :
     (entry.followEquivalent equivalent).sheet = entry.sheet := by rfl
 
 /-- Propagate an Entry through the actual retained same-point root join.

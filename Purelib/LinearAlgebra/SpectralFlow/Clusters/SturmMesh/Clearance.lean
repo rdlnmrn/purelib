@@ -3,7 +3,7 @@ module
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventBrackets
 public import Purelib.LinearAlgebra.SpectralFlow.Crossings.Clearance
 public import Purelib.Algebra.Galois.OrderedExtension.RationalRoot
-import Purelib.RootIsolation.Sturm.Count.Localization
+import Purelib.Roots.Sturm.Count.Localization
 import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity.Determinant
 import Purelib.LinearAlgebra.Matrix.Hermitian.Gram
 
@@ -18,7 +18,7 @@ open Purelib.Data.Rat
 open Purelib.LinearAlgebra.Matrix.Hermitian
 open Path
 open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
-open Purelib.RootIsolation.Sturm.Count
+open Purelib.Roots.Sturm.Count
 open Clusters (realEventPolynomial realEventPolynomial_eval)
 
 variable {n : Nat} {p : RawPiece n} {h : CoefficientHermitian p} {l u : Fraction.Rational} {le : l ≤ u}

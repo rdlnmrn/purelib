@@ -8,8 +8,8 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 public import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Integration.Path.Dyadic.DyadicPairedAreaRefinement
 import Purelib.Integration.Path.PairedIncrementComparison
@@ -88,7 +88,7 @@ open Purelib.Data.List in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
 open Purelib.Integration.Path.Dyadic in
-open Purelib.Riemann.Readings in
+open Purelib.Topology.Surface.Boundary in
 open Purelib.Topology.Polygon in
 /-- Compare the two original paired dyadic increment areas using separate movement and difference-drift bounds.
 

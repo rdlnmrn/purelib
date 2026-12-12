@@ -5,7 +5,7 @@ import Purelib.Geometry.Rational.Box.Subdivision
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 public import Purelib.Curves.Superelliptic.Charts.Branch
-public import Purelib.RootIsolation.Grid.Branch.Location
+public import Purelib.Roots.Grid.Branch.Location
 public import Purelib.Polynomial.Geometry.Grid.Extension
 public import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
@@ -37,8 +37,8 @@ open Purelib.Data
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box (largeSquareBox)
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Grid.Branch
+open Purelib.Roots
+open Purelib.Roots.Grid.Branch
 
 variable {sheets : Nat}
   {DegreeShape : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial → Type}
@@ -47,7 +47,7 @@ variable {sheets : Nat}
 /-- The original complete root bank's shrinking track at one retained higher-degree branch occurrence. -/
 @[expose] def track (neighborhoods : Neighborhoods curve) (higher : 1 < curve.polynomial.natDegree)
     (index : Fin curve.polynomial.natDegree) :
-    RootIsolation.Track.Basic.WindingOneTrack curve.polynomial
+    Roots.Track.Basic.WindingOneTrack curve.polynomial
       (largeSquareBox curve.polynomial) := by
   cases neighborhoods with
   | mk _positive roots preparation realization =>

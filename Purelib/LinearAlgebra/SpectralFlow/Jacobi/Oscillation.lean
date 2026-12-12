@@ -4,7 +4,7 @@ public import Purelib.LinearAlgebra.SpectralFlow.Jacobi.Energy
 public import Purelib.Algebra.Galois.OrderedExtension
 import Purelib.LinearAlgebra.SpectralFlow.Algebraic.PrincipalVariation
 import Purelib.LinearAlgebra.SpectralFlow.Crossings.Clearance
-import Purelib.RootIsolation.Sturm.SignTable.Gaps
+import Purelib.Roots.Sturm.SignTable.Gaps
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -43,8 +43,8 @@ open Purelib.LinearAlgebra.SpectralFlow.Branches
 open Purelib.LinearAlgebra.SpectralFlow.Algebraic (leadingMinor
   leadingMinor_variation_eq_twice_negative followingMinors)
 open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
-open Purelib.RootIsolation.Sturm
-open Purelib.RootIsolation.Sturm.Cut
+open Purelib.Roots.Sturm
+open Purelib.Roots.Sturm.Cut
 
 /-! ## 1. Computable sign and doubled sign-change variation in any ordered field -/
 

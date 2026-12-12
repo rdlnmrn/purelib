@@ -3,11 +3,13 @@ module
 public import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Uniform
 import Purelib.Curves.Hyperelliptic.Sheets.Continued
 public import Purelib.Integration.Polynomial.Gaussian.Cell.Spatial.Observation
-public import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Uniform
+public import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.Primitive.Uniform
 public import Purelib.Algebra.Quadratic.Pair.Gaussian.Observation.Precision
 import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian.Observation
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Productive observations from original continued-root models
@@ -30,10 +32,11 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Coefficients Expression)
 open Purelib.Algebra.Quadratic.Pair.Gaussian (ReadingPrecision)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood (UniformBounds UniformRequest)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Model)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood (UniformBounds
+  UniformRequest)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point
+open Purelib.Approximation.InverseRootPolynomial (Model)
 open Purelib.Polynomial.Dense.Power (OddPowers)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedCell)
 open Purelib.Integration.Polynomial.Gaussian.Cell
@@ -41,7 +44,7 @@ open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (LocalObservation)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential coefficientSpec)
 open Purelib.Curves.Hyperelliptic.Sheets.Basic (AlgebraicSheetValue)
 
-attribute [local irreducible] Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
+attribute [local irreducible] CertifiedSquareRoot.rawRoot
 
 /-- Two quarter-allowances equal the original half-allowance. -/
 private theorem twice_quarter (allowance : Rational) : 2 * (allowance / 4) = allowance / 2 := by

@@ -33,7 +33,7 @@ open Purelib.Data.Gaussian
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Integration.Polynomial.Gaussian
 open Purelib.Integration.Program.Gaussian.Cached.Basic (CachedModel CachedProgram)
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 
 variable {box : Box} {horizontal vertical : Sparse Rational 2}
 
@@ -42,7 +42,7 @@ variable {box : Box} {horizontal vertical : Sparse Rational 2}
   let source := boundary.source
   let request := Partition.Request.CutRequest.every [] source
   let compiled := Partition.Compiled.compilePartition source request
-  IntegrationPrograms.CachedModel.ofPartition compiled
+  Programs.CachedModel.ofPartition compiled
 
 /-- The actual original cached model sample reads the same supplied boundary's signed source integral. -/
 theorem cachedModel_sample (boundary : PolynomialBoundary box horizontal vertical) :

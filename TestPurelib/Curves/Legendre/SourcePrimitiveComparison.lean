@@ -3,7 +3,7 @@ module
 import Purelib.Data.Nat.Order
 import Purelib.Curves.Legendre.Periods.Jets.Source.Cells
 import Purelib.Curves.Legendre.Paths.Polynomial
-import Purelib.Riemann.Normalization.ContinuedInverseRootOverlap
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRootOverlap
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.Gaussian.Norm.Basic
 
@@ -18,8 +18,9 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Vector (DependentVector)
-open Purelib.Riemann.Integration.ContinuedPrimitiveOverlap (PrimitivePairBudget)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Integration.ContinuedPrimitiveOverlap (PrimitivePairBudget)
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Integration.InverseModel
 open ContinuedInverseRoot (ContinuedNeighborhood)
 open InverseModelEdgeTransition (EdgeTransition)
 

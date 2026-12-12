@@ -4,7 +4,7 @@ import Purelib.Geometry.Rational.Box.Polynomial.Source
 import Purelib.Geometry.Rational.Box.Polynomial.Green
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Multivariate.Evaluation
-import Purelib.CCL.Progressive.IntegrationPrograms
+import Purelib.Integration.CCL.Programs
 import Purelib.Data.Rat.Fraction.Field
 
 /-!
@@ -22,7 +22,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box (PolynomialBoundary)
 open Purelib.Polynomial.Multivariate (Sparse)
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 
 /-- Retain the original common closed parameter box. -/
 private def box : Box := ⟨0, 1, 0, 1, by decide, by decide⟩
@@ -41,10 +41,10 @@ private def firstSources := first.source
 private def secondSources := second.source
 
 /-- Every stage consumes the same retained first source list. -/
-private def firstProgram := IntegrationPrograms.polynomialProgram firstSources (.uniform 0 1)
+private def firstProgram := Programs.polynomialProgram firstSources (.uniform 0 1)
 
 /-- Every stage consumes the same independently retained second source list. -/
-private def secondProgram := IntegrationPrograms.polynomialProgram secondSources (.uniform 0 1)
+private def secondProgram := Programs.polynomialProgram secondSources (.uniform 0 1)
 
 /-- Actual original increasing-right and descending-top coefficients cancel on the whole unit parameter interval. -/
 private theorem opposite (parameter : Rational) (_lower : 0 ≤ parameter) (_upper : parameter ≤ 1) :
@@ -67,9 +67,9 @@ theorem original_seam_cancels : first.rightSource.integralSample + second.topSou
 /-- Both original finite programs have the derived sewn value at every stage using the same source caches. -/
 theorem original_program_sum (stage : Nat) :
     (firstProgram.approximation.sample stage + secondProgram.approximation.sample stage) = (1 : Canonical) := by
-  have firstSample := (IntegrationPrograms.polynomialProgram_sample firstSources (.uniform 0 1) stage).trans
+  have firstSample := (Programs.polynomialProgram_sample firstSources (.uniform 0 1) stage).trans
     first.source_sample
-  have secondSample := (IntegrationPrograms.polynomialProgram_sample secondSources (.uniform 0 1) stage).trans
+  have secondSample := (Programs.polynomialProgram_sample secondSources (.uniform 0 1) stage).trans
     second.source_sample
   change firstProgram.approximation.sample stage = first.integral at firstSample
   change secondProgram.approximation.sample stage = second.integral at secondSample

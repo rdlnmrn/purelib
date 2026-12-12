@@ -1,4 +1,5 @@
 module
+public import Purelib.Polynomial.Geometry.ClearPath.Reverse
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Basic
@@ -6,7 +7,6 @@ public import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Data.Gaussian.Scale
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Closed
 public import Purelib.Geometry.Path.Gaussian.Lifted.Family
@@ -16,7 +16,7 @@ import Purelib.Polynomial.Clearance.Box.Boundary.Lines
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Winding.Box.Basic
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Roots.State.WindingOne.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchConfiguration
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -24,13 +24,10 @@ public import Purelib.Topology.Surface.CellularHomology
 import Init.Data.Fin.Basic
 import Init.Prelude
 import Mathlib.Order.Defs.PartialOrder
-import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Sample
-import Purelib.Polynomial.Clearance.Box.Line.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib
@@ -70,7 +67,7 @@ open Purelib.Polynomial.Geometry
 open Purelib.Polynomial.Geometry.ClearPath
 open _root_.Purelib.Polynomial.Geometry renaming ClearPath -> ClearPath
 
-open Purelib.RootIsolation.State
+open Purelib.Roots.State
 
 open Purelib.Topology.Surface
 
@@ -88,7 +85,7 @@ finite closed lifted path around the cut.
 
 namespace Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 
-open Purelib.Riemann.Curves.AlgebraicDifferentials
+open Purelib.Curves.Hyperelliptic.Curves.AlgebraicDifferentials
 
 /-- Exact Gaussian rational coordinates for the retained clear paths. -/
 abbrev Gaussian := Basic.Canonical
@@ -137,60 +134,6 @@ def sheetSwap : Bijection 2 2 where
 
 namespace ClearSegment
 
-/-- Reverse a certified segment without changing its clearance line. -/
-def reverse {polynomial : GaussianPolynomial} {ambient :
-  Box}
-    {start finish : Gaussian}
-    (segment : ClearSegment polynomial ambient start finish) :
-    ClearSegment polynomial ambient finish start := by
-  cases segment with
-  | horizontal xStart xFinish y startLower startUpper finishLower finishUpper
-      clearance =>
-      exact .horizontal xFinish xStart y finishLower finishUpper
-        startLower startUpper clearance
-  | vertical x yStart yFinish startLower startUpper finishLower finishUpper
-      clearance =>
-      exact .vertical x yFinish yStart finishLower finishUpper
-        startLower startUpper clearance
-
-/-- Reversing a segment retains the certified line-clearance cache. -/
-@[simp] theorem reverse_clearanceBound
-    {polynomial : GaussianPolynomial} {ambient :
-      Box}
-    {start finish : Gaussian}
-    (segment : ClearSegment polynomial ambient start finish) :
-    (reverse segment).clearanceBound = segment.clearanceBound
-      := by
-  cases segment <;> rfl
-
-/-- Reversal complements the affine segment parameter. -/
-theorem reverse_pointAt
-    {polynomial : GaussianPolynomial} {ambient :
-      Box}
-    {start finish : Gaussian}
-    (segment : ClearSegment polynomial ambient start finish)
-    (parameter : Fraction.Rational) :
-    (reverse segment).pointAt parameter = segment.pointAt (1 -
-      parameter) := by
-  cases segment <;>
-    apply Basic.ext <;>
-    simp only [ClearSegment.pointAt,
-      Scale.scale_re, Scale.scale_im,
-      Basic.add_re,
-      Basic.add_im,
-      Basic.sub_re,
-      Basic.sub_im, Components.Basic.point] <;>
-    ring1
-
-/-- Reversing the retained clear geometry preserves containment in its original ambient. -/
-theorem reverse_withinAmbient {polynomial : GaussianPolynomial} {ambient :
-  Box}
-    {start finish : Gaussian}
-    (segment : ClearSegment polynomial ambient start finish)
-    (within : segment.WithinAmbient) :
-    (reverse segment).WithinAmbient := by
-  cases segment <;> exact within
-
 /-- Lift one clear segment without changing the selected sheet. -/
 def liftOnSheet {polynomial : GaussianPolynomial} {ambient :
   Box}
@@ -228,53 +171,6 @@ def switchCell (coordinate : Gaussian) (sheet : Fin 2) :
   finishSheet_eq := rfl
 
 namespace ClearPath
-
-/-- Reverse a finite clear path and all of its segment orientations. -/
-def reverse {polynomial : GaussianPolynomial} {ambient :
-  Box} :
-    {start finish : Gaussian} ->
-      ClearPath polynomial ambient start finish ->
-      ClearPath polynomial ambient finish start
-  | _, _, .nil point => .nil point
-  | start, _, .cons head tail =>
-      (reverse tail).append
-        (.cons (ClearSegment.reverse head)
-          (.nil start))
-
-/-- Reversing the retained clear geometry preserves containment in its original ambient. -/
-theorem reverse_withinAmbient {polynomial : GaussianPolynomial} {ambient :
-  Box}
-    {start finish : Gaussian}
-    (path : ClearPath polynomial ambient start finish)
-    (within : path.WithinAmbient) :
-    (reverse path).WithinAmbient := by
-  induction within with
-  | nil point => exact .nil point
-  | cons headWithin tailWithin inductionHypothesis =>
-      exact inductionHypothesis.append
-        (.cons
-          (ClearSegment.reverse_withinAmbient
-            _ headWithin)
-          (.nil _))
-
-/-- Reversing a clear path preserves its number of segments.
-
-The finite path recursion retains its original segment order and sheet indices. The equality follows from the displayed
-head and the corresponding statement for the same retained tail. -/
-@[simp] theorem segmentCount_reverse {polynomial : GaussianPolynomial}
-    {ambient : Box} {start finish :
-      Gaussian}
-    (path : ClearPath polynomial ambient start finish) :
-    (reverse path).segmentCount =
-      path.segmentCount := by
-  induction path with
-  | nil => rfl
-  | @cons start middle finish head tail inductionHypothesis =>
-      change ((reverse tail).append
-        (.cons (ClearSegment.reverse head)
-          (.nil start))).segmentCount = tail.segmentCount + 1
-      rewrite [segmentCount_append, inductionHypothesis]
-      exact Eq.refl _
 
 /-- Lift every segment of a clear path on one fixed sheet. -/
 def liftOnSheet {polynomial : GaussianPolynomial} {ambient :

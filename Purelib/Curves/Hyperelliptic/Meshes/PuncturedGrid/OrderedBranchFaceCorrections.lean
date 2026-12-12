@@ -10,15 +10,15 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.WindowBoundary
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
-public import Purelib.Riemann.Meshes.GridLiftedFaceLocations
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaceLocations
 public import Purelib.Data.Vector.Dependent
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
@@ -27,10 +27,10 @@ import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.PuncturedFaceLookup
-import Purelib.Riemann.Meshes.PuncturedGridBoundary
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedFaceLookup
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridBoundary
+import Purelib.Roots.SquareRoot.Grid.Walk.ChainComparison
 import Purelib.Topology.Mesh.QuadrilateralDual
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
@@ -45,7 +45,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits.Bra
 
 open Purelib.Polynomial.Geometry.Grid
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
 open Purelib.Topology.Mesh
 
@@ -75,10 +75,10 @@ open Purelib.Topology.Mesh.IndexedQuadrilaterals (IndexedQuadrilateral)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle)
 open Purelib.Topology.Surface.Sewing.SewingRetraction
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits.BranchCellBank.CircuitPartition
   (RegularOccurrence)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh)
 open Purelib.Polynomial.Geometry.Grid.CellBoundary (sumValues)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
@@ -86,9 +86,9 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
   {faces : PuncturedFaces bank} {frames :
-    RootIsolation.SquareRoot.Grid.RootFrames bank.grid}
-  {vertices : Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
-    Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
+    Roots.SquareRoot.Grid.RootFrames bank.grid}
+  {vertices : Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
+    Purelib.Roots.SquareRoot.Grid.RootEdgeBank frames}
 
 /-- An antisymmetric edge value on a retained quadrilateral boundary equals the sum on its two original triangle
 boundaries. -/
@@ -205,12 +205,12 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle)
 open Purelib.Topology.Surface.Sewing.SewingRetraction
 open Purelib.Polynomial.Geometry.Grid.CellBoundary (sumValues)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
 open _root_.Purelib.Polynomial.Geometry.Grid.WindowBoundary (Window)
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices (VertexBank)
-open _root_.Purelib.RootIsolation.SquareRoot.Grid (RootFrames)
-open Purelib.RootIsolation.SquareRoot.Grid (RootEdgeBank)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh)
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices (VertexBank)
+open _root_.Purelib.Roots.SquareRoot.Grid (RootFrames)
+open Purelib.Roots.SquareRoot.Grid (RootEdgeBank)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits.Window (OrderedBranches)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
@@ -220,7 +220,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {faces : PuncturedFaces bank} {box :
     Purelib.Geometry.Rational.Box} {window : Polynomial.Geometry.Grid.WindowBoundary.Window
     bank.grid box}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {vertices :
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {vertices :
     VertexBank bank.grid} {edges :
     RootEdgeBank frames} {sheet : Fin 2}
 

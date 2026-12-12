@@ -16,7 +16,7 @@ import Purelib.Approximation.Gaussian.Process.Recipe.Basic
 public import Purelib.Approximation.Gaussian.Process.Recipe.Request
 public import Purelib.Approximation.Gaussian.Process.Translation
 import Purelib.Approximation.Rational.Request.Common
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Computation.Query.Computation
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Integration.Program.Gaussian.Query.Recipe
@@ -44,7 +44,7 @@ The retained witness is the numerical ball center at every represented state.
 namespace Purelib.Integration.Program.Gaussian.Query.Representation
 
 open Purelib.Approximation.Gaussian in
-open Purelib.CCL.Progressive in
+open Purelib.Integration.CCL in
 open Purelib.Integration.Program.Gaussian.Cached in
 /-- An exact representation of an approximation process by a recipe over one retained cached integration program.
 
@@ -54,16 +54,16 @@ public structure Represents (program : Basic.CachedProgram) (recipe : Process.Re
   Process) where
   /-- The retained map from exact process states to original program stage indices. -/ index : process.State → Nat
   /-- The original process center bound equals the recipe's retained control bound. -/ bound_eq : process.centerBound =
-    recipe.centerBound (IntegrationReplay.control program)
+    recipe.centerBound (Queries.control program)
   /-- Every original process ball equals the recipe transform of the exact indexed source reading. -/ ball_eq : ∀ state,
     BallData.ofBall (process.ball state) =
-    recipe.transform (BallData.ofBall (IntegrationReplay.reading (IntegrationReplay.control program)
+    recipe.transform (BallData.ofBall (Queries.reading (Queries.control program)
       (index state) (program.stage (index state))).ball)
   /-- The original finite stage witness is the center read by the numerical recipe. -/
   witness_eq : ∀ state, (process.witness state).val = (process.ball state).center
   /-- Original process refinement maps to the exact recipe-refined source index. -/ refine_eq : ∀ state target positive,
     index (process.refine state target positive) =
-    recipe.refine (IntegrationReplay.control program) (index state) target
+    recipe.refine (Queries.control program) (index state) target
 
 constructive_injectivity Represents
 
@@ -84,7 +84,7 @@ stage-index identity, center bound and refinement equations. -/
   refine_eq := fun _ _ _ => rfl
 
 open Purelib.Approximation.Gaussian in
-open Purelib.CCL.Progressive in
+open Purelib.Integration.CCL in
 open Purelib.Computation.Query in
 open Purelib.Integration.Program.Gaussian in
 open Purelib.Integration.Program.Gaussian.Cached in
@@ -96,11 +96,11 @@ same process ball, without replacing the stage or its cache. -/
 public theorem ball_run {program : Basic.CachedProgram} {recipe : Process.Recipe} {process :
   Process}
     (representation : Represents program recipe process) (state : process.State) :
-    ((recipe.ball (IntegrationReplay.control program) (representation.index state)).run program.stage).value =
+    ((recipe.ball (Queries.control program) (representation.index state)).run program.stage).value =
       .ok (BallData.ofBall (process.ball state)) := by
   rw [Process.Recipe.ball_run, Protocol.map_run_value,
-      IntegrationReplay.read_stage_value]
-  change (Except.ok (recipe.transform _) : Except IntegrationReplay.InvalidReply BallData) =
+      Queries.read_stage_value]
+  change (Except.ok (recipe.transform _) : Except Queries.InvalidReply BallData) =
     Except.ok (BallData.ofBall (process.ball state))
   rw [representation.ball_eq]
 
@@ -124,7 +124,7 @@ original states and the same program. -/
 
 section
 open Purelib.Approximation.Gaussian
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 open Purelib.Data.Gaussian
 open Purelib.Integration.Program.Gaussian
 open Purelib.Integration.Program.Gaussian.Cached
@@ -137,7 +137,7 @@ same scalar formulas and original source-index map. -/
     {process :
   Process}
     (representation : Represents program recipe process) (shift : Basic.Canonical) :
-    Represents program (recipe.translated (IntegrationReplay.control program) shift)
+    Represents program (recipe.translated (Queries.control program) shift)
       (Process.Translation.translate process shift) where
   witness_eq state := by
     exact (congrArg (· - shift) (representation.witness_eq state)).trans (Data.Gaussian.Basic.sub_eq_add_neg _ _)
@@ -165,7 +165,7 @@ accuracy targets agree at the same original process states. -/
 @[expose] public def scaled {program : Basic.CachedProgram} {recipe : Process.Recipe} {process :
   Process}
     (representation : Represents program recipe process) (factor : Basic.Canonical) :
-    Represents program (recipe.scaled (IntegrationReplay.control program) factor)
+    Represents program (recipe.scaled (Queries.control program) factor)
       (Process.mul (Process.exact factor) process) where
   witness_eq state := congrArg (factor * ·) (representation.witness_eq state.2)
   index state := representation.index state.2
@@ -217,7 +217,7 @@ the corresponding common target and preserves their ball readings. -/
     rfl
 
 open Purelib.Approximation.Gaussian in
-open Purelib.CCL.Progressive in
+open Purelib.Integration.CCL in
 open Purelib.Integration.Program.Gaussian in
 open Purelib.Integration.Program.Gaussian.Cached in
 /-- The prepared nonzero state's index equals recipe refinement at one twelfth of the original lower squared bound.
@@ -231,7 +231,7 @@ public theorem prepared_index {program : Basic.CachedProgram} {recipe : Process.
     (representation : Represents program recipe process) (apart : Process.Apart.Possible.PossibleApart process)
     (state : process.State) :
     representation.index (Process.Apart.Preparation.prepareApartState apart state).source =
-      recipe.refine (IntegrationReplay.control program) (representation.index state) (apart.lowerSq / 12) := by
+      recipe.refine (Queries.control program) (representation.index state) (apart.lowerSq / 12) := by
   change representation.index (process.refine state (apart.lowerSq / 12) _) = _
   exact representation.refine_eq _ _ _
 

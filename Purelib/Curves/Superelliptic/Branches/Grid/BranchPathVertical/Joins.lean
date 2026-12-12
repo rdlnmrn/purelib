@@ -11,7 +11,7 @@ import Purelib.Topology.Chain.PathBoundary.Cyclic
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 
 open Purelib.Data.Nat.Positive (RootDegree)
-open Purelib.RootIsolation.Power.Grid (EdgeBank FrameBank)
+open Purelib.Roots.Power.Grid (EdgeBank FrameBank)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open PuncturedFaces.CellMeshes
 open PuncturedFaces.CellMeshes.Refinement

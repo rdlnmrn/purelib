@@ -25,8 +25,8 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Riemann.RootContinuation.SquareRootProvenance
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Continuation.SquareRootProvenance
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootJoins
 import Init.ByCases
 import Init.Prelude
@@ -41,6 +41,8 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
+
+open Purelib.Roots.SquareRoot.Continuation
 
 public section
 
@@ -67,8 +69,6 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates
 open Purelib.Data.Rat
 open Purelib.Polynomial.Approximation
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)

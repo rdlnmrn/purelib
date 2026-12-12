@@ -2,8 +2,8 @@ module
 
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.Faces
 public import Purelib.Topology.Mesh.CornerWalks
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Faces.DirectedSides
-import Purelib.RootIsolation.Power.Mesh.Boundary
+import Purelib.Roots.Power.Frame.Preparation.Region.Faces.DirectedSides
+import Purelib.Roots.Power.Mesh.Boundary
 import Purelib.Topology.Mesh.CornerWalks.Map
 import Purelib.Topology.Mesh.DualWalks.Map
 import Purelib.Topology.Mesh.QuadrilateralDual
@@ -17,7 +17,7 @@ namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.
 
 open Purelib.Data
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Mesh
 open Purelib.Topology.Mesh.CornerWalks

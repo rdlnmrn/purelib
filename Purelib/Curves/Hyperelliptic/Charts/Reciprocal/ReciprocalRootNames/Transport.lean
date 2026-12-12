@@ -4,6 +4,8 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
 import Purelib.Approximation.Gaussian.Division.Prepared.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # The same scaled-root cache at an operationally identified original source
 
 Only the source comparison of the existing denominator preparation changes.
@@ -15,7 +17,6 @@ public section
 
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames.ScaledRoot
 
-open Purelib.Riemann.RootContinuation
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence (coherentMul_respects)

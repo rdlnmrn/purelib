@@ -31,6 +31,9 @@ import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.Polynomial.Dense.Rational.Bounds.Quotient
 public import Purelib.RationalFunctions.Curve.Turning.HalfPlane
+import Purelib.Approximation.Matrix.Operational.Named
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Original indexed source caches for physical transport words
@@ -73,7 +76,6 @@ open Purelib.Data.Rat.Geometric.QuarterRadius
 variable {scale : RationalFunction 2} {map : RationalMap}
   {path : RationalMap.Horizontal map 0} {differential : path.curve.Differential}
 
-open Purelib.Riemann.Periods
 open Purelib.Approximation.Gaussian.Coherent.Additive
 
 namespace Entry
@@ -1596,9 +1598,9 @@ def source_output_comparison_ofObservations
       (connectionGeometricOriginal : connectionGeometric = RefinementProgram.geometricSum (indices.map connection))
       (angularGeometricOriginal : angularGeometric = RefinementProgram.geometricSum (indices.map angular))
       (connectionMeaning : Equivalence.NamedEquivalent connectionOutput.name
-        (PeriodMatrix.geometricNamed connectionGeometric).name)
+        (geometricNamed connectionGeometric).name)
       (angularMeaning : Equivalence.NamedEquivalent angularOutput.name
-        (PeriodMatrix.geometricNamed angularGeometric).name),
+        (geometricNamed angularGeometric).name),
     connectionMeaning =
       RefinementProgram.outputSum_equivalent_geometricSum_ofObservations connection connectionHeads
         connectionHeadsOriginal indices connectionOutput connectionGeometric
@@ -1721,7 +1723,7 @@ structure ObservationsData (count : Nat) : Type 1 where
   /-- The same independently retained programme-geometric whole fold. -/
   geometric : GeometricApproximation
   /-- The same completed original comparison of its own productive and geometric observations. -/
-  meaning : Equivalence.NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name
+  meaning : Equivalence.NamedEquivalent output.name (geometricNamed geometric).name
 
 /-- Exact factory equations certifying retained whole-word observation caches. -/
 structure ObservationsLaws {bank : Bank scale path source coefficient rotationFactory product normalizerFamily}
@@ -1769,7 +1771,7 @@ abbrev geometric {bank : Bank scale path source coefficient rotationFactory prod
 abbrev meaning {bank : Bank scale path source coefficient rotationFactory product normalizerFamily}
     {program : Path.Index bank → RefinementProgram} {word : List (Path.Index bank)}
     (actual : Observations program word) :
-    Equivalence.NamedEquivalent actual.output.name (PeriodMatrix.geometricNamed actual.geometric).name :=
+    Equivalence.NamedEquivalent actual.output.name (geometricNamed actual.geometric).name :=
   actual.data.meaning
 
 /-- Every retained head is the original output of that same programme. -/
@@ -1811,7 +1813,7 @@ def ofCaches {bank : Bank scale path source coefficient rotationFactory product 
     (geometric : GeometricApproximation)
     (geometricOriginal : geometric = RefinementProgram.geometricSum (word.map program))
     (meaning : Equivalence.NamedEquivalent output.name
-      (PeriodMatrix.geometricNamed geometric).name)
+      (geometricNamed geometric).name)
     (meaningOriginal : meaning = RefinementProgram.outputSum_equivalent_geometricSum_ofObservations program
       (fun index => heads index) headsOriginal word output geometric outputOriginal geometricOriginal) :
     Observations program word :=
@@ -1832,7 +1834,7 @@ private theorem ofCaches_original_proof {bank : Bank scale path source coefficie
     (geometric : GeometricApproximation)
     (geometricOriginal : geometric = RefinementProgram.geometricSum (word.map program))
     (meaning : Equivalence.NamedEquivalent output.name
-      (PeriodMatrix.geometricNamed geometric).name)
+      (geometricNamed geometric).name)
     (meaningOriginal : meaning = RefinementProgram.outputSum_equivalent_geometricSum_ofObservations program
       (fun index => heads index) headsOriginal word output geometric outputOriginal geometricOriginal) :
     ofCaches program word heads headsOriginal output outputOriginal geometric geometricOriginal
@@ -1855,7 +1857,7 @@ theorem ofCaches_original {bank : Bank scale path source coefficient rotationFac
     (geometric : GeometricApproximation)
     (geometricOriginal : geometric = RefinementProgram.geometricSum (word.map program))
     (meaning : Equivalence.NamedEquivalent output.name
-      (PeriodMatrix.geometricNamed geometric).name)
+      (geometricNamed geometric).name)
     (meaningOriginal : meaning = RefinementProgram.outputSum_equivalent_geometricSum_ofObservations program
       (fun index => heads index) headsOriginal word output geometric outputOriginal geometricOriginal) :
     ofCaches program word heads headsOriginal output outputOriginal geometric geometricOriginal
@@ -1939,7 +1941,7 @@ private theorem ofCaches_output_proof {bank : Bank scale path source coefficient
     (geometric : GeometricApproximation)
     (geometricOriginal : geometric = RefinementProgram.geometricSum (word.map program))
     (meaning : Equivalence.NamedEquivalent output.name
-      (PeriodMatrix.geometricNamed geometric).name)
+      (geometricNamed geometric).name)
     (meaningOriginal : meaning = RefinementProgram.outputSum_equivalent_geometricSum_ofObservations program
       (fun index => heads index) headsOriginal word output geometric outputOriginal geometricOriginal) :
     (ofCaches program word heads headsOriginal output outputOriginal geometric geometricOriginal
@@ -1954,7 +1956,7 @@ theorem ofCaches_output {bank : Bank scale path source coefficient rotationFacto
     (geometric : GeometricApproximation)
     (geometricOriginal : geometric = RefinementProgram.geometricSum (word.map program))
     (meaning : Equivalence.NamedEquivalent output.name
-      (PeriodMatrix.geometricNamed geometric).name)
+      (geometricNamed geometric).name)
     (meaningOriginal : meaning = RefinementProgram.outputSum_equivalent_geometricSum_ofObservations program
       (fun index => heads index) headsOriginal word output geometric outputOriginal geometricOriginal) :
     (ofCaches program word heads headsOriginal output outputOriginal geometric geometricOriginal

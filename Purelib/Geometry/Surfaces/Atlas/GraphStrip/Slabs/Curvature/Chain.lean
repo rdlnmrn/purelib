@@ -9,13 +9,15 @@ import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Data.List.Map
 import Purelib.Data.List.OfFn.Basic
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 
 /-! # Aggregate curvature on the original checked graph slab chain -/
 
 public section
 
 namespace Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs
+
+open Purelib.Approximation.Matrix.Operational
 
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Coherent.Additive
@@ -27,7 +29,6 @@ open Purelib.Geometry.Rational.Box.PolynomialBoundary (Family)
 open Purelib.Integration.CertifiedProgram.Program (output_equivalent_geometric)
 open Purelib.Integration.Program.Gaussian.Cached.Basic (CachedProgram)
 open Purelib.Polynomial.Multivariate (Sparse)
-open Purelib.Riemann.Periods
 
 variable {strip : GraphStrip} {cuts : List Rational}
 
@@ -57,8 +58,8 @@ def compareChainArea (slabs : Slabs strip cuts) {horizontal vertical : Nat → S
     exact (parentFamily stage).integral_verticalChain slabs.chain
       (fun cell => (slabs.stripAt cell).box) (fun _ => rfl) (fun _ => rfl)
       (fun _ => rfl) (fun _ => rfl) (fun cell => childFamily cell stage)
-  let equivalent : NamedEquivalent (PeriodMatrix.geometricNamed parent.geometric).name
-      (PeriodMatrix.geometricNamed fold.geometric).name :=
+  let equivalent : NamedEquivalent (Named.geometricNamed parent.geometric).name
+      (Named.geometricNamed fold.geometric).name :=
     Sequence.Name.Equivalence.approximationEquivalent_toNamed
       (Sequence.Equivalence.approximationEquivalentOfSamplesEq
         parent.geometric.toApproximation fold.geometric.toApproximation samples)

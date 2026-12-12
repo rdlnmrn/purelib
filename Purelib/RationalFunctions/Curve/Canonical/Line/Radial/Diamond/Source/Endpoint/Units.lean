@@ -65,7 +65,6 @@ def scale (head first last period nextHead nextFirst nextLast nextPeriod coeffic
 
 end Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Reading
 
-
 namespace Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
 
 open Purelib.Data renaming Vector → VectorData

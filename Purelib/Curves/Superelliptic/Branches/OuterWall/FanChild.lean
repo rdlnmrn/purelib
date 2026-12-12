@@ -6,10 +6,10 @@ public import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision.Coordina
 public import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Curves.Superelliptic.Branches.BoundaryStrip.Faces.Labels
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.SourceEdges
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
+import Purelib.Roots.Power.Mesh.Edges.Coordinates
 import Purelib.Data.Fin.Product.Code
 import Purelib.Data.Fin.Cyclic.Successor
-import Purelib.RootIsolation.Power.MeshCoords.Exterior
+import Purelib.Roots.Power.MeshCoords.Exterior
 
 /-! # The original outer fan child, its ordinary source and its fine signed sample -/
 
@@ -21,8 +21,8 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open PuncturedFaces
-open Purelib.Riemann.Branches.ClearSheetContinuation
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation
+open Purelib.Roots
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial
 open Purelib.Data.Fin.Product
@@ -34,7 +34,7 @@ open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (SourceEdge)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement
 open Exteriors.HoleBoundary.Continuations.Lift.Cycle.BranchOverlaps
@@ -193,7 +193,7 @@ theorem hostSource_cyclic
   let hostPosition := Fin.cast selected.hosts_count.symm globalPosition
   let cell := (boundary.occurrence selected.source.position).face
   let host := selected.hosts.get hostPosition
-  exact Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.host_last_eq_cyclic
+  exact Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.host_last_eq_cyclic
     (fine.mesh cell) host
 
 end ParameterPath.Polygon.BoundaryCurve.RefinedEntry

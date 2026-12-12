@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.NativeSteps.Chords.Movement
 public import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Frame.Length
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Refinement
+import Purelib.Geometry.Rectangle.Partition.ClearSheetSubdivisionRefinement
 import Purelib.Tactic.Ring
 
 /-! # The radius-independent sum of the actual original native spatial length rates -/
@@ -18,7 +18,7 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Rational.Affine.Segment.ForwardDirection (coordinateLength)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open ComponentPoint.NativeSteps.Chords (movementRate)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   {charts : ComponentCoordinates prepared} {coefficients : GaussianVector curve.differentialDimension}

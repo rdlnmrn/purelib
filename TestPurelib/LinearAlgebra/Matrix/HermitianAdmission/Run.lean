@@ -23,11 +23,11 @@ open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 open Purelib.Polynomial
 open Purelib.Polynomial.Clearance.Box.Boundary.Basic (BoundaryClearance)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Multiplicity
+open Purelib.Roots
+open Purelib.Roots.Multiplicity
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.LinearAlgebra.SpectralFlow.Clusters
-open Purelib.Riemann.RootContinuation.CoherentRoot
+open Purelib.Roots.Coherent.CoherentRoot
 open TestPurelib.LinearAlgebra.Matrix
 
 namespace TestPurelib.LinearAlgebra.Matrix.HermitianAdmission

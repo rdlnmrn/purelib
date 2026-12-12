@@ -2,18 +2,18 @@ module
 
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedSegmentParentBanks
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedSegmentParentBanks
+import Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements.CenteredPathChain
 import Purelib.Curves.Legendre.Periods.Fibre
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Data.Gaussian.Basic
 import Purelib.Integration.Path.Primitive.Cells.Targets
 import Purelib.Integration.Program.Gaussian.Basic
@@ -38,14 +38,15 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Geometry (ClearPath)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels.PreparedPath.CoveredSegments (ParentCaches)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels.PreparedPath.CoveredSegments (
+  ParentCaches)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
     {ambient : Box} {start finish : Canonical}

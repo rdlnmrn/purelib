@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Topology.Surface.Cut.ClosedCycles
-public import Purelib.Riemann.Periods.PeriodMatrix
-public import Purelib.Riemann.Periods.WeightedPeriods
+public import Purelib.Approximation.Matrix.Operational.Named
+public import Purelib.Approximation.Budget.WeightedPeriods
 import Purelib.Integration.Program.Gaussian.Approximation
 public import Purelib.Integration.Program.Gaussian.Basic
 public import Purelib.Data.Vector.Dependent
@@ -19,8 +19,8 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.LinearAlgebra renaming Matrix → SquareMatrix
-open Purelib.Riemann.Periods.PeriodMatrix (NamedMatrix geometricNamed)
-open Purelib.Riemann.Periods.WeightedPeriods (Coefficients)
+open Purelib.Approximation.Matrix.Operational.Named (NamedMatrix geometricNamed)
+open Purelib.Approximation.Budget.WeightedPeriods (Coefficients)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 
 variable {source target : Nat} {labels : Fin source → Fin target} {edges : List (OrientedEdge source)}

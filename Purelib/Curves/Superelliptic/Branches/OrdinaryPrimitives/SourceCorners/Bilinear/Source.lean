@@ -3,6 +3,11 @@ module
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.SourceCorners.Bilinear.Preparation
 import Purelib.Curves.Superelliptic.Branches.MeshCoords.InverseModel
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # The fixed original source payment bounds the original ordinary paired area -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -18,9 +23,9 @@ open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Curve.RowPolynomials (BoundaryPrimitive)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint triangleWedgeArea)
 open Purelib.Topology.Surface.Sewing
 open PrimitiveSewing (PrimitiveValues)

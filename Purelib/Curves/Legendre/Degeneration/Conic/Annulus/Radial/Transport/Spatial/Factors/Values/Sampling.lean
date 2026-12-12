@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Values
-public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Product
-public import Purelib.Riemann.Topology.SquareRootContinuationChain.Exact
+public import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling.Product
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain.Exact
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Gaussian.Norm.SquareResidual
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -25,10 +25,10 @@ open Purelib.Data.Rat.Fraction
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
 open Purelib.Geometry.Gaussian.UnitCircle.Basic (UnitVertex)
 open Purelib.Geometry.Rational
-open Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-open Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Topology.SquareRootContinuationChain.Owner.Exact (Seed)
+open Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+open Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain.Owner.Exact (Seed)
 
 variable {site : Fin 2} {parameter : Canonical} {point : Canonical}
 variable {unit : Owner ((unitPolynomial site).eval point)}

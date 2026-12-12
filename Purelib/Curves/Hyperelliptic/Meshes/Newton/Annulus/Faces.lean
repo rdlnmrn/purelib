@@ -12,15 +12,14 @@ import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Polynomial.Geometry.Grid.Walks
-public import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
+public import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
 public import Purelib.Polynomial.Geometry.Grid.WindowBoundary
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Polynomial.Geometry.Grid.ClearGridCoverage
-import Purelib.Riemann.Paths.PreparedPathWinding
 import Purelib.Polynomial.Geometry.Grid.Incidence
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Data.Gaussian.Components.Basic
 import Init.Data.List.Lemmas
 import Init.Prelude
@@ -29,9 +28,9 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridBoundary
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridBoundary
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
 import Purelib.Tactic.Ring
 
 section
@@ -61,15 +60,14 @@ open Purelib.Polynomial.Geometry.Grid.FromStates
 
 open Purelib.Polynomial.Geometry.Grid.WindowBoundary
 
-open Purelib.Polynomial.Geometry.Grid.WindowBoundary
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Paths.PreparedPathWinding
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
 
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
 
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank
 
 public section
 
@@ -93,13 +91,13 @@ open _root_.Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell Interval)
 open Purelib.Polynomial.Geometry.Grid.CellBoundary (EdgeValues sumValues sumValues_congr sumValues_zero)
 open Purelib.Polynomial.Geometry.Grid.CellBoundary.Cell (boundaryWalk_value)
 open Purelib.Polynomial.Geometry.Grid.WindowBoundary (sumValues_filter)
-open Purelib.Riemann.Paths.PreparedPathWinding.ClearPath (rawWinding)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath (rawWinding)
 open _root_.Purelib.Polynomial.Geometry.Grid.WindowBoundary (Window)
 open Purelib.Polynomial.Geometry.Grid.Incidence.Interval (coordinate_side)
-open _root_.Purelib.Polynomial.Geometry.Grid.FromStates (spanned_of_keys)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace BranchHole FaceSplit)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonGrid (punctured)
+open _root_.Purelib.Polynomial.Geometry.Grid.ClearGridCoverage (spanned_of_keys)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace BranchHole FaceSplit)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonGrid (punctured)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   BranchIsolation.Data curve}
@@ -250,10 +248,10 @@ theorem point_covered (annulus : AnnularFaces grid index) {point :
     ∃ face ∈ annulus.faces, face.cell.box.Contains point := by
   have proper := (grid.bands.entries.get index).selection.sample.output.proper
   let found := ClearGridCoverage.locate grid.punctured.bank.grid point
-    (FromStates.spanned_of_keys _ _ (grid.band_x_lines index).1 (grid.band_x_lines index).2
+    (ClearGridCoverage.spanned_of_keys _ _ (grid.band_x_lines index).1 (grid.band_x_lines index).2
       proper.1 ⟨inside.1.le,
       inside.2.1.le⟩)
-    (FromStates.spanned_of_keys _ _ (grid.band_y_lines index).1 (grid.band_y_lines index).2
+    (ClearGridCoverage.spanned_of_keys _ _ (grid.band_y_lines index).1 (grid.band_y_lines index).2
       proper.2 ⟨inside.2.2.1.le,
       inside.2.2.2.le⟩)
   have included := Faces.cell_refines_at_point grid index found.cell

@@ -2,8 +2,8 @@ module
 
 import Purelib.Curves.Superelliptic.Differentials.Polynomial.Probes.Matrix
 public import Purelib.Curves.Superelliptic.Differentials.Polynomial
-public import Purelib.RootIsolation.Power.MeshCoords.Evaluation.Probes
-import Purelib.RootIsolation.Power.Mesh
+public import Purelib.Roots.Power.MeshCoords.Evaluation.Probes
+import Purelib.Roots.Power.Mesh
 import Purelib.Data.Vector.Basic
 
 /-! # Evaluate the original differential rows on the saved ordinary probe queries -/
@@ -20,7 +20,7 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.LinearAlgebra.Matrix (Rectangular)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
 open Region.Budget.Mesh.Coordinates (ProbeQueries)

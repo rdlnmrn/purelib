@@ -3,6 +3,11 @@ module
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Uniform
 import Purelib.Data.Vector.Dependent
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # One paid uniform loss request on an original ordinary source cell -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -15,9 +20,9 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 
 variable {chosenDepth : Nat} {degree : Nat.Positive.RootDegree}
   {DegreeShape : CoefficientPolynomial → Type}

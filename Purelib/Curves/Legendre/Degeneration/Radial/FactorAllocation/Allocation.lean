@@ -7,6 +7,9 @@ import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # A coefficient-computed common request before physical factor observations
 
 The original retained numerator fold and signed denominator windows compute
@@ -30,7 +33,6 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower
-open Purelib.Riemann.RootContinuation
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}

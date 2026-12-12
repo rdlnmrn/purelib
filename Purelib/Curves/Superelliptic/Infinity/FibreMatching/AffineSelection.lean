@@ -4,14 +4,14 @@ public import Purelib.Curves.Superelliptic.Infinity.Parameters
 public import Purelib.Data.Fin.Bijection.Decomposition.Positions
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Riemann.RootContinuation.CoherentRoot.Family
+import Purelib.Roots.Coherent.CoherentRoot.Family
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Curves.Superelliptic.Basic
-import Purelib.RootIsolation.Power.Isolation
-import Purelib.RootIsolation.Power.Localization
-import Purelib.RootIsolation.Residual.Global.Assignment
+import Purelib.Roots.Power.Isolation
+import Purelib.Roots.Power.Localization
+import Purelib.Roots.Residual.Global.Assignment
 import Purelib.Approximation.Gaussian.Geometric.Apart
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -21,8 +21,10 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Division.Power
 import Purelib.Curves.Superelliptic.Charts.Infinity.Map
 import Purelib.Approximation.Gaussian.Name.Coherent.Power
 
+open Purelib.Roots.Coherent
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
-open Purelib.RootIsolation.Residual
+open Purelib.Roots.Residual
 
 /-!
 # Affine selections of infinity images
@@ -43,10 +45,9 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Polynomial
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Progressive.Power.Frame
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
+open Purelib.Roots.Progressive.Power.Frame
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Arithmetic
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)

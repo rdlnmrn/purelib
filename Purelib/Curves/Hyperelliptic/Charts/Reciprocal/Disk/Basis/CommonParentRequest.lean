@@ -21,9 +21,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBound
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonArcRequest
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonDepthRequest
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartBudget
@@ -38,6 +38,10 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Curves
@@ -46,7 +50,7 @@ open Purelib.Data.Rat
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -65,7 +69,7 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
     SourceLocations.BasisSourceCovers parent}
   {regular : RegularBounds.Data cap} {bounds :
     ReciprocalPaddedInverse.UniformBounds regular.padded}
-  {depth floor sourceFloor : Nat} {target allowance : Normalization.InverseRootPolynomial.Coordinate}
+  {depth floor sourceFloor : Nat} {target allowance : InverseRootPolynomial.Coordinate}
 
 open Purelib.Data.Rat.Fraction.Compatibility
 
@@ -78,7 +82,7 @@ variable {minimum : Nat} {common : CommonCover.BasisCommonCover cover covers
 The cached weight is nonnegative, so division by its positive successor
 retains the squared parent ceiling. The original minimum selects the allowance. -/
 theorem chart_local_le_square {depth floor sourceFloor : Nat} {target allowance :
-  Normalization.InverseRootPolynomial.Coordinate}
+  InverseRootPolynomial.Coordinate}
     (budget : CommonChartBudget.BasisCommonChartBudget common regular depth
       target allowance floor sourceFloor) :
     budget.localAllowance ≤ allowance^2 := by
@@ -95,7 +99,7 @@ theorem chart_local_le_square {depth floor sourceFloor : Nat} {target allowance 
   rw [budget.local_eq]
   apply (Basic.min_le_right _ _).trans
   apply (Field.div_le_iff_pos (Arithmetic.add_pos_of_nonneg_of_pos_direct
-    weightNonnegative (by decide : (0 : Normalization.InverseRootPolynomial.Coordinate) < 1))).mpr
+    weightNonnegative (by decide : (0 : InverseRootPolynomial.Coordinate) < 1))).mpr
   exact (show allowance^2 = allowance^2 * 1 by ring1).trans_le
     (Arithmetic.mul_le_mul_of_nonneg_left_direct ((AddZeroClass.zero_add _).symm.trans_le
       (Arithmetic.add_le_add_direct weightNonnegative (le_refl _)))
@@ -104,7 +108,7 @@ theorem chart_local_le_square {depth floor sourceFloor : Nat} {target allowance 
 /-- Retained restoration, depth-refinement, coordinate and arc requests for `BasisCommonParentRequest`. -/
 structure BasisCommonGeometryData (common : CommonCover.BasisCommonCover cover covers minimum)
     (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
-    (allowance : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) where
+    (allowance : InverseRootPolynomial.Coordinate) (floor : Nat) where
   /-- The retained restoration allocation for the same parent allowance. -/
   restoration : Budget.Trace.Restoration.BasisCommonRestorationAllowance allowance
   /-- The common-cover refinement at the supplied floor. -/
@@ -118,10 +122,10 @@ structure BasisCommonGeometryData (common : CommonCover.BasisCommonCover cover c
 /-- Cached chart allowance, chart, connector, prepared-area and threshold data for `BasisCommonParentRequest`. -/
 structure BasisCommonChartData (common : CommonCover.BasisCommonCover cover covers minimum)
     (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
-    (allowance coefficientTarget : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat)
+    (allowance coefficientTarget : InverseRootPolynomial.Coordinate) (floor : Nat)
     (geometry : BasisCommonGeometryData common basis allowance floor) where
   /-- The cached allowance used by every chart request. -/
-  chartAllowance : Normalization.InverseRootPolynomial.Coordinate
+  chartAllowance : InverseRootPolynomial.Coordinate
   /-- The original chart requests using the retained arc depth and tolerance. -/
   charts : CommonChartBudget.BasisCommonChartBudget common regular geometry.arcs.depth
     geometry.arcs.tolerance chartAllowance floor floor
@@ -139,7 +143,7 @@ structure BasisCommonChartData (common : CommonCover.BasisCommonCover cover cove
 /-- Allowance-positivity, chart-budget and threshold laws for `BasisCommonParentRequest`. -/
 structure BasisCommonParentRequestLaws (common : CommonCover.BasisCommonCover cover covers minimum)
     (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
-    (allowance coefficientTarget : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat)
+    (allowance coefficientTarget : InverseRootPolynomial.Coordinate) (floor : Nat)
     (geometry : BasisCommonGeometryData common basis allowance floor)
     (chartData : BasisCommonChartData common basis allowance coefficientTarget floor geometry) : Prop where
   /-- The original parent allowance is positive. -/
@@ -166,7 +170,7 @@ It retains coordinate and arc refinements, restoration and chart allowances, phy
 prepared integral request before any polynomial acquisition. -/
 structure BasisCommonParentRequest (common : CommonCover.BasisCommonCover cover covers minimum)
     (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
-    (allowance coefficientTarget : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) where
+    (allowance coefficientTarget : InverseRootPolynomial.Coordinate) (floor : Nat) where
   /-- The retained restoration, refinement, coordinate and arc requests. -/
   geometry : BasisCommonGeometryData common basis allowance floor
   /-- The cached chart allowance, chart, connector, prepared-area and threshold data. -/
@@ -185,7 +189,7 @@ and reading thresholds. -/
 @[expose] def build (common : CommonCover.BasisCommonCover cover covers
   minimum)
     (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
-    (allowance coefficientTarget : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < allowance)
+    (allowance coefficientTarget : InverseRootPolynomial.Coordinate) (positive : 0 < allowance)
       (coefficientPositive : 0 < coefficientTarget)
     (floor : Nat) : BasisCommonParentRequest common basis
       allowance coefficientTarget floor := by
@@ -224,7 +228,7 @@ and reading thresholds. -/
     ⟨positive, rfl, chartPositive, (Basic.min_le_right _ _).trans (Basic.min_le_left _ _),
       sourceLe, rfl, rfl⟩⟩
 
-variable {allowance coefficientTarget : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+variable {allowance coefficientTarget : InverseRootPolynomial.Coordinate} {floor : Nat}
 
 /-- The retained restoration allocation for the same parent allowance. -/
 abbrev restoration (request : BasisCommonParentRequest common basis allowance coefficientTarget floor) :
@@ -248,7 +252,7 @@ abbrev arcs (request : BasisCommonParentRequest common basis allowance coefficie
 
 /-- The cached allowance used by every chart request. -/
 abbrev chartAllowance (request : BasisCommonParentRequest common basis allowance coefficientTarget floor) :
-    Normalization.InverseRootPolynomial.Coordinate :=
+    InverseRootPolynomial.Coordinate :=
   request.chartData.chartAllowance
 
 /-- The original chart requests using the retained arc depth and tolerance. -/

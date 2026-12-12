@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 
 import Purelib.RationalFunctions.Curve.Logarithm.Source
 import Purelib.RationalFunctions.Curve.Logarithm.Product
@@ -124,6 +125,9 @@ import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Integration.Program.Comparison
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation.Matrix
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # A noncanonical two-cell original logarithm path
@@ -1019,7 +1023,7 @@ private def excursionGeometric := RefinementProgram.geometricSum excursionPath.p
 
 /-- The same completed original output and saved head bank compare with their retained geometric source fold. -/
 def original_oriented_geometric : Equivalence.NamedEquivalent original_oriented_output.name
-    (Purelib.Riemann.Periods.PeriodMatrix.geometricNamed excursionGeometric).name :=
+    (geometricNamed excursionGeometric).name :=
   excursionIntegral.geometricComparison excursionGeometric rfl
 
 /-- The saved source heads retain all four actual original signed occurrence positions. -/
@@ -1426,7 +1430,6 @@ namespace Radius
 
 open Purelib.Algebra
 open Purelib.Algebra.FiniteSum.Rational
-open Purelib.Riemann.Periods
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Polynomial
 open Purelib.Data.Rat.Interval
@@ -2195,7 +2198,7 @@ inputs to the operational comparison. Its actual finite word allowance
 pays every request; the proof does not replay the original leaf FTCs or
 use the independently scanned zero winding as a source value.
 -/
-private def excursion_trace_zero : Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed excursionTrace).name
+private def excursion_trace_zero : Equivalence.NamedEquivalent (geometricNamed excursionTrace).name
     (CoherentNamed.Coherence.exact 0).name :=
   (Word.Oriented.radius_closed_outputs_ofObservations orientedWord conjugatedDifferential radiusDifferential
     numerator denominator numeratorDerivative denominatorDerivative numerator_original denominator_original rfl rfl
@@ -2229,8 +2232,8 @@ all four actual physical source occurrences. Angular classification and
 positive-logarithm endpoint naming are separate obligations.
 -/
 private def original_radius_source :
-    Equivalence.NamedEquivalent original_oriented_output.name (PeriodMatrix.geometricNamed excursionGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed excursionTrace).name
+    Equivalence.NamedEquivalent original_oriented_output.name (geometricNamed excursionGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed excursionTrace).name
         (CoherentNamed.Coherence.exact 0).name :=
   ⟨original_oriented_geometric, excursion_trace_zero⟩
 
@@ -2314,7 +2317,6 @@ end Angular
 namespace Angular.FirstParts
 
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Riemann.Periods
 
 /-- Retain the actual first source's conjugate trace once beside its saved head and imaginary projection. -/
 private def trace := Angular.firstGeometric.add Angular.firstGeometric.conj
@@ -2327,7 +2329,7 @@ private theorem trace_stage_zero : trace.sample 0 = coordinate (4 / 17) := by
   decide
 
 /-- Keep the actual trace's named reading without assigning it a winding or a zero value. -/
-private def traceOutput := PeriodMatrix.geometricNamed trace
+private def traceOutput := geometricNamed trace
 
 /-- Construct the actual half-trace and angular reconstruction once, keeping the nonclosed radial component. -/
 private def reading := CoherentNamed.add
@@ -2353,7 +2355,6 @@ namespace Radius.FirstEndpoint
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
 open Purelib.Algebra.FiniteSum.Rational
-open Purelib.Riemann.Periods
 
 /-- Keep the original forward first-cell occurrence with its genuine nonzero terminal branch. -/
 private def word : Word.Oriented differential first [second] :=
@@ -2484,7 +2485,7 @@ private theorem trace_sample (stage : Nat) : Angular.FirstParts.trace.sample sta
 
 /-- The same original first-source trace has the endpoint program reading without a whole-source replacement. -/
 private def firstTraceMeaning :=
-  (PeriodMatrix.ScaledInverseCertificate.geometricNamed_equivalent_of_samples
+  (Operational.Named.ScaledInverseCertificate.geometricNamed_equivalent_of_samples
     Angular.FirstParts.trace trace trace_sample).trans meaning.2
 
 /-- Retain the actual nonclosed source reading with its positive radius increment and original angular zero. -/
@@ -2574,7 +2575,6 @@ private def positiveMeaning := Positive.Coherent.source_equivalent_ofExact input
   (by rewrite [Data.Rat.Fraction.Field.one_mul]; rfl) reduced_bound source rfl correction rfl
 
 open Purelib.Approximation.Gaussian.Logarithm.Local
-open Purelib.Riemann.Periods
 
 /-- Construct only the missing original reduced-coordinate segment for the true radius endpoint. -/
 private def reducedCoordinate := Spatial.Coordinate.build 0 reduced
@@ -2627,8 +2627,8 @@ private def correctionZero : Equivalence.NamedEquivalent correction.name (Name.B
 
 /-- The saved source keeps the same genuine endpoint after cancelling only its certified zero dyadic correction. -/
 private def sourceOnlyMeaning :
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed source).name endpoint.name := by
-  let actual := PeriodMatrix.geometricNamed source
+    Equivalence.NamedEquivalent (geometricNamed source).name endpoint.name := by
+  let actual := geometricNamed source
   have drop := (Name.Coherent.Arithmetic.Sum.Congruence.coherentAdd_respects
     actual actual correction (CoherentNamed.Coherence.exact 0)
     (Equivalence.NamedEquivalent.refl actual.name) correctionZero).trans
@@ -2869,7 +2869,6 @@ open Purelib.Approximation.Gaussian.Logarithm.Local
 open Purelib.Approximation.Gaussian.Logarithm.Real.Progressive
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Coherent.Additive
-open Purelib.Riemann.Periods
 
 /-- Retain the actual exact positive endpoint four. -/
 private def input := Named.exact (coordinate 4)
@@ -2911,7 +2910,7 @@ private def localZero := Primitive.source_zero (point := (0 : Canonical)) (by de
 
 /-- Only the genuinely normalized zero local source cancels; the nonzero actual dyadic correction is retained. -/
 private def correctionPositiveMeaning : Equivalence.NamedEquivalent correction.name endpoint.name := by
-  let actual := PeriodMatrix.geometricNamed localSource
+  let actual := geometricNamed localSource
   have drop := (Name.Coherent.Arithmetic.Sum.Congruence.coherentAdd_respects
     actual (CoherentNamed.Coherence.exact 0) correction correction localZero
     (Equivalence.NamedEquivalent.refl correction.name)).trans
@@ -2953,7 +2952,6 @@ open Purelib.Approximation.Gaussian.Logarithm.Local
 open Purelib.Approximation.Gaussian.Logarithm.Real.Progressive
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Coherent.Additive
-open Purelib.Riemann.Periods
 
 /-- Retain the actual exponent-two descending source from four to one. -/
 private def source := backward 2
@@ -3029,7 +3027,7 @@ private def positiveMeaning := Positive.Coherent.source_equivalent_ofExact input
 
 /-- Only the genuinely normalized zero local source is removed from the endpoint naming. -/
 private def correctionPositiveMeaning : Equivalence.NamedEquivalent correction.name endpoint.name := by
-  let actual := PeriodMatrix.geometricNamed localSource
+  let actual := geometricNamed localSource
   have drop := (Name.Coherent.Arithmetic.Sum.Congruence.coherentAdd_respects
     actual (CoherentNamed.Coherence.exact 0) correction correction
     (Primitive.source_zero (point := (0 : Canonical)) (by decide) rfl)
@@ -3421,7 +3419,6 @@ private def positiveMeaning := Positive.Coherent.source_equivalent_ofExact input
   (fun _candidate possible => possible) 2 factor_original automaticReduced rfl automatic_bound
   automaticSource rfl correction rfl
 
-open Purelib.Riemann.Periods
 
 /-- Construct only the missing original reduced-coordinate segment for the true descending endpoint. -/
 private def reducedCoordinate := Spatial.Coordinate.build 0 reduced
@@ -4110,7 +4107,6 @@ section
 
 open Purelib.Approximation.Gaussian.Logarithm.Real.Progressive
 open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
-open Purelib.Riemann.Periods
 open Purelib.Approximation.Rat.Logarithm.Reduction (reducedArgument)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Polynomial.Ascending.Rational
@@ -4212,7 +4208,7 @@ private theorem pullbackGeometries_original : ∀ index : Fin 3,
 
 /-- Retain the original three completed programme controllers in their exact dependent family. -/
 private def PullbackComparison (index : Fin 3) := NamedEquivalent
-  (pullbackHeads.get index).name (PeriodMatrix.geometricNamed (pullbackGeometries.get index)).name
+  (pullbackHeads.get index).name (geometricNamed (pullbackGeometries.get index)).name
 
 /-- Preserve the original raw and log-two controller objects beside the one genuinely new normalized controller. -/
 private def pullbackComparisons : Vector.DependentVector PullbackComparison :=
@@ -4607,7 +4603,7 @@ private theorem paired_samples (depth : Nat) : summedGeometric.sample depth = pa
 /-- Consume the same ordered whole fold through its actual geometric readback without another proper-tail fold. -/
 private def summedPairMeaning : NamedEquivalent summed.name paired.name :=
   summedComparison.trans
-    ((PeriodMatrix.ScaledInverseCertificate.geometricNamed_equivalent_of_samples
+    ((Operational.Named.ScaledInverseCertificate.geometricNamed_equivalent_of_samples
       summedGeometric pairedGeometric paired_samples).trans pairedComparison.symm)
 
 /-- Retain the actual raw nonlinear output followed by the same original saved logarithm-of-two head. -/
@@ -4665,7 +4661,7 @@ integers remain separate from this radius normalization.
 private def totalPositiveMeaning : NamedEquivalent head.name endpoint.name :=
   differenceMeaning.trans
     ((Congruence.coherentAdd_respects automaticHead
-      (PeriodMatrix.geometricNamed automaticSource) negativeUnit correction automaticMeaning
+      (geometricNamed automaticSource) negativeUnit correction automaticMeaning
       (negativeUnitMeaning.trans correctionMeaning)).trans positiveMeaning)
 
 /-- The original exact-input local and automatic positive-log outputs agree through the same source programme. -/
@@ -5209,7 +5205,6 @@ open Purelib.Approximation
 open Purelib.Approximation.Gaussian.Logarithm.Real.Progressive
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
-open Purelib.Riemann.Periods
 
 /-- Keep the actual normalized scalar selected by the original three-quarter chart. -/
 private def normalized : Rational := value * 2
@@ -5272,7 +5267,7 @@ and its negative unit correction are retained in this output, rather than
 being replaced by angular winding or a zero-correction conclusion.
 -/
 private def correctedMeaning : NamedEquivalent (CoherentNamed.add output correction).name endpoint.name :=
-  (Congruence.coherentAdd_respects output (PeriodMatrix.geometricNamed automaticSource) correction correction
+  (Congruence.coherentAdd_respects output (geometricNamed automaticSource) correction correction
     (meaning.trans automaticMeaning) (NamedEquivalent.refl correction.name)).trans positiveMeaning
 
 end Radius.SignedEndpoint.Reference.AutomaticDirect
@@ -5793,7 +5788,6 @@ open Purelib.Polynomial.Dense.Rational.Bounds
 open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
 open Purelib.Integration.Polynomial.Gaussian.Cell
 open Purelib.Integration.Program.Gaussian.Basic.RefinementProgram.RationalSource (PrimitiveStage)
-open Purelib.Riemann.Periods
 open Radius.DyadicIntervals
 
 /-- The actual automatic chart and retained normalized scalar certify a positive physical middle endpoint. -/
@@ -5987,7 +5981,7 @@ private theorem meaning_previous (value : Rational) (positive : 0 < value)
       scaled scaledOriginal value (fun _candidate possible => possible) factor factorOriginal
       (coordinate stop) reducedOriginal bound localSource localSourceOriginal correction correctionOriginal
     exact sewn.trans ((Congruence.coherentAdd_respects (IntervalSource.Observed.output left)
-      (PeriodMatrix.geometricNamed localSource) (IntervalSource.Observed.output right) correction
+      (geometricNamed localSource) (IntervalSource.Observed.output right) correction
       (leftReading.trans localReading) secondReading).trans named)
     ) := by
   exact IntervalSource.Observed.positive_output_equivalent_ofObservations_original
@@ -6602,7 +6596,6 @@ namespace Radius.FirstEndpoint.PositiveWord
 open Purelib.Approximation.Gaussian.Name
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Logarithm.Real.Progressive
-open Purelib.Riemann.Periods
 open Radius.DyadicIntervals
 
 /-- Retain the first actual positive-logarithm endpoint of the same original squared-radius interval. -/
@@ -6616,7 +6609,7 @@ private def lastName := PositiveLog.endpoint
 private def difference := CoherentNamed.add lastName (CoherentNamed.neg firstName)
 
 /-- Construct only the missing original trace name over the same retained source trace stream. -/
-private def traceOutput := PeriodMatrix.geometricNamed trace
+private def traceOutput := geometricNamed trace
 
 /-- The general signed-word constructor consumes the actual retained nonclosed original Integral and radius pair.
 
@@ -6694,7 +6687,6 @@ namespace Radius.PositiveWord
 
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
-open Purelib.Riemann.Periods
 open Purelib.Integration.Partition
 open Radius.DyadicIntervals
 
@@ -6766,7 +6758,7 @@ private def endpointCompared := Word.Oriented.radius_positive_endpoint_ofObserva
 namespace Mixed
 
 /-- Name only the missing trace over the retained four-occurrence original geometric trace. -/
-private def traceOutput := PeriodMatrix.geometricNamed excursionTrace
+private def traceOutput := geometricNamed excursionTrace
 
 /-- Retain the existing mixed forward/backward source outputs and derive its missing endpoint comparison once. -/
 private def compared := Word.Oriented.radius_interval_outputs_ofObservations orientedWord
@@ -6847,7 +6839,7 @@ private def sourceComparison := emptyIntegral.geometricComparison geometric rfl
 private def trace := geometric.add geometric.conj
 
 /-- The missing trace name retains that exact original empty source stream. -/
-private def traceOutput := PeriodMatrix.geometricNamed trace
+private def traceOutput := geometricNamed trace
 
 /-- The original empty word has no source occurrence requiring a new radius bound or admission. -/
 private def budget (index : Fin 0) : Rational := Fin.elim0 index

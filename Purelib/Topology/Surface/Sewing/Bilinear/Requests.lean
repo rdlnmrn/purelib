@@ -8,8 +8,8 @@ public import Purelib.Approximation.Rational.Budget.Weighted
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.CCL.Calculus.WeightedAggregateBudget
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Approximation.Rational.Budget.WeightedAggregate
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.Bilinear.Samples
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
@@ -44,13 +44,13 @@ open Purelib.Algebra
 
 open Purelib.Approximation.Rational.Budget
 
-open Purelib.CCL.Calculus
+open Purelib.Approximation.Rational.Budget
 
 open Purelib.Data.Gaussian.Norm.Basic
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Topology.Polygon
 
@@ -245,7 +245,7 @@ theorem accurate {leftLocal rightLocal : Fin faceCount → PrimitiveValues 3}
       exact Basic.min_le_right _ _
     exact (Arithmetic.mul_le_mul_of_nonneg_left_direct errorLe
       request.weight_nonnegative).trans
-      (WeightedAggregateBudget.weighted_perTerm_le request.positive request.weight_nonnegative _)
+      (WeightedAggregate.weighted_perTerm_le request.positive request.weight_nonnegative _)
   have countNonnegative := Fraction.Cast.Order.natCast_le_direct (Nat.zero_le patch.cut.triangles.length)
   exact estimate.trans_lt ((Arithmetic.mul_le_mul_of_nonneg_left_direct
     (Arithmetic.mul_le_mul_of_nonneg_left_direct weighted countNonnegative)

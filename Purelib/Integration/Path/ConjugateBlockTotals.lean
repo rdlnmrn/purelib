@@ -4,11 +4,11 @@ import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.List.Map
 
 public import Purelib.Integration.Path.ConjugatePathReadback
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Integration.Path.PairedAreaBlocks
-import Purelib.Integration.Path.PairedIncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Integration.Path.PairedIncrementComparison
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Integration.Path.ConjugateBlockComparison
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -26,7 +26,7 @@ open Purelib.Data.List
 open Purelib.Data.Gaussian in
 open Purelib.Data.List in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Readings in
+open Purelib.Topology.Surface.Boundary in
 open Purelib.Topology.Polygon in
 /-- Compare the flattened paired total with the conjugate-diagonal embedding of the exact original Gaussian total.
 
@@ -71,7 +71,7 @@ theorem conjugate_blocks_total_difference_bound
 
 open Purelib.Data.List in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Readings in
+open Purelib.Topology.Surface.Boundary in
 open Purelib.Topology.Polygon in
 /-- A common nonnegative bound on each original paired block total bounds the flattened total by count squared times
 that bound. -/

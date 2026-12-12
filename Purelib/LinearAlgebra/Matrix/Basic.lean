@@ -134,37 +134,37 @@ end
 section
 @[expose] public section
 
-namespace Purelib.Riemann.Integration.LegendreFractionalWords
+namespace Purelib.Curves.Hyperelliptic.Integration.LegendreFractionalWords
 
 namespace FoldPreparations
 end FoldPreparations
-end Purelib.Riemann.Integration.LegendreFractionalWords
+end Purelib.Curves.Hyperelliptic.Integration.LegendreFractionalWords
 
 end
 
 section
 @[expose] public section
 
-namespace Purelib.Riemann.Integration.LegendreDenominatorAcquisition
+namespace Purelib.Curves.Hyperelliptic.Integration.LegendreDenominatorAcquisition
 
-end Purelib.Riemann.Integration.LegendreDenominatorAcquisition
-
-end
-
-section
-@[expose] public section
-
-namespace Purelib.Riemann.Integration.LegendreFractionalAction
-
-end Purelib.Riemann.Integration.LegendreFractionalAction
+end Purelib.Curves.Hyperelliptic.Integration.LegendreDenominatorAcquisition
 
 end
 
 section
 @[expose] public section
 
-namespace Purelib.Riemann.Integration.LegendreGaussManin
+namespace Purelib.Curves.Hyperelliptic.Integration.LegendreFractionalAction
 
-end Purelib.Riemann.Integration.LegendreGaussManin
+end Purelib.Curves.Hyperelliptic.Integration.LegendreFractionalAction
+
+end
+
+section
+@[expose] public section
+
+namespace Purelib.Curves.Hyperelliptic.Integration.LegendreGaussManin
+
+end Purelib.Curves.Hyperelliptic.Integration.LegendreGaussManin
 
 end

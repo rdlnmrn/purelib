@@ -37,7 +37,7 @@ on `y^2 = p` additionally requires transport under `y = s(x) * z`.
 
 namespace Purelib.Curves.Hyperelliptic.Preparation.Polynomial
 
-open Purelib.Riemann.Curves.AlgebraicDifferentials
+open Purelib.Curves.Hyperelliptic.Curves.AlgebraicDifferentials
 
 /-- The certified square-factor decomposition of the original Gaussian polynomial. -/
 abbrev Reduction := Basic.Reduction

@@ -3,10 +3,10 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Data.Rat.Geometric.QuarterRadius
-import Purelib.Geometry.Path.Gaussian.Lifted.Refinement
+public import Purelib.Geometry.Path.Gaussian.Lifted.Refinement
 public import Purelib.Integration.Path.Cancellation
 import Purelib.Integration.Path.Lifted.Model
-import Purelib.Integration.Path.Lifted.Program
+public import Purelib.Integration.Path.Lifted.Program
 import Purelib.Integration.Polynomial.Gaussian.Path.Reversal
 import Purelib.Integration.Program.Gaussian.Reversal
 import Purelib.Data.Rat.Fraction

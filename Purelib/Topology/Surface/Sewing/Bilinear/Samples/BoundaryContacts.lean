@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Topology.Surface.Sewing.Bilinear.Samples
-public import Purelib.Riemann.Readings.PrimitiveAreaBounds
+public import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 public import Purelib.Topology.Surface.Boundary.BoundaryContactErrors
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts.Totals
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples.BoundaryContact
@@ -12,7 +12,7 @@ namespace Purelib.Topology.Surface.Sewing.Bilinear.Samples
 
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq normSq_eq_canonical)
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 open Purelib.Topology.Polygon.Stokes (OrientedTriangle PrimitivePoint)
 open Purelib.Topology.Surface.Boundary
 open BoundaryContactErrors (BoundaryContactRequest)

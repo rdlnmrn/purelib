@@ -6,14 +6,14 @@ import Purelib.Curves.Superelliptic.Branches.Mesh
 import Purelib.Curves.Superelliptic.Branches.Mesh.Sewing
 import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
 import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence
-import Purelib.RootIsolation.Power.Grid.FrameBank
-import Purelib.RootIsolation.Power.Grid.EdgeBank
+import Purelib.Roots.Power.Grid.FrameBank
+import Purelib.Roots.Power.Grid.EdgeBank
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.VertexSewing
-import Purelib.RootIsolation.Power.Mesh.Edges
-import Purelib.RootIsolation.Power.Mesh.Exterior
-import Purelib.RootIsolation.Power.Mesh
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Mesh.Edges
+import Purelib.Roots.Power.Mesh.Exterior
+import Purelib.Roots.Power.Mesh
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
 import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Data.Fin.Bijection.Path
 import Purelib.Data.Vector.Basic
@@ -47,8 +47,8 @@ variable {sheets : Nat}
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : Refinement cells} {exteriors : Exteriors refined}
   {neighbors : faces.HoleNeighborBank} {hole : Fin faces.holes.length}
   {sewing : exteriors.Sewing} {vertices : VertexBank refined} {identified : sewing.Vertices vertices}

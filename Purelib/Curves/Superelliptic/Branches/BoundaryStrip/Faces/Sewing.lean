@@ -10,9 +10,8 @@ import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
 import Purelib.Curves.Superelliptic.Branches.Mesh
 import Purelib.Curves.Superelliptic.Branches.ParameterPath.Refinement
 import Purelib.Curves.Superelliptic.Branches.Polygon
-import Purelib.Riemann.Branches.ClearSheetContinuation
 public import Purelib.Topology.Mesh.IndexedQuadrilaterals.CyclicRefinement
-import Purelib.RootIsolation.Power.Mesh.Exterior.Hosts
+import Purelib.Roots.Power.Mesh.Exterior.Hosts
 import Purelib.Topology.Mesh.IndexedQuadrilaterals.CyclicRefinement.Edges
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Polygon.Stokes
@@ -46,8 +45,8 @@ open Purelib.Data.Fin.Product
 open Purelib.Data.Fin.Cyclic
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Roots
+open Purelib.Polynomial.ClearSheetContinuation
 open Purelib.Topology.Mesh
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing

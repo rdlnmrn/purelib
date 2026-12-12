@@ -13,7 +13,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement
 

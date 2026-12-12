@@ -10,7 +10,7 @@ import Purelib.Data.Rat.Interval.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.RootIsolation.Owner.Bridge.Basic
+import Purelib.Roots.Owner.Bridge.Basic
 import Purelib.Tactic.Ring
 
 /-! # A common separating chart on a retained affine step
@@ -33,8 +33,8 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Integration
 open Purelib.Polynomial.Dense.Bivariate
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Track
+open Purelib.Roots
+open Purelib.Roots.Track
 
 variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical}
   {interval : Interval.Bounds} {data : Prepared family origin direction interval} {bounds : data.RootBounds}

@@ -1,7 +1,8 @@
 module
 
 import TestPurelib.Polynomial.Laurent.Toeplitz
-import Purelib.RootIsolation.Multiplicity.Circle.Roots.Recurrence.Recovery
+import Purelib.Roots.Multiplicity.Circle.Radial.Recurrence.Recovery
+import Purelib.Roots.Multiplicity.Circle.Radial.Recurrence
 import Purelib.System.IO
 
 /-!
@@ -35,9 +36,9 @@ open Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side (PositiveSideInpu
 open Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side.PositiveSideInput (PositiveFamily)
 open Polynomial.Dense.Gaussian.Multiplicity.Roots.Stages
 open Polynomial.Clearance.Circle (Certificate)
-open RootIsolation.Multiplicity.Side.Basic (SideResult)
-open RootIsolation.Multiplicity.Circle
-open RootIsolation.Multiplicity.Circle.Roots.Recurrence.Recovery
+open Roots.Multiplicity.Side.Basic (SideResult)
+open Roots.Multiplicity.Circle
+open Roots.Multiplicity.Circle.Radial.Recurrence.Recovery
 open RationalFunctions.Curve.Canonical.Circle
 open LinearAlgebra.Matrix
 
@@ -51,7 +52,7 @@ private def positive {polynomial opposite : CoefficientPolynomial}
     {input : PositiveSideInput polynomial opposite} {clearance : Certificate polynomial}
     {family : PositiveFamily input} {inventory : PositiveInventory clearance input family}
     {argument : PositiveArgument inventory} {rows : Nat}
-    (retained : Roots.Recurrence argument rows) : IO Unit := do
+    (retained : Radial.Recurrence argument rows) : IO Unit := do
   let embedding := Images.coefficientMap retained.prepared.separation.prepared.stages
   if fullCount : retained.recurrence.fullWord.length = 3 then
     let initial : Vec retained.prepared.separation.Scalar retained.recurrence.fullWord.length :=

@@ -5,8 +5,8 @@ import Purelib.Data.Fin
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.RootIsolation.Owner.Family.Basic
-import Purelib.RootIsolation.Owner.Local.Basic
+import Purelib.Roots.Owner.Family.Basic
+import Purelib.Roots.Owner.Local.Basic
 import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Legendre.Paths
@@ -19,10 +19,10 @@ import Purelib.Polynomial.Clearance.Box.Boundary.Operations
 public import Purelib.Polynomial.Clearance.Box.Boundary.Translated
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Polynomial.Winding.Box.Basic
-public import Purelib.RootIsolation.FTA.Squarefree.Build
-import Purelib.RootIsolation.FTA.Squarefree.Input
-public import Purelib.RootIsolation.Owner.Local.Transport
-import Purelib.RootIsolation.Progressive.Chamber.Frame
+public import Purelib.Roots.FTA.Squarefree.Build
+import Purelib.Roots.FTA.Squarefree.Input
+public import Purelib.Roots.Owner.Local.Transport
+import Purelib.Roots.Progressive.Chamber.Frame
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -30,8 +30,8 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.Track.Basic
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -60,10 +60,10 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 
 open Purelib.Polynomial.Clearance.Box.Boundary.Basic (BoundaryClearance)
-open Purelib.RootIsolation.Owner.Local.Basic (LocalOwner)
+open Purelib.Roots.Owner.Local.Basic (LocalOwner)
 open Purelib.Polynomial.Dense.Gaussian.Linear
 
 /-- The rational base parameter used by the concrete pilot. -/

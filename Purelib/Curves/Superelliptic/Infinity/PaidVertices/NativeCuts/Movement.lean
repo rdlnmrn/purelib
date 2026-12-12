@@ -5,7 +5,7 @@ public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.NativeSteps.Ch
 import Purelib.Curves.Superelliptic.Infinity.SourcePerimeter.RimParameters.Movement
 import Purelib.Curves.Superelliptic.Infinity.PaidVertices.InteriorCuts
 import Purelib.Curves.Superelliptic.Infinity.PaidVertices.Points
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace.InteriorCut
+import Purelib.Roots.Power.Frame.Preparation.Budget.Trace.InteriorCut
 
 /-! # Observation payment for two retained q fibres of one original native subspan -/
 
@@ -23,9 +23,9 @@ open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power (Frame)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power (Frame)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
 open SourceComponentSampling (BranchPayments)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}

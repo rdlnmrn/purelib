@@ -35,7 +35,7 @@ open Multiplication (matrixVector)
 open Hermitian
 open Purelib.LinearAlgebra.Gaussian
 open Purelib.LinearAlgebra.SpectralFlow.Algebra
-open Purelib.RootIsolation.Sturm.Cut
+open Purelib.Roots.Sturm.Cut
 
 /-! ## 1. Injective subspace predicate and index-filtered coordinate maps -/
 

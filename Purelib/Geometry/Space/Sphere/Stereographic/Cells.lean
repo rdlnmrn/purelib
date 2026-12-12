@@ -354,7 +354,6 @@ theorem seamAcceleration_involutive (cell : Fin Octahedron.owner.internalEdges.l
   · simp only [ite_eq_right arc]
     decide
 
-
 /-- The actual seam parameter has strictly negative speed throughout its original unit interval. -/
 theorem seamTangent_negative (cell : Fin Octahedron.owner.internalEdges.length) (parameter : Rational)
     (lower : 0 ≤ parameter) : seamTangent cell parameter < 0 := by

@@ -20,7 +20,7 @@ import Mathlib.Data.Nat.Cast.Defs
 import Mathlib.Order.Defs.PartialOrder
 import Mathlib.Data.Int.Cast.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Basic

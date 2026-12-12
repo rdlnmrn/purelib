@@ -1,26 +1,27 @@
 module
 
-
-import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+import Purelib.Roots.Coherent.CoherentRoot.Polynomial
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 import Purelib.Data.Gaussian.Basic
 
 public import Purelib.Curves.Superelliptic.Infinity.Coordinates
-import Purelib.RootIsolation.Power.Localization
-import Purelib.RootIsolation.Residual.Global.Stability
+import Purelib.Roots.Power.Localization
+import Purelib.Roots.Residual.Global.Stability
 import Purelib.Approximation.Gaussian.Geometric.Equivalence
-import Purelib.RootIsolation.Progressive.Power.Frame.Preparation.Products
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Progressive.Power.Frame.Preparation.Products
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Geometric.Power
 import Purelib.Approximation.Gaussian.Name.Coherent.Power.Product
 import Purelib.Data.Nat.Division
-import Purelib.Riemann.RootContinuation.CoherentRoot.Family
-import Purelib.RootIsolation.Residual.Global.Assignment
-import Purelib.RootIsolation.Power.Isolation
+import Purelib.Roots.Coherent.CoherentRoot.Family
+import Purelib.Roots.Residual.Global.Assignment
+import Purelib.Roots.Power.Isolation
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Data.Nat.Positive
 import Purelib.Data.Vector.Dependent
+
+open Purelib.Roots.Coherent
 
 /-!
 # Retained leading powers and their original frame selections
@@ -41,11 +42,10 @@ open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian.Bounds
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Track.Neighborhood (Coordinates)
-open Purelib.RootIsolation.Progressive.Power.Frame
-open Purelib.RootIsolation.Residual.Global.Assignment.Preparation (RootSelection)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
+open Purelib.Roots.Power.Track.Neighborhood (Coordinates)
+open Purelib.Roots.Progressive.Power.Frame
+open Purelib.Roots.Residual.Global.Assignment.Preparation (RootSelection)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)

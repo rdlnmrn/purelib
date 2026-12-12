@@ -20,7 +20,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps.Attachment.FamilyPreparation (cornerEnergy)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement

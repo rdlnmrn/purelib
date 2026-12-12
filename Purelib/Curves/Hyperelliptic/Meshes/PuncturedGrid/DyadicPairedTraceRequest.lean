@@ -14,16 +14,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.TracePreparation
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.RectangularPairedSegments
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Geometry.Rectangle.Partition.RectangularPairedSegments
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Integration.Periods.DyadicBilinearBoundaryRibbon
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPairedTraceRequest
-public import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
+public import Purelib.Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.TraceRequest
 import Purelib.Data.Rat.Fraction
@@ -35,17 +35,19 @@ import Purelib.LinearAlgebra.Grid.Offsets
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularPairedPointBanks
-import Purelib.Riemann.Integration.RectangularPrimitiveGluing
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularSeamBounds
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Curves.Hyperelliptic.Integration.RectangularPairedPointBanks
+import Purelib.Integration.Rectangular.RectangularPrimitiveGluing
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Integration.Readings.RectangularSeamBounds
+import Purelib.Roots.Continuation.RootOwnerFrames
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
 
 open Purelib
 
@@ -59,9 +61,9 @@ open Purelib.Geometry.Rational
 
 open Purelib.Geometry.Rectangle.Partition
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 open Purelib.Topology.Polygon
 
@@ -73,19 +75,19 @@ open Purelib.Topology.Polygon.Stokes
 The proof uses the indexed common trace and retains its endpoint chords. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DyadicPairedTraceRequest
 
-open Purelib.Riemann.Readings.RectangularSeamBounds (boundarySlope)
+open Purelib.Integration.Readings.RectangularSeamBounds (boundarySlope)
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open _root_.Purelib.Polynomial.Geometry (ClearPath)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank (FaceModels)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.FaceModels (Entry)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods (PeriodDomain)
@@ -97,7 +99,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {firstFace lastFace :
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {firstFace lastFace :
     RegularFace bank}
   {firstModels : FaceModels frames
     firstFace} {lastModels :
@@ -113,16 +115,16 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {count : Nat} {firstDifferential secondDifferential : Differential
     genus} {firstSheet secondSheet : Fin 2}
 
-open Purelib.Riemann.Periods.CenteredBilinearPath (Sample)
-open Purelib.Riemann.Readings.RectangularPointReadings (PointReadings)
-open Purelib.Riemann.Readings.RectangularSeamBounds (boundarySlope)
-open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator)
+open Purelib.Integration.Periods.CenteredBilinearPath (Sample)
+open Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings (PointReadings)
+open Purelib.Integration.Readings.RectangularSeamBounds (boundarySlope)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples (differentialNumerator)
 
-open Purelib.Riemann.Periods.CenteredBilinearPath (area)
-open Purelib.Riemann.Paths.RectangularDyadicPairedTrace (dyadic dyadicCount dyadic_area)
-open Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon (dyadicArea)
+open Purelib.Integration.Periods.CenteredBilinearPath (area)
+open Purelib.Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace (dyadic dyadicCount dyadic_area)
+open Purelib.Integration.Periods.DyadicBilinearBoundaryRibbon (dyadicArea)
 
-variable {piece : Purelib.Riemann.Paths.RectangularPairedSegments.PairedSegmentPiece leftDomain.geometry
+variable {piece : RectangularPairedSegments.PairedSegmentPiece leftDomain.geometry
   rightDomain.geometry}
   {depth : Nat}
 
@@ -158,7 +160,8 @@ private theorem sample_endpoint (values : Data.Gaussian.Basic.Canonical → Stok
 namespace PairedTracePreparation.AreaRequest
 
 variable {preparation : PairedTracePreparation
-  (leftEntry := leftEntry) (rightEntry := rightEntry) (Purelib.Riemann.Paths.RectangularDyadicPairedTrace.dyadic piece
+  (leftEntry := leftEntry) (rightEntry := rightEntry)
+    (Purelib.Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace.dyadic piece
   depth)}
   {target : Coordinate} {floor : Nat}
 

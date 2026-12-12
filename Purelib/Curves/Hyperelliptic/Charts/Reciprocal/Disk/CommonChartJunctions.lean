@@ -24,11 +24,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartSources
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.JunctionRequests
@@ -54,14 +54,19 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.Dyadic.DyadicTrace
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Topology.Surface.Boundary
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -76,10 +81,10 @@ open Purelib.Curves
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
 
 variable {genus count otherCount depth nextDepth : Nat} {curve : Basic.HyperellipticCurve genus}
   {differential other : Differentials.Basic.Differential genus}
@@ -221,7 +226,7 @@ theorem original_accurate (request :
     (right : PairedChartReadings.PairedChartRequest.Evaluation
       (rightRequest.entries.get 0) rightStage)
     (leftLater : request.index ≤ leftStage) (rightLater : request.index ≤ rightStage) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    PrimitiveAreaBounds.PrimitivePoint.Bounded
       (right.originalPoint.sub left.originalPoint) target := by
   have firstLeft := (Data.Nat.Order.le_max_left _ _).trans ((Data.Nat.Order.le_max_left _ _).trans
     (request.index_eq.ge.trans leftLater))
@@ -261,7 +266,7 @@ theorem coordinate_accurate (request :
       rightLater)))
 
 /-- Three retained Gaussian gap bounds give the original nested two-term squared-norm estimate. -/
-private theorem chart_gap {a b c d : Normalization.InverseRootPolynomial.Gaussian} {x y z :
+private theorem chart_gap {a b c d : InverseRootPolynomial.Gaussian} {x y z :
   Coordinate}
     (first : Gaussian.Norm.Basic.normSq (b - a) ≤ x) (middle : Gaussian.Norm.Basic.normSq (b - c) ≤ y)
     (last : Gaussian.Norm.Basic.normSq (c - d) ≤ z) : Gaussian.Norm.Basic.normSq (a - d) ≤ 2 * (x + 2
@@ -290,9 +295,9 @@ theorem radial_accurate (request :
     (leftLater : request.index ≤ leftStage) (rightLater : request.index ≤ rightStage) (depth : Nat) :
     let values := fun point => (⟨sample.primitive.value.eval point, otherSample.primitive.value.eval point⟩ :
       Topology.Polygon.Stokes.PrimitivePoint)
-    Gaussian.Norm.Basic.normSq (RootContinuation.RootRadialGeometry.Bilinear.radialArea values depth
+    Gaussian.Norm.Basic.normSq (RootRadialGeometry.Bilinear.radialArea values depth
       right.first.coordinate -
-      RootContinuation.RootRadialGeometry.Bilinear.radialArea values depth left.first.coordinate -
+      RootRadialGeometry.Bilinear.radialArea values depth left.first.coordinate -
       Topology.Polygon.Stokes.edgeArea (values left.first.coordinate) (values right.first.coordinate)) < target := by
   intro values
   have bound := request.first.energyBounds.paired_radial_connector_bound sample otherSample branch leftInside
@@ -332,7 +337,7 @@ theorem chart_accurate (request :
     (right : PairedChartReadings.PairedChartRequest.Evaluation
       (rightRequest.entries.get 0) rightStage)
     (leftLater : request.index ≤ leftStage) (rightLater : request.index ≤ rightStage) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    PrimitiveAreaBounds.PrimitivePoint.Bounded
       (right.chartPoint.sub left.chartPoint) (2 * (4 * rightTarget + 2 * (target + 4 * leftTarget))) := by
   have gap := request.original_accurate left right leftLater rightLater
   have rightError := right.point_error
@@ -367,14 +372,14 @@ structure Acquisition (request :
   /-- The actual acquired right chart area and its retained readings. -/ right :
     PairedChartReadings.ChartPathRequest.RequestedArea rightRequest requested
   /-- The retained original primitive endpoint readings satisfy the paid junction tolerance. -/ original_gap :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    PrimitiveAreaBounds.PrimitivePoint.Bounded
     ((right.evaluated.readings.get 0).originalPoint.sub
       (left.evaluated.readings.get (Fin.last geometry.tail.length)).originalPoint) target
   /-- The retained original coordinate readings satisfy the collar-scaled junction bound. -/ coordinate_gap :
     Gaussian.Norm.Basic.normSq ((right.evaluated.readings.get 0).first.coordinate -
     (left.evaluated.readings.get (Fin.last geometry.tail.length)).first.coordinate) < collar.coordinateBound / 64
   /-- The actual retained chart connector is bounded by its root junction and both polynomial-reading errors. -/
-    chart_gap : Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    chart_gap : PrimitiveAreaBounds.PrimitivePoint.Bounded
     ((right.evaluated.readings.get 0).chartPoint.sub
       (left.evaluated.readings.get (Fin.last geometry.tail.length)).chartPoint)
       (2 * (4 * right.budget.tolerance + 2 * (target + 4 * left.budget.tolerance)))

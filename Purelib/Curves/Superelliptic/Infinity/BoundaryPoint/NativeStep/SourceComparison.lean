@@ -19,9 +19,10 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
+import Purelib.Roots.Coherent.CoherentRoot.Polynomial
+import Purelib.Roots.Power.Frame.Preparation.Budget
+
+open Purelib.Roots.Coherent
 
 /-!
 # Source comparison of a native boundary step
@@ -46,11 +47,10 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
-open Purelib.Riemann.RootContinuation
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
 
 namespace ComponentPoint
 

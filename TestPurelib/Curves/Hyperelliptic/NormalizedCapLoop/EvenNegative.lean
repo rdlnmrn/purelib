@@ -6,6 +6,8 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.En
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Attachment
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Loop.Normalization.Basis
 
+open Purelib.Integration.InverseModel
+
 /-! # Actual original cap-programme input for the signed transport -/
 
 namespace TestPurelib.Curves.Hyperelliptic.NormalizedCapLoop.EvenNegative
@@ -25,9 +27,9 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Loop
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.RationalFunctions.Curve.Canonical.Circle
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Normalization.InverseModelOverlap (OverlapSample)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Approximation.InverseModelOverlap (OverlapSample)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus}
   {collar : ReciprocalExteriorCollar.Data curve} {cap : ReciprocalInnerInverse.Data curve collar}

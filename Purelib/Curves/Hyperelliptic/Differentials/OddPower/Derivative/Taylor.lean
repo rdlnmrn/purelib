@@ -7,7 +7,7 @@ public import Purelib.Calculus.Jet.Quadratic.SquareRoot.Radicand
 import Purelib.Calculus.Jet.Quadratic.Polynomial
 import Purelib.Calculus.Jet.Quadratic.Product
 import Purelib.Calculus.Jet.Quadratic.Arithmetic
-public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling
+public import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling
 public import Purelib.Geometry.Rational.Box.Outside.Sum
 public import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate
 import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate.Derivative
@@ -15,6 +15,8 @@ public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Norm.Reciprocal
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Spatial Taylor bounds on two original paid sheet observations
 
@@ -48,7 +50,6 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Algebra.Quadratic (Pair)
-open Purelib.Riemann.RootContinuation
 
 variable {radicand : Pair.Polynomial.Coefficients}
 

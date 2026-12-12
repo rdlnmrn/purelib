@@ -20,7 +20,7 @@ open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
-open Purelib.Riemann.Periods.PeriodMatrix (sampledMatrix)
+open Purelib.Approximation.Matrix.Operational.Named (sampledMatrix)
 open Purelib.Topology.Polygon.Stokes (OrientedTriangle)
 open Purelib.Topology.Surface.Cut.BoundaryWord (ClosedCutWord)
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)

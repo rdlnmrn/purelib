@@ -21,7 +21,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Integration.Energy.AffineTriangle (angularBudgetCoefficient_nonnegative)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid (LiftedMeshes)

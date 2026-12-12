@@ -4,6 +4,8 @@ public import Purelib.Examples.Curves.Legendre.RegularCycle.Primitives
 public import Purelib.Examples.Curves.Legendre.RegularCycle.Programs
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Stage
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-!
 # Admitted primitive stages of the regular cycle
 
@@ -35,7 +37,7 @@ variable {sheet : Fin 2} {cache : Cache (patch sheet)} {floor index : Nat} {targ
     {plans : Plans sheet index} {bank : Bank plans}
 
 attribute [local irreducible] patch lowerLeft lowerRight upperRight upperLeft
-  Purelib.Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
+  CertifiedSquareRoot.rawRoot
 
 /-- One admitted regular-cycle side cell paired with its defining model equation and endpoint admission. -/
 structure AdmittedSide {start finish : LiftedPoint 2} (lifted : LiftedCell start finish)

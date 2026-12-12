@@ -2,13 +2,13 @@ module
 
 public import Purelib.Curves.Superelliptic.Branches.Grid.Frame.BranchPath
 public import Purelib.Data.Fin.Bijection.Iteration
-public import Purelib.RootIsolation.Power.Grid.EdgeBank.Cell
-public import Purelib.Riemann.Paths.PreparedPathWinding
+public import Purelib.Roots.Power.Grid.EdgeBank.Cell
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
 import Purelib.Curves.Superelliptic.Branches.Grid.Classification
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.Winding
-import Purelib.RootIsolation.Power.Grid.EdgeBank.Walk.BasedWinding
-import Purelib.RootIsolation.Power.Grid.EdgeBank.Walk.Iteration
+import Purelib.Roots.Power.Grid.EdgeBank.Walk.BasedWinding
+import Purelib.Roots.Power.Grid.EdgeBank.Walk.Iteration
 import Purelib.Tactic.Ring
 
 /-! # The branch and exterior monodromies at the same retained frame corner -/
@@ -19,8 +19,8 @@ open Purelib.Data.Gaussian.Components.Basic (point)
 open Purelib.Data
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.Riemann.Paths.PreparedPathWinding
-open Purelib.RootIsolation.Power.Grid
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
+open Purelib.Roots.Power.Grid
 
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}

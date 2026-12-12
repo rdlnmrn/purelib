@@ -1,10 +1,12 @@
 module
 
 public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Clearance
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
+public import Purelib.Roots.Coherent.CoherentRoot.Polynomial
 import Purelib.Approximation.Gaussian.Geometric.Comparison
 public import Purelib.Data.Gaussian.Components.Projection
 import Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
+
+open Purelib.Roots.Coherent
 
 /-! Coherent roots of the original Hermitian characteristic factors. -/
 
@@ -19,8 +21,8 @@ open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
 open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic (PositiveContext)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-open Purelib.RootIsolation
-open Purelib.Riemann.RootContinuation.CoherentRoot (CertifiedName certifiedName)
+open Purelib.Roots
+open Purelib.Roots.Coherent.CoherentRoot (CertifiedName certifiedName)
 open Purelib.Approximation.Gaussian
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 open Purelib.Data.Gaussian.Components
@@ -104,8 +106,8 @@ def factorRealApproximation_agrees {n : Nat} (piece : RawPiece n)
   apply Equivalence.Equivalent.toNamed (inspect := false)
   apply GeometricApproximation.equivalentOfSamplesClose root.geometric
     (factorRealApproximation piece t preprocessing context ambient track root)
-    (Purelib.Riemann.RootContinuation.CoherentRoot.scale track)
-    (Purelib.Riemann.RootContinuation.CoherentRoot.scale_positive track).le
+    (CoherentRoot.scale track)
+    (CoherentRoot.scale_positive track).le
   intro index
   have inside : (root.stateAt index).box.Contains (root.geometric.sample index) := by
     change (root.stateAt index).box.Contains (root.approximation.sample index)
@@ -113,7 +115,7 @@ def factorRealApproximation_agrees {n : Nat} (piece : RawPiece n)
     exact (root.stateAt index).box.contains_anchor
   have realInside := factorRealApproximation_inside piece hermitian t preprocessing context ambient track root index
   have distance := Purelib.Geometry.Rational.Box.normSq_sub_le_diagonalSq inside realInside
-  have diagonal := Purelib.Riemann.RootContinuation.CoherentRoot.state_diagonal_le track index
+  have diagonal := CoherentRoot.state_diagonal_le track index
   rw [← root.stateAt_eq index] at diagonal
   exact distance.trans diagonal
 

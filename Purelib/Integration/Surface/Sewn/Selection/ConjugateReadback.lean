@@ -4,7 +4,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Algebra.FiniteSum.Fin
 
 public import Purelib.Integration.Surface.Sewn.Selection.Basic
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.Bilinear.Errors
 public import Purelib.Topology.Surface.Sewing.Bilinear.Requests
@@ -15,12 +15,14 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveRequests
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 import Purelib.Integration.Surface.Sewn.Selection.BilinearReadback
-import Purelib.Riemann.Readings.SelectedConjugateRequests
+import Purelib.Integration.Readings.SelectedConjugateRequests
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Readings
 
 public section
 
@@ -41,7 +43,7 @@ variable {vertexCount faceCount : Nat} {faces : Fin faceCount → Purelib.Topolo
 open Purelib.Algebra in
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Surface.Sewn.Selection in
-open Purelib.Riemann.Readings in
+open Purelib.Topology.Surface.Boundary in
 open Purelib.Topology.Polygon in
 open Purelib.Topology.Surface.Sewing in
 /-- A retained conjugate-area request certifies selected sewn area against the original conjugated local wedge sum.

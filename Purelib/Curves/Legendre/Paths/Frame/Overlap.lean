@@ -7,15 +7,15 @@ public import Purelib.Curves.Legendre.Paths.BridgeClearance
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.Paths.Frame
 import Purelib.Curves.Legendre.Paths.Preparation
-import Purelib.RootIsolation.Owner.Bridge.Basic
-import Purelib.RootIsolation.Owner.Local.Basic
-import Purelib.RootIsolation.Owner.Local.Transport
-import Purelib.RootIsolation.Progressive.Chamber.Frame
-import Purelib.RootIsolation.Progressive.Chamber.Overlap
+import Purelib.Roots.Owner.Bridge.Basic
+import Purelib.Roots.Owner.Local.Basic
+import Purelib.Roots.Owner.Local.Transport
+import Purelib.Roots.Progressive.Chamber.Frame
+import Purelib.Roots.Progressive.Chamber.Overlap
 import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.RootIsolation.Progressive.Braid.Projected.Overlap
-import Purelib.RootIsolation.Progressive.Braid.Projected.Frame
+import Purelib.Roots.Progressive.Braid.Projected.Overlap
+import Purelib.Roots.Progressive.Braid.Projected.Frame
 
 /-!
 # Common local owners between original Legendre frames
@@ -29,9 +29,9 @@ public section
 
 namespace Purelib.Curves.Legendre.Paths.Frame
 
-open Purelib.RootIsolation.Owner.Bridge.Basic (OwnerBridge)
+open Purelib.Roots.Owner.Bridge.Basic (OwnerBridge)
 
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Data
 open Purelib.Geometry.Rational
 

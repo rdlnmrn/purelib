@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Hinge.Phase.Words
-public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Phase.WindowSchedule.Collar
+public import Purelib.Roots.Progressive.Braid.Projected.DirectionChange.Phase.WindowScheduleCollar
 import Purelib.Data.List.Map
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.OfFn.Basic
@@ -18,8 +18,8 @@ open Fraction (Rational)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial.Dense.Bivariate
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Owner.Family.Basic (OwnerFamily)
-open Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange
+open Purelib.Roots.Owner.Family.Basic (OwnerFamily)
+open Purelib.Roots.Progressive.Braid.Projected.DirectionChange
 open PhaseOrder.WindowSchedule (ClassCollar MissingCut locateClass)
 
 variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical}

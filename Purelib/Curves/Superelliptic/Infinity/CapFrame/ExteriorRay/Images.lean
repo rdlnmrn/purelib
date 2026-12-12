@@ -9,7 +9,6 @@ public import Purelib.Curves.Superelliptic.Infinity.Orbit.ExteriorRay.Named
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
 
 /-! # Both original affine images on the actual exterior cap ray -/
 
@@ -22,7 +21,7 @@ open Purelib.Data.Fin (Bijection)
 open Purelib.Data.Fin.Bijection.CompleteDecomposition (Position)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open BranchGrid (Framed LiftedMeshes)
 open BranchGrid.Framed (ChartDomains)

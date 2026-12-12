@@ -1,8 +1,10 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Classification
-public import Purelib.RootIsolation.Exact.Ownership.Reambient
-import Purelib.RootIsolation.State.WindingOne.Comparison
+public import Purelib.Roots.Exact.Ownership.Reambient
+import Purelib.Roots.State.WindingOne.Comparison
+
+open Purelib.Roots.Coherent
 
 /-! Indexed access to the retained rectangle-attempt inventory. -/
 
@@ -14,10 +16,10 @@ open Purelib.Data
 open Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Refinement.StrictInterior (refines)
-open Purelib.RootIsolation.Exact.Ownership
+open Purelib.Roots.Exact.Ownership
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece)
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
 
 /-- Decide equality of original result indices using their retained factor and degree coordinates. -/
@@ -65,7 +67,7 @@ theorem stateAt_box_refines_initial {boxed : FTA.Multiplicity.Basic.BoxFactor}
     (index : Fin boxed.entry.part.polynomial.natDegree) (stage : Nat) :
     (cache.stateAt boxes degree branch index stage).box.Refines (boxes.isolation.trackAt index).initial.box := by
   rw [cache.stateAt_eq]
-  exact Purelib.Riemann.RootContinuation.CoherentRoot.state_refines_of_le _ (Nat.zero_le stage)
+  exact CoherentRoot.state_refines_of_le _ (Nat.zero_le stage)
 
 /-- Assign the original higher root from its already cached inside stage. -/
 @[expose] def assignHigherBox {boxed : FTA.Multiplicity.Basic.BoxFactor} (cache : FactorStates boxed.result)

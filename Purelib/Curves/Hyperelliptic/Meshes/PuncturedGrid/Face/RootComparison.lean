@@ -1,4 +1,5 @@
 module
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
 import Purelib.Data.Int.Arithmetic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Equivalence
@@ -11,25 +12,25 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.TransportedFaceInverseModels
-public import Purelib.Riemann.Paths.ClearBoxPathWinding
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Normalization.TransportedFaceInverseModels
+public import Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Roots.OwnerTracePath
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Owner.Transport
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
-public import Purelib.Riemann.RootContinuation.ClearBoxRootTransport
-public import Purelib.Riemann.Branches.PreparedPrimitiveSheets
+public import Purelib.Roots.Continuation.ClearBoxRootTransport
+public import Purelib.Curves.Hyperelliptic.Branches.PreparedPrimitiveSheets
 import Init.Data.Int.Basic
 public import Init.Data.Int.Lemmas
 import Init.Prelude
@@ -41,12 +42,17 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.AlignedInverseRootSeed
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.ClearBoxPaths
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Curves.Hyperelliptic.Normalization.AlignedInverseRootSeed
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.Continuation.ClearBoxPaths
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+
+open Purelib.Roots
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib
 
@@ -74,31 +80,28 @@ open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 
 open Purelib.Polynomial.Winding
 
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Branches
 
-open Purelib.Riemann.Meshes.GridLiftedFaces
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Paths.ClearBoxPathWinding
+open Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
 
-open Purelib.Riemann.Paths.OwnerLoopMonodromy
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
 
-open Purelib.Riemann.Paths.OwnerTracePath
+open Purelib.Roots.OwnerTracePath
 
-open Purelib.Riemann.Paths.PreparedPathWinding.PreparedClearPathModels
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.PreparedClearPathModels
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Continuation.ClearBoxRootTransport
 
-open Purelib.Riemann.RootContinuation.ClearBoxRootTransport
 
-open Purelib.Riemann.Topology
+open Purelib.Roots.SquareRoot.Grid
 
-open Purelib.RootIsolation.SquareRoot.Grid
-
-open Purelib.RootIsolation.SquareRoot.Owner
+open Purelib.Roots.SquareRoot.Owner
 
 @[expose] public section
 
@@ -115,27 +118,29 @@ This identifies operational sheets. Comparison of primitive increments along
 the entire exterior, and the resulting A/B period sums, is still separate.
 -/
 
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (rootEquivalent_of_initial_refines)
+
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
-open Purelib.Riemann.Normalization.RegularFaceInverseModels
-open Purelib.Riemann.Paths.PreparedPathTrace (TracedPath)
-open Purelib.Riemann.RootContinuation.RootOwnerFrames (OwnerFrame)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
+open Purelib.Curves.Hyperelliptic.Normalization.RegularFaceInverseModels
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace (TracedPath)
+open Purelib.Roots.Continuation.RootOwnerFrames (OwnerFrame)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank (FaceModels)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank.FaceModels (RectangularModels)
-open Purelib.Riemann.Normalization.TransportedFaceInverseModels (TransportedCell)
+open Purelib.Curves.Hyperelliptic.Normalization.TransportedFaceInverseModels (TransportedCell)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {face :
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {face :
     RegularFace bank}
   {models : FaceModels frames face}
     {sheet : Fin 2} {inner : Purelib.Geometry.Rational.Box}
@@ -165,7 +170,7 @@ def RootComparison.seedEquivalent (cell : TransportedFaceInverseModels.Transport
   :
     Gaussian.Equivalence.NamedEquivalent (OwnerTraceReadings.ownerName cell.aligned.seed.owner)
       (OwnerTraceReadings.ownerName cell.traced.finishOwner) :=
-  (PreparedPrimitiveSheets.rootEquivalent_of_initial_refines cell.traced.finishOwner.parameterNonzero
+  (rootEquivalent_of_initial_refines cell.traced.finishOwner.parameterNonzero
     cell.traced.finishOwner.track cell.aligned.seed.owner.track cell.aligned.refines).symm
 
 /-- Transporting the original root owner along equality of its radicand preserves its exact retained name. -/

@@ -17,6 +17,8 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Tactic.Ring
 
+open Purelib.Integration.InverseModel
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Actual four-quarter total-form and retained principal programme comparisons -/
 
@@ -43,8 +45,8 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Rational.Geometric
 open Purelib.RationalFunctions.Curve.Canonical.Circle
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
 
 variable {genus : Nat} {curve : HyperellipticCurve genus}
   {collar : ReciprocalExteriorCollar.Data curve} {cap : ReciprocalInnerInverse.Data curve collar}

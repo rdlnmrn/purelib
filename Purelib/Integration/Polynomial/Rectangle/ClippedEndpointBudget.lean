@@ -5,12 +5,12 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Topology.Polygon.Stokes
 
-public import Purelib.Riemann.Periods.ClippedBilinearBudget
+public import Purelib.Integration.Periods.ClippedBilinearBudget
 public import Purelib.Integration.Path.EndpointJump
-import Purelib.Riemann.Periods.CenteredBilinearPath
+import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
@@ -25,11 +25,11 @@ open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 public section
 
 /-! The existing area allowance also pays normalized endpoint errors. -/
-namespace Purelib.Riemann.Periods.ClippedBilinearBudget
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
+namespace Purelib.Integration.Periods.ClippedBilinearBudget
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
 
-open Purelib.Riemann.Periods.CenteredBilinearPath (Sample)
-open Purelib.Riemann.Periods (ClippedBilinearBudget)
+open Purelib.Integration.Periods.CenteredBilinearPath (Sample)
+open Purelib.Integration.Periods (ClippedBilinearBudget)
 variable {count : Nat} {magnitude target : Coordinate}
 
 open Purelib.Data.Rat in
@@ -64,7 +64,6 @@ theorem sixteen_error_lt (budget : ClippedBilinearBudget count
     budget.error_paid
 
 open Purelib.Data.Gaussian in
-open Purelib.Riemann.Periods in
 open Purelib.Topology.Polygon in
 /-- An endpoint increment error bounded by sixteen times the retained error is below the target.
 
@@ -98,17 +97,16 @@ theorem endpoint_paid (budget : ClippedBilinearBudget count
       exact budget.target_positive
   | succ count => exact bounded.trans_lt (budget.sixteen_error_lt (Nat.succ_pos _))
 
-end Purelib.Riemann.Periods.ClippedBilinearBudget
+end Purelib.Integration.Periods.ClippedBilinearBudget
 
-namespace Purelib.Riemann.Periods.CenteredBilinearPath.Sample
+namespace Purelib.Integration.Periods.CenteredBilinearPath.Sample
 
-open Purelib.Riemann.Periods.CenteredBilinearPath (Sample Coordinate)
+open Purelib.Integration.Periods.CenteredBilinearPath (Sample Coordinate)
 
 variable {count : Nat} {leftValues rightValues : Fin (count + 1) → PrimitivePoint}
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
-open Purelib.Riemann.Periods in
 /-- Area and endpoint-increment errors below one target give a jump-corrected area error below four times that target.
 
 The retained area and endpoint errors are each measured by their squared Gaussian norm. The two-term square bound gives
@@ -133,6 +131,6 @@ theorem jump_comparison (left : Sample leftValues) (right :
     ((Arithmetic.mul_lt_mul_of_pos_left_direct (by decide : (0 : Coordinate) < 2)
       (Arithmetic.add_lt_add_direct area endpoint)).trans_eq (by ring1))
 
-end Purelib.Riemann.Periods.CenteredBilinearPath.Sample
+end Purelib.Integration.Periods.CenteredBilinearPath.Sample
 
 end

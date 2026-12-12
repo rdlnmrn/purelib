@@ -21,12 +21,12 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCov
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Data.Vector.Dependent
-import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.RootContinuation.RootRadialPairedArcs
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialPairedArcs
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartFans
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
@@ -36,8 +36,10 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.RootContinuation.RootRadialPairedBoundary
+import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialPairedBoundary
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Approximation.Rational.Budget
 
@@ -52,14 +54,14 @@ open Purelib.Approximation
 open Purelib.Curves
 open Purelib.Data
 open Purelib
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib.Data.Rat
 
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 
 open Purelib.Data.Rat.Fraction.Compatibility
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 variable {genus count otherCount depth floor index : Nat} {curve : Basic.HyperellipticCurve genus}
   {differential other : Differentials.Basic.Differential genus}
@@ -75,7 +77,7 @@ variable {genus count otherCount depth floor index : Nat} {curve : Basic.Hyperel
     UniformReciprocalCover.Cover otherData}
   {regular : RegularBounds.Data cap} {common :
     UniformReciprocalCommonCover.CommonCover cover otherCover}
-  {target : Normalization.InverseRootPolynomial.Coordinate} {request :
+  {target : InverseRootPolynomial.Coordinate} {request :
     CommonChartBank.ChartRequest regular common depth target floor}
   (evaluated : CommonChartBank.ChartRequest.Evaluation request index)
 
@@ -85,9 +87,9 @@ variable {genus count otherCount depth floor index : Nat} {curve : Basic.Hyperel
       i) : Nat := plan.geometry.tail.length
 
 /-- Count-maximum, allowance-allocation and payment laws for a complete-bank fan request. -/
-structure FanBankRequestLaws (requested : Normalization.InverseRootPolynomial.Coordinate)
+structure FanBankRequestLaws (requested : InverseRootPolynomial.Coordinate)
     (maximumEdges : Nat) (intervalAllowance fanAllowance :
-      Normalization.InverseRootPolynomial.Coordinate) : Prop where
+      InverseRootPolynomial.Coordinate) : Prop where
   /-- The maximum is computed from the original plan bank. -/
   maximumEdges_eq : maximumEdges = request.plans.maximum (fanEdgeWeight (request := request))
   /-- The allowance is exactly the original count-based per-term allocation. -/
@@ -96,8 +98,8 @@ structure FanBankRequestLaws (requested : Normalization.InverseRootPolynomial.Co
   intervalPositive : 0 < intervalAllowance
   /-- The squared original interval count is paid by the requested target. -/
   intervalPaid :
-    (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate) *
-      ((common.intervals.length : Normalization.InverseRootPolynomial.Coordinate) *
+    (common.intervals.length : InverseRootPolynomial.Coordinate) *
+      ((common.intervals.length : InverseRootPolynomial.Coordinate) *
         intervalAllowance) < requested
   /-- The fan allowance is allocated from the original interval allowance and maximum edge count. -/
   fanAllowance_eq : fanAllowance = Aggregate.perTerm intervalAllowance maximumEdges
@@ -105,20 +107,20 @@ structure FanBankRequestLaws (requested : Normalization.InverseRootPolynomial.Co
   fanPositive : 0 < fanAllowance
   /-- The squared maximum edge count is paid by the retained interval allowance. -/
   fanPaid :
-    (maximumEdges : Normalization.InverseRootPolynomial.Coordinate) *
-      ((maximumEdges : Normalization.InverseRootPolynomial.Coordinate) * fanAllowance) <
+    (maximumEdges : InverseRootPolynomial.Coordinate) *
+      ((maximumEdges : InverseRootPolynomial.Coordinate) * fanAllowance) <
         intervalAllowance
 
 /-- A complete-bank fan request paying both the interval count and the maximum retained edge count.
 
 Its two positive allowances are fixed from the original chart plans before fan acquisition. -/
-structure FanBankRequest (requested : Normalization.InverseRootPolynomial.Coordinate) (minimum : Nat) where
+structure FanBankRequest (requested : InverseRootPolynomial.Coordinate) (minimum : Nat) where
   /-- The maximum actual edge count among the retained chart plans. -/
   maximumEdges : Nat
   /-- The allocated scalar allowance for each original interval. -/
-  intervalAllowance : Normalization.InverseRootPolynomial.Coordinate
+  intervalAllowance : InverseRootPolynomial.Coordinate
   /-- The allocated allowance for each retained fan. -/
-  fanAllowance : Normalization.InverseRootPolynomial.Coordinate
+  fanAllowance : InverseRootPolynomial.Coordinate
   /-- The actual original fan request at the allocated allowance. -/
   fan : CommonChartFans.FanRequest evaluated fanAllowance minimum
   /-- Count-maximum, allowance-allocation and payment laws for the fan bank request. -/
@@ -130,7 +132,7 @@ namespace FanBankRequest
 
 /-- Allocate the interval and per-fan allowances from the actual retained counts, then prepare the original fan request.
 -/
-@[expose] def build (requested : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < requested) (minimum :
+@[expose] def build (requested : InverseRootPolynomial.Coordinate) (positive : 0 < requested) (minimum :
   Nat) : FanBankRequest evaluated requested minimum :=
   let maximumEdges := request.plans.maximum (fanEdgeWeight
     (request := request))
@@ -152,7 +154,7 @@ namespace FanBankRequest
           fanPositive
           fanPaid := Aggregate.count_mul_perTerm_lt intervalPositive maximumEdges } }
 
-variable {evaluated} {requested : Normalization.InverseRootPolynomial.Coordinate} {minimum : Nat}
+variable {evaluated} {requested : InverseRootPolynomial.Coordinate} {minimum : Nat}
 
 /-- The maximum is computed from the original plan bank. -/
 theorem maximumEdges_eq (planned : FanBankRequest evaluated requested minimum) :
@@ -171,8 +173,8 @@ theorem intervalPositive (planned : FanBankRequest evaluated requested minimum) 
 
 /-- The squared original interval count is paid by the requested target. -/
 theorem intervalPaid (planned : FanBankRequest evaluated requested minimum) :
-    (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate) *
-      ((common.intervals.length : Normalization.InverseRootPolynomial.Coordinate) *
+    (common.intervals.length : InverseRootPolynomial.Coordinate) *
+      ((common.intervals.length : InverseRootPolynomial.Coordinate) *
         planned.intervalAllowance) < requested :=
   planned.laws.intervalPaid
 
@@ -188,8 +190,8 @@ theorem fanPositive (planned : FanBankRequest evaluated requested minimum) :
 
 /-- The squared maximum edge count is paid by the retained interval allowance. -/
 theorem fanPaid (planned : FanBankRequest evaluated requested minimum) :
-    (planned.maximumEdges : Normalization.InverseRootPolynomial.Coordinate) *
-      ((planned.maximumEdges : Normalization.InverseRootPolynomial.Coordinate) *
+    (planned.maximumEdges : InverseRootPolynomial.Coordinate) *
+      ((planned.maximumEdges : InverseRootPolynomial.Coordinate) *
         planned.fanAllowance) < planned.intervalAllowance :=
   planned.laws.fanPaid
 
@@ -253,11 +255,11 @@ theorem interval_bounded (planned : FanBankRequest evaluated
     (request.plans.get i).geometry.tail.length))
     (Fraction.Cast.Order.natCast_le_direct count) 2
   have counted := Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct squares planned.fanPositive.le
-  have paid : (planned.maximumEdges : Normalization.InverseRootPolynomial.Coordinate)^2 * planned.fanAllowance <
+  have paid : (planned.maximumEdges : InverseRootPolynomial.Coordinate)^2 * planned.fanAllowance <
     planned.intervalAllowance :=
-    (by ring1 : (planned.maximumEdges : Normalization.InverseRootPolynomial.Coordinate)^2 * planned.fanAllowance =
-      (planned.maximumEdges : Normalization.InverseRootPolynomial.Coordinate) * ((planned.maximumEdges :
-        Normalization.InverseRootPolynomial.Coordinate) * planned.fanAllowance)).trans_lt planned.fanPaid
+    (by ring1 : (planned.maximumEdges : InverseRootPolynomial.Coordinate)^2 * planned.fanAllowance =
+      (planned.maximumEdges : InverseRootPolynomial.Coordinate) * ((planned.maximumEdges :
+        InverseRootPolynomial.Coordinate) * planned.fanAllowance)).trans_lt planned.fanPaid
   exact bound.trans_lt (counted.trans_lt paid)
 
 /-- Telescoping the actual fan boundaries retains the original initial and terminal radial potentials. -/
@@ -329,12 +331,12 @@ read those cached areas; the exact boundary identity keeps all radial ends. -/
   let area := FiniteSum.Fin.sumFin (fun i => (intervals.get i).area)
   have bound := Gaussian.Norm.Sum.Indexed.normSq_sumFin_le (fun i => (intervals.get i).area)
     planned.intervalAllowance (fun i => (intervals.get i).bounded.le)
-  have paid : (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2 * planned.intervalAllowance <
+  have paid : (common.intervals.length : InverseRootPolynomial.Coordinate)^2 * planned.intervalAllowance <
     requested :=
-    (by ring1 : (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2 * planned.intervalAllowance
+    (by ring1 : (common.intervals.length : InverseRootPolynomial.Coordinate)^2 * planned.intervalAllowance
       =
-      (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate) * ((common.intervals.length :
-        Normalization.InverseRootPolynomial.Coordinate) * planned.intervalAllowance)).trans_lt planned.intervalPaid
+      (common.intervals.length : InverseRootPolynomial.Coordinate) * ((common.intervals.length :
+        InverseRootPolynomial.Coordinate) * planned.intervalAllowance)).trans_lt planned.intervalPaid
   exact ⟨intervals, area, rfl, bound.trans_lt paid, FiniteSum.Fin.sumFin_congr (fun i => (intervals.get i).boundary_eq)⟩
 
 end FanBankRequest

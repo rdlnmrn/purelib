@@ -1,5 +1,5 @@
 module
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
+import Purelib.Roots.SquareRoot.Grid.Walk
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Basic
@@ -11,12 +11,12 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Roots.Walk
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.RootContinuation.RootOwnerNegation
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-public import Purelib.Riemann.RootContinuation.SquareRootDifferentialNegation
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.Continuation.RootOwnerNegation
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootDifferentialNegation
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
@@ -31,10 +31,14 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.PuncturedGridBoundary
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridBoundary
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+
+open Purelib.Roots
+
+open Purelib.Roots.Continuation
 
 open Purelib
 
@@ -50,13 +54,11 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.RootContinuation
-
-open Purelib.RootIsolation.SquareRoot.Grid.EdgeBank
+open Purelib.Roots.SquareRoot.Grid.EdgeBank
 
 @[expose] public section
 
@@ -72,12 +74,12 @@ bound for the sum of the endpoint root readings.
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchRootNegation
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.RootContinuation.RootOwnerFrames (OwnerFrame)
-open Purelib.Riemann.RootContinuation.RootOwnerNegation (Negation SumRequest)
-open Purelib.Riemann.RootContinuation.SquareRootDifferentialNegation.OwnerFrame
-open Purelib.Riemann.RootContinuation.GridRootWalks.BranchCellBank
-open Purelib.Riemann.Meshes.PuncturedGridFaces (BranchHole)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Roots.Continuation.RootOwnerFrames (OwnerFrame)
+open Purelib.Roots.Continuation.RootOwnerNegation (Negation SumRequest)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootDifferentialNegation.OwnerFrame
+open Purelib.Curves.Hyperelliptic.RootContinuation.GridRootWalks.BranchCellBank
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (BranchHole)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
 /-- Exact rational targets and quantitative root-comparison allowances. -/
@@ -87,7 +89,7 @@ variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.Hyperelliptic
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : Purelib.Curves.Hyperelliptic.Branches.BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid}
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid}
 
 /-- The cache refers to the same anchor frame used by every retained grid edge in the hole tour. -/
 def rootNegation (hole : PuncturedGridFaces.BranchHole bank) (sheet : Fin 2) :
@@ -95,9 +97,9 @@ def rootNegation (hole : PuncturedGridFaces.BranchHole bank) (sheet : Fin 2) :
   RootOwnerNegation.negation
     (frames.frameAt hole.cell.box.anchor (hole.cell.anchor_mem hole.member)) sheet
 
-variable (hole : Purelib.Riemann.Meshes.PuncturedGridFaces.BranchHole bank) (edges :
-  Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames) (sheet : Fin 2)
-  (data : Purelib.Riemann.RootContinuation.RootOwnerNegation.Negation (frames.frameAt hole.cell.box.anchor
+variable (hole : Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.BranchHole bank) (edges :
+  Purelib.Roots.SquareRoot.Grid.RootEdgeBank frames) (sheet : Fin 2)
+  (data : RootOwnerNegation.Negation (frames.frameAt hole.cell.box.anchor
     (hole.cell.anchor_mem hole.member)) sheet)
 
 /-- This endpoint is the endpoint of `edges.trace hole.inwardBoundary`: the actual prepared edge transports, including
@@ -109,7 +111,7 @@ def root_after_lap :
           sheet)))
       (OwnerTraceReadings.ownerName ((frames.frameAt hole.cell.box.anchor (hole.cell.anchor_mem hole.member)).owners
         (RootEdgeBank.target edges hole.inwardBoundary sheet))) := by
-  rw [Riemann.RootContinuation.GridRootWalks.BranchCellBank.BranchHole.sharedTransport_swap hole
+  rw [Curves.Hyperelliptic.RootContinuation.GridRootWalks.BranchCellBank.BranchHole.sharedTransport_swap hole
     edges sheet]
   exact data.equivalent
 
@@ -122,7 +124,7 @@ def rootSumRequest (start : Nat) (target : Curves.Hyperelliptic.Meshes.Punctured
         sheet))
       (OwnerTraceReadings.ownerName ((frames.frameAt hole.cell.box.anchor (hole.cell.anchor_mem hole.member)).owners
         (RootEdgeBank.target edges hole.inwardBoundary sheet))) start target := by
-  rw [Riemann.RootContinuation.GridRootWalks.BranchCellBank.BranchHole.sharedTransport_swap hole
+  rw [Curves.Hyperelliptic.RootContinuation.GridRootWalks.BranchCellBank.BranchHole.sharedTransport_swap hole
     edges sheet]
   exact data.request start target positive
 
@@ -137,7 +139,7 @@ def differential_after_lap (differential : Differentials.Basic.Differential genu
       ((Value.differentialValue differential hole.cell.box.anchor first.value first.apart).add
         (Value.differentialValue differential hole.cell.box.anchor second.value second.apart)).name
       (Named.exact 0) := by
-  rw [Riemann.RootContinuation.GridRootWalks.BranchCellBank.BranchHole.sharedTransport_swap hole
+  rw [Curves.Hyperelliptic.RootContinuation.GridRootWalks.BranchCellBank.BranchHole.sharedTransport_swap hole
     edges sheet]
   exact Negation.differential_sum_zero
     data differential hole.cell.box.anchor

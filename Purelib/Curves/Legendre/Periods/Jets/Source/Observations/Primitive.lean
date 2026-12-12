@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Observations.Channels
-public import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Normalization.InverseRootPrimitive
+public import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive
 import Purelib.Curves.Legendre.Periods.Jets.Specification.Ordinary
 import Purelib.Approximation.Gaussian.Name.Coherent.State.Comparison
 import Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence
@@ -14,7 +14,7 @@ import Purelib.Data.Gaussian.Cast
 import Purelib.Integration.Polynomial.Gaussian.Cell.Spatial
 import Purelib.Curves.Hyperelliptic.Differentials.Value
 import Purelib.Curves.Hyperelliptic.Sheets.Basic
-import Purelib.Riemann.Integration.PreparedPrimitiveEquivalence
+import Purelib.Curves.Hyperelliptic.Integration.PreparedPrimitiveEquivalence
 import Purelib.Integration.Polynomial.Gaussian.Cell.Primitive
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -49,10 +49,10 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedCell)
 open Purelib.Integration.Polynomial.Gaussian.Cell
 open Purelib.Polynomial.Ascending.Gaussian
-open Purelib.Riemann.Integration.PreparedPrimitiveEquivalence
+open Purelib.Curves.Hyperelliptic.Integration.PreparedPrimitiveEquivalence
   (basedRoot basedApart coefficient coefficient_possible_bound)
-open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
-open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator differentialNumerator_eval)
+open Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive (PrimitiveModel)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples (differentialNumerator differentialNumerator_eval)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter}
     {start finish : LiftedPoint 2} {lifted : LiftedCell start finish}

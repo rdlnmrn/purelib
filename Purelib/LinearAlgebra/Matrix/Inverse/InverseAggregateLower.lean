@@ -31,7 +31,6 @@ namespace Purelib.LinearAlgebra.Matrix.Inverse.InverseAggregateLower
 
 open Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
 
-
 variable {count size : Nat} {matrix : Square size}
   (branches : Fin count → ScaledInverse matrix)
 

@@ -1,4 +1,5 @@
 module
+public import Purelib.Integration.Energy.AffineTriangle
 
 public import Purelib.Curves.Superelliptic.Branches.Caps.CornerTables
 import Purelib.Curves.Superelliptic.Branches.Caps.AnnularSecants.Observation
@@ -17,7 +18,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Integration.Energy
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement

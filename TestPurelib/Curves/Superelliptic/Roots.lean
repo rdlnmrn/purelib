@@ -1,6 +1,6 @@
 module
 
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace
+import Purelib.Roots.Power.Frame.Preparation.Budget.Trace
 import TestPurelib.Curves.Superelliptic.Inputs
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Curves.Superelliptic.Basic
@@ -23,30 +23,28 @@ import Purelib.Polynomial.Dense.Gaussian.Derivative.Separation.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Polynomial.Power.Gaussian.DerivativeSeparation
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.RootIsolation.Newton.Restart.Separated.Preparation
-import Purelib.RootIsolation.Power.Bounds
-import Purelib.RootIsolation.Power.Frame
-import Purelib.RootIsolation.Power.Frame.Move
-import Purelib.RootIsolation.Power.Frame.Preparation
-import Purelib.RootIsolation.Power.Frame.Preparation.Segment
-import Purelib.RootIsolation.Power.Frame.Preparation.Segment.Trace
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Geometry.Rational.Affine.ParameterSubdivision
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.Newton.Restart.Separated.Preparation
+import Purelib.Roots.Power.Bounds
+import Purelib.Roots.Power.Frame
+import Purelib.Roots.Power.Frame.Move
+import Purelib.Roots.Power.Frame.Preparation
+import Purelib.Roots.Power.Frame.Preparation.Segment
+import Purelib.Roots.Power.Frame.Preparation.Segment.Trace
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.Track.Basic
 
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 
 open Purelib
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Derivative
-open Purelib.RootIsolation.Power.Frame
+open Purelib.Roots.Power.Frame
 
 /-! # Superelliptic roots constructions and regression laws -/
 
 namespace TestPurelib.Curves.Superelliptic.Inputs
-
-open Purelib.Riemann.Branches
 
 open Purelib.Curves
 open Purelib.Curves.Superelliptic
@@ -54,9 +52,9 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
 open Purelib.Geometry
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian.Equivalence
-open Purelib.Riemann.RootContinuation.RootOwnerFrames
+open Purelib.Roots.Continuation.RootOwnerFrames
 
 section
 
@@ -64,7 +62,7 @@ open Purelib.Approximation.Gaussian
 
 section
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-- The actual nonzero curve fibre constructs a complete original power-root frame with its retained sheet count. -/
 private def curve_power_frame {sheets : Nat} (curve : Curve sheets) (point : Gaussian.Basic.Canonical)
@@ -96,7 +94,7 @@ private theorem power_frame_select_self {parameter : Gaussian.Basic.Canonical} {
 /-- Every original queried power-root track compares to the actual retained occurrence selected by the same frame. -/
 private def power_frame_comparison {parameter : Gaussian.Basic.Canonical} {nonzero : parameter ≠ 0}
     {degree : Nat.Positive.RootDegree} (frame : Power.Frame nonzero degree)
-    (occurrence : RootIsolation.Power.Occurrence parameter degree)
+    (occurrence : Roots.Power.Occurrence parameter degree)
     (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 < target) :=
   (frame.select occurrence).equivalent.compare leftStart rightStart target positive
 

@@ -25,7 +25,7 @@ import Mathlib.Data.Nat.Cast.Defs
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order

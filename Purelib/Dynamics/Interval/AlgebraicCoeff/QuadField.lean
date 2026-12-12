@@ -29,7 +29,7 @@ import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Rational.Map.Gaussian
-import Purelib.RootIsolation.Real.TotalBank
+import Purelib.Roots.Real.TotalBank
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -77,7 +77,7 @@ open Purelib.Dynamics.Interval.RationalMap
   (polyEval polyEval_real polyEval_congr polyEval_constant polyEval_denseX polyEval_sub polyEval_mul
    strict_pos_mul_pos strict_mul_pos strict_pos_of_mul_pos strict_of_sub_pos equiv_of_mul_equiv_pos
    residualOfZero strict_not_equiv strict_replace_both)
-open Purelib.RootIsolation.Real (TotalRealBank TotalRealSite isolateTotal)
+open Purelib.Roots.Real (TotalRealBank TotalRealSite isolateTotal)
 
 /-! ### Exact quadratic field specification `QuadSpec` and scalars `QuadRat` -/
 

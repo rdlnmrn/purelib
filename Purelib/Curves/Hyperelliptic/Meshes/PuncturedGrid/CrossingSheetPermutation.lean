@@ -5,27 +5,27 @@ import Purelib.Curves.Hyperelliptic.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-public import Purelib.Riemann.Meshes.GridLiftedDualSteps
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedFaceLocations
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaceLocations
 import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib
 
 open Purelib.Algebra
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Meshes.GridLiftedFaces
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
 
-open Purelib.Riemann.Meshes.GridLiftedMesh
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
 
 @[expose] public section
 
@@ -34,23 +34,23 @@ section
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace PuncturedFaces)
-open Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh)
-open Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh (Crossing)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh (Crossing)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {vertices :
-    Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
-    Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {vertices :
+    Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
+    Purelib.Roots.SquareRoot.Grid.RootEdgeBank frames}
   {face : RegularFace bank}
 
 section
 
-namespace Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
 
 /-- Lifted faces with equal original starting sheets have equal transported starting sheets on every side. -/
 theorem sideStartSheet_eq {firstSheet lastSheet
@@ -80,7 +80,7 @@ theorem sideFinishSheet_ne (zero :
   | top => exact zero.sideStartSheet_ne one .left
   | left => exact (by decide : (0 : Fin 2) ≠ 1)
 
-end Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
 
 end
 
@@ -91,7 +91,7 @@ variable {faces : PuncturedFaces bank} {mesh :
     GridSide}
   {firstUpper lastUpper : Bool}
 
-namespace Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh.Crossing
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh.Crossing
 
 /-- Crossings from the two original face sheets reach distinct destination sheets. -/
 theorem next_sheet_ne
@@ -104,7 +104,7 @@ theorem next_sheet_ne
   exact (zero.lifted.sideFinishSheet_ne one.lifted firstSide)
     (first.next.start_eq.symm.trans (same.trans last.next.start_eq))
 
-end Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh.Crossing
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh.Crossing
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingSheetPermutation.LiftedMesh
 

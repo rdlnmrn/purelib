@@ -19,7 +19,7 @@ open Purelib.Topology.Surface.Sewing
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement
 open LiftedMeshes.VertexPreparation.Collars.Caps (RightCapCofaces prepareRightCapCofaces)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior
 
 namespace LiftedMeshes.VertexPreparation.Collars.Caps
 

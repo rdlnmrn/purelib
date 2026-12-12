@@ -3,8 +3,8 @@ module
 public import Purelib.Curves.Superelliptic.Infinity.Coordinates
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Boundary.Collar
 public import Purelib.Approximation.Gaussian.Process.Apart.Possible
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.ExactPoint
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.SharedInput
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.ExactPoint
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.SharedInput
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Approximation.Gaussian.Geometric.Apart
@@ -23,7 +23,7 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Process.Apart.Possible (PossibleApart)
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
 

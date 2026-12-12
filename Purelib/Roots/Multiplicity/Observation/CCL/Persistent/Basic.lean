@@ -1,0 +1,81 @@
+module
+meta import Purelib.Elab.ConstructiveInjectivity
+public import Purelib.Data.CCL.Progressive.Cursor.Request
+import Purelib.Geometry.Rational.Box.Refinement
+import Purelib.Polynomial.Dense.Gaussian.Basic
+import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic
+import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side
+import Purelib.Roots.Multiplicity.Observation.Basic
+import Purelib.Roots.Multiplicity.Observation.CCL.Basic
+public import Purelib.Roots.Multiplicity.Observation.CCL.Name
+public import Purelib.Roots.Multiplicity.Observation.CCL.Numerical
+import Purelib.Roots.Multiplicity.Observation.Index
+import Purelib.Approximation.Gaussian.Name.Basic
+
+open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis
+
+open Purelib
+
+open Purelib.Polynomial
+
+open Purelib.Roots
+
+section
+public section
+
+/-!
+# CCL-2 data for the rational-function argument principle
+
+Paper I returns exact rational sites or independently shrinking zero/pole
+tracks after finite cancellation.  This module adds CCL observations to those
+existing results without duplicating any RFAP isolation or winding proof.
+-/
+
+namespace Purelib.Roots.Multiplicity.Observation.CCL.Persistent.Basic
+
+/-- Uniform persistent site state.  Its cursor is never restarted. -/
+structure ObservationPersistentState
+    {source opposite : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
+    {input : Coprime.Side.PositiveSideInput source opposite}
+    {context : Context.Basic.PositiveContext input.entries}
+    (observation :
+      Coprime.Side.PositiveSideInput.FactorObservation input context)
+    (data : Basic.ObservationCCL observation)
+    (index : Index.ObservationIndex observation) where
+  /-- The actual numerical state at this retained observation index. -/ numerical :
+    Numerical.ObservationNumericalState observation data index
+  /-- The retained numerical box refines its original initial box; exact sites have no box obligation. -/ numericalValid
+    : Numerical.ObservationNumericalValid observation data index numerical
+  /-- The persistent cursor of the exact arithmetic process and starting state associated with this original site. -/
+    cursor : Data.CCL.Progressive.Cursor.Request.State
+    (Name.observationArithmeticName observation data index).process
+    (Name.observationArithmeticName observation data index).state
+
+constructive_injectivity ObservationPersistentState
+
+/-- Initialize a persistent site from the retained numerical state and arithmetic process.
+
+The cursor begins at the original process state, while the numerical component retains either the exact site or its
+original indexed winding track. -/
+@[expose] def observationPersistentInitial
+    {source opposite : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
+    {input : Coprime.Side.PositiveSideInput source opposite}
+    {context : Context.Basic.PositiveContext input.entries}
+    (observation :
+      Coprime.Side.PositiveSideInput.FactorObservation input context)
+    (data : Basic.ObservationCCL observation)
+    (index : Index.ObservationIndex observation) :
+    ObservationPersistentState observation data index := open
+      Purelib.Geometry.Rational in by
+  refine
+    { numerical := Numerical.observationNumericalInitial observation data index
+      numericalValid := ?_
+      cursor := Data.CCL.Progressive.Cursor.Request.State.initial
+        (Name.observationArithmeticName observation data index).process
+        (Name.observationArithmeticName observation data index).state }
+  cases observation with
+  | exact root degree oppositeAtRoot => exact True.intro
+  | higher boxes degree => exact Box.refines_refl _
+end Purelib.Roots.Multiplicity.Observation.CCL.Persistent.Basic
+
+end

@@ -20,7 +20,7 @@ namespace TestPurelib.Integration.Polynomial.Gaussian.Partition
 open Purelib.Examples.Integration.Polynomial.Gaussian.Partition.WorkedExamples
 
 open Purelib.Approximation.Gaussian
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 open Purelib.Data
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Integration.Partition

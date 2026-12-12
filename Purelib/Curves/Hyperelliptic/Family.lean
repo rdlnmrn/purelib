@@ -7,7 +7,7 @@ public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Hinge.Path
 public import Purelib.Curves.Legendre.Paths
 public import Purelib.Geometry.Rational.Affine
-public import Purelib.Riemann.Periods.PeriodTheorem
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodTheorem
 public import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Hinge.Path.Composition
 import Purelib.Data.Gaussian.Basic
@@ -22,7 +22,7 @@ import Purelib.Polynomial.Dense.Bivariate.Specialization
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Tactic.Ring
-import Purelib.RootIsolation.Owner.Family.Transport
+import Purelib.Roots.Owner.Family.Transport
 
 /-! # Intrinsic finite hyperelliptic families and admissible parameter paths
 
@@ -46,7 +46,7 @@ open Purelib.Polynomial.Dense.Bivariate.Basic (GaussianBivariate)
 open Purelib.Polynomial.Dense.Bivariate.Resultant (derivativeResultant derivativeResultant_eq)
 open Purelib.Polynomial.Dense.Bivariate.Specialization (atInner)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Periods.PeriodTheorem (riemann_period_theorem)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodTheorem (riemann_period_theorem)
 
 namespace RegularHyperellipticFamily
 
@@ -341,8 +341,8 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat (Interval)
 open Purelib.Geometry.Rational
 open Purelib.Polynomial.Dense.Bivariate
-open Purelib.RootIsolation.Owner.Family.Basic (OwnerFamily)
-open Purelib.RootIsolation.Owner.Family.Transport (castOwnerFamily)
+open Purelib.Roots.Owner.Family.Basic (OwnerFamily)
+open Purelib.Roots.Owner.Family.Transport (castOwnerFamily)
 
 /-- Continue an already-isolated labelled owner family along every leg of an admissible path without blocking. -/
 def followAdmissible (family : RegularHyperellipticFamily) (degreeGeTwo : 2 ≤ family.degree)

@@ -1,6 +1,6 @@
 module
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
 import Purelib.Data.List.Membership
 import Purelib.Data.Nat.Order
 import Purelib.Data.List.Append
@@ -22,12 +22,12 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.EdgeOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.WalkOccurrences
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -41,14 +41,15 @@ import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.EdgeSides
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.PuncturedEdgeFaces
-import Purelib.Riemann.Meshes.PuncturedFaceLookup
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedEdgeFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedFaceLookup
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Polynomial.Dense.Gaussian
 
 public section
 
@@ -69,13 +70,13 @@ open Purelib.Approximation
 open Purelib.Curves
 open Purelib.Data
 open Purelib.Polynomial
-open Purelib.Riemann
-open Purelib.RootIsolation
+open Purelib.Curves.Hyperelliptic
+open Purelib.Roots
 open Purelib
 
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples (differentialNumerator)
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners
 
@@ -95,7 +96,7 @@ abbrev EdgeRequest (domains : Face.DomainBanks.FaceDomainBank frames
   base.faces.regulars) (differential : Differentials.Basic.Differential genus)
     {start finish : Gaussian.Basic.Canonical} {edge : Geometry.Grid.Walks.Edge base.bank.grid start finish} (paired :
       EdgeOccurrences mesh edge)
-    (target : Normalization.InverseRootPolynomial.Coordinate)
+    (target : InverseRootPolynomial.Coordinate)
     (numerator : CoefficientPolynomial := differentialNumerator differential) :=
   Face.PairedEdgeRequests.PairedEdgeRequest (domains.get paired.cell.located.index)
     differential
@@ -112,7 +113,7 @@ Each head request retains its paired edge and the unchanged dependent tail.
 The empty spine keeps the original endpoint. -/
 inductive Requests (domains : Face.DomainBanks.FaceDomainBank frames
   base.faces.regulars) (differential : Differentials.Basic.Differential genus) (target :
-  Normalization.InverseRootPolynomial.Coordinate) :
+  InverseRootPolynomial.Coordinate) :
     {start finish : Gaussian.Basic.Canonical} → {walk : Geometry.Grid.Walks.Walk base.bank.grid start finish} →
       WalkOccurrences.PairedWalk mesh walk →
         (numerator : optParam CoefficientPolynomial (differentialNumerator differential)) → Type
@@ -139,7 +140,7 @@ namespace Requests
 
 variable {domains : Face.DomainBanks.FaceDomainBank frames base.faces.regulars}
   {differential : Differentials.Basic.Differential genus} {target :
-  Normalization.InverseRootPolynomial.Coordinate} {numerator : CoefficientPolynomial}
+  InverseRootPolynomial.Coordinate} {numerator : CoefficientPolynomial}
 
 /-- Prepare each original paired edge request using its retained geometry.
 
@@ -147,7 +148,7 @@ Every head consumes the same positive target and retained paired geometry;
 recursive preparation keeps the exact original tail and endpoint indices. -/
 @[expose] def build (domains : Face.DomainBanks.FaceDomainBank frames
   base.faces.regulars) (differential : Differentials.Basic.Differential genus) (target :
-  Normalization.InverseRootPolynomial.Coordinate)
+  InverseRootPolynomial.Coordinate)
     (positive : 0 < target) : ∀ {start finish : Gaussian.Basic.Canonical} {walk : Geometry.Grid.Walks.Walk
       base.bank.grid start finish}
       (paired : WalkOccurrences.PairedWalk mesh walk),
@@ -192,11 +193,11 @@ end PairedWalk
 structure PairedWalkRequestLaws (domains : Face.DomainBanks.FaceDomainBank frames base.faces.regulars)
     (differential : Differentials.Basic.Differential genus)
     {start finish : Gaussian.Basic.Canonical} (walk : Geometry.Grid.Walks.Walk base.bank.grid start finish)
-    (target : Normalization.InverseRootPolynomial.Coordinate)
+    (target : InverseRootPolynomial.Coordinate)
     (numerator : CoefficientPolynomial)
     (paired : WalkOccurrences.PairedWalk mesh walk)
     (sources : List (Topology.Surface.Sewing.SewnPrimitiveContacts.SourceEdge mesh.triangles.length))
-    (count : Nat) (perEdge : Normalization.InverseRootPolynomial.Coordinate)
+    (count : Nat) (perEdge : InverseRootPolynomial.Coordinate)
     (requests : PairedWalk.Requests domains differential perEdge paired numerator)
     (index : Nat) : Prop where
   /-- The original aggregate cancellation target is positive. -/
@@ -216,7 +217,7 @@ Retain both ordered source lists, their exact edge count, each local request and
 structure PairedWalkRequest (domains : Face.DomainBanks.FaceDomainBank frames base.faces.regulars)
     (differential : Differentials.Basic.Differential genus)
     {start finish : Gaussian.Basic.Canonical} (walk : Geometry.Grid.Walks.Walk base.bank.grid start finish)
-    (target : Normalization.InverseRootPolynomial.Coordinate)
+    (target : InverseRootPolynomial.Coordinate)
     (numerator : CoefficientPolynomial := differentialNumerator differential) where
   /-- The actual retained paired walk and its geometry. -/
   paired : WalkOccurrences.PairedWalk mesh walk
@@ -225,7 +226,7 @@ structure PairedWalkRequest (domains : Face.DomainBanks.FaceDomainBank frames ba
   /-- The cached original paired edge count. -/
   count : Nat
   /-- The retained local allowance for one original paired edge. -/
-  perEdge : Normalization.InverseRootPolynomial.Coordinate
+  perEdge : InverseRootPolynomial.Coordinate
   /-- The actual dependent requests for the retained original paired edges. -/
   requests : PairedWalk.Requests domains differential perEdge paired numerator
   /-- The cached common sufficient cancellation stage. -/
@@ -241,7 +242,7 @@ namespace PairedWalkRequest
 variable {domains : Face.DomainBanks.FaceDomainBank frames base.faces.regulars}
   {differential : Differentials.Basic.Differential genus}
   {start finish : Gaussian.Basic.Canonical} {walk : Geometry.Grid.Walks.Walk base.bank.grid start finish} {target :
-    Normalization.InverseRootPolynomial.Coordinate} {numerator : CoefficientPolynomial}
+    InverseRootPolynomial.Coordinate} {numerator : CoefficientPolynomial}
 
 /-- The original aggregate cancellation target is positive. -/
 theorem positive (request : PairedWalkRequest (mesh := mesh) domains differential walk target numerator) :
@@ -273,7 +274,7 @@ Only scalar/model budgets depend on the new differential and tolerance. -/
 @[expose] def ofPaired (paired : WalkOccurrences.PairedWalk mesh walk)
   (domains : Face.DomainBanks.FaceDomainBank frames base.faces.regulars)
     (differential : Differentials.Basic.Differential genus) (target :
-      Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < target)
+      InverseRootPolynomial.Coordinate) (positive : 0 < target)
     (numerator : CoefficientPolynomial := differentialNumerator differential) :
     PairedWalkRequest (mesh := mesh) domains differential
       walk target numerator :=
@@ -291,7 +292,7 @@ Only scalar/model budgets depend on the new differential and tolerance. -/
   Face.DomainBanks.FaceDomainBank frames base.faces.regulars)
     (differential : Differentials.Basic.Differential genus) (walk : Geometry.Grid.Walks.Walk
       base.bank.grid start finish)
-    (target : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < target)
+    (target : InverseRootPolynomial.Coordinate) (positive : 0 < target)
     (numerator : CoefficientPolynomial := differentialNumerator differential) :
       PairedWalkRequest (mesh := mesh) domains differential
       walk target numerator :=

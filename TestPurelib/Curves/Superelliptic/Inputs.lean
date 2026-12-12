@@ -28,8 +28,8 @@ import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Power.Gaussian
 public import Purelib.Polynomial.Power.Gaussian.Bezout
 public import Purelib.Polynomial.Power.Gaussian.Squarefree
-import Purelib.RootIsolation.FTA.Positive.CCL.Basic
-import Purelib.RootIsolation.Progressive.Chamber.Frame
+import Purelib.Roots.FTA.Positive.CCL.Basic
+import Purelib.Roots.Progressive.Chamber.Frame
 import Purelib.Topology.BranchedCover.Attachment
 import Purelib.Topology.BranchedCover.Ramified.Monodromy
 import Purelib.Topology.BranchedCover.Ramified.Polygon
@@ -46,7 +46,7 @@ open Purelib.Polynomial
 open Purelib.Topology.BranchedCover
 open Purelib.Topology.Chain
 
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian.Name
 open Purelib.Approximation.Gaussian.Name.Basic
 open Purelib.Approximation.Gaussian.Name.Coherent
@@ -142,7 +142,7 @@ private theorem degree_three_excluded (curve : CoprimeCurve 3) (degreeThree : cu
 
 /-- Imported branch construction is indexed by the original polynomial. -/
 private def retainedBranches :
-    Purelib.RootIsolation.FTA.Positive.CCL.Basic.PositiveResult quarticCurve.polynomial :=
+    Purelib.Roots.FTA.Positive.CCL.Basic.PositiveResult quarticCurve.polynomial :=
   quarticCurve.toCurve.branchRoots quarticCurve.toCurve.degreePositive
 
 /-- All four retained degrees have a nonzero unit radicand at their infinity origin. -/

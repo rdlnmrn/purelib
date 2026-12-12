@@ -18,7 +18,7 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 public import Purelib.Polynomial.Dense.Gaussian.Substitution.Power
 public import Purelib.Polynomial.Dense.Gaussian.Primitive.Parity
@@ -36,9 +36,10 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.Tactic.Ring
 
+open Purelib.Approximation
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
-
 
 open Purelib.Curves
 
@@ -59,7 +60,7 @@ open Purelib.Polynomial.Dense.Gaussian.Primitive
 
 open Purelib.Polynomial.Dense.Gaussian.Substitution
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 @[expose] public section
 

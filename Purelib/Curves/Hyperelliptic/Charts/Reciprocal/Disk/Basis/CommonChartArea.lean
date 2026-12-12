@@ -29,13 +29,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalRootChannels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Integration.Path.IncrementAreaComparison
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartPaths
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPrimitiveParentArea
 import Mathlib.Algebra.Ring.Defs
@@ -44,6 +42,11 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -57,7 +60,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -74,11 +77,11 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
   {parent : Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : Branches.UniformPrimitiveSheetCompatibility.PreparedPatch parent} {data :
     UniformReciprocalModels.Data patch count}
-  {edge : Branches.ClearSheetContinuation.Subdivision.ParameterEdge} {cell :
+  {edge : ClearSheetContinuation.Subdivision.ParameterEdge} {cell :
     UniformReciprocalCover.Cell data edge}
   {regular : RegularBounds.Data cap} {model :
     UniformReciprocalRootChannels.RootModel cell}
-  {parameter target sourceTarget : Normalization.InverseRootPolynomial.Coordinate} {floor sourceFloor : Nat}
+  {parameter target sourceTarget : InverseRootPolynomial.Coordinate} {floor sourceFloor : Nat}
   {covers : SourceLocations.BasisSourceCovers parent}
 
 variable {cover : UniformReciprocalCover.Cover data}
@@ -86,7 +89,7 @@ variable {cover : UniformReciprocalCover.Cover data}
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Basic.Canonical
 
-variable {depth : Nat} {allowance : Normalization.InverseRootPolynomial.Coordinate}
+variable {depth : Nat} {allowance : InverseRootPolynomial.Coordinate}
 
 variable {index minimum stage : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
@@ -102,13 +105,13 @@ variable {anchorBank : UniformReciprocalPrimitives.PrimitiveCells data index
 
 namespace Paths
 
-variable {primitiveTarget : Normalization.InverseRootPolynomial.Coordinate} {primitiveFloor : Nat}
+variable {primitiveTarget : InverseRootPolynomial.Coordinate} {primitiveFloor : Nat}
 
 /-- The squared norm of the retained finite coefficient vector is nonnegative. -/
 private theorem norm_nonnegative : 0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients := open
   Purelib.Algebra in FiniteSum.Fin.sumFin_zero.symm.trans_le
   (FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ : Fin genus => (0 :
-    Normalization.InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg (coefficients
+    InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg (coefficients
     row)))
 
 /-- Each original interval retains its homogeneous area error, total-increment error and both source/chart magnitude
@@ -156,7 +159,7 @@ theorem block_bounds (small : primitiveTarget ≤ 1) :
             (Arithmetic.add_le_add_direct (le_rfl :
             CommonPrimitiveBounds.BasisSourceCovers.primitiveSlope covers ≤
             _) small)
-            (by decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2))
+            (by decide : (0 : InverseRootPolynomial.Coordinate) ≤ 2))
               (norm_nonnegative
               (coefficients := coefficients))
         have sourceBound := source.trans sourceLe
@@ -173,7 +176,7 @@ theorem block_bounds (small : primitiveTarget ≤ 1) :
           (show slope = slope + 0 by ring1).trans_le
             ((Arithmetic.add_le_add_direct le_rfl (add_nonneg slopeNonnegative
               (Arithmetic.mul_nonneg_direct (by decide : (0 :
-                Normalization.InverseRootPolynomial.Coordinate) ≤ 2) (Arithmetic.sq_nonneg_direct
+                InverseRootPolynomial.Coordinate) ≤ 2) (Arithmetic.sq_nonneg_direct
                 allowance)))).trans_eq (by ring1))
         have leftBound := sourceBound.trans (Arithmetic.mul_le_mul_of_nonneg_right_direct enlarged
           norm_nonnegative)
@@ -213,8 +216,8 @@ theorem area_bound {intervals : List (CommonCover.BasisCommonInterval cover
       polynomials originals bank coefficients depth primitivePlans)
     (small : primitiveTarget ≤ 1) :
     Gaussian.Norm.Basic.normSq (paths.sourceSummary.area - paths.chartSummary.area) ≤
-      (2 * (intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2 * allowance^2 + 64 * (intervals.length
-        : Normalization.InverseRootPolynomial.Coordinate)^4 * allowance^2 *
+      (2 * (intervals.length : InverseRootPolynomial.Coordinate)^2 * allowance^2 + 64 * (intervals.length
+        : InverseRootPolynomial.Coordinate)^4 * allowance^2 *
         (2 * (CommonPrimitiveBounds.BasisSourceCovers.primitiveSlope covers +
           1) + allowance^2)) * (Readings.PreparedObservationCoercivity.coefficientNormSq coefficients)^2 := open
           Purelib.Data.Rat in by

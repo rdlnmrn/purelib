@@ -9,13 +9,15 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Integration.Path.Dyadic.DyadicTrace
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Integration.Path.JoinedTrace
-import Purelib.Riemann.Periods.CenteredBilinearPath
+import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
 
 @[expose] public section
 
@@ -54,7 +56,7 @@ private theorem first_concatenate (traces : Fin (count + 1) → JoinedTrace.Vert
     (JoinedTrace.VertexTrace.concatenate traces).first = (traces 0).first := JoinedTrace.VertexTrace.glue_first _ _
 
 open Purelib.Integration.Path in
-open Purelib.Riemann.Periods in
+open Purelib.Curves.Hyperelliptic.Periods in
 open Purelib.Topology.Polygon in
 /-- A retained indexed sample's original area equals the area of its original vertex trace. -/
 theorem sample_area (trace : JoinedTrace.VertexTrace Vertex) (values : Vertex → Stokes.PrimitivePoint)
@@ -64,7 +66,7 @@ theorem sample_area (trace : JoinedTrace.VertexTrace Vertex) (values : Vertex �
 
 open Purelib.Integration.Path in
 open Purelib.Integration.Path.Dyadic in
-open Purelib.Riemann.Periods in
+open Purelib.Curves.Hyperelliptic.Periods in
 open Purelib.Topology.Polygon in
 /-- The retained sample endpoint correction is the cross area of the original trace endpoints. -/
 theorem sample_endpoint (trace : JoinedTrace.VertexTrace Vertex) (values : Vertex → Stokes.PrimitivePoint)
@@ -96,7 +98,7 @@ theorem endpointPolygon_area (traces : Fin (count + 1) → JoinedTrace.VertexTra
 
 open Purelib.Algebra in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Periods in
+open Purelib.Curves.Hyperelliptic.Periods in
 open Purelib.Topology.Polygon in
 /-- The concatenated centered area is the sum of original piece centered areas and the endpoint polygon's centered area.
 
@@ -145,7 +147,7 @@ open Purelib.Algebra in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Periods in
+open Purelib.Curves.Hyperelliptic.Periods in
 open Purelib.Topology.Polygon in
 /-- Bound two concatenated centered areas from the original piece and endpoint-polygon comparisons.
 

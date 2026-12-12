@@ -3,8 +3,7 @@ module
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.ParameterFrames.Selection.Unit
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.ParameterFrames.SelectionUnit.Cache
 import Purelib.Approximation.Gaussian.Geometric
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.RootIsolation.Power.Localization
+import Purelib.Roots.Power.Localization
 
 /-!
 # Parameter and unit of a retained signed target
@@ -23,12 +22,12 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib.Geometry.Gaussian.UnitCircle
-open Purelib.RootIsolation.Power.Localization (ownerIndex)
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Roots.Power.Localization (ownerIndex)
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}

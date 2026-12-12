@@ -12,7 +12,7 @@ namespace RawRefinementCheckpoint
 open Purelib
 open Purelib.Geometry.Rational
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
 open Purelib.Data (Json)
 open Purelib.Data.Json (toJson)

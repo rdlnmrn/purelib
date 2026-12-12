@@ -1,10 +1,9 @@
 module
 
-
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Cast.Order
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 import Purelib.Geometry.Rational.Box.Interior
 import Purelib.Tactic.Ring
 
@@ -29,11 +28,10 @@ open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian.Bounds
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Track.Neighborhood (Coordinates)
-open Purelib.RootIsolation.Progressive.Power.Frame
-open Purelib.RootIsolation.Residual.Global.Assignment.Preparation (RootSelection)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
+open Purelib.Roots.Power.Track.Neighborhood (Coordinates)
+open Purelib.Roots.Progressive.Power.Frame
+open Purelib.Roots.Residual.Global.Assignment.Preparation (RootSelection)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
@@ -52,7 +50,7 @@ open Purelib.Data.Gaussian.Power.Bounds
 open Purelib.Approximation.Rational.Geometric.Search (Selection)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 
 /-- Actual scalar strict-gap, inverse-slope, residual and spatial payments for one original powered component.
 

@@ -21,15 +21,17 @@ import Purelib.Integration.Algebraic.SquareFactor.OwnedCells
 import Purelib.Integration.Algebraic.SquareFactor.PathContinuation
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
 import Purelib.Integration.Algebraic.SquareFactor.UniformRefinement
-import Purelib.Riemann.Branches.ClearSheetContinuation
+import Purelib.Geometry.Rational.Affine.ParameterSubdivision
 public import Purelib.Integration.Algebraic.SquareFactor.RefinementGeometry
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
+import Purelib.Roots.PreparedSheetContinuationCore
 import Purelib.Integration.Algebraic.SquareFactor.CellModels
 import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 
@@ -49,8 +51,8 @@ ordinary finite refinement count, not a completed integral.
 namespace Purelib.Integration.Algebraic.SquareFactor.IntegrationLayers
 
 open Purelib.Integration.Polynomial.Gaussian.Path
-open Purelib.Riemann
-open Purelib.Riemann.Branches Purelib.Integration.Algebraic.SquareFactor Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic
+open Purelib.Integration.Algebraic.SquareFactor
 open Purelib.Integration.Algebraic.SquareFactor.RefinementGeometry (parameterEdge)
 
 open Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
@@ -75,7 +77,6 @@ variable {polynomial : GaussianPolynomial} {request :
 open Purelib.Approximation.Rational in
 open Purelib.Integration.Algebraic.SquareFactor in
 open Purelib.Integration.Polynomial.Gaussian.Path in
-open Purelib.Riemann.Branches in
 /-- A retained dyadic path model with cached cells and a uniform local allowance at the requested accuracy index.
 
 The exact geometry and model equations retain the original compiled cells, while the allowance meets the index's
@@ -103,7 +104,6 @@ variable {safe : data.Safe} {index : Nat} (layer : IntegrationLayers.Layer
   safe index)
 
 open Purelib.Integration.Algebraic.SquareFactor.IntegrationLayers.Layer in
-open Purelib.Riemann.Branches in
 /-- The retained layer has exactly two to the power of its actual dyadic depth cells. -/
 theorem count : layer.cells.length = 2 ^ layer.depth := by
   have count := congrArg List.length layer.geometry

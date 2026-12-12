@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Differentials.BranchCharts.Error.Request
 public import Purelib.Integration.Energy.AffineTriangle
 public import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Riemann.Readings.PrimitiveTriangleEnergy
+import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy
 import Purelib.Data.Gaussian.Norm.Bounds
 
 /-! # Paid branch density in the signed energy of an original primitive triangle -/
@@ -20,7 +20,7 @@ open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy (TriangleProductBudget)
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy (TriangleProductBudget)
 open Branches.Neighborhoods (Cap)
 
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}

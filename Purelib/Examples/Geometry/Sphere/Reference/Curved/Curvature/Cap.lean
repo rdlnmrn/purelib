@@ -1,4 +1,5 @@
 module
+public import Purelib.Approximation.Matrix.Operational.Named
 
 import Purelib.Examples.Geometry.Sphere.FrameSources.ChordPrograms
 import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Sources.Cover
@@ -64,7 +65,6 @@ import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.RationalFunctions.Curve.Turning.Program
 import Purelib.Integration.Program.Gaussian.Rational.Affine
-import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Data.List.Path
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Geometry.Space.Sphere.Stereographic.Cells
@@ -115,6 +115,8 @@ parents of these constructions and their exact geometric/source readbacks.
 -/
 
 open Purelib.Data.Rat.Fraction.Cast.Order (natCast_pos_direct)
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 namespace Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Signed.PhysicalSources
 
@@ -2148,7 +2150,7 @@ open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open QuotientTrace.Sources.Radial.Realized.Canonical
 open QuotientTrace.Sources.ChordPrograms.Weighted.Readings.Closed
 open Reference.Seams.ReferenceFrames.Chords.CornerInputs.Readings
@@ -2157,13 +2159,13 @@ open Reference.Curved.Corners.Scans
 /-- A canonical endpoint retains its original complete observation and its paid geometric controller. -/
 private def CapCanonicalEndpoint (phase : Direction (1 : Rational)) : Type 1 :=
   (actual : Endpoint.Observation canonical canonicalFolds phase) ×
-    NamedEquivalent actual.fold.1.name (PeriodMatrix.geometricNamed actual.fold.2).name
+    NamedEquivalent actual.fold.1.name (geometricNamed actual.fold.2).name
 
 /-- The original canonical quarter observations supply their exact stored comparison pointers. -/
 private def capCanonicalQuarterCompared (quarter : Quadrant) :
     NamedEquivalent (canonicalHeads quarter).name
-      (PeriodMatrix.geometricNamed (Radial.Readings.canonicalGeometries quarter)).name :=
-  Eq.mp (congrArg₂ (fun head view => NamedEquivalent head.name (PeriodMatrix.geometricNamed view).name)
+      (geometricNamed (Radial.Readings.canonicalGeometries quarter)).name :=
+  Eq.mp (congrArg₂ (fun head view => NamedEquivalent head.name (geometricNamed view).name)
     (canonicalObservations_output quarter) (canonicalObservations_geometric quarter))
       (canonicalObservations.get quarter).comparison
 
@@ -2202,7 +2204,7 @@ private def prepareCapCanonicalEndpoint (phase : Direction (1 : Rational))
     have prefixOriginal := prefixObservation.geometric_original.trans
       (congrArg (fun value => value.program.geometric) stored.1).symm
     have prefixCompared := Eq.mpr (congrArg (fun head : CoherentNamed =>
-      NamedEquivalent head.name (PeriodMatrix.geometricNamed prefixObservation.geometric).name) stored.2.1)
+      NamedEquivalent head.name (geometricNamed prefixObservation.geometric).name) stored.2.1)
         prefixObservation.comparison
     let compared := Endpoint.Observation.compared_ofHeadComparisons canonical canonicalFolds phase actual
       canonicalHeads (vectorOfFn_apply _) Radial.Readings.canonicalGeometries
@@ -2697,7 +2699,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Coherent.Additive
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 /-- Transport only the phase index of the same complete canonical endpoint and its original controller. -/
 private def castCapCanonicalEndpoint {first last : Direction (1 : Rational)} (same : first = last)

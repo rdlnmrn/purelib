@@ -9,14 +9,13 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours
@@ -30,10 +29,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.Extension
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
+import Purelib.Roots.SquareRoot.Grid.Walk.ChainComparison
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.PolarizedExterior
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -45,11 +44,13 @@ import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Tactic.Ring
+
+open Purelib.Topology.Surface.Boundary
 
 open Purelib.Polynomial.Geometry.Grid
 
@@ -63,7 +64,7 @@ open Purelib.Data.Rat
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib
 
@@ -176,7 +177,7 @@ private theorem difference_readback
           compiled.regulars,
           CellBoundary.sumValues (fun occurrence =>
             SewingRetraction.wordValue second occurrence.word) compiled.regulars⟩ :
-            Topology.Polygon.Stokes.PrimitivePoint) := open Purelib.Integration in open RootIsolation in by
+            Topology.Polygon.Stokes.PrimitivePoint) := open Purelib.Integration in open Roots in by
   have partition (value : Topology.Polygon.Stokes.OrientedEdge current.vertices.count → Gaussian.Basic.Canonical) (anti
     : ∀ edge, value edge.reverse = -value edge) :
       CellBoundary.sumValues (fun occurrence => SewingRetraction.wordValue value
@@ -355,7 +356,7 @@ theorem conjugate_accurate (request :
     rw [← Gaussian.Norm.Basic.normSq_eq_canonical]
     exact h
   rw [Gaussian.Norm.Basic.normSq_eq_canonical]
-  have estimate := Readings.PrimitiveAreaBounds.PrimitivePoint.area_bound
+  have estimate := PrimitiveAreaBounds.PrimitivePoint.area_bound
     (first := (⟨_, _⟩ : Topology.Polygon.Stokes.PrimitivePoint)) (last := (⟨_, _⟩ :
       Topology.Polygon.Stokes.PrimitivePoint))
     ⟨canonicalBound (((Gaussian.Norm.Basic.normSq_conj _).trans_le leftBound).trans (Fraction.Order.Basic.le_max_left

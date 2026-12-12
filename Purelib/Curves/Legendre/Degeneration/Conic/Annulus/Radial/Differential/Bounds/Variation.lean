@@ -11,6 +11,8 @@ import Purelib.Data.Rat.Fraction.Order
 import Purelib.Tactic.Ring
 import Purelib.Data.Gaussian.Norm.Product
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # Paid time variation of original odd-power parallel coefficients
 
 The original numerator fold controls its movement along the retained curved
@@ -35,7 +37,7 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Polynomial.Dense.Gaussian.Bounds
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Branches
 
 open Purelib.Algebra.Quadratic (Pair)
 

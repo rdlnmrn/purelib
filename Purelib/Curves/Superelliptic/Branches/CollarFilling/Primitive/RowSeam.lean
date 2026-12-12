@@ -25,7 +25,7 @@ open Purelib.Geometry.Rational.Polygon.Collar
 open Purelib.Topology.Surface.Sewing
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Primitive.Certificate (DensePrimitive)
 open Framed (ChartDomains)

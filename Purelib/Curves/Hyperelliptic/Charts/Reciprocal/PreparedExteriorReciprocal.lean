@@ -17,13 +17,13 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius
 import Purelib.Polynomial.Geometry.ClearPath
 
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Paths.PreparedBoundarySegments
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPathSamples
-public import Purelib.Riemann.Paths.PreparedSegmentBoundaryGeometry
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedSegmentBoundaryGeometry
 import Init.Data.List.Lemmas
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -35,13 +35,14 @@ import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Integration.Polynomial.Gaussian.Cell.Constant
 import Purelib.Polynomial.Ascending.Gaussian.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Meshes.UniformPrimitiveMesh
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Roots.SquareRoot.UniformPrimitiveMesh
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
-
 
 open Purelib.Curves.Hyperelliptic.Branches
 
@@ -66,13 +67,13 @@ open Purelib.Polynomial.Dense.Gaussian.Bounds
 open Purelib.Polynomial.Geometry.ClearPath
 open _root_.Purelib.Polynomial.Geometry renaming ClearPath -> ClearPath
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Paths.PreparedPathParentCaches
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
 
 @[expose] public section
 
@@ -96,10 +97,10 @@ open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
 open Purelib.Geometry.Rational (Box)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Paths.PreparedBoundarySegments (ParentOnBoundary SameSide)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Paths.PreparedPathDecomposition (CoveredSegment)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments (ParentOnBoundary SameSide)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition (CoveredSegment)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 
@@ -192,7 +193,7 @@ namespace Segment
 variable {start finish : Basic.Canonical} {segment :
   ClearSegment curve.polynomial
   (Ambient curve) start finish}
-  {owner : Riemann.Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {piece :
+  {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {piece :
     CoveredSegment segment owner} {sheet : Fin 2}
 
 /-- The retained covered segment starts inside the original ambient square. -/

@@ -11,9 +11,9 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.CyclePrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourCoordinates
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.WeightedPeriods
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.Budget.WeightedPeriods
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.BoundaryCoordinates
 import Purelib.Topology.Surface.Cut.IntegralPairing
@@ -40,15 +40,15 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedOwnerClosedBridges
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.Readings.PreparedBoundaryClosure
-import Purelib.Riemann.Readings.PreparedBoundaryGluing
-import Purelib.Riemann.Topology.PreparedCycleModels
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Curves.Hyperelliptic.Integration.PreparedOwnerClosedBridges
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryClosure
+import Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryGluing
+import Purelib.Curves.Hyperelliptic.Topology.PreparedCycleModels
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.State.WindingOne.Basic
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.JumpPaths
 import Purelib.Topology.Surface.Cut.Patch
@@ -58,6 +58,8 @@ import Purelib.Topology.Surface.Sewing.CutCycleChains
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation.Budget
 
 open Purelib.Topology.Surface
 
@@ -69,7 +71,7 @@ open Purelib.Curves
 
 open Purelib.Data
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib
 
@@ -88,7 +90,6 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourChordPe
 
 open Purelib.Topology.Polygon.Stokes
 
-open Purelib.Topology.Polygon.Stokes
 
 open Purelib.Topology.Surface.Chord.Spanning.CutBoundaryWord.IntegralPairing.SpanningCoordinates (OnChords onChords)
 
@@ -195,7 +196,7 @@ theorem a_comparison_bound (periods : ChordPeriods span
   prepared components)
     (value : OrientedEdge lifted.vertices.count → Gaussian.Basic.Canonical) (anti : ∀ edge,
       value edge.reverse = -value edge)
-    (stage : Nat) (bounds : Fin lifted.cutBoundaryWord.alphabet.count → Periods.WeightedPeriods.Coordinate)
+    (stage : Nat) (bounds : Fin lifted.cutBoundaryWord.alphabet.count → WeightedPeriods.Coordinate)
     (bounded : ∀ index, Gaussian.Norm.Basic.normSq (Sewing.SewingRetraction.wordValue value
       (prepared.programs.programs index).cycle.path.surfaceEdges -
       (((prepared.programs.programs index).program differential).integral.model stage).integralSample) ≤ bounds index) :
@@ -227,7 +228,7 @@ theorem b_comparison_bound (periods : ChordPeriods span
   prepared components)
     (value : OrientedEdge lifted.vertices.count → Gaussian.Basic.Canonical) (anti : ∀ edge,
       value edge.reverse = -value edge)
-    (stage : Nat) (bounds : Fin lifted.cutBoundaryWord.alphabet.count → Periods.WeightedPeriods.Coordinate)
+    (stage : Nat) (bounds : Fin lifted.cutBoundaryWord.alphabet.count → WeightedPeriods.Coordinate)
     (bounded : ∀ index, Gaussian.Norm.Basic.normSq (Sewing.SewingRetraction.wordValue value
       (prepared.programs.programs index).cycle.path.surfaceEdges -
       (((prepared.programs.programs index).program differential).integral.model stage).integralSample) ≤ bounds index) :

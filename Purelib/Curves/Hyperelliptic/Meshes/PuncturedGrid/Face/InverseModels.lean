@@ -6,27 +6,26 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Geometry.Rectangle.Partition.RectangularUniformGeometry
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Normalization.RegularFaceInverseModels
-import Purelib.Riemann.Normalization.TransportedFaceInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-public import Purelib.Riemann.Meshes.RectangularFaceModels
-public import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-public import Purelib.Riemann.Meshes.GridLiftedFaceLocations
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Curves.Hyperelliptic.Normalization.RegularFaceInverseModels
+import Purelib.Curves.Hyperelliptic.Normalization.TransportedFaceInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+public import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+public import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaceLocations
 public import Purelib.Data.Fin
 import Init.Data.Fin.Basic
 import Init.Prelude
@@ -39,9 +38,13 @@ import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Integration.InverseModel
+
+open Purelib.Roots
 
 open Purelib
 
@@ -60,25 +63,23 @@ open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 
 open Purelib.Polynomial.Geometry.Grid.FromStates
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Meshes.GridLiftedFaces
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
 
-open Purelib.Riemann.Meshes.RectangularFaceModels
+open Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Normalization.TransportedFaceInverseModels
+open Purelib.Curves.Hyperelliptic.Normalization.TransportedFaceInverseModels
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.SquareRoot.Grid
 
-open Purelib.RootIsolation.SquareRoot.Grid
-
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices
 
 @[expose] public section
 
@@ -101,18 +102,18 @@ open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
-open Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices (VertexBank)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
-open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
-open Purelib.Riemann.Meshes.RectangularFaceModels (RectangularLayout RectangularPatch)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.RootContinuation.RootOwnerFrames (OwnerFrame)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.Normalization.RegularFaceInverseModels
-open Purelib.Riemann.Normalization.TransportedFaceInverseModels (TransportedCell)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices (VertexBank)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels (RectangularLayout RectangularPatch)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Roots.Continuation.RootOwnerFrames (OwnerFrame)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Curves.Hyperelliptic.Normalization.RegularFaceInverseModels
+open Purelib.Curves.Hyperelliptic.Normalization.TransportedFaceInverseModels (TransportedCell)
 
-namespace RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank
+namespace Roots.SquareRoot.Grid.LiftedVertices.VertexBank
 
 /-- Looking up an original vertex and sheet retains the owner name from that same root frame. -/
 theorem ownerName_index {polynomial :
@@ -132,7 +133,7 @@ theorem ownerName_index {polynomial :
     rfl
   exact names _ _ _ _ (vertices.coordinate_index point member sheet)
 
-end RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank
+end Roots.SquareRoot.Grid.LiftedVertices.VertexBank
 
 namespace Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank
 

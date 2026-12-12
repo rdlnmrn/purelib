@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map
 
@@ -18,8 +17,8 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Roots
+open Purelib.Polynomial.ClearSheetContinuation
 open Framed (ChartDomains)
 
 variable {sheets : Nat}

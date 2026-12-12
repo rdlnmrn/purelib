@@ -4,7 +4,7 @@ import Purelib.Integration.CertifiedProgram
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Record
 public import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Replay
 
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 public import Purelib.Examples.Integration.Exponential.Program.WorkedExamples
 import Purelib.Approximation.Gaussian.Name.CCL.Output
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -28,10 +28,10 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Examples.Integration.Exponential
 open Purelib.Integration.Program.Gaussian.CCL.Replay.Observation
 
-open Purelib.CCL
 open Purelib
 open Purelib.Examples
 open Purelib.Integration
+open Purelib.Integration.CCL
 
 /-- The finite exponential integration request starting at zero with positive target one. -/
 def request : CertifiedProgram.Request := ⟨0,
@@ -43,7 +43,7 @@ def recorded :=
 
 /-- The recorded first-bit trace replays to exactly its retained observation. -/
 theorem initial_replay :
-    Transcript.replay (Progressive.IntegrationReplay.control
+    Transcript.replay (Queries.control
       Program.WorkedExamples.fixedProgram)
       request 1
       recorded.trace =
@@ -67,7 +67,7 @@ def recordedEight :=
 
 /-- The eight-bit trace replays to exactly its retained observation. -/
 theorem eight_bit_replay :
-    Transcript.replay (Progressive.IntegrationReplay.control
+    Transcript.replay (Queries.control
       Program.WorkedExamples.fixedProgram)
       request 8
       recordedEight.trace =

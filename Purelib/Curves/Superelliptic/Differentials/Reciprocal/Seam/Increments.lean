@@ -2,13 +2,19 @@ module
 
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Seam.Primitives
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Segment.Comparison
-import Purelib.Riemann.Normalization.InverseModelDerivativeBounds
+import Purelib.Integration.InverseModel.InverseModelDerivativeBounds
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.InverseModel
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 /-!
 # Comparison of retained full-row primitive increments on a reciprocal seam
@@ -34,11 +40,10 @@ open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
 open Region.Budget.Mesh.Coordinates
-open Purelib.Riemann.Normalization
 open Purelib.Approximation.Gaussian.Equivalence (Comparison)
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}

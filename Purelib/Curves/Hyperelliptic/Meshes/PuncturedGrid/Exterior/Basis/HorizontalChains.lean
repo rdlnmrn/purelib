@@ -33,16 +33,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Integration.Path.ConjugateIncrementComparison
 import Purelib.Integration.Path.NoisyPathArea
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.RectangularMatchedObservationSides
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Integration.Readings.RectangularMatchedObservationSides
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.GroupedCapacity
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.NextPieceJoins
@@ -84,35 +84,48 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Riemann.Readings.RectangularPointReadings
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Integration.Readings.RectangularObservationAssembly
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+
+open Purelib.Integration.InverseModel
+open Purelib.Integration.Periods
+open Purelib.Integration.Readings
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Geometry.Rectangle.Partition
 
 public section
 
 /-! Complete forward horizontal source chains on the retained canonical side banks. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.HorizontalChains
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentBlocks.ParentBlock
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
-  {higher : 1 < curve.polynomial.natDegree} {base : Riemann.Meshes.FramedPuncturedGrid curve branches higher}
-  {lifted : Riemann.Meshes.LiftedPuncturedGrid base} {differential :
+  {higher : 1 < curve.polynomial.natDegree} {base : Curves.Hyperelliptic.Meshes.FramedPuncturedGrid curve branches
+    higher}
+  {lifted : Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid base} {differential :
     Differentials.Basic.Differential genus}
   {collar : Charts.Reciprocal.ReciprocalExteriorCollar.Data curve} {cap :
     Charts.Reciprocal.ReciprocalInnerInverse.Data curve collar}
@@ -130,11 +143,11 @@ variable (retained : Preparation.CommonBasisPreparation
   (outer : Fin prepared.occurrences.length)
   {lc lr rc rr depth faceIndex : Nat} {lg : RectangularInverseModels.Geometry lc lr} {rg :
     RectangularInverseModels.Geometry rc rr}
-  {leftCuts : Riemann.Paths.RectangularSegmentSplitting.GridCuts lg} {rightCuts :
-    Riemann.Paths.RectangularSegmentSplitting.GridCuts rg} {leftBox rightBox :
+  {leftCuts : RectangularSegmentSplitting.GridCuts lg} {rightCuts :
+    RectangularSegmentSplitting.GridCuts rg} {leftBox rightBox :
     Geometry.Rational.Box}
-  {left : Riemann.Meshes.RectangularObservationMesh.ObservationMesh leftCuts leftBox} {right :
-    Riemann.Meshes.RectangularObservationMesh.ObservationMesh rightCuts rightBox}
+  {left : RectangularObservationMesh.ObservationMesh leftCuts leftBox} {right :
+    RectangularObservationMesh.ObservationMesh rightCuts rightBox}
   {data : FragmentQueries.RowData
     (ParentIndices.occurrenceAt prepared.occurrences
     outer) faceIndex}
@@ -143,7 +156,7 @@ variable (retained : Preparation.CommonBasisPreparation
 section Horizontal
 variable {leftRow : Fin left.partition.y.intervals.length} {rightRow : Fin right.partition.y.intervals.length} {height :
   InverseRootPolynomial.Coordinate}
-  {side : Riemann.Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide left right
+  {side : RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide left right
     leftRow rightRow height}
   (trace : side.Trace depth)
   (blocks : ParentBank.ParentBlockBank
@@ -156,7 +169,7 @@ variable {leftRow : Fin left.partition.y.intervals.length} {rightRow : Fin right
 
 variable {allowance : InverseRootPolynomial.Coordinate} (budget :
   Integration.Path.NoisyPathArea.LengthErrorBudget
-  (Riemann.Paths.RectangularDyadicPairedTrace.dyadicCount depth) allowance)
+  (Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace.dyadicCount depth) allowance)
     (owners : OwnerRequest
       (ParentIndices.occurrenceAt prepared.occurrences
       outer) budget.tolerance)
@@ -178,7 +191,7 @@ open Purelib.Curves in
 open Purelib.Geometry in
 open Purelib.Integration in
 open Purelib in
-open Purelib.Riemann in
+open Purelib.Curves.Hyperelliptic in
 /-- Keep the physical pieces and owner junctions on their selected originals. -/
 @[expose] def horizontalItems :=
   GroupedSideReadback.indexedSideFragments
@@ -215,7 +228,7 @@ open Purelib.Curves
 open Purelib.Geometry
 open Purelib.Integration
 open Purelib
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 /-- The canonical horizontal pieces and their junctions form both a complete source word and the original ordered parent
 word. -/
 theorem horizontal_words : IndexedFragments.IndexedFragment.Word items
@@ -276,7 +289,7 @@ open Purelib.Curves in
 open Purelib.Geometry in
 open Purelib.Integration in
 open Purelib in
-open Purelib.Riemann in
+open Purelib.Curves.Hyperelliptic in
 /-- The groups exhaust the exact original parent list, in order and with
 its original multiplicity; no equality test on numerical payloads is used. -/
 theorem horizontal_parent_entries :
@@ -299,11 +312,11 @@ open Purelib.Curves in
 open Purelib.Geometry in
 open Purelib.Integration in
 open Purelib in
-open Purelib.Riemann in
+open Purelib.Curves.Hyperelliptic in
 /-- The same certified groups retain the entire physical side area,
 including owner junctions and the cross-parent joining polygon. -/
 theorem horizontal_grouped_area
-    (sample : Periods.CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
+    (sample : CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
       (⟨sumFin (fun row => coefficients row * values row (trace.vertices.indexed vertex)),
         FiniteSum.Fin.sumFin (fun row => coefficients row * values row (trace.vertices.indexed vertex))⟩ :
           Topology.Polygon.Stokes.PrimitivePoint))) :
@@ -338,7 +351,7 @@ open Purelib.Curves in
 open Purelib.Geometry in
 open Purelib.Integration in
 open Purelib in
-open Purelib.Riemann in
+open Purelib.Curves.Hyperelliptic in
 /-- The retained physical dyadic depth bounds every grouped forward run,
 including its stationary owner junctions, without reacquiring samples. -/
 theorem horizontal_widths :
@@ -367,7 +380,7 @@ open Purelib.Curves in
 open Purelib.Geometry in
 open Purelib.Integration in
 open Purelib in
-open Purelib.Riemann in
+open Purelib.Curves.Hyperelliptic in
 /-- A geometric capacity may be fixed before any physical readings are acquired. -/
 theorem horizontal_capacity :
     ∀ run ∈ (FragmentGrouping.IndexedGrouping.build items).runs,

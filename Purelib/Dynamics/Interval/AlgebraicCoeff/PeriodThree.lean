@@ -20,7 +20,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Polynomial.Approximation.CoherentEvaluation
 import Purelib.Polynomial.Dense.Gaussian.Degree
-import Purelib.RootIsolation.Real.TotalBank
+import Purelib.Roots.Real.TotalBank
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -62,7 +62,7 @@ open Purelib.Approximation.Gaussian.Provenance.Rational.Basic (RationalSidecar)
 open Purelib.Dynamics.Interval.EndpointCover (Weak OwnedInterval IntervalWithin)
 open Purelib.Dynamics.Interval.RationalMap (weakTrans strict_not_equiv weak_not_strict_rev
   strict_of_weak_strict strict_of_strict_weak strict_replace_both enclosingSpan residualOfZero)
-open Purelib.RootIsolation.Real (TotalRealBank TotalRealSite isolateTotal)
+open Purelib.Roots.Real (TotalRealBank TotalRealSite isolateTotal)
 
 /-- One certified algebraic cycle point with its coherent channel and algebraic sidecar. -/
 structure QuadCyclePoint : Type 2 where

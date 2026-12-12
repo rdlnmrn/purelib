@@ -27,13 +27,13 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.ConjugateIncrementComparison
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Periods.CenteredBilinearPath
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedBlocks
 public import Purelib.Approximation.Budget.RequestedLengthBudget
@@ -55,10 +55,17 @@ import Purelib.Integration.Path.NoisyPathArea
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+
+open Purelib.Integration.Periods
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Geometry.Rectangle.Partition
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -72,7 +79,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -81,7 +88,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Reque
 
 open Purelib.Data
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.OwnerRequest (OwnedReadings
   ownedValue)
@@ -209,7 +216,7 @@ the already selected length and owner budgets. -/
 @[expose] def fragment (prepared : selected.OwnerPreparation vertices) (position : Fin fragmentCount)
     (later : prepared.faceIndex ≤ faceIndex)
     (member : parent ∈ occurrence.compared.entered.cache.parents)
-    (piece : Paths.RectangularSegmentSplitting.SegmentPiece occurrence.compared.entered.domain.geometry
+    (piece : RectangularSegmentSplitting.SegmentPiece occurrence.compared.entered.domain.geometry
       (parent.edge.point 0) (parent.edge.point 1))
     (parameters : Fin (vertices position + 1) → InverseRootPolynomial.Coordinate)
     (inside : ∀ vertex, piece.interval.lower ≤ parameters vertex ∧ parameters vertex ≤ piece.interval.upper)
@@ -218,10 +225,10 @@ the already selected length and owner budgets. -/
       else parameters edge.succ ≤ parameters edge.castSucc)
     (readings : OwnedReadings data (fun vertex =>
       parent.edge.point (parameters vertex)))
-    (owned : Periods.CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
+    (owned : CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
       (⟨ownedValue readings coefficients vertex, ownedValue readings coefficients vertex⟩ :
         Topology.Polygon.Stokes.PrimitivePoint)))
-    (source : Periods.CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
+    (source : CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
       (⟨Disk.Basis.CommonPrimitiveReadback.BasisSourceLocations.PrimitiveBank.value
         originals coefficients (parameters vertex),
         Disk.Basis.CommonPrimitiveReadback.BasisSourceLocations.PrimitiveBank.value

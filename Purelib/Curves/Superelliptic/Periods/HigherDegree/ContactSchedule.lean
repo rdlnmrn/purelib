@@ -7,6 +7,11 @@ public import Purelib.Curves.Superelliptic.Branches.Perimeter.Components.Ordinar
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.ContactClocks
 import Purelib.Data.Rat.Geometric.QuarterRadius
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Pure finite-chart contact-mismatch assembly (ordinary, cap, and supplied rim payments) -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -20,8 +25,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (Disk)
 open Purelib.Topology.Surface.Sewing (SewingForest)
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)

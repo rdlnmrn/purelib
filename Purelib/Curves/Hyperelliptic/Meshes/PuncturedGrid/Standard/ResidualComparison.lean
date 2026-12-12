@@ -26,11 +26,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.PairedAreaRead
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourChordPeriods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Integration.PreparedRefinementPrograms
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Periods.PreparedRootClosedPeriodBank
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementPrograms
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PreparedRootClosedPeriodBank
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.HandleAreaBudgets
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.NamedArea
@@ -65,15 +65,15 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Integration.Budget.WeightedPair
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedOwnerClosedBridges
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Readings.PreparedBoundaryClosure
-import Purelib.Riemann.Readings.PreparedBoundaryGluing
-import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
-import Purelib.Riemann.Topology.PreparedCycleModels
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Curves.Hyperelliptic.Integration.PreparedOwnerClosedBridges
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryClosure
+import Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryGluing
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveChargeBounds
+import Purelib.Curves.Hyperelliptic.Topology.PreparedCycleModels
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.State.WindingOne.Basic
 import Purelib.Topology.Surface.Boundary.BoundaryCoordinates
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.Patch
@@ -114,9 +114,9 @@ open Purelib.Data.Rat
 
 open Purelib.Data.Vector
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 open Purelib.Topology.Polygon
 
@@ -136,7 +136,7 @@ open Purelib.Topology.Polygon.Stokes (PrimitivePoint edgeArea)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Topology.Surface.Sewing.SewingRetraction (wordValue)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes.RegularMeshes (Numerics)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings (TriangleReadings)
@@ -146,14 +146,14 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.NamedArea (Stand
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RequestedCutPairing (CutPairingRequest)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.CyclePrograms (CutChordPrograms)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.ChainPeriods (ComponentSamples)
-open Purelib.Riemann.Periods.PreparedRootClosedPeriodBank
+open Purelib.Curves.Hyperelliptic.Periods.PreparedRootClosedPeriodBank
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourChordPeriods (chordPeriods)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CanonicalEdgeValues (edgeValuation)
-open Purelib.Riemann.Periods.PeriodMatrix (sampledMatrix)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (sampledMatrix)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_sub)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction.Compatibility
-open Purelib.Riemann.Integration.PreparedRefinementPrograms (rawPeriodDataOfData)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementPrograms (rawPeriodDataOfData)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
@@ -161,9 +161,9 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {base : FramedPuncturedGrid curve
     (Purelib.Curves.Hyperelliptic.Branches.BranchConfiguration.configurationOfData curve branches).branches higher}
   {lifted : LiftedPuncturedGrid base} {first second : Fin genus}
-  {roots : Purelib.Riemann.Periods.PreparedRootClosedPeriodBank.PreparedCycleModels.RootClosedPeriodBank curve}
+  {roots : Periods.PreparedRootClosedPeriodBank.PreparedCycleModels.RootClosedPeriodBank curve}
   {canonical : ∀ cycle, roots.rows cycle =
-    (Purelib.Riemann.Periods.PreparedRootClosedPeriodBank.PreparedCycleModels.RootClosedPeriodBank.ofData curve
+    (Periods.PreparedRootClosedPeriodBank.PreparedCycleModels.RootClosedPeriodBank.ofData curve
     branches).rows cycle}
   {source : Differential genus} {programs :
     CutChordPrograms lifted source}

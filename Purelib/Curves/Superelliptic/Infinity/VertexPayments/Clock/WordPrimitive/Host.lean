@@ -3,9 +3,14 @@ module
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Host
 public import Purelib.Curves.Superelliptic.Infinity.VertexPayments.Clock.Word.Primitive
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Refinement.Host
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord.Interpolation
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord.Interpolation
 import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Leaf domain of every scheduled point of the original attached interval -/
 
@@ -17,14 +22,13 @@ open BranchGrid.PuncturedFaces.CellMeshes (Refinement)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement (Exteriors)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Coordinates (LeafModels)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement (Coordinates)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 namespace BoundaryGrid.SourceVertexPayments.ClockWord
@@ -56,7 +60,7 @@ variable {ordinaryCoordinates : Coordinates fine}
 
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Affine (line_zero line_one)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint EndpointWord)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint EndpointWord)
 
 /-- The two original affine forms compute the same interpolated local clock. -/
 private theorem interpolateClock_eq (left right clock : Rational) :

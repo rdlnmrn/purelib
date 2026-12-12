@@ -4,11 +4,12 @@ public import Purelib.Polynomial.Laurent.Toeplitz
 import TestPurelib.Polynomial.Laurent.Toeplitz
 import Purelib.LinearAlgebra.Matrix.NormalForm.Coordinates
 public import Purelib.Polynomial.Power.Gaussian
-public import Purelib.RootIsolation.Power.Isolation
-import Purelib.RootIsolation.FTA.Squarefree.Build
+public import Purelib.Roots.Power.Isolation
+import Purelib.Roots.FTA.Squarefree.Build
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Operations
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Cofactor
-import Purelib.RootIsolation.Multiplicity.Observation.Build
+import Purelib.Roots.Multiplicity.Observation.Build
+import Purelib.Roots.Multiplicity.Circle.Radial.Recurrence
 import Purelib.Data.Rat.Fraction.Field.Finite
 import Purelib.System.IO
 
@@ -32,15 +33,15 @@ open Data.Gaussian.Basic (Canonical)
 open Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Polynomial.Dense.Gaussian
 open Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side (PositiveSideInput)
-open RootIsolation.FTA.Squarefree
-open RootIsolation.Multiplicity.Circle
+open Roots.FTA.Squarefree
+open Roots.Multiplicity.Circle
 open Polynomial.Clearance.Circle (Certificate FactorMargin)
 open Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side.PositiveSideInput
   (FactorObservation PositiveFamily)
 open Data.List (DependentProduct)
 open RationalFunctions.Curve.Canonical.Circle
-open RootIsolation.Multiplicity.Circle renaming Comparison → PolynomialComparison
-open RootIsolation.Multiplicity.Side.Basic (SideResult)
+open Roots.Multiplicity.Circle renaming Comparison → PolynomialComparison
+open Roots.Multiplicity.Side.Basic (SideResult)
 open Polynomial.Dense.Basic (DensePolynomial)
 open Polynomial.Laurent.Basic (LaurentPolynomial)
 open Polynomial.Laurent.Normalization (Normalized)
@@ -56,7 +57,7 @@ public abbrev polynomial : CoefficientPolynomial := Polynomial.Power.Gaussian.ro
 
 /-- The complete original power-family squarefree input, including its canonical Euclidean certificate. -/
 public abbrev isolationInput : Input polynomial :=
-  RootIsolation.Power.Isolation.isolationInput (show (2 : Canonical) ≠ 0 by decide) degree (by decide)
+  Roots.Power.Isolation.isolationInput (show (2 : Canonical) ≠ 0 by decide) degree (by decide)
 
 /-- The original quadratic coefficient table is normalized and nonzero. -/
 private theorem source_normalized : polynomial.normalize = polynomial := by decide +kernel
@@ -354,7 +355,7 @@ private theorem side_eq (clearance : Certificate polynomial) (boxes : BoxResult 
     (boxesEq : boxes = Build.BoxFTA.prove
       { squarefree := context.focus.part.squarefree, degreeAtLeastTwo := focused_higher }) :
     SideResult.positive sideInput (family boxes) =
-      RootIsolation.Multiplicity.Side.Build.buildSide polynomial (DensePolynomial.constant 1)
+      Roots.Multiplicity.Side.Build.buildSide polynomial (DensePolynomial.constant 1)
         source_normalized clearance.nonzero
         (Polynomial.Dense.Leading.LeadingTerm.constant (by decide : (1 : Canonical) ≠ 0)).nonzero
         (Coprime.Operations.CoprimeCertificate.constantRight clearance.nonzero) := by
@@ -426,7 +427,7 @@ private structure PolynomialResult (source : CoefficientPolynomial) where
 private def fullBasis {source opposite : CoefficientPolynomial}
     {input : PositiveSideInput source opposite} {clearance : Certificate source} {family : PositiveFamily input}
     {inventory : PositiveInventory clearance input family} {argument : PositiveArgument inventory} {rows : Nat}
-    (retained : Roots.Recurrence argument rows) : IO Unit := do
+    (retained : Radial.Recurrence argument rows) : IO Unit := do
   let embedding := Multiplicity.Roots.Stages.Images.coefficientMap retained.prepared.separation.prepared.stages
   let companion := retained.recurrence.companion
   if sourceCount : retained.prepared.mapped.natDegree = 2 then

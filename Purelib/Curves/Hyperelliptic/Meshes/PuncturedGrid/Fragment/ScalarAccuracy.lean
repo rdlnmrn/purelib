@@ -23,15 +23,15 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment
 import Purelib.Integration.Polynomial.Rectangle.Accuracy.FragmentIndex
-import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ScalarBudgets
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.BankReadings
 import Mathlib.Algebra.Ring.Defs
@@ -49,12 +49,17 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.EdgeSides
-import Purelib.Riemann.Meshes.PuncturedEdgeFaces
-import Purelib.Riemann.Meshes.PuncturedFaceLookup
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Readings.PreparedPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedEdgeFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedFaceLookup
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Integration.Readings.PreparedPrimitiveRequests
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Geometry.Rectangle.Partition
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 
@@ -85,13 +90,13 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.BankReadings (meshBudget)
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial
+open Purelib.Approximation.InverseRootPolynomial
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -123,7 +128,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 theorem meshBudget_scalar (assigned :
   SheetEntries.RegularPrimitiveFragment.SheetEntry fragment domains request)
     (budgets : FaceScalarBudgets source fragments
-      tolerance domains) (points : List Normalization.InverseRootPolynomial.Gaussian) :
+      tolerance domains) (points : List InverseRootPolynomial.Gaussian) :
     BankReadings.meshBudget assigned
       (FaceScalarBudgets.meshes points budgets) =
       (ScalarAccuracy.scalarBudget assigned budgets).meshBudget points := by
@@ -151,8 +156,8 @@ theorem scalarBudget_minimum_le (assigned :
       (FaceScalarBudgets.get_le budgets _))
 
 /-- Every original inverse model's residual at a later index is below the common one-sixteenth geometric residual. -/
-private theorem uniform_residual {polynomial : Normalization.InverseRootPolynomial.Polynomial} {box :
-  Normalization.InverseRootPolynomial.Box} (model : Model polynomial box)
+private theorem uniform_residual {polynomial : InverseRootPolynomial.Polynomial} {box :
+  InverseRootPolynomial.Box} (model : Model polynomial box)
     {minimum index : Nat} (later : minimum ≤ index) :
     quarterRadius model.bound index ≤
       quarterRadius (1 / 16) minimum :=
@@ -166,11 +171,11 @@ retained fragment allowance. -/
 theorem pieceCharge_accurate (assigned :
   SheetEntries.RegularPrimitiveFragment.SheetEntry fragment domains request)
     (bounds : Face.FragmentReadings.FragmentBounds assigned.domain.patch source)
-    {globalBounds : Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds fragment.face.located.face.clearance
+    {globalBounds : PrimitiveEdgeComparison.PrimitiveOverlapBounds fragment.face.located.face.clearance
       (Readings.PreparedPrimitiveSamples.differentialNumerator source)}
     (budget : Polynomial.Rectangle.Accuracy.Fragment.FragmentAccuracy globalBounds assigned.domain.steps fragments
       tolerance)
-    (piece : Paths.RectangularSegmentSplitting.SegmentPiece assigned.domain.geometry fragment.located.first
+    (piece : RectangularSegmentSplitting.SegmentPiece assigned.domain.geometry fragment.located.first
       fragment.located.last) (index : Nat)
     (leftLater : budget.minimumIndex ≤ index) (rightLater : budget.minimumIndex ≤ request.request.index) :
     2 * AnalyticComparison.pieceCharge assigned bounds piece index <
@@ -265,7 +270,7 @@ allowance. -/
 theorem BankReading.bound_le (assigned :
   SheetEntries.RegularPrimitiveFragment.SheetEntry fragment domains request)
     (scalars : FaceScalarBudgets source fragments
-      tolerance domains) {points : List Normalization.InverseRootPolynomial.Gaussian} {index : Nat}
+      tolerance domains) {points : List InverseRootPolynomial.Gaussian} {index : Nat}
     {numerics : Face.PrimitiveData.FacePrimitiveBank source index domains}
     {shared : Face.CommonMeshes.FaceSharedMeshes
       (FaceScalarBudgets.meshes points scalars)

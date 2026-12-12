@@ -5,8 +5,8 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-public import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+public import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
@@ -43,7 +43,7 @@ open Purelib.Data.Rat
 
 open Purelib.Integration.Path
 
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Topology.Polygon
 

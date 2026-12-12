@@ -13,7 +13,7 @@ import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.RootIsolation.State.Raw
+import Purelib.Roots.State.Raw
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -23,19 +23,19 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFaceSegments
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.RootContinuation.NewtonBandBounds
-import Purelib.Riemann.RootContinuation.NewtonBandDifferentials
-import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Roots.Newton.NewtonBandBounds
+import Purelib.Roots.Newton.NewtonBandDifferentials
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandSamples
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NewtonPrimitiveComparison
 public import Purelib.Polynomial.Geometry.Grid.Boundary.Segments
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.TriangleComparison
@@ -54,24 +54,27 @@ import Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PreparedBoundarySegments
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.RootIsolation.Newton.Band.Basic
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
+import Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Roots.Newton.Band.Basic
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 import Purelib.Tactic.Ring
 
+open Purelib.Roots.Newton
+
+open Purelib.Roots.SquareRoot.Continuation
+
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.TriangleComparison
 
-open Purelib.Riemann.Paths.PreparedPathDecomposition
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks.LiftedMesh
 
@@ -89,9 +92,9 @@ open Purelib.Integration
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-!
 # Newton bounds on the complete original shared-source path
@@ -115,8 +118,8 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     {ambient : Rational.Box}
   {differential : Differentials.Basic.Differential genus} {parentSheet : Fin 2}
   {bandAmbient : Rational.Box} {current : State.Raw.RawWindingState curve.polynomial bandAmbient}
-  {profile : RootContinuation.NewtonBandBounds.Profile curve.squarefree current.box}
-  {fixed : RootContinuation.NewtonBandDifferentials.DifferentialProfile profile differential.exponent}
+  {profile : NewtonBandBounds.Profile curve.squarefree current.box}
+  {fixed : NewtonBandDifferentials.DifferentialProfile profile differential.exponent}
   {target tolerance : Fraction.Rational}
 
 /-- The original Newton-controlled reference for each retained segment occurrence and comparison owner. -/
@@ -124,7 +127,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   (tolerance : Fraction.Rational) :
     ∀ {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath curve.polynomial ambient start
       finish}
-      {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+      {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
         Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
         PreparedPath.CoveredSegments prepared}
       (assigned : PreparedFaceSegments.AssignedSegments mesh pieces),
@@ -145,7 +148,7 @@ variable {band : RootContinuation.PreparedNewtonBandSamples.PreparedBandRequest 
   tolerance) :
     ∀ {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath curve.polynomial ambient start
       finish}
-      {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+      {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
         Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
         PreparedPath.CoveredSegments prepared}
       (assigned : PreparedFaceSegments.AssignedSegments mesh pieces) (compared :
@@ -162,7 +165,7 @@ variable {band : RootContinuation.PreparedNewtonBandSamples.PreparedBandRequest 
 /-- Take the common sufficient stage of all original retained segment-reference budgets. -/
 @[expose] def index : ∀ {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath curve.polynomial
   ambient start finish}
-    {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+    {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
       Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
       PreparedPath.CoveredSegments prepared}
     (assigned : PreparedFaceSegments.AssignedSegments mesh pieces) (compared :
@@ -181,7 +184,7 @@ theorem corner_bound {domains : Face.DomainBanks.FaceDomainBank frames
     (shared : Face.PrimitiveData.FacePrimitiveBank differential stage domains) :
     ∀ {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath curve.polynomial ambient start
       finish}
-      {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+      {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
         Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
         PreparedPath.CoveredSegments prepared}
       (assigned : PreparedFaceSegments.AssignedSegments mesh pieces) (compared :
@@ -212,7 +215,7 @@ structure NewtonReferenceBank (band : RootContinuation.PreparedNewtonBandSamples
   (tolerance : Fraction.Rational)
     {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath curve.polynomial ambient start
       finish}
-    {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+    {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
       Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
       PreparedPath.CoveredSegments prepared}
     (assigned : PreparedFaceSegments.AssignedSegments mesh pieces) (compared :
@@ -231,7 +234,7 @@ namespace NewtonReferenceBank
 
 variable {band : RootContinuation.PreparedNewtonBandSamples.PreparedBandRequest fixed target}
   {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath curve.polynomial ambient start finish}
-  {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+  {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
     Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
     PreparedPath.CoveredSegments prepared}
   {assigned : PreparedFaceSegments.AssignedSegments mesh pieces} {compared :

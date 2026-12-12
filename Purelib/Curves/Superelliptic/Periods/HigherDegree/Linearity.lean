@@ -233,12 +233,12 @@ public theorem powerSum_eval_linear {rowCount dim : Nat} (coeffs : Fin dim → C
 public theorem polynomialDensity_eval_linear {sheets : Nat} {curve : Curve sheets}
     {coefficients : GaussianVector curve.differentialDimension}
     (rows : curve.RowPolynomials coefficients)
-    {ambient : Box} {track : RootIsolation.Track.Basic.WindingOneTrack curve.polynomial ambient}
+    {ambient : Box} {track : Roots.Track.Basic.WindingOneTrack curve.polynomial ambient}
     {separation : Polynomial.Dense.Gaussian.Derivative.Separation.Basic.Certificate curve.polynomial ambient}
-    {neighborhood : RootIsolation.Track.Inverse.Neighborhood track separation}
+    {neighborhood : Roots.Track.Inverse.Neighborhood track separation}
     {zeroInside : neighborhood.fibre.box.Contains 0}
-    {center : RootIsolation.Owner.Local.Fibre.Neighborhood.Coordinate neighborhood.fibre 0 zeroInside}
-    (anchor : RootIsolation.Track.Inverse.Neighborhood.FixedSlopeAnchor center)
+    {center : Roots.Owner.Local.Fibre.Neighborhood.Coordinate neighborhood.fibre 0 zeroInside}
+    (anchor : Roots.Track.Inverse.Neighborhood.FixedSlopeAnchor center)
     (positive : 0 < sheets) (inverseDepth reciprocalDepth : Nat) (point : Canonical) :
     (rows.polynomialDensity anchor positive inverseDepth reciprocalDepth).eval point =
       sumFin (fun basis : Fin curve.differentialDimension =>

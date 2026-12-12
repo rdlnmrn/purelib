@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Radial.FixedDomain.Box
-public import Purelib.Riemann.Branches.ClearSheetContinuation
+public import Purelib.Polynomial.ClearSheetContinuation
 import Purelib.Geometry.Rational.Box.Neighborhood.Segment
 
 /-! # A positive prefix of the original signed affine boundary occurrence in its fixed domain -/
@@ -16,7 +16,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Affine (line_zero)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
   {charts : ComponentCoordinates products} {coefficients : GaussianVector curve.differentialDimension}

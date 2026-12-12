@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Occurrence
 public import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank.Clearance.Refinement
 public import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh.Entries
-import Purelib.Riemann.Paths.PreparedPrimitivePaths
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPrimitivePaths
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.DependentProduct
@@ -31,9 +31,9 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rectangle (AxisPartition)
 open Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions (Interval)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces LocatedCell RegularLocation)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces LocatedCell RegularLocation)
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell)
 open PreparedPrimitiveSplits (PrimitiveAxes PrimitiveSplits)
 open Purelib.Data.List (DependentProduct)
@@ -106,7 +106,7 @@ private theorem first_inside_neighborhood (index : Fin parents.length)
     (neighborhoodAt covered neighborhoods index).box.Contains fragment.first := by
   rewrite [neighborhoodAt_eq covered neighborhoods index, fragment.first_eq]
   have bounds := partition.interval_bounds fragment.member
-  exact Riemann.Paths.PreparedPrimitivePaths.point_inside_of_endpoints _ _
+  exact Curves.Hyperelliptic.Paths.PreparedPrimitivePaths.point_inside_of_endpoints _ _
     ((covered.entry index).val.start_inside count) (covered.entry index).property
     ⟨bounds.1, interval.ordered.le.trans bounds.2⟩
 

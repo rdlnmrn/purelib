@@ -4,7 +4,7 @@ import Purelib.Approximation.Matrix.Operational.Bilinear
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.Energy
 import Purelib.Topology.Surface.Sewing.Bilinear.Samples.ClosedWord.Magnitude
 import Purelib.Topology.Surface.Sewing.Bilinear.Samples.ClosedWord.Residual
-import Purelib.Riemann.Readings.WeightedRowBudgets
+import Purelib.Topology.Surface.Boundary.WeightedRowBudgets
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Bounds.Quarter
@@ -13,6 +13,8 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Topology.Surface.Boundary.DualCoordinateBounds
 import Purelib.Topology.Surface.Sewing.Bilinear.Samples.ClosedWord.Named
 
+open Purelib.Topology.Surface.Boundary
+
 /-! # First Riemann bilinear relation and normalized period-matrix symmetry -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -20,7 +22,7 @@ namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
 open Purelib
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
 open Purelib.Approximation.Budget.VanishingSamples (ZeroSample)
-open Purelib.Riemann.Readings.WeightedRowBudgets (CoefficientRows)
+open Purelib.Topology.Surface.Boundary.WeightedRowBudgets (CoefficientRows)
 open Purelib.Approximation.Matrix.Operational.Bilinear (prepareNormalizedSymmetry)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_antitone)
 open Purelib.Approximation.Rational.Geometric.Search (Selection)
@@ -28,9 +30,9 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Rational.Affine.Segment.ForwardDirection (coordinateLength)
-open Purelib.Riemann.Periods.PeriodMatrix
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
   (MatrixEquivalent NamedMatrix matrixMul transpose)
-open Purelib.Riemann.Periods.PeriodMatrix.NamedMatrix (periodRelation_of_pairingZeroSamples)
+open Purelib.Approximation.Matrix.Operational.Named.NamedMatrix (periodRelation_of_pairingZeroSamples)
 open Purelib.Topology.Polygon.Stokes (OrientedTriangle triangleWedgeArea)
 open Purelib.Topology.Surface.Boundary.BoundaryContactSources (BoundaryContactBank)
 open Purelib.Topology.Surface.Boundary.DualCoordinateBounds (DualMagnitude)
@@ -114,12 +116,12 @@ private def pairingZeroSample_of_sourceWedge
   have hSampleEq : ∀ v, sample.values v = sampleCached.values v := fun v => by
     rw [sample.values_eq v, sampleCached.values_eq v, hGet first, hGet last]
   have hReadingMags :
-      (∀ face (corner : Fin 3), Riemann.Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+      (∀ face (corner : Fin 3), PrimitiveAreaBounds.PrimitivePoint.Bounded
         ⟨basisAt stage first face corner - basisAt stage first face 0,
           basisAt stage last face corner - basisAt stage last face 0⟩ magnitude) ∧
-      (∀ vertex, Riemann.Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+      (∀ vertex, PrimitiveAreaBounds.PrimitivePoint.Bounded
         ((sample.values vertex).sub (sample.values polygon.patch.cut.anchor)) magnitude) ∧
-      (∀ row, Riemann.Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+      (∀ row, PrimitiveAreaBounds.PrimitivePoint.Bounded
         (reading.normalArea.points row) magnitude) := by
     let readCached := cycles.2.2.samplePrimitive cycles.2.1
       (WordArea.CutBoundaryWord.AreaSample.build cycles.1.word sampleCached.values

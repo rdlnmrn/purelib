@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CellRows.Entries
-public import Purelib.Riemann.Meshes.GridLiftedFaces
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
 import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
 import Purelib.Geometry.Rational.Box.Content
@@ -9,8 +9,8 @@ import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.RootContinuation.RootPathTransport
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.Continuation.RootPathTransport
 import Purelib.Geometry.Triangles.SignedArea
 
 open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
@@ -38,13 +38,12 @@ open Purelib.Data.Gaussian.Components.Basic (point)
 open Purelib.Geometry.Rectangle (CutPartition)
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Geometry.Rational.Box
-open Purelib.Integration.Energy
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.RootIsolation.SquareRoot.Grid
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices (VertexBank)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Roots.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices (VertexBank)
 open Purelib.Topology.Mesh.IndexedQuadrilaterals (IndexedQuadrilateral)
 open Purelib.Topology.Polygon
 

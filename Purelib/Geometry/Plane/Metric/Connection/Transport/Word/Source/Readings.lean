@@ -47,7 +47,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Coherent.Additive
 open Purelib.Approximation.Gaussian.Arithmetic
 open Purelib.Data.List
-open Purelib.Riemann.Periods
 open Entry.AngularSource
 open Entry.AngularSource.Traversal
 

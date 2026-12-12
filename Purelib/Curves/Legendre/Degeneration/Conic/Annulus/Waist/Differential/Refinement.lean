@@ -3,12 +3,14 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Cells
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 import Purelib.Approximation.Gaussian.Process.Sampling
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Rat.Interval.Radius
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Residual-controlled numerical refinement of the original waist
@@ -33,9 +35,8 @@ open Purelib.Geometry.Rational
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Approximation.Gaussian
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
 open Purelib.Polynomial.Ascending
 

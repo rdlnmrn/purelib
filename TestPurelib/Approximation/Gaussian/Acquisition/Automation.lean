@@ -42,7 +42,6 @@ open Purelib.Examples.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Division
 open Purelib.Examples.Approximation.Gaussian.Division
 open Purelib.Data.Gaussian
-open Purelib.Riemann.RootContinuation
 open Purelib.Polynomial.Multivariate (Sparse)
 
 /-- The acquisition report retains the delayed denominator's refined source. -/

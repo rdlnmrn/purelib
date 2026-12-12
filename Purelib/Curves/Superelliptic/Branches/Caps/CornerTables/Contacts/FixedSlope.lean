@@ -8,6 +8,11 @@ public import Purelib.Topology.Surface.BoundaryCaps.AttachmentFamily.Primitive
 public import Purelib.Curves.Superelliptic.Branches.Caps.CornerTables.ContactsCapFixedSlope.Native
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts.Order
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Contact payments on a cut with the original fixed-slope cap tables -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -18,8 +23,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Cut.Patch (CutPatch)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (SourceContact sourceContacts sourceContacts_cyclic)

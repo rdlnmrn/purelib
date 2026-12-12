@@ -2,9 +2,11 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Chain
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Checked
-public import Purelib.Riemann.Topology.PreparedRefinementRootChains
+public import Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Checked.Ready
 import Purelib.Data.List.DependentProduct
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Actual checked source stages on the original centered parent chain
 
@@ -28,10 +30,10 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.List (DependentProduct)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (RootChain Named)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (RootChain Named)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1} {count : Nat}
 
@@ -211,8 +213,8 @@ theorem requestBank_entry_member : {parents : List (CenteredEdge (Fibre.frameCur
 section RetainedAcquisitions
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] CertifiedSquareRoot.rawRoot
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 /-- All original retained source-vertex occurrences belong to one actual materialized bank.
 

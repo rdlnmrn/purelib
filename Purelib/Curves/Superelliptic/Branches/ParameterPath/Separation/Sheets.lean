@@ -29,7 +29,7 @@ open Purelib.Data.Rat.List.Minimum.Maximality
 open Purelib.Geometry.Rational
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 
 /-- The complete finite-box materializer is specialized before its original count is transported. -/

@@ -112,7 +112,6 @@ private def retainedNext := (nextObservation, nextObservation.comparison)
 private theorem retainedNext_original : HEq retainedNext
     (Horizontal.Reversal.observation, Horizontal.Reversal.observation.comparison) := by rfl
 
-
 end Coframe.North.Angular.Source.Physical
 
 end Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain

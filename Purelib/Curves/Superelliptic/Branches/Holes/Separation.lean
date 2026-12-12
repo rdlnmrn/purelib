@@ -41,8 +41,8 @@ variable {sheets : Nat}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchGrid neighborhoods higher}
   {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : PuncturedFaces.CellMeshes.Refinement cells}
   {exteriors : PuncturedFaces.CellMeshes.Refinement.Exteriors refined}
   {neighbors : faces.HoleNeighborBank} {hole : Fin faces.holes.length}

@@ -14,16 +14,16 @@ import TestPurelib.Polynomial.Laurent.Toeplitz.SmallMargin
 import TestPurelib.Polynomial.Laurent.Toeplitz.Recovery
 import TestPurelib.Polynomial.Recurrence.Mode.Inverse
 import TestPurelib.LinearAlgebra.Matrix.Reading
-import TestPurelib.RootIsolation.Multiplicity.Circle
-import TestPurelib.RootIsolation.Multiplicity.Circle.Checkpoint
-import TestPurelib.RootIsolation.Multiplicity.Circle.Roots.Owners
-import TestPurelib.RootIsolation.Multiplicity.Circle.Roots.Boundary
-import TestPurelib.RootIsolation.Multiplicity.Circle.Roots.Reading.Factor
-import TestPurelib.RootIsolation.Multiplicity.Circle.Roots.Reading.Family
-import TestPurelib.RootIsolation.Multiplicity.Circle.Roots.Reading.Bank
-import TestPurelib.RootIsolation.Multiplicity.Circle.Roots.Recurrence
-import TestPurelib.RootIsolation.Multiplicity.Circle.Roots.Recurrence.Combination
-import TestPurelib.RootIsolation.Multiplicity.Circle.Roots.Recurrence.Selection
+import TestPurelib.Roots.Multiplicity.Circle
+import TestPurelib.Roots.Multiplicity.Circle.Checkpoint
+import TestPurelib.Roots.Multiplicity.Circle.Radial.Owners
+import TestPurelib.Roots.Multiplicity.Circle.Radial.Boundary
+import TestPurelib.Roots.Multiplicity.Circle.Radial.Reading.Factor
+import TestPurelib.Roots.Multiplicity.Circle.Radial.Reading.Family
+import TestPurelib.Roots.Multiplicity.Circle.Radial.Reading.Bank
+import TestPurelib.Roots.Multiplicity.Circle.Radial.Recurrence
+import TestPurelib.Roots.Multiplicity.Circle.Radial.Recurrence.Combination
+import TestPurelib.Roots.Multiplicity.Circle.Radial.Recurrence.Selection
 import TestPurelib.RationalFunctions.Winding.Circle
 import TestPurelib.Polynomial.Dense.Gaussian.Multiplicity.Roots.Stages
 import TestPurelib.Polynomial.Dense.Gaussian.Multiplicity.Roots.Stages.Reading
@@ -40,7 +40,7 @@ Individual selectors allow one completed group to be retained without repeating
 another group while checking the same executable.
 -/
 
-open TestPurelib.RootIsolation.Multiplicity
+open TestPurelib.Roots.Multiplicity
 open TestPurelib.Polynomial
 
 /-- Execute one independent complete rational-circle regression group. -/
@@ -64,14 +64,14 @@ private def runCase (inputControl : WindingCheckpoint.Control IO) (name : String
   | "stages-source" => Dense.Gaussian.Multiplicity.Roots.Stages.Source.run
   | "tower-leading" => Dense.Roots.Tower.Leading.run
   | "generator-cache" => Dense.Cyclic.Observation.run
-  | "owners" => Circle.Roots.Owners.run
-  | "boundary" => Circle.Roots.Boundary.run
-  | "factor-reading" => Circle.Roots.Reading.Factor.run
-  | "family-reading" => Circle.Roots.Reading.Family.run
-  | "bank-reading" => Circle.Roots.Reading.Bank.run
-  | "positive-recurrence" => Circle.Roots.Recurrence.run
-  | "combination" => Circle.Roots.Recurrence.Combination.run
-  | "selection" => Circle.Roots.Recurrence.Selection.run
+  | "owners" => Circle.Radial.Owners.run
+  | "boundary" => Circle.Radial.Boundary.run
+  | "factor-reading" => Circle.Radial.Reading.Factor.run
+  | "family-reading" => Circle.Radial.Reading.Family.run
+  | "bank-reading" => Circle.Radial.Reading.Bank.run
+  | "positive-recurrence" => Circle.Radial.Recurrence.run
+  | "combination" => Circle.Radial.Recurrence.Combination.run
+  | "selection" => Circle.Radial.Recurrence.Selection.run
   | "inverse-mode" => Recurrence.Mode.Inverse.run
   | "matrix-reading" => TestPurelib.LinearAlgebra.Matrix.Reading.run
   | "laurent-deformation" => Laurent.Circle.Deformation.run

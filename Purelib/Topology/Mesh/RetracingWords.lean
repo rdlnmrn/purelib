@@ -6,12 +6,12 @@ import Purelib.Data.List.Reverse
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.JumpPaths
 public import Purelib.Topology.Surface.Sewing.SewingRetraction
-public import Purelib.Integration.Path.IncrementArea
-public import Purelib.Integration.Path.PairedIncrementArea
+public import Purelib.Geometry.Path.Gaussian.IncrementArea
+public import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs

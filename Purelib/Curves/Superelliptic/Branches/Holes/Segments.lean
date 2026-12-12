@@ -3,12 +3,11 @@ module
 public import Purelib.Curves.Superelliptic.Branches.Holes.Lift
 import Purelib.Curves.Superelliptic.Branches.Holes
 import Purelib.Curves.Superelliptic.Branches.Holes.Continuation
-import Purelib.RootIsolation.Power.Grid.FrameBank
-import Purelib.RootIsolation.Power.Grid.EdgeBank
-import Purelib.RootIsolation.Power.Mesh.Transport
+import Purelib.Roots.Power.Grid.FrameBank
+import Purelib.Roots.Power.Grid.EdgeBank
+import Purelib.Roots.Power.Mesh.Transport
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary.Walk
 import Purelib.Polynomial.Geometry.Grid.CellBoundary.Sides
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Topology.Chain.PathBoundary
 import Purelib.Topology.Chain.PathBoundary.Cyclic
 import Purelib.Data.List.Split.Map
@@ -32,8 +31,8 @@ open Purelib.Data.List
 open Purelib.Polynomial
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 
 variable {sheets : Nat}
   {DegreeShape : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial → Type}
@@ -43,8 +42,8 @@ variable {sheets : Nat}
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : Refinement cells} {exteriors : Exteriors refined}
   {neighbors : faces.HoleNeighborBank} {hole : Fin faces.holes.length}
   {boundary : exteriors.HoleBoundary neighbors hole}

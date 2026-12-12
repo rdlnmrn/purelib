@@ -15,15 +15,19 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPreparedConcatenation.Scale
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Tactic.Ring
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceRestorationBudget
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 section
 
@@ -33,7 +37,7 @@ section
 
 open Purelib.Curves
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -59,12 +63,12 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus}
 
 /-- The complete source-restoration trace factor is nonnegative when the retained source slope is nonnegative. -/
 theorem traceScale_nonnegative (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
-    (count : Nat) (allowance : Normalization.InverseRootPolynomial.Coordinate) {slope :
-      Normalization.InverseRootPolynomial.Coordinate} (slopeNonnegative : 0 ≤ slope) :
+    (count : Nat) (allowance : InverseRootPolynomial.Coordinate) {slope :
+      InverseRootPolynomial.Coordinate} (slopeNonnegative : 0 ≤ slope) :
     0 ≤ SourceRestoration.traceScale (basis :=
       basis) (allowance := allowance) count slope := open Purelib.Data.Rat in by
-  have two : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2 := by decide
-  have four : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 4 := by decide
+  have two : (0 : InverseRootPolynomial.Coordinate) ≤ 2 := by decide
+  have four : (0 : InverseRootPolynomial.Coordinate) ≤ 4 := by decide
   have errorNonnegative : 0 ≤
     PreparedComparison.uniformSourceTotalError
     allowance :=
@@ -75,12 +79,12 @@ theorem traceScale_nonnegative (basis : ReciprocalPaddedBasisBounds.BasisBounds 
     Arithmetic.mul_nonneg_direct two (add_nonneg
       (add_nonneg (Arithmetic.mul_nonneg_direct
         (Arithmetic.mul_nonneg_direct (by
-            decide +kernel : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 240)
+            decide +kernel : (0 : InverseRootPolynomial.Coordinate) ≤ 240)
           (Arithmetic.mul_nonneg_direct (by decide +kernel : (0 :
-            Normalization.InverseRootPolynomial.Coordinate) ≤ 64) (Arithmetic.sq_nonneg_direct _)))
+            InverseRootPolynomial.Coordinate) ≤ 64) (Arithmetic.sq_nonneg_direct _)))
         (Arithmetic.mul_nonneg_direct two (add_nonneg slopeNonnegative (by decide))))
         (Arithmetic.mul_nonneg_direct (by decide +kernel : (0 :
-          Normalization.InverseRootPolynomial.Coordinate) ≤ 352) (Arithmetic.sq_nonneg_direct _)))
+          InverseRootPolynomial.Coordinate) ≤ 352) (Arithmetic.sq_nonneg_direct _)))
           (Arithmetic.sq_nonneg_direct _))
   have totalNonnegative : 0 ≤
     SourceRestorationPairs.Samples.SourceRestoration.totalBound (basis :=
@@ -92,13 +96,13 @@ theorem traceScale_nonnegative (basis : ReciprocalPaddedBasisBounds.BasisBounds 
       (Arithmetic.sq_nonneg_direct _) areaNonnegative)
       (Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct
         (Arithmetic.mul_nonneg_direct (by
-            decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 16)
+            decide : (0 : InverseRootPolynomial.Coordinate) ≤ 16)
           (Arithmetic.pow_nonneg_direct (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le count)) 4))
             errorNonnegative) totalNonnegative))
   exact Arithmetic.mul_nonneg_direct two (add_nonneg area (Arithmetic.mul_nonneg_direct
     (Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct four
       (add_nonneg two (Arithmetic.mul_nonneg_direct (by
-          decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 8) basis.coefficient_nonnegative)))
+          decide : (0 : InverseRootPolynomial.Coordinate) ≤ 8) basis.coefficient_nonnegative)))
       (Arithmetic.sq_nonneg_direct _)) errorNonnegative))
 
 /-- A parent allowance between zero and one bounds the complete trace factor by its unit-allowance value times the
@@ -106,8 +110,8 @@ squared allowance.
 
 The estimate retains both the polygon of original parent totals and the initial-value ribbon contribution. -/
 theorem traceScale_quadratic (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
-    (count : Nat) (slope : Normalization.InverseRootPolynomial.Coordinate) {allowance :
-      Normalization.InverseRootPolynomial.Coordinate}
+    (count : Nat) (slope : InverseRootPolynomial.Coordinate) {allowance :
+      InverseRootPolynomial.Coordinate}
     (nonnegative : 0 ≤ allowance) (small : allowance ≤ 1) :
     SourceRestoration.traceScale (basis :=
       basis) (allowance := allowance) count slope ≤
@@ -126,7 +130,7 @@ theorem traceScale_quadratic (basis : ReciprocalPaddedBasisBounds.BasisBounds bo
           PreparedComparison.uniformSourceAreaWeight
         ring1)
   have scaled := Arithmetic.mul_le_mul_of_nonneg_left_direct square (by
-      decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 16)
+      decide : (0 : InverseRootPolynomial.Coordinate) ≤ 16)
   have restored :
     Sample.PreparedComparison.restoredTotalBound
     (basis := basis) (allowance := allowance) ≤
@@ -134,8 +138,8 @@ theorem traceScale_quadratic (basis : ReciprocalPaddedBasisBounds.BasisBounds bo
     (basis := basis) (allowance := 1) := by
     have bounded := Arithmetic.mul_le_mul_of_nonneg_left_direct
       (Arithmetic.add_le_add_direct (Arithmetic.add_le_add_direct scaled (le_refl (12 :
-        Normalization.InverseRootPolynomial.Coordinate))) (le_refl (64 * basis.coefficient)))
-      (by decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2)
+        InverseRootPolynomial.Coordinate))) (le_refl (64 * basis.coefficient)))
+      (by decide : (0 : InverseRootPolynomial.Coordinate) ≤ 2)
     exact (show
       Sample.PreparedComparison.restoredTotalBound
       (basis := basis) (allowance := allowance) =
@@ -151,11 +155,11 @@ theorem traceScale_quadratic (basis : ReciprocalPaddedBasisBounds.BasisBounds bo
     basis) (allowance := 1) slope :=
     Fraction.Order.Basic.max_le (restored.trans (Fraction.Order.Basic.le_max_left _ _))
       (Fraction.Order.Basic.le_max_right _ _)
-  have factor : 0 ≤ 16 * (count : Normalization.InverseRootPolynomial.Coordinate)^4 *
+  have factor : 0 ≤ 16 * (count : InverseRootPolynomial.Coordinate)^4 *
     PreparedComparison.uniformSourceTotalError
     allowance :=
     Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct (by
-        decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 16)
+        decide : (0 : InverseRootPolynomial.Coordinate) ≤ 16)
       (Arithmetic.pow_nonneg_direct (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le count)) 4))
       (PreparedComparison.uniformSourceTotalError_nonnegative allowance)
   have area : SourceRestoration.areaScale
@@ -164,19 +168,19 @@ theorem traceScale_quadratic (basis : ReciprocalPaddedBasisBounds.BasisBounds bo
         basis) (allowance := 1) count slope * allowance^2 := by
     have bounded := Arithmetic.mul_le_mul_of_nonneg_left_direct
       (Arithmetic.add_le_add_direct (Arithmetic.mul_le_mul_of_nonneg_left_direct areaSmall
-        (Arithmetic.sq_nonneg_direct (count : Normalization.InverseRootPolynomial.Coordinate)))
+        (Arithmetic.sq_nonneg_direct (count : InverseRootPolynomial.Coordinate)))
         (Arithmetic.mul_le_mul_of_nonneg_left_direct totals factor)) (by
-            decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2)
+            decide : (0 : InverseRootPolynomial.Coordinate) ≤ 2)
     exact bounded.trans_eq (by
       unfold SourceRestoration.areaScale
         PreparedComparison.uniformSourceTotalError
       ring1)
   have bounded := Arithmetic.mul_le_mul_of_nonneg_left_direct
     (Arithmetic.add_le_add_direct area
-    (le_refl (4 * (2 + 8 * basis.coefficient) * (count : Normalization.InverseRootPolynomial.Coordinate)^2 *
+    (le_refl (4 * (2 + 8 * basis.coefficient) * (count : InverseRootPolynomial.Coordinate)^2 *
       PreparedComparison.uniformSourceTotalError
       allowance)))
-    (by decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2)
+    (by decide : (0 : InverseRootPolynomial.Coordinate) ≤ 2)
   exact bounded.trans_eq (by
     unfold SourceRestoration.traceScale
       PreparedComparison.uniformSourceTotalError
@@ -202,7 +206,7 @@ open Purelib.Data.Rat
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 /- Select one local allowance paying the trace loss and the complete
 prepared-integral concatenation error before acquiring any samples. -/
@@ -220,33 +224,33 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus}
 
 /-- The retained restored-total factor is nonnegative for every allowance. -/
 private theorem totalBound_nonnegative (basis : ReciprocalPaddedBasisBounds.BasisBounds
-  bounds) (allowance : Normalization.InverseRootPolynomial.Coordinate) :
+  bounds) (allowance : InverseRootPolynomial.Coordinate) :
     0 ≤
       Sample.PreparedComparison.restoredTotalBound
       (basis := basis) (allowance := allowance) := by
   unfold
     Sample.PreparedComparison.restoredTotalBound
   exact Arithmetic.mul_nonneg_direct (by
-      decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2)
+      decide : (0 : InverseRootPolynomial.Coordinate) ≤ 2)
     (add_nonneg (add_nonneg (Arithmetic.sq_nonneg_direct _) (by
-        decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 12))
+        decide : (0 : InverseRootPolynomial.Coordinate) ≤ 12))
       (Arithmetic.mul_nonneg_direct (by
-          decide +kernel : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 64) basis.coefficient_nonnegative))
+          decide +kernel : (0 : InverseRootPolynomial.Coordinate) ≤ 64) basis.coefficient_nonnegative))
 
 /-- The original prepared-concatenation squared-error factor is nonnegative. -/
 private theorem scale_nonnegative (basis : ReciprocalPaddedBasisBounds.BasisBounds
-  bounds) (count : Nat) (allowance : Normalization.InverseRootPolynomial.Coordinate) :
+  bounds) (count : Nat) (allowance : InverseRootPolynomial.Coordinate) :
     0 ≤ CommonPreparedConcatenation.Samples.concatenationScale (basis :=
       basis) (allowance := allowance) count := by
   unfold CommonPreparedConcatenation.Samples.concatenationScale
   exact Arithmetic.mul_nonneg_direct (by
-      decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2)
+      decide : (0 : InverseRootPolynomial.Coordinate) ≤ 2)
     (add_nonneg
       (Arithmetic.mul_nonneg_direct (Arithmetic.sq_nonneg_direct _)
         (Arithmetic.mul_nonneg_direct (by decide +kernel : (0 :
-        Normalization.InverseRootPolynomial.Coordinate) ≤ 82) (Arithmetic.sq_nonneg_direct _)))
+        InverseRootPolynomial.Coordinate) ≤ 82) (Arithmetic.sq_nonneg_direct _)))
       (Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct
-        (Arithmetic.mul_nonneg_direct (by decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤
+        (Arithmetic.mul_nonneg_direct (by decide : (0 : InverseRootPolynomial.Coordinate) ≤
           16) (Arithmetic.pow_nonneg_direct (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le count))
           4))
         (Arithmetic.sq_nonneg_direct _))
@@ -254,18 +258,18 @@ private theorem scale_nonnegative (basis : ReciprocalPaddedBasisBounds.BasisBoun
 
 /-- The prepared family's complete concatenation factor is nonnegative. -/
 theorem scale_nonnegative_for_family (basis : ReciprocalPaddedBasisBounds.BasisBounds
-  bounds) (count : Nat) (allowance : Normalization.InverseRootPolynomial.Coordinate) :
+  bounds) (count : Nat) (allowance : InverseRootPolynomial.Coordinate) :
     0 ≤ CommonPreparedConcatenation.Samples.concatenationScale (basis :=
       basis) (allowance := allowance) count := by
   unfold CommonPreparedConcatenation.Samples.concatenationScale
   exact Arithmetic.mul_nonneg_direct (by
-      decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2)
+      decide : (0 : InverseRootPolynomial.Coordinate) ≤ 2)
     (add_nonneg
       (Arithmetic.mul_nonneg_direct (Arithmetic.sq_nonneg_direct _)
         (Arithmetic.mul_nonneg_direct (by decide +kernel : (0 :
-        Normalization.InverseRootPolynomial.Coordinate) ≤ 82) (Arithmetic.sq_nonneg_direct _)))
+        InverseRootPolynomial.Coordinate) ≤ 82) (Arithmetic.sq_nonneg_direct _)))
       (Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct
-        (Arithmetic.mul_nonneg_direct (by decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤
+        (Arithmetic.mul_nonneg_direct (by decide : (0 : InverseRootPolynomial.Coordinate) ≤
           16) (Arithmetic.pow_nonneg_direct (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le count))
           4))
         (Arithmetic.sq_nonneg_direct _))
@@ -275,15 +279,15 @@ theorem scale_nonnegative_for_family (basis : ReciprocalPaddedBasisBounds.BasisB
 allowance. -/
 private theorem scale_quadratic (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
   (count : Nat)
-    {allowance : Normalization.InverseRootPolynomial.Coordinate} (nonnegative : 0 ≤ allowance) (small : allowance ≤ 1) :
+    {allowance : InverseRootPolynomial.Coordinate} (nonnegative : 0 ≤ allowance) (small : allowance ≤ 1) :
     CommonPreparedConcatenation.Samples.concatenationScale (basis := basis)
       (allowance := allowance) count ≤
       CommonPreparedConcatenation.Samples.concatenationScale (basis := basis)
         (allowance := 1) count * allowance^2 := by
   have square := Arithmetic.pow_le_pow_direct (Arithmetic.mul_nonneg_direct (by
-      decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 4) nonnegative)
+      decide : (0 : InverseRootPolynomial.Coordinate) ≤ 4) nonnegative)
     (Arithmetic.mul_le_mul_of_nonneg_left_direct small (by
-        decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 4)) 2
+        decide : (0 : InverseRootPolynomial.Coordinate) ≤ 4)) 2
   have totals :
     Sample.PreparedComparison.restoredTotalBound
     (basis := basis) (allowance := allowance) ≤
@@ -293,21 +297,21 @@ private theorem scale_quadratic (basis : ReciprocalPaddedBasisBounds.BasisBounds
       Sample.PreparedComparison.restoredTotalBound
     exact Arithmetic.mul_le_mul_of_nonneg_left_direct (Arithmetic.add_le_add_direct
       (Arithmetic.add_le_add_direct square le_rfl) le_rfl)
-      (by decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2)
-  have factor : 0 ≤ 16 * (count : Normalization.InverseRootPolynomial.Coordinate)^4 * (4 * allowance)^2 :=
+      (by decide : (0 : InverseRootPolynomial.Coordinate) ≤ 2)
+  have factor : 0 ≤ 16 * (count : InverseRootPolynomial.Coordinate)^4 * (4 * allowance)^2 :=
     Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct (by
-        decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 16)
+        decide : (0 : InverseRootPolynomial.Coordinate) ≤ 16)
       (Arithmetic.pow_nonneg_direct (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le count)) 4))
         (Arithmetic.sq_nonneg_direct _)
   calc
-    _ ≤ 2 * ((count : Normalization.InverseRootPolynomial.Coordinate)^2 * (82 * (4 * allowance)^2) +
-        16 * (count : Normalization.InverseRootPolynomial.Coordinate)^4 * (4 * allowance)^2 *
+    _ ≤ 2 * ((count : InverseRootPolynomial.Coordinate)^2 * (82 * (4 * allowance)^2) +
+        16 * (count : InverseRootPolynomial.Coordinate)^4 * (4 * allowance)^2 *
 
             Sample.PreparedComparison.restoredTotalBound
           (basis := basis) (allowance := 1)) :=
       Arithmetic.mul_le_mul_of_nonneg_left_direct (Arithmetic.add_le_add_direct le_rfl
         (Arithmetic.mul_le_mul_of_nonneg_left_direct totals factor))
-        (by decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2)
+        (by decide : (0 : InverseRootPolynomial.Coordinate) ≤ 2)
     _ = _ := by
       unfold CommonPreparedConcatenation.Samples.concatenationScale
       ring1
@@ -315,19 +319,19 @@ private theorem scale_quadratic (basis : ReciprocalPaddedBasisBounds.BasisBounds
 /-- The original initial-value ribbon factor is nonnegative. -/
 private theorem ribbonScale_nonnegative (basis : ReciprocalPaddedBasisBounds.BasisBounds
   bounds)
-    (count : Nat) (allowance : Normalization.InverseRootPolynomial.Coordinate) :
-    0 ≤ 4 * (2 + 8 * basis.coefficient) * (count : Normalization.InverseRootPolynomial.Coordinate)^2 * (4 * allowance)^2
+    (count : Nat) (allowance : InverseRootPolynomial.Coordinate) :
+    0 ≤ 4 * (2 + 8 * basis.coefficient) * (count : InverseRootPolynomial.Coordinate)^2 * (4 * allowance)^2
       :=
   Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct
-    (Arithmetic.mul_nonneg_direct (by decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 4)
-      (add_nonneg (by decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2)
+    (Arithmetic.mul_nonneg_direct (by decide : (0 : InverseRootPolynomial.Coordinate) ≤ 4)
+      (add_nonneg (by decide : (0 : InverseRootPolynomial.Coordinate) ≤ 2)
         (Arithmetic.mul_nonneg_direct (by
-            decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 8) basis.coefficient_nonnegative)))
+            decide : (0 : InverseRootPolynomial.Coordinate) ≤ 8) basis.coefficient_nonnegative)))
     (Arithmetic.sq_nonneg_direct _)) (Arithmetic.sq_nonneg_direct _)
 
 /-- The complete concatenation area factor is bounded by its retained trace-comparison factor. -/
 private theorem area_le_trace (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
-    (count : Nat) (allowance : Normalization.InverseRootPolynomial.Coordinate) :
+    (count : Nat) (allowance : InverseRootPolynomial.Coordinate) :
     CommonPreparedConcatenation.Samples.concatenationScale (basis := basis)
       (allowance := allowance) count ≤
       CommonPreparedConcatenation.Samples.traceComparisonScale (basis :=
@@ -335,7 +339,7 @@ private theorem area_le_trace (basis : ReciprocalPaddedBasisBounds.BasisBounds b
   apply Arithmetic.le_of_sub_nonneg_direct
   exact (add_nonneg (scale_nonnegative basis count
     allowance)
-    (Arithmetic.mul_nonneg_direct (by decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2)
+    (Arithmetic.mul_nonneg_direct (by decide : (0 : InverseRootPolynomial.Coordinate) ≤ 2)
       (ribbonScale_nonnegative basis count
       allowance))).trans_eq
       (by
@@ -345,7 +349,7 @@ private theorem area_le_trace (basis : ReciprocalPaddedBasisBounds.BasisBounds b
 /-- The prepared family's concatenation factor does not exceed its trace-comparison factor. -/
 theorem area_le_trace_for_family (basis : ReciprocalPaddedBasisBounds.BasisBounds
   bounds)
-    (count : Nat) (allowance : Normalization.InverseRootPolynomial.Coordinate) :
+    (count : Nat) (allowance : InverseRootPolynomial.Coordinate) :
     CommonPreparedConcatenation.Samples.concatenationScale (basis := basis)
       (allowance := allowance) count ≤
       CommonPreparedConcatenation.Samples.traceComparisonScale (basis :=
@@ -353,7 +357,7 @@ theorem area_le_trace_for_family (basis : ReciprocalPaddedBasisBounds.BasisBound
   apply Arithmetic.le_of_sub_nonneg_direct
   exact (add_nonneg (scale_nonnegative_for_family
     basis count allowance)
-    (Arithmetic.mul_nonneg_direct (by decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2)
+    (Arithmetic.mul_nonneg_direct (by decide : (0 : InverseRootPolynomial.Coordinate) ≤ 2)
       (ribbonScale_nonnegative basis count
       allowance))).trans_eq
       (by
@@ -364,7 +368,7 @@ theorem area_le_trace_for_family (basis : ReciprocalPaddedBasisBounds.BasisBound
 allowance. -/
 private theorem trace_scale_quadratic (basis : ReciprocalPaddedBasisBounds.BasisBounds
   bounds) (count : Nat)
-    {allowance : Normalization.InverseRootPolynomial.Coordinate} (nonnegative : 0 ≤ allowance) (small : allowance ≤ 1) :
+    {allowance : InverseRootPolynomial.Coordinate} (nonnegative : 0 ≤ allowance) (small : allowance ≤ 1) :
     CommonPreparedConcatenation.Samples.traceComparisonScale (basis := basis)
       (allowance := allowance) count ≤
       CommonPreparedConcatenation.Samples.traceComparisonScale (basis :=
@@ -372,12 +376,12 @@ private theorem trace_scale_quadratic (basis : ReciprocalPaddedBasisBounds.Basis
   calc
     _ ≤ 2 * (CommonPreparedConcatenation.Samples.concatenationScale (basis :=
       basis) (allowance := 1) count * allowance^2 +
-        4 * (2 + 8 * basis.coefficient) * (count : Normalization.InverseRootPolynomial.Coordinate)^2 * (4 *
+        4 * (2 + 8 * basis.coefficient) * (count : InverseRootPolynomial.Coordinate)^2 * (4 *
           allowance)^2) :=
       Arithmetic.mul_le_mul_of_nonneg_left_direct (Arithmetic.add_le_add_direct
         (scale_quadratic basis count nonnegative
         small) le_rfl)
-        (by decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2)
+        (by decide : (0 : InverseRootPolynomial.Coordinate) ≤ 2)
     _ = _ := by
       unfold CommonPreparedConcatenation.Samples.traceComparisonScale
       ring1
@@ -385,7 +389,7 @@ private theorem trace_scale_quadratic (basis : ReciprocalPaddedBasisBounds.Basis
 /-- The prepared family trace factor scales quadratically below the unit allowance. -/
 theorem trace_scale_quadratic_for_family (basis :
   ReciprocalPaddedBasisBounds.BasisBounds bounds) (count : Nat)
-    {allowance : Normalization.InverseRootPolynomial.Coordinate} (nonnegative : 0 ≤ allowance) (small : allowance ≤ 1) :
+    {allowance : InverseRootPolynomial.Coordinate} (nonnegative : 0 ≤ allowance) (small : allowance ≤ 1) :
     CommonPreparedConcatenation.Samples.traceComparisonScale (basis := basis)
       (allowance := allowance) count ≤
       CommonPreparedConcatenation.Samples.traceComparisonScale (basis :=
@@ -393,12 +397,12 @@ theorem trace_scale_quadratic_for_family (basis :
   calc
     _ ≤ 2 * (CommonPreparedConcatenation.Samples.concatenationScale (basis :=
       basis) (allowance := 1) count * allowance^2 +
-        4 * (2 + 8 * basis.coefficient) * (count : Normalization.InverseRootPolynomial.Coordinate)^2 * (4 *
+        4 * (2 + 8 * basis.coefficient) * (count : InverseRootPolynomial.Coordinate)^2 * (4 *
           allowance)^2) :=
       Arithmetic.mul_le_mul_of_nonneg_left_direct (Arithmetic.add_le_add_direct
         (scale_quadratic basis count nonnegative
         small) le_rfl)
-        (by decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2)
+        (by decide : (0 : InverseRootPolynomial.Coordinate) ≤ 2)
     _ = _ := by
       unfold CommonPreparedConcatenation.Samples.traceComparisonScale
       ring1
@@ -409,7 +413,7 @@ The allocation retains the exact parent count, positive target and source slope.
 original factors by the same squared target. -/
 structure BasisPreparedFamilyAllowance (basis : ReciprocalPaddedBasisBounds.BasisBounds
   bounds)
-    (parentCount : Nat) (target slope : Normalization.InverseRootPolynomial.Coordinate) where
+    (parentCount : Nat) (target slope : InverseRootPolynomial.Coordinate) where
   /-- The retained family allocation with its original parent count and target. -/ allocation :
     Budget.Trace.Family.BasisFamilyAllowance parentCount target
   /-- The complete prepared concatenation factor is paid by the squared target. -/ paid :
@@ -435,7 +439,7 @@ factors.
 A positive target and nonnegative source slope give nonnegative retained unit weights; their sum determines the common
 weighted ceiling before samples are acquired. -/
 @[expose] def build (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
-    (parentCount : Nat) (target slope : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < target)
+    (parentCount : Nat) (target slope : InverseRootPolynomial.Coordinate) (positive : 0 < target)
       (slopeNonnegative : 0 ≤ slope) :
     BasisPreparedFamilyAllowance basis parentCount
       target slope := by
@@ -450,9 +454,9 @@ weighted ceiling before samples are acquired. -/
       parentCount 1)
   have returnNonnegative : 0 ≤ returnWeight :=
     Arithmetic.mul_nonneg_direct (add_nonneg (by
-        decide +kernel : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 180)
+        decide +kernel : (0 : InverseRootPolynomial.Coordinate) ≤ 180)
       (Arithmetic.mul_nonneg_direct (by
-          decide +kernel : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 64) basis.coefficient_nonnegative))
+          decide +kernel : (0 : InverseRootPolynomial.Coordinate) ≤ 64) basis.coefficient_nonnegative))
         (Arithmetic.sq_nonneg_direct _)
   let sourceWeight :=
     SourceRestorationTrace.Samples.SourceRestoration.traceScale (basis :=
@@ -469,7 +473,7 @@ weighted ceiling before samples are acquired. -/
   have sourceLe : sourceWeight ≤ weight := le_add_of_nonneg_left (add_nonneg traceNonnegative returnNonnegative)
   let ceiling := min 1 (Rational.Budget.Weighted.allowance (target^2) weight)
   have ceilingPositive : 0 < ceiling := Basic.lt_min (by
-      decide : (0 : Normalization.InverseRootPolynomial.Coordinate) < 1)
+      decide : (0 : InverseRootPolynomial.Coordinate) < 1)
     (Rational.Budget.Weighted.allowance_positive (Arithmetic.pow_pos_direct positive 2)
       weightNonnegative)
   let allocation := Budget.Trace.Family.BasisFamilyAllowance.build parentCount target ceiling positive ceilingPositive

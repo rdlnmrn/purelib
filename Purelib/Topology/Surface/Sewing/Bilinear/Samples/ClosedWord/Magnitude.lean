@@ -21,7 +21,7 @@ open Purelib.Data.Rat.Fraction.Order.Arithmetic
   (mul_nonneg_direct pow_le_pow_direct sq_nonneg_direct)
 open Purelib.Geometry.Rational.Affine.Segment.ForwardDirection
   (coordinateLength coordinateLength_nonnegative normSq_le_coordinateLength_sq)
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 open Purelib.Topology.Polygon.Stokes (OrientedTriangle PrimitivePoint)
 open Purelib.Topology.Surface.Boundary.DualCoordinateBounds (DualMagnitude)
 open Purelib.Topology.Surface.Cut.BoundaryWord (ClosedCutWord)

@@ -4,7 +4,6 @@ public import Purelib.Curves.Superelliptic.Branches.Perimeter.Components.Fan.Rim
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Partition
 import Purelib.Data.Nat.Subtraction
 import Purelib.Data.Rat.Fraction
-import Purelib.Riemann.Branches.ClearSheetContinuation
 
 /-! # The original signed subdivision of a retained indexed fan face -/
 
@@ -20,7 +19,7 @@ open Exteriors (Occurrence)
 open Exteriors.Sewing.Vertices.Meshes (Incidence)
 open Exteriors.Sewing.Vertices.Meshes.Incidence
 open BoundaryPreparation
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Data.Nat.Subtraction (add_sub_cancel_left)
 
 namespace LiftedMeshes.VertexPreparation.Collars.Caps.FrameAttachment.Perimeter

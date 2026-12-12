@@ -13,13 +13,12 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularLocalBoundaryBound
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Integration.RectangularPrimitiveGluing
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Integration.Rectangular.RectangularPrimitiveGluing
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
-public import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Riemann.Readings.RectangularBoundaryTranslations
+public import Purelib.Integration.Readings.RectangularObservationAssembly
+import Purelib.Integration.Readings.RectangularBoundaryTranslations
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularLocalBoundaryRequest
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -39,18 +38,21 @@ import Purelib.LinearAlgebra.Grid.Offsets
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Readings
+open Purelib.Integration.Rectangular
 
 open Purelib.LinearAlgebra.Gaussian
 
@@ -64,9 +66,9 @@ open Purelib.Data.Rat
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 @[expose] public section
 
@@ -79,7 +81,7 @@ attribute [local congr] FiniteSum.Fin.sumFin_congr
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr)
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularLocalBoundaryRequest.LocalBoundaryRequest (bound)
-open Purelib.Riemann.Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly
+open Purelib.Integration.Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -101,7 +103,7 @@ abbrev FaceAssembly (energy : TwoSheetBilinearRequest.TwoSheetRequest coarse fix
   domains stage)
     (left right : Energy.GaussianVector genus) (sheet : Fin 2) (position : Fin
       faces.length) :=
-  Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly ((energy.entries.get sheet).meshes.entries.get
+  RectangularObservationAssembly.ObservationMesh.ClippedAssembly ((energy.entries.get sheet).meshes.entries.get
     position)
     (fun column row point =>
       ⟨sumFin (fun i => left i * (cache.atDomain position sheet i).anchors.alignedValue (cache.atDomain position sheet
@@ -126,7 +128,7 @@ def assemblies (energy : TwoSheetBilinearRequest.TwoSheetRequest coarse fixed
       Assemblies energy cache left right :=
   Vector.DependentVector.ofFn fun sheet : Fin 2 => Vector.DependentVector.ofFn fun position : Fin faces.length
     =>
-    Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly.build
+    RectangularObservationAssembly.ObservationMesh.ClippedAssembly.build
       ((energy.entries.get sheet).meshes.entries.get position)
       (fun column row point =>
         ⟨sumFin (fun i => left i * (cache.atDomain position sheet i).anchors.alignedValue (cache.atDomain position sheet
@@ -203,7 +205,7 @@ by
             (cache.atDomain position sheet i).offsets column row point =
           coefficients i * (cache.atDomain position sheet i).primitives.value column row point +
           coefficients i * (cache.atDomain position sheet i).offsets.values column row := by
-        rw [Integration.RectangularPrimitiveGluing.PrimitiveAnchors.alignedValue]
+        rw [RectangularPrimitiveGluing.PrimitiveAnchors.alignedValue]
         ring1
       exact (FiniteSum.Fin.sumFin_congr perIndex).trans (FiniteSum.Fin.sumFin_add _ _)
     exact congrArg₂ Topology.Polygon.Stokes.PrimitivePoint.mk (alignedSum left) (alignedSum right)

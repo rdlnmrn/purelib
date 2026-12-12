@@ -7,6 +7,8 @@ import Purelib.Approximation.Gaussian.Sequence.Process
 import Purelib.Approximation.Rational.Geometric.Search.Order
 import Purelib.Approximation.Rational.Request.Common
 
+open Purelib.Roots.SquareRoot.Continuation
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Terminal indexed refinement of the retained scaled root -/
 
@@ -18,7 +20,6 @@ open Purelib.Approximation.Gaussian.Sequence.Arithmetic.Product
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Approximation.Rational.Request
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.RootContinuation
 
 /-- Read the literal sample index carried by a state of the original prepared scaled root. -/
 public def preparedScaleIndex (factor : Gaussian) (nonzero : factor ≠ 0)

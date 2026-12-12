@@ -10,6 +10,8 @@ import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction.Field
 
+open Purelib.Roots.Continuation
+
 /-! # Actual midpoint refinement on the retained regular parallel quarter
 
 The left child uses the identical original starting query and cofactor
@@ -31,7 +33,6 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Integration.Polynomial.Gaussian.Path
-open Purelib.Riemann.RootContinuation
 
 open Purelib.Algebra.Quadratic (Pair)
 

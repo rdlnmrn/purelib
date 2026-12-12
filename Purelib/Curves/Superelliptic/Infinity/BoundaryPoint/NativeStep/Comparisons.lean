@@ -20,11 +20,12 @@ import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Polynomial.Power.Gaussian
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
-import Purelib.RootIsolation.Power.Frame
-import Purelib.RootIsolation.Power.Frame.Move
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
+import Purelib.Roots.Coherent.CoherentRoot.Polynomial
+import Purelib.Roots.Power.Frame
+import Purelib.Roots.Power.Frame.Move
+import Purelib.Roots.Power.Frame.Preparation.Budget
+
+open Purelib.Roots.Coherent
 
 /-!
 # Paired endpoint comparisons of a native move
@@ -52,10 +53,9 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power (Frame)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.Riemann.RootContinuation
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power (Frame)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
 
 namespace ComponentPoint
 
@@ -312,8 +312,8 @@ def prepareNativeComparisons
   let continuedCertificate := CoherentRoot.certifiedName continued.2 lastDegree
   let sourceOutput := sourceCertificate.geometric
   let continuedOutput := continuedCertificate.geometric
-  let sourceNamed := RootIsolation.Power.Occurrence.prepareValue firstFibre.original.1 original sourceCertificate
-  let continuedNamed := RootIsolation.Power.Occurrence.prepareValue lastFibre.original.1 continued
+  let sourceNamed := Roots.Power.Occurrence.prepareValue firstFibre.original.1 original sourceCertificate
+  let continuedNamed := Roots.Power.Occurrence.prepareValue lastFibre.original.1 continued
     continuedCertificate
   let sourceCompared := prepareNativeSourceComparison saved coordinates sheet requested first
     qDegree (qBudget := budget) firstSame firstParameter

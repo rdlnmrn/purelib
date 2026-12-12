@@ -123,7 +123,6 @@ theorem chordalSq_omega_le_iff {z : Data.Gaussian.Basic.Canonical} {radiusSq : F
     exact Field.div_le_div_of_nonneg_left_direct (by decide) rpos
       (Arithmetic.add_le_add_direct (le_refl 1) h)
 
-
 end Purelib.Geometry.Projective.Chordal.Affine
 
 end

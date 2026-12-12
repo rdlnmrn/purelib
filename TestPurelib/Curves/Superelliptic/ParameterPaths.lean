@@ -29,14 +29,11 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Derivative.Separation.Basic
 import Purelib.Polynomial.Dense.Gaussian.GCD
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Topology.Chain.PathBoundary
 
 /-! # Superelliptic parameterpaths constructions and regression laws -/
 
 namespace TestPurelib.Curves.Superelliptic.Inputs
-
-open Purelib.Riemann.Branches
 
 open Purelib.Curves
 open Purelib.Curves.Superelliptic

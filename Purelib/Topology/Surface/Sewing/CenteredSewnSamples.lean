@@ -14,7 +14,7 @@ import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Word.ProjectedEdgePairs
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 import Purelib.Integration.Path.CenteredPrimitiveArea
-public import Purelib.Riemann.Readings.PrimitiveAreaBounds
+public import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Data.Rat.Fraction
 import Purelib.Tactic.Ring
@@ -27,7 +27,7 @@ open Purelib.Integration.Energy
 
 open Purelib.Integration.Path
 
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Topology.Polygon
 

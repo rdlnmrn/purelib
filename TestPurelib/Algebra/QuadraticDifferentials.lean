@@ -2,14 +2,21 @@ module
 
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
 import Purelib.Algebra.Quadratic.Pair.Polynomial.Parameter
-import Purelib.Riemann.Normalization.InverseModelDifferentialResidual
-import Purelib.Riemann.Normalization.InverseModelPrimitiveResidual
-import Purelib.Riemann.Normalization.InverseModelRemainderBounds
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
+import Purelib.Integration.InverseModel.InverseModelDifferentialResidual
+import Purelib.Integration.InverseModel.InverseModelPrimitiveResidual
+import Purelib.Integration.InverseModel.InverseModelRemainderBounds
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Rat.Fraction.Cast
+
+open Purelib.Integration.InverseModel
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -28,9 +35,9 @@ open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Basic
 open DensePolynomial
 open Purelib.Algebra.Quadratic.Pair.Polynomial
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 
@@ -50,7 +57,7 @@ example : (Expression.oddReciprocal parameter 1 numerator).derivative.Equal
 
 example : (((Expression.inverseRoot parameter).derivative.scale (parameter.scale 2)).add
     ((Expression.inverseRoot parameter).scale
-      (Derivative.derivative parameter))).Equal Expression.zero :=
+      (Gaussian.Derivative.derivative parameter))).Equal Expression.zero :=
   Expression.inverseRoot_equation parameter
 
 /-- The retained nonconstant generator relation differentiates to zero. -/
@@ -68,7 +75,7 @@ private theorem nonconstant_direction :
 private theorem nonconstant_scaling :
     ((Expression.inverseRoot parameter).scale numerator).derivative.Equal
       (((Expression.inverseRoot parameter).derivative.scale numerator).add
-        ((Expression.inverseRoot parameter).scale (Derivative.derivative numerator))) :=
+        ((Expression.inverseRoot parameter).scale (Gaussian.Derivative.derivative numerator))) :=
   Expression.derivative_scale numerator (Expression.inverseRoot parameter)
 
 /-- The original nonconstant radicand is nonzero at the exact spatial coordinate one. -/
@@ -160,7 +167,7 @@ example :
   (InverseModelDifferentialResidual.DifferentialResidualBounds.build model).errorEquation
 
 /-- The same constant radicand has exact uniform clearance on its original box. -/
-private def clearance : Purelib.Riemann.Comparison.PrimitiveEdgeComparison.RegionClearance two box :=
+private def clearance : PrimitiveEdgeComparison.RegionClearance two box :=
   ⟨4, by decide, fun point _ => by rewrite [two, eval_constant]; decide +kernel⟩
 
 /-- Retain the original model's uniform derivative data once. -/

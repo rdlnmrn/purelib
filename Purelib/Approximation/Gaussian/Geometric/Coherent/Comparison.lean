@@ -3,12 +3,11 @@ import Purelib.Data.Gaussian.Constants
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Arithmetic.Sampling
-public import Purelib.Riemann.Periods.PeriodMatrix
+public import Purelib.Approximation.Matrix.Operational.Named
 public import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Geometric
 public import Purelib.Approximation.Gaussian.Name.Coherent.Power
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -37,6 +36,11 @@ open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Approximation.Gaussian.Geometric
 
 open Purelib.Approximation.Gaussian.Name
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
+open Purelib.Approximation.Matrix.Operational.Named.ScaledInverseCertificate (
+  geometricNamed_equivalent_of_samples
+  coherentMul_equivalent_geometricMul
+)
 
 open Purelib.Approximation.Gaussian.Name.Coherent
 
@@ -47,8 +51,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Sequence
 
 open Purelib.Approximation.Gaussian.Sequence.Name
-
-open Purelib.Riemann.Periods
 
 section
 @[expose] public section
@@ -189,23 +191,23 @@ def add_agreesWith (left right : CoherentNamed) (first second target : Geometric
 /-- A retained constant-reading geometric target realizes the original exact channel in the original direction. -/
 def geometricTarget_equivalent_exact (value : Data.Gaussian.Basic.Canonical) (target : GeometricApproximation)
     (sample_eq : ∀ index, target.sample index = value) :
-    NamedEquivalent (PeriodMatrix.geometricNamed target).name (Coherence.exact value).name := by
+    NamedEquivalent (geometricNamed target).name (Coherence.exact value).name := by
   let constant := Constant.constantApproximation value
-  have toConstant : NamedEquivalent (PeriodMatrix.geometricNamed target).name constant.toNamed :=
+  have toConstant : NamedEquivalent (geometricNamed target).name constant.toNamed :=
     Equivalence.approximationEquivalent_toNamed
       (Equivalence.approximationEquivalentOfSamplesEq target.toApproximation constant sample_eq)
   exact toConstant.trans (Exact.exact_toConstantNamed value).symm
 
 /-- A synchronized constant geometric stream is operationally the ordinary terminating coherent constant. -/
 def geometricExact_equivalent_exact (value : Data.Gaussian.Basic.Canonical) :
-    NamedEquivalent (PeriodMatrix.geometricNamed (GeometricApproximation.exact value)).name
+    NamedEquivalent (geometricNamed (GeometricApproximation.exact value)).name
       (Coherence.exact value).name :=
   geometricTarget_equivalent_exact value (GeometricApproximation.exact value) (fun _ => rfl)
 
 /-- The synchronized geometric zero used by `sumNamed` is operationally the ordinary terminating coherent zero. -/
 def geometricZero_equivalent_exact :
     Gaussian.Equivalence.NamedEquivalent
-      (PeriodMatrix.geometricNamed
+      (geometricNamed
         (GeometricApproximation.exact
           0)).name
       (Coherence.exact 0).name :=
@@ -218,10 +220,10 @@ sample law. It never constructs another negative program.
 -/
 def geometricTarget_equivalent_statefulNeg (source target : GeometricApproximation)
     (sample_eq : ∀ index, target.sample index = -source.sample index) :
-    NamedEquivalent (PeriodMatrix.geometricNamed target).name
-      (CoherentNamed.neg (PeriodMatrix.geometricNamed source)).name := by
-  let value := PeriodMatrix.geometricNamed source
-  let candidate := PeriodMatrix.geometricNamed target
+    NamedEquivalent (geometricNamed target).name
+      (CoherentNamed.neg (geometricNamed source)).name := by
+  let value := geometricNamed source
+  let candidate := geometricNamed target
   let zero := GeometricApproximation.exact 0
   have cancelToZero : NamedEquivalent (CoherentNamed.add value candidate).name
       zero.toApproximation.toNamed :=
@@ -236,8 +238,8 @@ def geometricTarget_equivalent_statefulNeg (source target : GeometricApproximati
 
 /-- Equal-index geometric negation agrees with the actual stateful negation of its original source. -/
 def geometricNeg_equivalent_statefulNeg (source : GeometricApproximation) :
-    NamedEquivalent (PeriodMatrix.geometricNamed source.neg).name
-      (CoherentNamed.neg (PeriodMatrix.geometricNamed source)).name :=
+    NamedEquivalent (geometricNamed source.neg).name
+      (CoherentNamed.neg (geometricNamed source)).name :=
   geometricTarget_equivalent_statefulNeg source source.neg (fun _ => rfl)
 
 /-- Original negation realizes an actual retained target with negative same-index readings. -/
@@ -245,7 +247,7 @@ def neg_agreesWith (value : CoherentNamed) (source target : GeometricApproximati
     (equivalent : NamedEquivalent value.name source.toApproximation.toNamed)
     (sample_eq : ∀ index, target.sample index = -source.sample index) :
     NamedEquivalent (CoherentNamed.neg value).name target.toApproximation.toNamed :=
-  (Additive.coherentNeg_respects value (PeriodMatrix.geometricNamed source) equivalent).trans
+  (Additive.coherentNeg_respects value (geometricNamed source) equivalent).trans
     (geometricTarget_equivalent_statefulNeg source target sample_eq).symm
 
 /-- Stateful negation of any realization of a synchronized geometric source realizes the equal-index geometric negation.
@@ -254,10 +256,10 @@ def coherentNeg_equivalent_geometricNeg
     (value : Coherent.CoherentNamed)
     (source : Gaussian.Geometric.GeometricApproximation)
     (equivalent : Gaussian.Equivalence.NamedEquivalent value.name
-      (PeriodMatrix.geometricNamed source).name) :
+      (geometricNamed source).name) :
     Gaussian.Equivalence.NamedEquivalent
       (CoherentNamed.neg value).name
-      (PeriodMatrix.geometricNamed
+      (geometricNamed
         (GeometricApproximation.neg
           source)).name :=
   neg_agreesWith value source source.neg equivalent (fun _ => rfl)
@@ -269,12 +271,12 @@ def coherentAdd_equivalent_geometricAdd
     (leftSource rightSource :
       Gaussian.Geometric.GeometricApproximation)
     (leftEquivalent : Gaussian.Equivalence.NamedEquivalent left.name
-      (PeriodMatrix.geometricNamed leftSource).name)
+      (geometricNamed leftSource).name)
     (rightEquivalent : Gaussian.Equivalence.NamedEquivalent right.name
-      (PeriodMatrix.geometricNamed rightSource).name) :
+      (geometricNamed rightSource).name) :
     Gaussian.Equivalence.NamedEquivalent
       (CoherentNamed.add left right).name
-      (PeriodMatrix.geometricNamed
+      (geometricNamed
         (GeometricApproximation.add
           leftSource rightSource)).name :=
   add_agreesWith left right leftSource rightSource (leftSource.add rightSource)
@@ -297,10 +299,10 @@ def sub_agreesWith (left right : CoherentNamed) (leftSource rightSource negative
 /-- Actual subtraction realizes equal-index geometric subtraction of its two original sources. -/
 def coherentSub_equivalent_geometricSub (left right : CoherentNamed)
     (leftSource rightSource : GeometricApproximation)
-    (leftEquivalent : NamedEquivalent left.name (PeriodMatrix.geometricNamed leftSource).name)
-    (rightEquivalent : NamedEquivalent right.name (PeriodMatrix.geometricNamed rightSource).name) :
+    (leftEquivalent : NamedEquivalent left.name (geometricNamed leftSource).name)
+    (rightEquivalent : NamedEquivalent right.name (geometricNamed rightSource).name) :
     NamedEquivalent (Additive.subtractName left right).name
-      (PeriodMatrix.geometricNamed (GeometricApproximation.sub leftSource rightSource)).name :=
+      (geometricNamed (GeometricApproximation.sub leftSource rightSource)).name :=
   let negative := rightSource.neg
   let target := leftSource.add negative
   sub_agreesWith left right leftSource rightSource negative target leftEquivalent rightEquivalent
@@ -326,8 +328,8 @@ private def traceImaginaryReconstruction (source trace imaginary halfTrace imagi
     (imaginarySourceOriginal : imaginarySource =
       (GeometricApproximation.exact Constants.imaginaryUnit).mul imaginary)
     (reconstructedOriginal : reconstructed = halfTrace.add imaginarySource) :
-    NamedEquivalent (PeriodMatrix.geometricNamed source).name (PeriodMatrix.geometricNamed reconstructed).name :=
-  PeriodMatrix.ScaledInverseCertificate.geometricNamed_equivalent_of_samples
+    NamedEquivalent (geometricNamed source).name (geometricNamed reconstructed).name :=
+  geometricNamed_equivalent_of_samples
     source reconstructed (by
       intro index
       rewrite [reconstructedOriginal, GeometricApproximation.add_sample, halfTraceOriginal, imaginarySourceOriginal,
@@ -353,17 +355,17 @@ def coherentFromParts_ofObservations
     (traceOriginal : trace = source.add source.conj)
     (imaginaryOriginal : imaginary = (GeometricApproximation.exact
       Constants.inverseTwoI).mul (source.sub source.conj))
-    (sourceCompared : NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed source).name)
-    (traceCompared : NamedEquivalent (PeriodMatrix.geometricNamed trace).name traceOutput.name)
-    (imaginaryCompared : NamedEquivalent (PeriodMatrix.geometricNamed imaginary).name angularOutput.name)
+    (sourceCompared : NamedEquivalent sourceOutput.name (geometricNamed source).name)
+    (traceCompared : NamedEquivalent (geometricNamed trace).name traceOutput.name)
+    (imaginaryCompared : NamedEquivalent (geometricNamed imaginary).name angularOutput.name)
     (resultOriginal : result = CoherentNamed.add
       (CoherentNamed.mul (Coherence.exact Constants.half) traceOutput)
       (CoherentNamed.mul (Coherence.exact Constants.imaginaryUnit) angularOutput)) :
     NamedEquivalent sourceOutput.name result.name := by
   let halfValue := Coherence.exact Constants.half
   let imaginaryUnit := Coherence.exact Constants.imaginaryUnit
-  let traceValue := PeriodMatrix.geometricNamed trace
-  let imaginaryValue := PeriodMatrix.geometricNamed imaginary
+  let traceValue := geometricNamed trace
+  let imaginaryValue := geometricNamed imaginary
   let halfTraceValue := CoherentNamed.mul halfValue traceValue
   let imaginaryProduct := CoherentNamed.mul imaginaryUnit imaginaryValue
   let halfTrace := (GeometricApproximation.exact Constants.half).mul trace
@@ -371,10 +373,10 @@ def coherentFromParts_ofObservations
   let reconstructed := halfTrace.add imaginarySource
   have reconstruct := traceImaginaryReconstruction source trace imaginary halfTrace imaginarySource reconstructed
     traceOriginal imaginaryOriginal rfl rfl rfl
-  have halfCompared := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+  have halfCompared := coherentMul_equivalent_geometricMul
     halfValue traceValue (GeometricApproximation.exact Constants.half) trace
     (geometricExact_equivalent_exact _).symm (NamedEquivalent.refl traceValue.name)
-  have imaginaryProductCompared := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+  have imaginaryProductCompared := coherentMul_equivalent_geometricMul
     imaginaryUnit imaginaryValue (GeometricApproximation.exact Constants.imaginaryUnit) imaginary
     (geometricExact_equivalent_exact _).symm (NamedEquivalent.refl imaginaryValue.name)
   have sumCompared := coherentAdd_equivalent_geometricAdd halfTraceValue imaginaryProduct
@@ -407,16 +409,16 @@ def coherentFromImaginary_ofObservations
     (traceOriginal : trace = source.add source.conj)
     (imaginaryOriginal : imaginary = (GeometricApproximation.exact
       Constants.inverseTwoI).mul (source.sub source.conj))
-    (sourceCompared : NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed source).name)
-    (traceZero : NamedEquivalent (PeriodMatrix.geometricNamed trace).name (Coherence.exact 0).name)
-    (imaginaryCompared : NamedEquivalent (PeriodMatrix.geometricNamed imaginary).name angularOutput.name)
+    (sourceCompared : NamedEquivalent sourceOutput.name (geometricNamed source).name)
+    (traceZero : NamedEquivalent (geometricNamed trace).name (Coherence.exact 0).name)
+    (imaginaryCompared : NamedEquivalent (geometricNamed imaginary).name angularOutput.name)
     (resultOriginal : result = CoherentNamed.mul
       (Coherence.exact Constants.imaginaryUnit) angularOutput) :
     NamedEquivalent sourceOutput.name result.name := by
   let halfValue := Coherence.exact Constants.half
   let imaginaryUnit := Coherence.exact Constants.imaginaryUnit
-  let traceValue := PeriodMatrix.geometricNamed trace
-  let imaginaryValue := PeriodMatrix.geometricNamed imaginary
+  let traceValue := geometricNamed trace
+  let imaginaryValue := geometricNamed imaginary
   let halfTraceValue := CoherentNamed.mul halfValue traceValue
   let imaginaryProduct := CoherentNamed.mul imaginaryUnit imaginaryValue
   let halfTrace := (GeometricApproximation.exact Constants.half).mul trace
@@ -424,10 +426,10 @@ def coherentFromImaginary_ofObservations
   let reconstructed := halfTrace.add imaginarySource
   have reconstruct := traceImaginaryReconstruction source trace imaginary halfTrace imaginarySource reconstructed
     traceOriginal imaginaryOriginal rfl rfl rfl
-  have halfCompared := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+  have halfCompared := coherentMul_equivalent_geometricMul
     halfValue traceValue (GeometricApproximation.exact Constants.half) trace
     (geometricExact_equivalent_exact _).symm (NamedEquivalent.refl traceValue.name)
-  have imaginaryProductCompared := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+  have imaginaryProductCompared := coherentMul_equivalent_geometricMul
     imaginaryUnit imaginaryValue (GeometricApproximation.exact Constants.imaginaryUnit) imaginary
     (geometricExact_equivalent_exact _).symm (NamedEquivalent.refl imaginaryValue.name)
   have sumCompared := coherentAdd_equivalent_geometricAdd halfTraceValue imaginaryProduct

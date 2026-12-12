@@ -26,20 +26,19 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideOccurrenceReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
-import Purelib.Integration.Path.PairedIncrementArea
-public import Purelib.Riemann.Branches.NewtonSharedExteriorCuts
-import Purelib.Riemann.Integration.RectangularStitchedPerimeter
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
-import Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary
-import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
-import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+public import Purelib.Curves.Hyperelliptic.Branches.NewtonSharedExteriorCuts
+import Purelib.Integration.Rectangular.RectangularStitchedPerimeter
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Integration.Readings.RectangularObservationAssembly
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonGlobalSurfaceBoundary
+import Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonSynchronizedSurfaceRequests
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.RequestedPerimeters
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.ObservationComponents
 import Mathlib.Algebra.Ring.Defs
@@ -64,18 +63,24 @@ import Purelib.Integration.Path.JoinedTrace
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.RectangularOwnedTriangulation
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Periods.CenteredBilinearPath
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Topology.Polygon.Stokes
 
-open Purelib.Riemann.Meshes.GridLiftedDualSteps
+open Purelib.Integration.Readings
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior
 
@@ -85,7 +90,7 @@ open Purelib.Data
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -96,7 +101,7 @@ open Purelib
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {original : Branches.BranchCellBank curve branches higher}
@@ -113,7 +118,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation
     regular domains program}
 
-open Purelib.Riemann.Normalization.RectangularInverseModels
+open Purelib.Integration.InverseModel.RectangularInverseModels
 
 namespace RequestedSurfaceRuns
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes.RegularMeshes
@@ -156,7 +161,7 @@ variable (samples :
   Basis.RequestedPhysicalComponent.RequestedSurfaceRuns.PhysicalSamples
   (shared.source.select firstIndex) request traces cache coefficients schedules owners perimeters)
 
-open Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary.SynchronizedSurfaceRequests
+open Purelib.Curves.Hyperelliptic.Topology.NewtonGlobalSurfaceBoundary.SynchronizedSurfaceRequests
 
 variable {pieceDepth : Nat} {surfaceFixed : (sheet : Fin 2) →
   RootContinuation.NewtonRequestedObservationEnergy.Preflights domains sheet}
@@ -173,11 +178,11 @@ variable {pieceDepth : Nat} {surfaceFixed : (sheet : Fin 2) →
     assemblies}
   (faces : SheetFaces surface observationPerimeters)
   (whole : (position : Fin grid.faces.regulars.length) → (sheet : Fin 2) →
-    Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly ((request.entries.get
+    RectangularObservationAssembly.ObservationMesh.ClippedAssembly ((request.entries.get
       sheet).meshes.entries.get position)
       (Surface.SeamAreas.seamValues (sheet := sheet) cache coefficients position))
   (wholePerimeters : (position : Fin grid.faces.regulars.length) → (sheet : Fin 2) →
-    Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly.Perimeter (whole position sheet))
+    RectangularObservationAssembly.ObservationMesh.ClippedAssembly.Perimeter (whole position sheet))
   (sameDepth : request.depth = surface.depth)
 
 include faces wholePerimeters sameDepth

@@ -7,6 +7,11 @@ public import Purelib.Curves.Superelliptic.Branches.Caps.CornerTables
 public import Purelib.Curves.Superelliptic.Branches.OuterWall.Primitive.Budget
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Transfer the actual prepared pullback allowance to the original mixed fan budget -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -14,7 +19,7 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open Purelib
 open Purelib.Polynomial
 open Purelib.Data
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Framed (ChartDomains)
@@ -24,7 +29,6 @@ open Exteriors.HoleBoundary.Continuations.Lift.Cycle.BranchOverlaps
 open ParameterPath.Polygon
 open Collar.SeparatedBalancedPreparation
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Normalization
 
 namespace LiftedMeshes.VertexPreparation.Collars.Caps
 

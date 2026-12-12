@@ -1,0 +1,90 @@
+module
+meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Data.Gaussian.Basic
+import Purelib.Data.Rat.Fraction
+import Purelib.Polynomial.Dense.Gaussian.Basic
+import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
+import Purelib.Roots.FTA.Squarefree.Input
+public import Purelib.Roots.Residual.Global.Assignment
+import Purelib.Roots.Residual.Global.Bounds
+import Purelib.Data.Gaussian.Norm.Basic
+import Mathlib.Order.Defs.LinearOrder
+import Purelib.Data.Rat.Fraction.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Basic
+import Purelib.Geometry.Rational.Box.Basic
+import Purelib.Polynomial.Dense.Evaluation
+
+open Purelib.Data
+
+open Purelib.Data.Rat
+
+open Purelib.Polynomial
+
+open Purelib.Roots
+
+section
+public section
+
+/-!
+# Global residual localization
+
+This module extends the local residual Newton construction to the
+coefficient-computed large isolation square.  An explicit leading-term
+estimate excludes small residuals outside that square.  Inside it, the
+minimal `ProtectedAmbient` interface constructs a winding-one track without
+assuming that the parent square itself has winding one; finite maximality
+then assigns the track to one of the already isolated output tracks.
+
+Every input and output point is a displayed Gaussian rational.  The global
+classifier never constructs or quantifies over a completed root.
+-/
+
+namespace Purelib.Roots.Residual.Global
+
+/-- Total result of inspecting an arbitrary displayed Gaussian-rational
+sample.  The failure constructor records the explicit rational inequality
+that prevented localization. -/
+inductive Observation
+    {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} (input : FTA.Squarefree.Input p)
+    (sample : Gaussian.Basic.Canonical) (epsilon : Fraction.Rational) : Type where
+  /-- The supplied exact Gaussian sample is a root of the original polynomial. -/ | exact (evaluation : p.eval sample =
+    0)
+  /-- The supplied sample has a retained localized winding-one box and owner in the original computed isolation. -/ |
+    assigned (result : Assignment.AssignedResult input sample epsilon)
+  /-- The sample's measured residual meets or exceeds the explicit localization threshold. -/ | residualNotSmall
+      (failure : Assignment.residualThreshold input sample epsilon ≤
+        Gaussian.Norm.Basic.normSq (p.eval sample))
+
+-- Preserve the original constructor certificate names of this unchanged nominal datatype.
+
+constructive_injectivity Observation
+
+namespace Observation
+
+/-- Classify any displayed Gaussian-rational sample by finite evaluation,
+protected Newton localization plus output ownership, or a witnessed failure
+of the explicit positive small-residual hypothesis. -/
+@[expose] def classify
+    {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} (input : FTA.Squarefree.Input p)
+    (sample : Gaussian.Basic.Canonical) {epsilon : Fraction.Rational}
+    (epsilonPositive : 0 < epsilon) : Observation input sample epsilon :=
+  if evaluation : p.eval sample = 0 then
+    .exact evaluation
+  else if inside : (Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox p).Contains sample then
+    if residualSmall : Gaussian.Norm.Basic.normSq (p.eval sample) <
+        Assignment.residualThreshold input sample epsilon then
+      .assigned (Assignment.assignInside input sample inside epsilonPositive (by
+        rw [Assignment.residualThreshold, ite_eq_left inside] at residualSmall
+        exact residualSmall))
+    else
+      .residualNotSmall (le_of_not_gt residualSmall)
+  else
+    .residualNotSmall (by
+      rw [Assignment.residualThreshold, ite_eq_right inside]
+      exact Bounds.outsideResidualThreshold_le input.degreeAtLeastTwo sample inside)
+
+end Observation
+
+end Purelib.Roots.Residual.Global
+
+end

@@ -3,7 +3,12 @@ module
 public import Purelib.Curves.Superelliptic.Branches.CollarFilling.AnnularQueries.OuterFan.Host
 public import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision.Coordinates.Primitive.Observation
 public import Purelib.Curves.Superelliptic.Branches.OuterWall.FineSamples
-public import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
+public import Purelib.Roots.Power.Mesh.Edges.Coordinates
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # The original reciprocal observation at a native fan’s complementary host clock -/
 
@@ -15,7 +20,7 @@ open Purelib.Data
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement (Exteriors)
 
@@ -58,8 +63,7 @@ variable {meshes : fineIdentified.Meshes}
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open ParameterPath.SpatialRefinement (FineWords)
 open PuncturedFaces.CellMeshes.Refinement.Coordinates (LeafRefinements LeafPrimitives)
 

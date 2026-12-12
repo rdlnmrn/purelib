@@ -1,8 +1,8 @@
 module
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
-public import Purelib.Riemann.Periods.CenteredBilinearPath
+public import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Data.Gaussian.Basic
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -15,11 +15,11 @@ import Purelib.Tactic.Ring
 @[expose] public section
 
 /-! Endpoint differences split into an initial primitive jump and an increment error. -/
-namespace Purelib.Riemann.Periods.CenteredBilinearPath.Sample
+namespace Purelib.Integration.Periods.CenteredBilinearPath.Sample
 
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint edgeArea)
 
-open Purelib.Riemann.Periods.CenteredBilinearPath (Sample Coordinate)
+open Purelib.Integration.Periods.CenteredBilinearPath (Sample Coordinate)
 variable {leftCount rightCount : Nat}
   {leftValues : Fin (leftCount + 1) → PrimitivePoint}
   {rightValues : Fin (rightCount + 1) → PrimitivePoint}
@@ -34,7 +34,7 @@ def endpointJump (left : Sample leftValues) (_right : Sample
   rightValues) : Basic.Canonical :=
   edgeArea ((Stokes.PrimitivePoint.sub (leftValues 0)) (rightValues 0)) (left.centered (Fin.last leftCount))
 
-open Purelib.Riemann.Periods.CenteredBilinearPath.Sample (endpointJump)
+open Purelib.Integration.Periods.CenteredBilinearPath.Sample (endpointJump)
 
 open Purelib.Data.Gaussian in
 open Purelib.Topology.Polygon in
@@ -44,7 +44,7 @@ def endpointIncrementError (left : Sample leftValues) (right
   edgeArea (rightValues 0)
     ((Stokes.PrimitivePoint.sub (left.centered (Fin.last leftCount))) (right.centered (Fin.last rightCount)))
 
-open Purelib.Riemann.Periods.CenteredBilinearPath.Sample (endpointIncrementError)
+open Purelib.Integration.Periods.CenteredBilinearPath.Sample (endpointIncrementError)
 
 open Purelib.Topology.Polygon in
 /-- The two retained endpoint corrections differ by endpoint jump plus endpoint increment error. -/
@@ -57,7 +57,7 @@ theorem endpoint_difference (left : Sample leftValues) (right
   ring1
 
 open Purelib.Data.Gaussian in
-open Purelib.Riemann.Readings in
+open Purelib.Topology.Surface.Boundary in
 open Purelib.Topology.Polygon in
 /-- Bounds on the original right origin and terminal increment discrepancy give a four-times-product bound on the
 endpoint increment error. -/
@@ -71,4 +71,4 @@ theorem endpointIncrementError_bound (left : Sample
   simpa only [Norm.Basic.normSq_eq_canonical, endpointIncrementError] using
     PrimitiveAreaBounds.PrimitivePoint.area_bound origin increment
 
-end Purelib.Riemann.Periods.CenteredBilinearPath.Sample
+end Purelib.Integration.Periods.CenteredBilinearPath.Sample

@@ -4,7 +4,6 @@ public import Purelib.Curves.Superelliptic.Infinity.DiskPrimitives.Energy.Orient
 public import Purelib.Integration.Energy.AffineTriangle.InversePowerOrientation.Join
 import Purelib.Curves.Superelliptic.Infinity.SourcePerimeter.CornerClocks
 public import Purelib.Geometry.Rational.Affine.Triangle
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Field
@@ -25,7 +24,7 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib.Geometry.Rational
 open Purelib.Integration.Energy.AffineTriangle
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 variable {sheets : Nat} {curve : Curve sheets} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree}

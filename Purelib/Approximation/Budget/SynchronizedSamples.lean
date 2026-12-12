@@ -11,7 +11,7 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
 
-public import Purelib.Riemann.Periods.WeightedPeriods
+public import Purelib.Approximation.Budget.WeightedPeriods
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -34,8 +34,6 @@ open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Periods
-
 public section
 
 /-!
@@ -53,7 +51,7 @@ open Purelib.Data
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 local notation "Vector" => Data.Vector
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Riemann.Periods.WeightedPeriods (Coordinate)
+open Purelib.Approximation.Budget.WeightedPeriods (Coordinate)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 
 /-- Compute the maximum of a finite vector of natural stages, with zero for the empty vector.

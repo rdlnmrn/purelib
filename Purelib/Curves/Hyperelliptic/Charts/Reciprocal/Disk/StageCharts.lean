@@ -12,18 +12,21 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.JoinedChartRequest
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalAreaRequests
 import Mathlib.Data.Nat.Basic
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalBoundaryArea
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Integration.PreparedConstantModels
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib
 
@@ -31,7 +34,7 @@ open Purelib.Curves
 
 open Purelib.Geometry
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -61,7 +64,7 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
 Both owners are retained so later preparation reuses their exact samples and bounds. -/
 structure StageChartRequest (prepared : ParentComparison.Preparation regular cover)
     (sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget :
-      Normalization.InverseRootPolynomial.Coordinate) (minimum : Nat) where
+      InverseRootPolynomial.Coordinate) (minimum : Nat) where
   /-- The original coupled local-area plan. -/ source :
     PreparedReciprocalAreaRequests.CoupledLocalAreaPlan data sourceTarget
     reciprocalTarget coefficientTarget areaTarget totalTarget minimum
@@ -82,7 +85,7 @@ Both original requests retain the same inputs and minimum. Their maximum
 index selects a stage sufficient for the source preparation and cap charts. -/
 @[expose] def build (prepared : ParentComparison.Preparation regular cover)
   (sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget :
-  Normalization.InverseRootPolynomial.Coordinate)
+  InverseRootPolynomial.Coordinate)
     (sourcePositive : 0 < sourceTarget) (reciprocalPositive : 0 < reciprocalTarget) (coefficientPositive : 0 <
       coefficientTarget)
     (totalPositive : 0 < totalTarget) (areaPositive : 0 < areaTarget) (minimum : Nat) :
@@ -96,7 +99,7 @@ index selects a stage sufficient for the source preparation and cap charts. -/
   ⟨source, cap, max source.index cap.index, rfl⟩
 
 variable {prepared : ParentComparison.Preparation regular cover} {sourceTarget
-  reciprocalTarget coefficientTarget totalTarget areaTarget : Normalization.InverseRootPolynomial.Coordinate}
+  reciprocalTarget coefficientTarget totalTarget areaTarget : InverseRootPolynomial.Coordinate}
   {minimum index depth : Nat} {box : Rational.Box}
   {request : StageChartRequest prepared sourceTarget
     reciprocalTarget coefficientTarget totalTarget areaTarget minimum}

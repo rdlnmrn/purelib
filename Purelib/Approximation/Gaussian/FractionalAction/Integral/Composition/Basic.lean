@@ -16,7 +16,6 @@ open Purelib.LinearAlgebra.Matrix
 open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
   hiding IntegralMatrix RawPeriodVector VectorEquivalent
 
-
 section
 @[expose] public section
 

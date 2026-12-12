@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar.Cofactor
-public import Purelib.Riemann.RootContinuation.SquareRootProvenance.Tail
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootProvenance.Tail
 import Purelib.Data.Gaussian.Norm.Parallelogram
 import Purelib.Data.Rat.Interval.Unit.Clamp
 import Purelib.Data.Gaussian.Field
@@ -14,6 +14,8 @@ import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Acquired original-channel enclosures for a retained collar base
 
@@ -34,8 +36,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist
 

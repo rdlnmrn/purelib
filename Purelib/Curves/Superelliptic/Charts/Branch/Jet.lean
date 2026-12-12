@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Charts.Branch
-public import Purelib.RootIsolation.Track.Inverse.Power
+public import Purelib.Roots.Track.Inverse.Power
 public import Purelib.Polynomial.Dense.Gaussian.Roots.Linear.Jet
 public import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 public import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
@@ -9,7 +9,7 @@ public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.La
 public import Purelib.Approximation.Gaussian.Division.Cancellation
 meta import Purelib.Elab.ConstructiveInjectivity
 
-open Purelib.RootIsolation.Track
+open Purelib.Roots.Track
 
 /-!
 # Progressive jets of the complete original branch-coordinate family
@@ -28,7 +28,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Approximation.Gaussian.Name.Coherent

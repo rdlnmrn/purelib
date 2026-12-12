@@ -4,7 +4,7 @@ public import Purelib.Curves.Superelliptic.Charts.Infinity.Boundary
 public import Purelib.Geometry.Rational.Box.Square.Cap
 import Purelib.Geometry.Rational.Box.Square.Corners
 import Purelib.Topology.Surface.Sewing.SewingTree
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Map
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Map
 
 /-!
 # Oriented parameter caps of original infinity charts
@@ -28,7 +28,7 @@ open Purelib.Topology.Surface.Sewing
 open Purelib.Topology.Mesh.IndexedQuadrilaterals
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
 
 variable {sheets : Nat} {curve : Curve sheets} {sheet : Fin sheets}
 
@@ -112,12 +112,12 @@ so the combined chart derivative is bounded below by one at every stage.
 -/
 theorem chart_regular (boundary : Boundary curve sheet) (first second : Gaussian.Basic.Canonical)
     (firstInside : boundary.box.Contains first) (secondInside : boundary.box.Contains second) (stage : Nat) :
-    let jet := RootIsolation.Power.Track.Neighborhood.Coordinates.Jet.ofCoordinates boundary.bank
+    let jet := Roots.Power.Track.Neighborhood.Coordinates.Jet.ofCoordinates boundary.bank
       first second (boundary.refines_bank.contains firstInside) (boundary.refines_bank.contains secondInside)
       (boundary.bank.coordinate first (boundary.refines_bank.contains firstInside))
       (boundary.bank.coordinate second (boundary.refines_bank.contains secondInside))
     1 ≤ Gaussian.Basic.Canonical.normSq (jet.parameterTrace.certificate stage).slope +
       Gaussian.Basic.Canonical.normSq (jet.uniformTrace.certificate stage).slope :=
-  RootIsolation.Power.Track.Neighborhood.Coordinates.Jet.image_regular _ stage
+  Roots.Power.Track.Neighborhood.Coordinates.Jet.image_regular _ stage
 
 end Purelib.Curves.Superelliptic.Charts.Infinity.Boundary

@@ -32,7 +32,7 @@ import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Coherent.Additive
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Algebra.FiniteSum.Rational.Squares
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Purelib.Geometry.Projective.Homography.Parameter
@@ -51,6 +51,8 @@ signed multiplicity of the same retained canonical period source.
 public section
 
 namespace Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Primitive
+
+open Purelib.Approximation.Matrix.Operational
 
 open Purelib.Data renaming Vector → VectorData
 open Purelib.Data.Vector (DependentVector)
@@ -78,7 +80,6 @@ open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Algebra.FiniteSum.Rational
 open Purelib.LinearAlgebra.Coordinates2 renaming Matrix → Matrix2
 open Purelib.Topology.Chain
-open Purelib.Riemann.Periods
 
 variable {Vertex : Type} {count : Nat} {parameter : Rational}
 
@@ -237,8 +238,8 @@ def closed_word_output_equivalent_ofComparisons (canonical : Source parameter)
       (occurrences.map (fun occurrence => (programs.get occurrence.1) occurrence.2)))
     (_periodOutput_original : periodOutput = RefinementProgram.outputSum canonical.word)
     (periodGeometric_original : periodGeometric = RefinementProgram.geometricSum canonical.word)
-    (sourceCompared : NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name)
-    (periodCompared : NamedEquivalent periodOutput.name (PeriodMatrix.geometricNamed periodGeometric).name) :
+    (sourceCompared : NamedEquivalent sourceOutput.name (Named.geometricNamed sourceGeometric).name)
+    (periodCompared : NamedEquivalent periodOutput.name (Named.geometricNamed periodGeometric).name) :
     NamedEquivalent sourceOutput.name
       (CoherentNamed.mul
         (CoherentNamed.Coherence.exact (wordCrossings comparisons word : Canonical)) periodOutput).name := by
@@ -263,7 +264,7 @@ def closed_word_output_equivalent_ofComparisons (canonical : Source parameter)
     have initial := (Norm.Basic.normSq_nonneg (product.sample 0 - sourceGeometric.sample 0)).trans (paid 0)
     rewrite [quarterRadius_eq_mul_pow] at initial
     exact initial.trans_eq (by ring1)
-  let multiplication := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+  let multiplication := Named.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
     (CoherentNamed.Coherence.exact factor) periodOutput exact periodGeometric
     (geometricExact_equivalent_exact factor).symm
     periodCompared
@@ -375,8 +376,8 @@ theorem closed_word_output_equivalent_ofComparisons_original (canonical : Source
       (occurrences.map (fun occurrence => (programs.get occurrence.1) occurrence.2)))
     (periodOutput_original : periodOutput = RefinementProgram.outputSum canonical.word)
     (periodGeometric_original : periodGeometric = RefinementProgram.geometricSum canonical.word)
-    (sourceCompared : NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name)
-    (periodCompared : NamedEquivalent periodOutput.name (PeriodMatrix.geometricNamed periodGeometric).name)
+    (sourceCompared : NamedEquivalent sourceOutput.name (Named.geometricNamed sourceGeometric).name)
+    (periodCompared : NamedEquivalent periodOutput.name (Named.geometricNamed periodGeometric).name)
     (sourceComparedOriginal : sourceCompared = RefinementProgram.outputSum_equivalent_geometricSum_ofOutputs
       (occurrences.map (fun occurrence => (programs.get occurrence.1) occurrence.2))
       sourceOutput sourceGeometric sourceOutput_original sourceGeometric_original)
@@ -478,7 +479,7 @@ theorem closed_word_output_equivalent_original (canonical : Source parameter)
           sourceOutput sourceGeometric sourceOutput_original sourceGeometric_original
         let canonicalSource := RefinementProgram.outputSum_equivalent_geometricSum_ofOutputs _
           periodOutput periodGeometric periodOutput_original periodGeometric_original
-        let multiplication := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+        let multiplication := Named.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
           (CoherentNamed.Coherence.exact factor) periodOutput exact periodGeometric
           (geometricExact_equivalent_exact factor).symm
           canonicalSource
@@ -536,8 +537,8 @@ def closed_word_output_equivalent_ofCorrection (canonical : Source parameter)
       (occurrences.map (fun occurrence => (programs.get occurrence.1) occurrence.2)))
     (_periodOutput_original : periodOutput = RefinementProgram.outputSum canonical.word)
     (periodGeometric_original : periodGeometric = RefinementProgram.geometricSum canonical.word)
-    (sourceCompared : NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name)
-    (periodCompared : NamedEquivalent periodOutput.name (PeriodMatrix.geometricNamed periodGeometric).name)
+    (sourceCompared : NamedEquivalent sourceOutput.name (Named.geometricNamed sourceGeometric).name)
+    (periodCompared : NamedEquivalent periodOutput.name (Named.geometricNamed periodGeometric).name)
     (positive : 0 < parameter) (turns : VectorData (Lifted parameter) count)
     (turns_original : ∀ entry, turns entry = (comparisons.get entry).traversal.turn)
     (displacement : Lifted parameter) (displacementOriginal : displacement = Lifted.sum positive turns word)
@@ -619,8 +620,8 @@ theorem closed_word_output_equivalent_ofCorrection_original (canonical : Source 
       (occurrences.map (fun occurrence => (programs.get occurrence.1) occurrence.2)))
     (_periodOutput_original : periodOutput = RefinementProgram.outputSum canonical.word)
     (periodGeometric_original : periodGeometric = RefinementProgram.geometricSum canonical.word)
-    (sourceCompared : NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name)
-    (periodCompared : NamedEquivalent periodOutput.name (PeriodMatrix.geometricNamed periodGeometric).name)
+    (sourceCompared : NamedEquivalent sourceOutput.name (Named.geometricNamed sourceGeometric).name)
+    (periodCompared : NamedEquivalent periodOutput.name (Named.geometricNamed periodGeometric).name)
     (positive : 0 < parameter) (turns : VectorData (Lifted parameter) count)
     (turns_original : ∀ entry, turns entry = (comparisons.get entry).traversal.turn)
     (displacement : Lifted parameter) (displacementOriginal : displacement = Lifted.sum positive turns word)
@@ -940,7 +941,7 @@ def word_output_equivalent (canonical : Source parameter)
     (Endpoint.folds_equivalent canonical lastEntry lastProgram quarterOutputs lastOutput quarters_original
       lastOutput_original lastRaw lastRaw_output lastRaw_original) canonicalSource
   let subtraction := coherentSub_equivalent_geometricSub lastFold.1 firstFold.1 lastFold.2 firstFold.2 terminal initial
-  let multiplication := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+  let multiplication := Named.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
     (CoherentNamed.Coherence.exact factor) periodFold.1 exact periodFold.2
     (geometricExact_equivalent_exact factor).symm canonicalSource
   let operation := coherentAdd_equivalent_geometricAdd
@@ -1146,10 +1147,10 @@ def word_output_equivalent_ofPrefixComparisons (canonical : Source parameter)
     (_lastRaw_output : lastRaw.1 = RefinementProgram.outputSum
       ((Endpoint.occurrences terminal.quadrant).map (Endpoint.program canonical terminal.program)))
     (_periodOutput_original : periodFold.1 = RefinementProgram.outputSum canonical.word)
-    (sourceCompared : NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed geometric).name)
-    (firstCompared : NamedEquivalent firstFold.1.name (PeriodMatrix.geometricNamed firstFold.2).name)
-    (lastCompared : NamedEquivalent lastFold.1.name (PeriodMatrix.geometricNamed lastFold.2).name)
-    (periodCompared : NamedEquivalent periodFold.1.name (PeriodMatrix.geometricNamed periodFold.2).name) :
+    (sourceCompared : NamedEquivalent sourceOutput.name (Named.geometricNamed geometric).name)
+    (firstCompared : NamedEquivalent firstFold.1.name (Named.geometricNamed firstFold.2).name)
+    (lastCompared : NamedEquivalent lastFold.1.name (Named.geometricNamed lastFold.2).name)
+    (periodCompared : NamedEquivalent periodFold.1.name (Named.geometricNamed periodFold.2).name) :
     NamedEquivalent sourceOutput.name
       (CoherentNamed.add
         (Purelib.Approximation.Gaussian.Coherent.Additive.subtractName lastFold.1 firstFold.1)
@@ -1191,7 +1192,7 @@ def word_output_equivalent_ofPrefixComparisons (canonical : Source parameter)
     exact initial.trans_eq (by ring1)
   let subtraction := coherentSub_equivalent_geometricSub
     lastFold.1 firstFold.1 lastFold.2 firstFold.2 lastCompared firstCompared
-  let multiplication := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+  let multiplication := Named.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
     (CoherentNamed.Coherence.exact factor) periodFold.1 exact periodFold.2
     (geometricExact_equivalent_exact factor).symm periodCompared
   let operation := coherentAdd_equivalent_geometricAdd
@@ -1248,9 +1249,9 @@ def word_output_equivalent_ofObservations (canonical : Source parameter)
     (periodGeometricOriginal : periodView.2 = RefinementProgram.geometricSum canonical.word)
     (initial : Endpoint.Observation canonical periodView firstPhase)
     (terminal : Endpoint.Observation canonical periodView lastPhase)
-    (initialCompared : NamedEquivalent initial.fold.1.name (PeriodMatrix.geometricNamed initial.fold.2).name)
-    (terminalCompared : NamedEquivalent terminal.fold.1.name (PeriodMatrix.geometricNamed terminal.fold.2).name)
-    (periodCompared : NamedEquivalent periodView.1.name (PeriodMatrix.geometricNamed periodView.2).name) :
+    (initialCompared : NamedEquivalent initial.fold.1.name (Named.geometricNamed initial.fold.2).name)
+    (terminalCompared : NamedEquivalent terminal.fold.1.name (Named.geometricNamed terminal.fold.2).name)
+    (periodCompared : NamedEquivalent periodView.1.name (Named.geometricNamed periodView.2).name) :
     Endpoint.Reading fold.value initial.fold.1 terminal.fold.1 periodView.1 (wordCrossings comparisons word) :=
   word_output_equivalent_ofPrefixComparisons canonical periodProgram periodProgramOriginal
     point starts finishes curves curvesOriginal whole comparisons partitions
@@ -1310,9 +1311,9 @@ theorem word_output_equivalent_ofObservations_original (canonical : Source param
     (periodGeometricOriginal : periodView.2 = RefinementProgram.geometricSum canonical.word)
     (initial : Endpoint.Observation canonical periodView firstPhase)
     (terminal : Endpoint.Observation canonical periodView lastPhase)
-    (initialCompared : NamedEquivalent initial.fold.1.name (PeriodMatrix.geometricNamed initial.fold.2).name)
-    (terminalCompared : NamedEquivalent terminal.fold.1.name (PeriodMatrix.geometricNamed terminal.fold.2).name)
-    (periodCompared : NamedEquivalent periodView.1.name (PeriodMatrix.geometricNamed periodView.2).name) :
+    (initialCompared : NamedEquivalent initial.fold.1.name (Named.geometricNamed initial.fold.2).name)
+    (terminalCompared : NamedEquivalent terminal.fold.1.name (Named.geometricNamed terminal.fold.2).name)
+    (periodCompared : NamedEquivalent periodView.1.name (Named.geometricNamed periodView.2).name) :
     word_output_equivalent_ofObservations canonical periodProgram periodProgramOriginal point starts finishes curves
       curvesOriginal whole comparisons partitions banks tables programs programsOriginal path occurrences
       occurrencesOriginal observations fold firstPhase lastPhase firstNonzero lastNonzero firstOriginal lastOriginal

@@ -3,10 +3,12 @@ module
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Quadratic
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Provenance
 import Purelib.Algebra.Quadratic.Pair.Gaussian.Realization.Rational
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 import Purelib.Curves.Legendre.GuaranteedFold
 import Purelib.Curves.Legendre.FractionalWords.Periods
 import Purelib.Topology.Knot.Braid.Word.Basic
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Finite preparation for real irrational quadratic word inputs
@@ -24,7 +26,6 @@ open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 open Purelib.Approximation.Gaussian.FractionalAction.Integral
 open Purelib.Data.Rat.Fraction
 open Purelib.Data.Gaussian
-open Purelib.Riemann.RootContinuation
 open Purelib.LinearAlgebra.Matrix.Basic (IntegralMatrix)
 open Purelib.LinearAlgebra.Matrix.Inverse
 open Purelib.Curves.Legendre

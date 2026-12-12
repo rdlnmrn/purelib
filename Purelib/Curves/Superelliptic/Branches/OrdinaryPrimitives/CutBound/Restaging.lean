@@ -7,6 +7,11 @@ import Purelib.Topology.Surface.BoundaryCaps.AttachmentFamily.SourceEdges.Contac
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts.FaceReadback
 import Purelib.Data.Rat.Geometric.QuarterRadius
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # The original ordinary contact rates on the exact paid source stages -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -21,9 +26,8 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle)
 open Purelib.Topology.Surface.Sewing
 open PrimitiveSewing (PrimitiveValues)

@@ -10,14 +10,18 @@ import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Trace.Schedule
 import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
-import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Spine
-import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Payment
+import Purelib.Roots.OwnerTracePath.Primitive.Spine
+import Purelib.Roots.OwnerTracePath.Primitive.Payment
 import Purelib.Data.List.Append
 import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.SquareRoot
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # The actual same-cache four-quarter affine source telescope
@@ -38,10 +42,10 @@ namespace Steps.Acquisition.Quarter.Circuit
 
 open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Roots.OwnerTracePath (OwnerPath)
 
-open Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
+open Purelib.Roots.OwnerTracePath.OwnerPath
 
 variable {site : Fin 2} {parameter : Canonical}
 variable {circuit : Transport.Circuit site parameter}
@@ -86,8 +90,8 @@ variable {baseStart baseFinish : LiftedPoint 2} {sourcePath : LiftedPath 2 baseS
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
 attribute [local irreducible] coordinate
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
-attribute [local irreducible] Purelib.Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] CertifiedSquareRoot.rawRoot
 
 namespace Execution
 

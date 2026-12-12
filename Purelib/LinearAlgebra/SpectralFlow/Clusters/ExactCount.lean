@@ -1,7 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.FactorWinding
-import Purelib.RootIsolation.Exact.Divisibility
+import Purelib.Roots.Exact.Divisibility
 import Purelib.Polynomial.Winding.Box.Affine.Outside
 import Purelib.Polynomial.Winding.Box.Product
 import Purelib.Polynomial.Winding.Box.Constant
@@ -23,7 +23,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece)
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial
 open Clearance.Box.Boundary.Basic (BoundaryClearance)
 open Winding.Box.Basic (quadrupledBoxWinding)

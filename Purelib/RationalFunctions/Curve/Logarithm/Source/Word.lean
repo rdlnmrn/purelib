@@ -1,7 +1,10 @@
 module
 
+import Purelib.Approximation.Matrix.Operational.Named
 public import Purelib.RationalFunctions.Curve.Logarithm.Source
 public import Purelib.RationalFunctions.Curve.Turning.RationalMapWord
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Original logarithm word continuation
@@ -107,7 +110,6 @@ open Purelib.Approximation.Gaussian.Logarithm.Real.Progressive
 open Purelib.Integration.CertifiedProgram
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond (Source)
-open Purelib.Riemann.Periods
 open Purelib.RationalFunctions.Curve.RationalCurve.Turning (Prepared)
 open Purelib.Geometry.Rational.Plane.Turn.Path
 
@@ -255,8 +257,8 @@ def Finished.appendStationaryWord {curve : RationalCurve} {differential : Differ
     (periodGeometricOriginal : periodFold.2 = RefinementProgram.geometricSum canonical.word)
     (first : Source.Endpoint.Observation canonical periodFold scan.traversal.initial.direction)
     (last : Source.Endpoint.Observation canonical periodFold scan.traversal.terminal.direction)
-    (firstCompared : NamedEquivalent first.fold.1.name (PeriodMatrix.geometricNamed first.fold.2).name)
-    (lastCompared : NamedEquivalent last.fold.1.name (PeriodMatrix.geometricNamed last.fold.2).name)
+    (firstCompared : NamedEquivalent first.fold.1.name (geometricNamed first.fold.2).name)
+    (lastCompared : NamedEquivalent last.fold.1.name (geometricNamed last.fold.2).name)
     (firstPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point initialPath.terminal.time))
     (lastPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point (Word.Oriented.terminal word).time))
     (firstPotential lastPotential : CoherentNamed)

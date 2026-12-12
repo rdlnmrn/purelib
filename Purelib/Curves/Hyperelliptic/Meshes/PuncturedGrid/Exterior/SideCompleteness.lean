@@ -24,11 +24,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideNeighborConsistency
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleSourceUniqueness
 import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Topology.Mesh.TriangleSourceUniqueness
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
@@ -43,11 +42,11 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.GridLiftedFaceLocations
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaceLocations
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Sewing.VertexSewing
-import Purelib.Riemann.Meshes.GridLiftedBoundarySimplicity
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundarySimplicity
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryComponents
 
 open Purelib.Curves.Hyperelliptic.Branches
@@ -60,7 +59,7 @@ open Purelib.Algebra
 open Purelib.Curves
 open Purelib.Data
 open Purelib.Geometry
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib
 
 /-! Every exterior-selected face side belongs to the actual root-labelled
@@ -170,7 +169,7 @@ private theorem Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SideCompleten
 
 section LiftedPuncturedGrid
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
   BranchIsolation.Data curve}
@@ -231,7 +230,7 @@ private theorem
 
 /-- A geometrically exterior regular side is an edge of the original
 root-closed exterior word, with the same sheet and positive source. -/
-theorem Riemann.Meshes.LiftedPuncturedGrid.exterior_side_member (lifted : Meshes.LiftedPuncturedGrid
+theorem Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid.exterior_side_member (lifted : Meshes.LiftedPuncturedGrid
   base)
     (position : Fin base.faces.regulars.length) (sheet : Fin 2) (side : Meshes.GridLiftedDualSteps.GridSide)
     (exterior : side.Exterior (base.faces.regulars[position.val]'position.isLt).cell.box

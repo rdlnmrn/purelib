@@ -18,8 +18,8 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Polynomial.Dense.Derivative
-import Purelib.Riemann.Normalization.InverseModelDifferentialResidual
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Integration.InverseModel.InverseModelDifferentialResidual
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PolynomialPullback
 import Init.Prelude
@@ -40,7 +40,6 @@ section
 
 open Purelib
 
-
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap
@@ -55,9 +54,9 @@ open Purelib.Polynomial.Dense
 
 open Purelib.Polynomial.Dense.Gaussian
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Normalization.InverseModelDifferentialResidual
+open Purelib.Integration.InverseModel.InverseModelDifferentialResidual
 
 @[expose] public section
 
@@ -74,8 +73,8 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ComparisonBounds
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseModelDifferentialResidual (differentialResidual)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate Model half)
+open Purelib.Integration.InverseModel.InverseModelDifferentialResidual (differentialResidual)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate Model half)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PolynomialPullback (Preparation Sample)

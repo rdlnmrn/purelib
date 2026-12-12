@@ -3,7 +3,7 @@ module
 import Purelib.Approximation.Gaussian.Name.Coherent.Division.Power
 
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Map
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.Value
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.Value
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Substitution
 import Purelib.Approximation.Gaussian.Geometric.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent.Power.Unit
@@ -31,9 +31,9 @@ open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
-open Purelib.RootIsolation.Power.Track (Neighborhood)
-open Purelib.RootIsolation.Power.Track.Neighborhood (Coordinates)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
+open Purelib.Roots.Power.Track (Neighborhood)
+open Purelib.Roots.Power.Track.Neighborhood (Coordinates)
 
 variable {sheets : Nat}
 
@@ -84,7 +84,7 @@ retains both progressive cache families and their actual residual payments.
 private def unit_value_equivalent_of_base_power (curve : Curve sheets)
     {count : Nat} {site : ObservationNeighborhood (curve.infinityPolynomial curve.infinityBasePower) count}
     {ambient : Purelib.Geometry.Rational.Box}
-    {track : RootIsolation.Power.Track
+    {track : Roots.Power.Track
       ((curve.infinityPolynomial curve.infinityBasePower).eval site.center) curve.rootDegree ambient}
     {neighborhood : Neighborhood (curve.infinityPolynomial curve.infinityBasePower) curve.rootDegree site track}
     (bank : Coordinates neighborhood)
@@ -113,7 +113,7 @@ private def unit_value_equivalent_of_base_power (curve : Curve sheets)
     rawPowers (NamedEquivalent.refl _) reversed.coeffs
   have balanced := (Substitution.power reversed curve.infinityBasePower first).trans
     (evaluated.trans (Substitution.power reversed curve.infinityBasePower second).symm)
-  exact RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.equivalent_of_parameter_values
+  exact Roots.Power.Track.Neighborhood.Coordinates.Progressive.equivalent_of_parameter_values
     firstCoordinate secondCoordinate balanced
 
 /-- Equal affine readings identify the prepared root powers of the original parameters.
@@ -125,7 +125,7 @@ each parameter still uses its own original division certificate.
 private def value_power_equivalent (curve : Curve sheets)
     {count : Nat} {site : ObservationNeighborhood (curve.infinityPolynomial curve.infinityBasePower) count}
     {ambient : Purelib.Geometry.Rational.Box}
-    {track : RootIsolation.Power.Track
+    {track : Roots.Power.Track
       ((curve.infinityPolynomial curve.infinityBasePower).eval site.center) curve.rootDegree ambient}
     {neighborhood : Neighborhood (curve.infinityPolynomial curve.infinityBasePower) curve.rootDegree site track}
     (bank : Coordinates neighborhood)
@@ -146,7 +146,7 @@ private def value_power_equivalent (curve : Curve sheets)
         (second.preparedApart secondApart) secondCoordinate.value).name) :
     NamedEquivalent (Power.namedPower (first.prepared firstApart) curve.infinityRootPower).name
       (Power.namedPower (second.prepared secondApart) curve.infinityRootPower).name := by
-  let preparation := RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.ValuePreparation.ofCoordinates
+  let preparation := Roots.Power.Track.Neighborhood.Coordinates.Progressive.ValuePreparation.ofCoordinates
     bank
   let firstUnit := preparation.value firstCoordinate
   let secondUnit := preparation.value secondCoordinate
@@ -200,7 +200,7 @@ original apartness then identify the original geometric programs.
 def parameters_equivalent_of_values (curve : Curve sheets)
     {count : Nat} {site : ObservationNeighborhood (curve.infinityPolynomial curve.infinityBasePower) count}
     {ambient : Purelib.Geometry.Rational.Box}
-    {track : RootIsolation.Power.Track
+    {track : Roots.Power.Track
       ((curve.infinityPolynomial curve.infinityBasePower).eval site.center) curve.rootDegree ambient}
     {neighborhood : Neighborhood (curve.infinityPolynomial curve.infinityBasePower) curve.rootDegree site track}
     (bank : Coordinates neighborhood)

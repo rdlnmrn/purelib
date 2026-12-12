@@ -30,8 +30,8 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Polynomial
 open Purelib.Polynomial.Ascending.Gaussian
 open Purelib.Geometry.Gaussian.UnitCircle
-open Purelib.Riemann.Branches.ClearSheetContinuation
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
+open Purelib.Polynomial.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
 open Purelib.Algebra.Field
 open Purelib.Integration

@@ -1,6 +1,5 @@
 module
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
@@ -31,15 +30,15 @@ open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 @[expose] public section
 
 /-! Exact exclusivity, reversal, and uniqueness of physical side neighbors. -/
-namespace Purelib.Riemann.Meshes
+namespace Purelib.Curves.Hyperelliptic.Meshes
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Geometry.ClearPath (GaussianPolynomial)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open _root_.Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces RegularFace)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces (SideNeighbor)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces (SideNeighbor)
 
 namespace GridLiftedDualSteps.GridSide
 
@@ -144,4 +143,4 @@ theorem regular_iff (neighbor :
   ⟨neighbor.matches_of_regular position, neighbor.regular_of_matches position⟩
 
 end PuncturedGridFaces.PuncturedFaces.SideNeighbor
-end Purelib.Riemann.Meshes
+end Purelib.Curves.Hyperelliptic.Meshes

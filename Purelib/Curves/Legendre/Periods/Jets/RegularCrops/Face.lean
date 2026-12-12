@@ -28,9 +28,9 @@ open Purelib.Data.List (DependentProduct)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
-open Purelib.Riemann.Readings.UniformPreparedRequests (RequestedParents)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (RequestedParents)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {count floor : Nat} {sheet : Fin 2}
@@ -40,7 +40,7 @@ variable {sourceStage : Nat} {sourceTargets : CellEndpoints.Targets original sou
 variable {branches : BranchIsolation.Data (Fibre.frameCurve frame)}
 variable {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
 variable {bank : BranchCellBank (Fibre.frameCurve frame) branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)} {splits : PrimitiveSplits axes parents}
 variable {located : LocatedPrimitiveSplits axes splits}
 variable {classified : LocatedPrimitiveSplits.Classifications faces located}
@@ -88,8 +88,9 @@ namespace FaceBank
     let request := requests.get index
     let source := prepared.entry index
     let primitive := Eq.mp (congrArg (fun patch =>
-      Purelib.Riemann.Normalization.InverseRootPrimitive.PrimitiveModel (patch.neighborhood localCount)
-        request.request.index (Purelib.Riemann.Readings.PreparedPrimitiveSamples.differentialNumerator basis)) same)
+      Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive.PrimitiveModel (patch.neighborhood localCount)
+        request.request.index (Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples.differentialNumerator
+          basis)) same)
       request.patchPrimitive
     let face := bank.entry kept budgets tolerance positive index position
     Norm.Basic.normSq ((face.requested.lowerRequest.integralSample + face.requested.upperRequest.integralSample) -

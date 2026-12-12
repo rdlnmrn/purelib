@@ -6,8 +6,7 @@ public import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 public import Purelib.Integration.Budget.Trace.Family
 public import Purelib.Integration.Path.HomogeneousTraceConnection
 import Purelib.Data.Rat.Fraction
@@ -86,7 +85,7 @@ open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Budget in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Readings in
+open Purelib.Curves.Hyperelliptic.Readings in
 /-- Connect the retained trace family under its original family allowance.
 
 The exact family-length certificate pays the zero-energy common allowances against the target; the returned trace reuses

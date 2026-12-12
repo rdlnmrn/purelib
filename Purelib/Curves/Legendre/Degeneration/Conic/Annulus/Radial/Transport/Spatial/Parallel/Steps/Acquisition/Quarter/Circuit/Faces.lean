@@ -14,16 +14,15 @@ import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.Polynomial.Geometry.Grid.FromStates
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Elimination.Axis.Certificate
 import Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
 import Purelib.Data.Gaussian.Basic
 import Purelib.Topology.Chain.PathBoundary
 import Purelib.Topology.Polygon.Stokes
@@ -32,6 +31,9 @@ import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourRetraction
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Original ordered face assignments of the actual signed four-quarter circuit
 
@@ -54,14 +56,14 @@ open Purelib.Data.List
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks (EdgeRoute)
 open Purelib.Curves.Legendre.Periods
 open Purelib.Curves.Hyperelliptic.Branches
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Geometry
 open Purelib.Polynomial.Dense.Gaussian.Bounds
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
 open Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider (AxisClearances)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge triangleEdgeOccurrences)
@@ -91,12 +93,12 @@ variable {numericBase : Grid.ClearGrid (Paths.polynomial parameter)
 
 attribute [local irreducible] coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 section
 
 attribute [local irreducible] Realization.DetourSpine
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
 /-- The four exact original quarter face carriers on the same retained signed circuit and certified mesh grid.
@@ -609,8 +611,8 @@ variable (prepared : Lines.DetourCache.Signed retained.val.cached
 section
 
 attribute [local irreducible] Realization.DetourSpine
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
 /-- One original refined branch bank, its retained lifted mesh and all four actual signed-quarter face assignments.

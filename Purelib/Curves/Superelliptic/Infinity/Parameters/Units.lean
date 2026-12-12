@@ -11,7 +11,7 @@ import Purelib.Curves.Superelliptic.Charts.Infinity
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Substitution
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 import Purelib.Approximation.Gaussian.Name.Coherent.Power
 
 /-!
@@ -33,7 +33,7 @@ open Purelib.Data.Rat
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Polynomial
-open Purelib.RootIsolation.Power.Track.Neighborhood (Coordinates)
+open Purelib.Roots.Power.Track.Neighborhood (Coordinates)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)

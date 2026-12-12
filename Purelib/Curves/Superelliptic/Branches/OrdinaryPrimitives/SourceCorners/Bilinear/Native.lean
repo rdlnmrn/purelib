@@ -1,11 +1,16 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.SourceCorners
-public import Purelib.RootIsolation.Power.Mesh.PairedArea
+public import Purelib.Roots.Power.Mesh.PairedArea
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate.PairedTriangle
 import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Host
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.Energy
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Paired area of the original native faces of one ordinary cell -/
@@ -26,9 +31,9 @@ open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 open Curve.RowPolynomials (BoundaryPrimitive)
 open Rat.Fraction.Order
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint triangleWedgeArea)
 open Purelib.Topology.Surface.Sewing
 open PrimitiveSewing (PrimitiveValues)

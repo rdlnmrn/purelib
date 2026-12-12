@@ -743,15 +743,15 @@
       (commit-chunk!
         (run-modular-batch-once! opts checker search-dirs modules batch uncached-mods
                                  batch-jobs parallel-checkers? tracker on-started!))
-      (let [chunks (vec (partition-all chunk-cap uncached-mods))]
-        (into []
-              (mapcat (fn [idx chunk]
-                        (commit-chunk!
-                          (run-modular-batch-once! opts checker search-dirs modules batch (vec chunk)
-                                                   batch-jobs parallel-checkers? tracker
-                                                   (when (zero? idx) on-started!)))))
-              (range (count chunks))
-              chunks)))))
+      (into []
+            (comp (partition-all chunk-cap)
+                  (map-indexed (fn [idx chunk]
+                                 (commit-chunk!
+                                   (run-modular-batch-once! opts checker search-dirs modules batch chunk
+                                                            batch-jobs parallel-checkers? tracker
+                                                            (when (zero? idx) on-started!)))))
+                  cat)
+            uncached-mods))))
 
 (defn- run-graph-checks!
   [check-options checkers search-dirs owners graph-roots public-inputs graph-incarnation order edges subprocess-budget]

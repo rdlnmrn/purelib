@@ -1,0 +1,124 @@
+module
+meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Data.Rat.Fraction
+import Purelib.Data.Rat.Interval.Proper
+import Purelib.Geometry.Rational.Box.Basic
+import Purelib.Polynomial.Dense.Basic
+import Purelib.RationalFunctions.Curve.Basic
+public import Purelib.Roots.Curve.Event.Partition.Leaf
+import Purelib.Roots.Curve.Event.Partition.Resolution
+import Purelib.Roots.Curve.Event.Partition.Subdivision
+import Purelib.Data.Rat.Interval.Basic
+
+section
+
+open Purelib.Data.Rat
+
+open Purelib
+
+open Purelib.Geometry.Rational
+
+open Purelib.Polynomial
+
+open Purelib.RationalFunctions
+
+open Purelib.Roots
+
+section
+@[expose] public section
+
+/-!
+# Common finite event partitions for curve roots and box edges
+
+The root-event polynomial of a boundary chart and the four cleared box-edge
+polynomials must be classified on the same parameter cells.  This module
+forms one product of their complete reduced-chain guards, uses it for every
+central-third cut, and chooses a coefficient-computed depth below all of the
+individual event-resolution widths.
+
+Consequently every emitted leaf has, simultaneously:
+
+* a finite Cauchy--Sturm event record for the chart root polynomial; and
+* a finite event record for every nontrivial box-edge condition.
+
+Identically-zero box conditions are retained separately by
+`CurveBoxConditions.condition_zero_or_active`; they never make
+the common cut guard vanish.
+-/
+
+namespace Purelib.Roots.Curve.Event.Partition
+
+/-- The finite common tree paired with the total simultaneous classifier for
+every emitted leaf. -/
+structure EventPartition
+    (event : Dense.Basic.RationalPolynomial) (eventNonzero : event.isZero = false)
+    (curve : Curve.RationalCurve) (box : Box) (root : Interval.Proper.Cell) where
+  /-- The actual retained simultaneous event-subdivision tree. -/ tree : Subdivision event curve
+    box
+  /-- The retained tree equals the original common-subdivision construction. -/ tree_eq : tree =
+    commonSubdivision event eventNonzero curve box root
+  /-- Classify each actual member of the retained leaf list. -/ classify : (leaf : Interval.Proper.Cell) → leaf
+    ∈ tree.leaves →
+    ClassifiedLeaf event eventNonzero curve box root
+  /-- Each classification retains its supplied original leaf exactly. -/ classify_cell : ∀ (leaf :
+    Interval.Proper.Cell) (member : leaf ∈ tree.leaves),
+    (classify leaf member).cell = leaf
+
+constructive_injectivity EventPartition
+
+/-- Build the original common event subdivision with its total aligned leaf classifier.
+
+Each classified record retains the exact leaf selected from that same subdivision tree. -/
+def classifyEvents
+    (event : Dense.Basic.RationalPolynomial) (eventNonzero : event.isZero = false)
+    (curve : Curve.RationalCurve) (box : Box) (root : Interval.Proper.Cell) :
+    EventPartition event eventNonzero curve box root where
+  tree := commonSubdivision event eventNonzero curve box root
+  tree_eq := rfl
+  classify := fun leaf member =>
+    classifyLeaf event eventNonzero curve box root leaf member
+  classify_cell := fun _leaf _member => rfl
+
+/-- Constructive location of one displayed parameter in the classified
+common leaf family. -/
+structure LocatedParameter
+    {event : Dense.Basic.RationalPolynomial} {eventNonzero : event.isZero = false}
+    {curve : Curve.RationalCurve} {box : Box} {root : Interval.Proper.Cell}
+    (partition : EventPartition event eventNonzero curve box root)
+    (parameter : Fraction.Rational) where
+  /-- The original subdivision leaf selected for this parameter. -/ leaf : Interval.Proper.Cell
+  /-- The selected leaf belongs to the retained tree. -/ member : leaf ∈ partition.tree.leaves
+  /-- The selected interval contains the original query parameter. -/ contains : leaf.interval.Contains parameter
+  /-- The retained simultaneous classification of the selected leaf. -/ classification :
+    ClassifiedLeaf event eventNonzero curve box root
+  /-- The retained classification equals the original partition classifier's result. -/ classification_eq :
+    classification = partition.classify leaf member
+  /-- The classified cell is the exact selected original leaf. -/ classification_cell : classification.cell = leaf
+
+constructive_injectivity LocatedParameter
+
+/-- Locate a displayed parameter in the retained common subdivision and return that exact leaf's classification. -/
+def EventPartition.locate
+    {event : Dense.Basic.RationalPolynomial} {eventNonzero : event.isZero = false}
+    {curve : Curve.RationalCurve} {box : Box} {root : Interval.Proper.Cell}
+    (partition : EventPartition event eventNonzero curve box root)
+    (parameter : Fraction.Rational) (inside : root.interval.Contains parameter) :
+    LocatedParameter partition parameter := by
+  let found := Subdivision.locateBuild event eventNonzero curve box
+    (commonDepth event curve box root) root parameter inside
+  have treeMember : found.leaf ∈ partition.tree.leaves := by
+    rw [partition.tree_eq]
+    exact found.member
+  exact
+    { leaf := found.leaf
+      member := treeMember
+      contains := found.contains
+      classification := partition.classify found.leaf treeMember
+      classification_eq := rfl
+      classification_cell := partition.classify_cell found.leaf treeMember }
+
+end Purelib.Roots.Curve.Event.Partition
+
+end
+
+end

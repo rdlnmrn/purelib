@@ -4,9 +4,9 @@ import Purelib.Curves.Legendre.Paths.Frame.Overlap
 import Purelib.Curves.Legendre.Paths.Frame
 import Purelib.Curves.Legendre.Paths.Frame.Gaps
 import Purelib.Curves.Legendre.Paths
-import Purelib.RootIsolation.Owner.Local.Transport
-import Purelib.RootIsolation.Owner.Local.Basic
-import Purelib.RootIsolation.Owner.Bridge.Basic
+import Purelib.Roots.Owner.Local.Transport
+import Purelib.Roots.Owner.Local.Basic
+import Purelib.Roots.Owner.Bridge.Basic
 import Purelib.Data.Fin.Cases
 import Purelib.Geometry.Rational.Box.Refinement
 
@@ -15,7 +15,7 @@ import Purelib.Geometry.Rational.Box.Refinement
 namespace TestPurelib.Curves.Legendre.Paths.Frame.Overlap
 
 open Purelib.Curves.Legendre.Paths
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Data
 open Purelib.Geometry.Rational
 

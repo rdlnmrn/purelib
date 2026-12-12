@@ -5,6 +5,8 @@ public import Purelib.Curves.Legendre.Periods.Jets.Variation.Sampling.Bounds
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation.Cache.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # Uniform factors on actual original arithmetic parameter-variation rows
 
 The original scalar inverse and cubic caches retain their fixed-box bounds.
@@ -29,7 +31,6 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Rational
-open Purelib.Riemann.RootContinuation
 
 /-- The original scalar value ceiling and three actual arithmetic allowance ceilings pay the exact value-row factor. -/
 @[expose] def valueCeiling (parameter increment : Canonical) (coordinate : Fin 2) (spatialBox : Box)

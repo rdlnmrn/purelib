@@ -217,8 +217,6 @@ public theorem sideSample_sub_taggedSides_le (bank : PeriodGreen cell expression
                 (f := rowSlope) belongs))
         exact (Arithmetic.mul_le_mul_of_nonneg_right_direct rate halfPowerNonnegative).trans clockPaid))
 
-
-
 /-- The side's original chart agrees pointwise with its actual pulled signed form. -/
 public theorem pulledSide_eq {child : GraphStrip} {map : RationalMap} (mapOriginal : map = child.forward)
     (expressions : RationalMap.Expressions map) (regular : child.Regular) (side : Boundary.Index)

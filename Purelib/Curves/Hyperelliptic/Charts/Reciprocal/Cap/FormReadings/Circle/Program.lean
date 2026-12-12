@@ -7,6 +7,8 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Uniform
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Integration.InverseModel
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Retained integration programs for the actual cap form on one stored circle
 
@@ -31,8 +33,8 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.RationalFunctions.Curve.Canonical.Circle
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
-open Purelib.Riemann.Normalization
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Integration
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)

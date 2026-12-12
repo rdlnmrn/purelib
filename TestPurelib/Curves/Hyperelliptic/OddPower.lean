@@ -10,16 +10,18 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Geometry.Rational.Box.Subdivision
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Data.Rat.Fraction
 
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
-import Purelib.Riemann.RootContinuation.SquareRootProvenance
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Continuation.SquareRootProvenance
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Odd-power readbacks at the original isolated sheets
@@ -39,7 +41,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Division (Prepared)
-open Purelib.Riemann.RootContinuation
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 
@@ -163,7 +164,6 @@ open Purelib.Polynomial.Ascending.Gaussian
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name
 open Purelib.Geometry.Rational
-open Purelib.Riemann.Topology
 open Purelib.Data.Rat
 
 variable {genus : Nat} {curve : HyperellipticCurve genus}

@@ -7,7 +7,7 @@ import Purelib.Topology.Polygon.Stokes.Occurrences.Injectivity
 public import Purelib.Topology.Surface.BoundaryCaps.AttachmentFamily.SourceEdges
 import Purelib.Topology.Surface.BoundaryCaps.AttachmentFamily.NativeSources
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts.SourceSides
-import Purelib.RootIsolation.Power.MeshCoords.Exterior
+import Purelib.Roots.Power.MeshCoords.Exterior
 
 /-! # The original ordinary triangle of a signed residual frame source -/
 
@@ -20,7 +20,7 @@ open Purelib.Topology.Surface.Boundary
 open BoundaryCaps.Attachment (FamilyPreparation)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge edge_indices_eq_of_nodup)
 open Purelib.Data.Fin.Cyclic.Successor (cyclicSuccessor)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.Topology.Surface.Sewing
 open SewnPrimitiveContacts (SourceEdge)
 open Framed (ChartDomains)
@@ -70,7 +70,7 @@ public theorem frameHostSource_eq (attached : FrameAttachment fineRealized caps)
   let lift := (Fin.castAdd caps.counts.total :
     Fin fineRealized.vertices.count → Fin (fineRealized.vertices.count + caps.counts.total))
   have hostCyclic : expected.last = cyclicSuccessor (by decide) expected.first :=
-    Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.host_last_eq_cyclic
+    Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.host_last_eq_cyclic
       (fine.2.val.mesh occurrence.face) host
   have hostProject : native.project assembly.triangulation.faces =
       fineRealized.identified.occurrenceEdge occurrence sheet :=

@@ -17,20 +17,20 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.Excision
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleOverlap
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Readings.AffineBasisEnergy
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.RootContinuation.NewtonObservationLocalEnergy
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
-import Purelib.Riemann.Topology.NewtonObservationSurfaceArea
-import Purelib.Riemann.Topology.NewtonObservationSurfaceEnergy
-import Purelib.Riemann.Topology.NewtonObservationSurfacePartition
-import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
-import Purelib.Riemann.Topology.NewtonSewnExcision
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-public import Purelib.Riemann.Topology.NewtonObservationSurfaceLower
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Readings.AffineBasisEnergy
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonObservationLocalEnergy
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfaceArea
+import Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfaceEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfacePartition
+import Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonSewnExcision
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+public import Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfaceLower
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -48,14 +48,14 @@ import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.RectangularOwnedTriangulation
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.Readings.ContainedObservationEnergy
-import Purelib.Riemann.Readings.ProtectedObservationRegion
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
+import Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Readings.ContainedObservationEnergy
+import Purelib.Curves.Hyperelliptic.Readings.ProtectedObservationRegion
+import Purelib.Integration.Surface.PreparedSurfaceCoercivity
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Tactic.Ring
 
@@ -76,30 +76,30 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Rational.Box
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.LinearAlgebra.Gaussian.Energy
-open Purelib.Riemann.Readings
-open Purelib.Riemann.Readings.AffineBasisEnergy
-open Purelib.Riemann.Topology
-open Purelib.Riemann.Topology.NewtonObservationSurfaceArea
-open Purelib.Riemann.Topology.NewtonObservationSurfaceEnergy
-open Purelib.Riemann.Topology.NewtonObservationSurfaceLower.SurfacePartition.LocalMeshes
-open Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
-open Purelib.Riemann.Topology.NewtonSewnExcision
+open Purelib.Curves.Hyperelliptic.Readings
+open Purelib.Curves.Hyperelliptic.Readings.AffineBasisEnergy
+open Purelib.Curves.Hyperelliptic.Topology
+open Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfaceArea
+open Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfaceEnergy
+open Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfaceLower.SurfacePartition.LocalMeshes
+open Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy
+open Purelib.Curves.Hyperelliptic.Topology.NewtonSewnExcision
 open Purelib.Topology.BranchedCover.Double
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
-open Purelib.Riemann.Readings.AffineBasisEnergy (AffineBasis)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity (coefficientNormSq)
+open Purelib.Curves.Hyperelliptic.Readings.AffineBasisEnergy (AffineBasis)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_mul_left sumFin_mul_right)
-open Purelib.Riemann.RootContinuation.NewtonObservationLocalEnergy.LocalMeshes (Numerics)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonObservationLocalEnergy.LocalMeshes (Numerics)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
-open Purelib.Riemann.RootContinuation.NewtonProtectedObservations (ProtectedObservations)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations (ProtectedObservations)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
-open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
-open Purelib.Riemann.Topology.NewtonObservationSurfacePartition (SurfacePartition)
-open Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy (SurfacePartitions SurfaceMeshes SurfaceRequest)
-open Purelib.Riemann.Topology.NewtonObservationSurfaceLower (observationDensity surfaceLowerConstant)
+open Purelib.Curves.Hyperelliptic.Meshes (LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfacePartition (SurfacePartition)
+open Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy (SurfacePartitions SurfaceMeshes SurfaceRequest)
+open Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfaceLower (observationDensity surfaceLowerConstant)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -109,7 +109,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     : Rational} {grid : NewtonGrid
     preparation target radius}
   {observations : ProtectedObservations original} {frames :
-    RootIsolation.SquareRoot.Grid.RootFrames grid.shrunk.prepared.grid}
+    Roots.SquareRoot.Grid.RootFrames grid.shrunk.prepared.grid}
   {domains : FaceDomainBank frames grid.faces.regulars}
     {sheet : Fin 2} {stage : Nat}
   {cache : Numerics domains stage}
@@ -193,7 +193,7 @@ namespace SurfaceRequest
 
 variable {partitions : SurfacePartitions observations grid} {coarse :
   SurfaceMeshes partitions domains sheet}
-  {fixed : Riemann.RootContinuation.NewtonRequestedObservationEnergy.Preflights domains sheet} {error :
+  {fixed : Curves.Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy.Preflights domains sheet} {error :
     Rational}
   {request : NewtonRequestedSurfaceEnergy.SurfaceRequest partitions coarse fixed error} {samples :
     request.Readings cache}

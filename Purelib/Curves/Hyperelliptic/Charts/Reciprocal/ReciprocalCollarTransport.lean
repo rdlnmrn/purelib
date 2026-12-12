@@ -24,15 +24,15 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocalCurve
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedExteriorReciprocal
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Paths.ClearBoxPaths
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Roots.Continuation.ClearBoxPaths
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
-public import Purelib.Riemann.Paths.ClearBoxPathWinding
-public import Purelib.Riemann.Paths.TracedPrimitiveNeighborhood
-import Purelib.Riemann.Paths.PreparedBoundarySegments
+public import Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
+public import Purelib.Curves.Hyperelliptic.Paths.TracedPrimitiveNeighborhood
+import Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -44,9 +44,13 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Paths.OwnerTracePath
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Roots.OwnerTracePath
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Continuation
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -92,23 +96,21 @@ open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Polynomial.Winding
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Paths.ClearBoxPathWinding
+open Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
 
-open Purelib.Riemann.Paths.ClearBoxPaths
+open Purelib.Roots.Continuation.ClearBoxPaths
 
-open Purelib.Riemann.Paths.PreparedPathTrace
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
 
-open Purelib.Riemann.Paths.PreparedPathWinding
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
 
-open Purelib.Riemann.Paths.PreparedPathWinding.PreparedClearPathModels
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.PreparedClearPathModels
 
-open Purelib.Riemann.Paths.TracedPrimitiveNeighborhood
-
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Paths.TracedPrimitiveNeighborhood
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Branches.Cuts (Ambient)
@@ -120,7 +122,7 @@ open Purelib.Data.Gaussian.Scale (scale)
 open Purelib.Geometry.Rational.Box.Boundary (OnBoxBoundary)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar (Data)
-open Purelib.Riemann.Paths.PreparedBoundarySegments (ParentOnBoundary)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments (ParentOnBoundary)
 
 /-- The smallest axis rectangle containing two displayed rational points.
 

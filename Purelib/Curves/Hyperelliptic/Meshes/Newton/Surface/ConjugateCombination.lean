@@ -10,15 +10,14 @@ import Purelib.Integration.Energy.Polygon
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Riemann.Periods.BilinearCombination
-import Purelib.Riemann.Readings.AffineBasisEnergy
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.RootContinuation.NewtonObservationLocalEnergy
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
-import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Topology.Surface.Sewing.BilinearCombination
+import Purelib.Curves.Hyperelliptic.Readings.AffineBasisEnergy
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonObservationLocalEnergy
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.ConjugateRequest
 import Purelib.Integration.Polynomial.Rectangle.ClippedEnergyCombination
@@ -40,28 +39,30 @@ import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularOwnedTriangulation
-import Purelib.Riemann.Integration.RectangularPrimitiveModels
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Integration.RectangularSharedPrimitives
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularClippedLocalBoundary
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.NewtonObservationSurfaceEnergy
-import Purelib.Riemann.Topology.NewtonObservationSurfacePartition
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
+import Purelib.Integration.Rectangular.RectangularPrimitiveModels
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Integration.Readings.RectangularClippedLocalBoundary
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfaceEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfacePartition
+import Purelib.Integration.Surface.PreparedSurfaceCoercivity
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Tactic.Ring
+
+open Purelib.Topology.Surface.Sewing
 
 open Purelib.LinearAlgebra.Gaussian
 
@@ -77,9 +78,9 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 public section
 
@@ -141,7 +142,7 @@ theorem combinedError_eq (samples : energy.Readings cache) (coefficients :
   dsimp only
   rw [Polynomial.Rectangle.ClippedEnergyCombination.PolygonStokes.edgeListArea_energy_combination,
     Polynomial.Rectangle.ClippedEnergyCombination.ObservationPieces.localBoundary_energy_combination]
-  exact (Periods.BilinearCombination.sumFin_pair_sub
+  exact (BilinearCombination.sumFin_pair_sub
     (fun row => Gaussian.Basic.conj (coefficients row)) coefficients _ _).symm
 
 /-- The complete original face-piece discrepancy sum equals the basis-pair combination of the retained paired errors. -/
@@ -156,11 +157,11 @@ theorem total_combinedError_eq (samples : energy.Readings cache) (coefficients :
           piece)))) := by
   rw [FiniteSum.Fin.sumFin_congr (fun position => FiniteSum.Fin.sumFin_congr (fun piece =>
     ConjugateCombination.combinedError_eq samples coefficients position piece))]
-  rw [FiniteSum.Fin.sumFin_congr (fun position => Periods.BilinearCombination.sumFin_combination
+  rw [FiniteSum.Fin.sumFin_congr (fun position => BilinearCombination.sumFin_combination
     (fun row => Gaussian.Basic.conj (coefficients row)) coefficients (fun piece first second =>
       ConjugateRequest.pairError samples first second position
       piece))]
-  exact Periods.BilinearCombination.sumFin_combination (fun row => Gaussian.Basic.conj (coefficients row))
+  exact BilinearCombination.sumFin_combination (fun row => Gaussian.Basic.conj (coefficients row))
     coefficients _
 
 /-- The original complete combined discrepancy has squared norm at most genus squared times coefficient norm squared
@@ -173,7 +174,7 @@ theorem combinedError_bound (request : ConjugateRequest energy
       (genus : Fraction.Rational) ^ 2 * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients ^ 2 *
         error := by
   rw [ConjugateCombination.total_combinedError_eq]
-  have estimate := Periods.BilinearCombination.combination_bound (fun row => Gaussian.Basic.conj (coefficients
+  have estimate := BilinearCombination.combination_bound (fun row => Gaussian.Basic.conj (coefficients
     row)) coefficients
     (fun first second => FiniteSum.Fin.sumFin (fun position => FiniteSum.Fin.sumFin (fun piece =>
       ConjugateRequest.pairError samples first second position

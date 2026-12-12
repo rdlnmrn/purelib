@@ -95,7 +95,6 @@ public theorem firstKind_eq (controls : Quadratic) {point : Point Rational}
     dsimp only
     rw [high00, high01, high11]
 
-
 /-- The two lowered connection contractions pair the ambient acceleration with the original tangents. -/
 private theorem lowered_eq (controls : Quadratic) {point : Point Rational}
     {admitted : controls.metric.Admitted point} (data : Field.Differential controls.metric point admitted)

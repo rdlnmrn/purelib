@@ -7,6 +7,11 @@ import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.Diagonal
 import Purelib.Data.Fin.Cyclic.Successor
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts.SourceSides
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Exact primitive cancellation on the original diagonal read from a cut -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -19,9 +24,8 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Mesh.IndexedQuadrilaterals (IndexedQuadrilateral)
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing

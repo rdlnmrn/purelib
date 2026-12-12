@@ -1,6 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Boundary.Coherent
+public import Purelib.Approximation.Gaussian.Geometric.Comparison
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -18,7 +19,7 @@ open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.RootContinuation.CoherentRoot
+open Purelib.Roots.Coherent.CoherentRoot
 
 /-- A cached box fitting the cell places every sample of its original selected tail there. -/
 theorem selected_cell_bounds {n : Nat} {piece : RawPiece n}

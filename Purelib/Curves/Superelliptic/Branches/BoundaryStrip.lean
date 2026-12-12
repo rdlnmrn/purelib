@@ -57,7 +57,7 @@ open Purelib.Geometry.Rational
 open Purelib.Geometry.Rational.Affine
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (Comparison NamedEquivalent)
 open Purelib.Approximation.Rational
@@ -692,7 +692,7 @@ open Purelib.Geometry.Rational
 open Purelib.Geometry.Rational.Affine
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (Comparison NamedEquivalent)
 open Purelib.Approximation.Rational
@@ -1126,7 +1126,7 @@ open Purelib.Geometry.Rational
 open Purelib.Geometry.Rational.Affine
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (Comparison NamedEquivalent)
 open Purelib.Approximation.Rational
@@ -1446,7 +1446,7 @@ open Purelib.Geometry.Rational
 open Purelib.Geometry.Rational.Affine
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (Comparison NamedEquivalent)
 open Purelib.Approximation.Rational

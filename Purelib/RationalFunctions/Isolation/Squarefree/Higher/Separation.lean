@@ -4,8 +4,8 @@ public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Target
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Bounds.Box
 import Purelib.RationalFunctions.Isolation.Squarefree.Higher.Basic
-import Purelib.RootIsolation.Isolation.Coprime.Separation
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Roots.Isolation.Coprime.Separation
+import Purelib.Roots.State.WindingOne.Basic
 
 import Purelib.RationalFunctions.Isolation.Squarefree.Higher.Build
 import Purelib.RationalFunctions.Reduction.Coprime
@@ -28,7 +28,7 @@ namespace Purelib.RationalFunctions.Isolation.Squarefree.Higher.Basic
 namespace HigherSquarefreeInput
 
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.RationalFunctions
 /-- Refine a denominator track below the numerator-side coprimality margin.
 

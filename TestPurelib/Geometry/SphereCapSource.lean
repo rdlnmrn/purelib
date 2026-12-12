@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 
 import Purelib.Geometry.Space.Sphere.Stereographic.Primitive
 
@@ -16,6 +17,8 @@ import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Vector.Basic
 import Purelib.Integration.Program.Gaussian.Combination
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -44,7 +47,6 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Logarithm
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.Periods
 
 /-- The original retained curved-sector boundary coefficient bank. -/
 private def boundaries := Boundaries.ofQuadrants
@@ -126,7 +128,7 @@ private def output_equivalence (outer turning : GeometricApproximation)
     (outerSamples : ∀ stage, outer.sample stage = (family stage).rightSource.integralSample)
     (turningSamples : ∀ stage, turning.sample stage = programs.foldr (fun program total =>
       ((program.scale (⟨0, -1⟩ : Canonical)).model stage).integralSample + total) 0) :
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed outer).name (PeriodMatrix.geometricNamed turning).name :=
+    Equivalence.NamedEquivalent (geometricNamed outer).name (geometricNamed turning).name :=
   Cap.Boundary.quarter_geometric_equivalent family 1 (by decide) sourceChart programs rfl differential
     outer turning outerSamples turningSamples
 

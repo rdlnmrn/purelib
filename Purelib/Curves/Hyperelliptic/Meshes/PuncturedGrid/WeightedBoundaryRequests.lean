@@ -19,11 +19,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.FamilyTriangles
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PeriodFamilies
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PeriodPrimitiveComparison
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveChargeBounds
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Surface.Boundary.BoundaryContactErrors
 import Purelib.Topology.Surface.Boundary.BoundaryContactSources
 import Purelib.Topology.Surface.Cut.PrimitiveJumps
@@ -31,7 +31,7 @@ import Purelib.Topology.Surface.Word.ProjectedEdgePairs
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryPrimitiveReferences
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ContactPeriodRequests
 public import Purelib.Topology.Surface.Sewing.CenteredSewnSamples
-import Purelib.Riemann.Readings.WeightedDefectBudget
+import Purelib.Topology.Surface.Boundary.WeightedDefectBudget
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -51,12 +51,12 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.CutCycleChains
@@ -74,7 +74,7 @@ open Purelib.Algebra
 
 open Purelib.Data.Nat
 
-open Purelib.Riemann.Readings.WeightedDefectBudget.ProjectedEdgePairing
+open Purelib.Topology.Surface.Boundary.WeightedDefectBudget.ProjectedEdgePairing
 
 open Purelib.Approximation.Rational.Budget
 
@@ -92,11 +92,11 @@ open Purelib.Data.List
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Topology.Surface.Boundary
 
@@ -122,7 +122,7 @@ open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryPrograms.LiftedPuncturedGrid (BoundaryProgram)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryPrimitiveReferences (BoundaryReference)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryContacts (BoundaryContactPreparations)
@@ -136,8 +136,8 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ContactPeriodRequests (Co
 open _root_.Purelib.Topology.Surface.Boundary (BoundaryContactSources)
 open Purelib.Topology.Surface.Sewing.SewingTree (SewnPatch)
 open Purelib.Topology.Surface.Sewing.CenteredSewnSamples (Centered)
-open Purelib.Riemann.Periods.PeriodMatrix (standardDifferential)
-open Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds (Coordinate)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (standardDifferential)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveChargeBounds (Coordinate)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :

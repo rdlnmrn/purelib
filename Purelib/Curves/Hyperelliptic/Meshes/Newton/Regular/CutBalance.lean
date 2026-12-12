@@ -16,13 +16,13 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SignedSourceChar
 import Purelib.Data.List.Permutation
 import Purelib.Integration.Surface.Sewn.Selection.Basic
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
-public import Purelib.Riemann.Branches.NewtonCutAnnulusProjection
-public import Purelib.Riemann.Branches.NewtonCutPrimitiveArea
-import Purelib.Riemann.Branches.NewtonCutPrimitiveSources
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.Topology.NewtonSewnExcision
+public import Purelib.Curves.Hyperelliptic.Branches.NewtonCutAnnulusProjection
+public import Purelib.Curves.Hyperelliptic.Branches.NewtonCutPrimitiveArea
+import Purelib.Curves.Hyperelliptic.Branches.NewtonCutPrimitiveSources
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Topology.NewtonSewnExcision
 import Purelib.Topology.Mesh.TriangleSourceUniqueness
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Topology.Surface.Boundary.ProjectedAreaCancellation
@@ -33,7 +33,7 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 import Purelib.Topology.Surface.Sewing.VertexSewing
 public import Purelib.Topology.Polygon.WitnessReadbacks
 
-public import Purelib.Riemann.RootContinuation.NewtonOriginalRegularFaces
+public import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonOriginalRegularFaces
 import Init.Core
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
@@ -48,12 +48,12 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Polynomial.Geometry.Grid.WindowBoundary
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridBoundary
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.Boundary.Values
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridBoundary
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.Boundary.Values
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
@@ -88,21 +88,21 @@ open Purelib.Integration.Surface.Sewn.Selection.Basic.SewnPrimitiveFaces.CachedS
 
 open Purelib.Polynomial.Geometry.Grid
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.Riemann.Branches.NewtonCutAnnulusProjection.BranchCellBank.NewtonGrid.AllHoleExcision
+open Purelib.Curves.Hyperelliptic.Branches.NewtonCutAnnulusProjection.BranchCellBank.NewtonGrid.AllHoleExcision
 
-open Purelib.Riemann.Branches.NewtonCutPrimitiveArea
+open Purelib.Curves.Hyperelliptic.Branches.NewtonCutPrimitiveArea
 
-open Purelib.Riemann.Branches.NewtonCutPrimitiveSources
+open Purelib.Curves.Hyperelliptic.Branches.NewtonCutPrimitiveSources
 
-open Purelib.Riemann.Branches.NewtonCutPrimitiveSources.SewnPrimitiveFaces
+open Purelib.Curves.Hyperelliptic.Branches.NewtonCutPrimitiveSources.SewnPrimitiveFaces
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
-open Purelib.Riemann.Topology.NewtonSewnExcision
+open Purelib.Curves.Hyperelliptic.Topology.NewtonSewnExcision
 
 open Purelib.Topology.Mesh.TriangleSourceUniqueness
 
@@ -129,15 +129,15 @@ open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle PrimitivePoi
   edgeArea_reverse edgeListArea_append)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.WalkOccurrences (PairedWalk)
-open Purelib.Riemann.Branches.NewtonCutPrimitiveSources.SewnPrimitiveFaces (CutSourceWord)
+open Purelib.Curves.Hyperelliptic.Branches.NewtonCutPrimitiveSources.SewnPrimitiveFaces (CutSourceWord)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (SourceEdge)
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples (CachedSample)
-open Purelib.Riemann.RootContinuation.NewtonOriginalRegularFaces (OriginalRegularFaces)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonOriginalRegularFaces (OriginalRegularFaces)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.Excision (AllHoleExcision)
 open Purelib.Polynomial.Geometry.Grid.CellBoundary (sumValues)
 

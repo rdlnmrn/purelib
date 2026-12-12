@@ -13,7 +13,7 @@ import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Words
 import Purelib.Topology.Surface.CellularHomology
 public import Purelib.Curves.Legendre.Paths
 import Purelib.Data.Fin.Bijection.Basic
-import Purelib.RootIsolation.Progressive.Chamber.Frame
+import Purelib.Roots.Progressive.Chamber.Frame
 import Purelib.Topology.Knot.Braid.Basic
 import Purelib.Topology.Surface.CellularHomology.GenusOne.Basic
 

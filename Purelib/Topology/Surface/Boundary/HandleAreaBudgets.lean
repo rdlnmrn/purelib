@@ -9,7 +9,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-public import Purelib.Riemann.Readings.PrimitiveAreaBounds
+public import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction
 import Mathlib.Data.Int.Cast.Defs
@@ -27,8 +27,6 @@ open Purelib.Data.Gaussian.Norm.Basic
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Readings
-
 public section
 
 /-!
@@ -41,7 +39,7 @@ handle lists and arbitrarily small or large endpoint magnitudes.
 
 namespace Purelib.Topology.Surface.Boundary.HandleAreaBudgets
 
-open Purelib.Riemann.Readings.PrimitiveAreaBounds (AreaCoordinate)
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds (AreaCoordinate)
 
 open Purelib.Data.Gaussian.Basic (Canonical)
 

@@ -21,12 +21,12 @@ result includes negative slopes, reversed intervals, zero coordinate
 polynomials, common polynomial factors, and endpoint zeros.
 -/
 
-namespace Purelib.RootIsolation.Sturm
+namespace Purelib.Roots.Sturm
 
 open Purelib.Polynomial.Dense.Rational.Substitution.Affine (subst subst_isZero subst_degreeCount subst_remainder
   subst_neg subst_eval)
 
-end Purelib.RootIsolation.Sturm
+end Purelib.Roots.Sturm
 
 section
 open Purelib.Polynomial.Dense.Rational.Substitution.Affine (subst subst_isZero subst_degreeCount subst_remainder
@@ -34,7 +34,7 @@ open Purelib.Polynomial.Dense.Rational.Substitution.Affine (subst subst_isZero s
 
 namespace Purelib.Polynomial.Dense.Rational.SignedRemainder.Variation.Affine
 
-open _root_.Purelib.RootIsolation.Sturm
+open _root_.Purelib.Roots.Sturm
 /-- Evaluate an affinely substituted list at the original parameter.
 
 This gives exactly the list of original polynomial values at the affine image of that parameter. -/

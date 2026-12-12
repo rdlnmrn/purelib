@@ -6,6 +6,11 @@ import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Host.Increment
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.SourceCorners
 import Purelib.Geometry.Rational.Affine
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! The signed ordinary primitive increment for the retained fine subdivision host. -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -18,9 +23,8 @@ open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Branches.ClearSheetContinuation
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation
+open Purelib.Roots
 open Framed (ChartDomains)
 open PuncturedFaces
 

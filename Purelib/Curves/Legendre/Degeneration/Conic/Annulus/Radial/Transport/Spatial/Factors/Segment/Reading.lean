@@ -2,9 +2,13 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Values
-public import Purelib.RootIsolation.SquareRoot.Owner.Transport
+public import Purelib.Roots.SquareRoot.Owner.Transport
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Geometry.Rational.Box.Refinement
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Queried physical factor channels from the same preparation caches
 
@@ -19,16 +23,14 @@ public section
 
 namespace Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment
 
-open Purelib.RootIsolation.SquareRoot
+open Purelib.Roots.SquareRoot
 
 open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology
-open Purelib.RootIsolation
+open Purelib.Roots
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}
@@ -60,8 +62,8 @@ variable {within : segment.WithinAmbient}
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   ClearSegment.pointAt
   Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub Purelib.Data.Rat.Fraction.mul

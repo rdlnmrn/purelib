@@ -32,7 +32,7 @@ open Purelib.Data.List
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame)
-open Purelib.RootIsolation
+open Purelib.Roots
 
 variable {chosenDepth sheets : Nat}
   {DegreeShape : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial → Type}

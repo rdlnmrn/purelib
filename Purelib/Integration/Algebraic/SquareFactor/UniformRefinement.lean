@@ -8,7 +8,6 @@ import Purelib.Data.Nat.Multiplication
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Geometric.QuarterRadius
-import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -24,14 +23,14 @@ import Purelib.Integration.Algebraic.SquareFactor.MeshBounds
 import Purelib.Integration.Algebraic.SquareFactor.OwnedCells
 import Purelib.Integration.Algebraic.SquareFactor.PathContinuation
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
-import Purelib.Riemann.Branches.PreparedSheetContinuation
+import Purelib.Roots.PreparedSheetContinuation
 import Purelib.Integration.Algebraic.SquareFactor.ChildBounds
 public import Purelib.Integration.Algebraic.SquareFactor.Accuracy
 public import Purelib.Data.Task.Parallel
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
+import Purelib.Roots.PreparedSheetContinuationCore
 import Purelib.Integration.Algebraic.SquareFactor.CellModels
-import Purelib.Riemann.Branches.ClearSheetContinuation
+import Purelib.Polynomial.ClearSheetContinuation
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.SquareFactor.Basic
 import Purelib.Polynomial.Dense.Gaussian.Path.Bounds.Basic
 import Purelib.Data.Gaussian.Components.Basic
@@ -40,6 +39,8 @@ import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Roots
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
@@ -55,9 +56,8 @@ across the whole path.  Only the accepted whole bank computes cell centres.
 
 namespace Purelib.Integration.Algebraic.SquareFactor.UniformRefinement
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib.Integration.Algebraic.SquareFactor
-open Purelib.Riemann.Branches
 
 open Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 open Purelib.Integration.Algebraic.SquareFactor.PathInput

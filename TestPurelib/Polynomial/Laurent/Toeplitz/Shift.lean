@@ -2,7 +2,7 @@ module
 
 import Purelib.Polynomial.Laurent.Toeplitz.Shift
 import Purelib.System.IO
-import Purelib.RootIsolation.Multiplicity.Circle.Comparison.Shift
+import Purelib.Roots.Multiplicity.Circle.Comparison.Shift
 
 /-!
 # Original shifted inventories and actual Laurent recurrence indices
@@ -39,7 +39,7 @@ private def check (source : LaurentPolynomial) (depth extra : Nat) (index : Int)
           let paths := Boundary.Substitutions.prepare polynomial
           let margin := original.circle.polynomial.margin.toCertificate.shift extra
           let shiftedClearance := margin.onBoundary paths
-          let shifted := RootIsolation.Multiplicity.Circle.Comparison.prepare paths shiftedClearance
+          let shifted := Roots.Multiplicity.Circle.Comparison.prepare paths shiftedClearance
             (DensePolynomial.normalize_shift _ _)
           have _ := original.circle.polynomial.shift_insideCount extra shifted
           have _ := original.nonminimal_index extra shifted

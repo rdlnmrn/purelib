@@ -1,4 +1,5 @@
 module
+public import Purelib.Data.Fin.Family
 
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
@@ -6,7 +7,7 @@ import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Approximation.Gaussian.Arithmetic.Distributive
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
@@ -43,9 +44,9 @@ open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
 
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 
-open Purelib.Riemann.Periods
-
 open Purelib.Data.Fin
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 section
 @[expose] public section
@@ -171,7 +172,7 @@ def sumNamed_mul_right : {count : Nat} → (values : Fin count → CoherentNamed
       (sumNamed fun index => CoherentNamed.mul (values index) factor).name
   | 0, _values, factor => by
       let zero := Coherence.exact 0
-      let synchronizedZero := PeriodMatrix.geometricNamed
+      let synchronizedZero := geometricNamed
         (Geometric.GeometricApproximation.exact 0)
       let product := (Name.Coherent.Arithmetic.Product.Congruence.coherentMul_respects
         synchronizedZero zero factor factor Comparison.geometricZero_equivalent_exact

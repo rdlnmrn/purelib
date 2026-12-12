@@ -9,7 +9,7 @@ import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Coordinates
+import Purelib.Roots.Power.Frame.Preparation.Budget.Coordinates
 
 /-! # Normalized movement of a retained signed rim step -/
 
@@ -27,9 +27,9 @@ open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.Geometry.Rational.Affine.Segment.ForwardDirection
   (coordinateLength coordinateLength_nonnegative normSq_le_coordinateLength_sq)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame (Move)
-open Purelib.RootIsolation.Power.Frame.Preparation (Budget)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame (Move)
+open Purelib.Roots.Power.Frame.Preparation (Budget)
 open NativeStep (PaidParameterChord)
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}

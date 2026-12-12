@@ -1,11 +1,11 @@
 module
 import Purelib.Data.List.Membership
-import Purelib.Riemann.Integration.PreparedDyadicRefinements
-import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Paths.UniformPreparedBoundarySegments
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedDyadicRefinements
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Curves.Hyperelliptic.Paths.UniformPreparedBoundarySegments
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -14,17 +14,17 @@ import Purelib.Data.Gaussian.Scale
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Integration.Energy.AffineTriangle
+public import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Integration.PreparedSubdivisionAutomaticModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionAutomaticModels
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Orientation
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -38,11 +38,10 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
 import Purelib.Tactic.Ring
 import Purelib.Geometry.Triangles.SignedArea
 
@@ -67,7 +66,7 @@ open Purelib.Polynomial.Geometry
 open Purelib.Polynomial.Geometry.ClearPath
 open _root_.Purelib.Polynomial.Geometry renaming ClearPath -> ClearPath
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 open Purelib.Data.List
 
 open Purelib.Integration.Energy.AffineTriangle (crossEnergy)
@@ -87,7 +86,7 @@ def PositiveAngular {polynomial : ClearPath.GaussianPolynomial} {ambient : Ratio
 end
 end Purelib.Polynomial.Geometry.ClearPath
 
-namespace Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels
+namespace Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels
 public section
 open Purelib
 open Purelib.Curves
@@ -100,22 +99,22 @@ open Purelib.Polynomial.Geometry
 open Purelib.Polynomial.Geometry.ClearPath
 open _root_.Purelib.Polynomial.Geometry renaming ClearPath -> ClearPath
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 open Purelib.Data.List
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
 open _root_.Purelib.Polynomial.Geometry (ClearPath)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.PreparedClearPathModels (PreparedPath)
-open Purelib.Riemann.Paths.UniformPreparedBoundarySegments (centeredEdges_source_endpoints)
-open Purelib.Riemann.Integration.PreparedDyadicRefinements (AllParentsProper)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels (PreparedPath)
+open Purelib.Curves.Hyperelliptic.Paths.UniformPreparedBoundarySegments (centeredEdges_source_endpoints)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDyadicRefinements (AllParentsProper)
 open Purelib.Integration.Energy.AffineTriangle (crossEnergy)
 
 /-- Two source parameters scale the original segment's angular cross energy by their ordered parameter difference. -/
@@ -192,7 +191,7 @@ theorem oriented {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve g
 end ParentCache
 
 end
-end Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels
+end Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels
 
 namespace Purelib.Polynomial.Geometry.Grid.Walks.Walk
 public section
@@ -207,7 +206,7 @@ open Purelib.Polynomial.Geometry
 open Purelib.Polynomial.Geometry.ClearPath
 open _root_.Purelib.Polynomial.Geometry renaming ClearPath -> ClearPath
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 open Purelib.Data.List
 
 open Purelib.Integration.Energy.AffineTriangle (crossEnergy)
@@ -251,12 +250,12 @@ open Purelib.Polynomial.Geometry
 open Purelib.Polynomial.Geometry.ClearPath
 open _root_.Purelib.Polynomial.Geometry renaming ClearPath -> ClearPath
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 open Purelib.Data.List
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms (ExteriorProgram)
 open Purelib.Integration.Energy.AffineTriangle (crossEnergy)
 
@@ -270,7 +269,8 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 theorem parents_proper (program : PeriodPrograms.ExteriorProgram lifted differential)
     (parent : PreparedSubdivisionModelCore.CenteredEdge curve differential) (member : parent ∈ program.cache.parents) :
     parent.edge.left.parameter < parent.edge.request.endpoint.parameter :=
-  Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels.proper_member program.cache.proper parent member
+  Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels.proper_member program.cache.proper parent
+    member
 
 /-- Every actual cached exterior-period parent inherits positive angular endpoint energy from the original full exterior
 walk. -/

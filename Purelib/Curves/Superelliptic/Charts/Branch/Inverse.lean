@@ -11,7 +11,7 @@ open Purelib.Data
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box (largeSquareBox)
-open Purelib.RootIsolation
+open Purelib.Roots
 
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {family : Neighborhoods curve} {index : Fin curve.polynomial.natDegree}

@@ -74,7 +74,7 @@ open Purelib.Topology.Surface.Sewing.SewingConnected.SewingForest (SinglePolygon
 open Purelib.Topology.Mesh.IndexedQuadrilaterals (SingleCut)
 open Purelib.Geometry
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid (PuncturedFaces)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid.Framed (ChartDomains)
 

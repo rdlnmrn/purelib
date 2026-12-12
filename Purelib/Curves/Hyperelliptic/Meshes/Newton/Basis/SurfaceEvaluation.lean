@@ -24,16 +24,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Integration.RectangularStitchedPerimeter
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
-public import Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary
-import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
-import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
+import Purelib.Integration.Rectangular.RectangularStitchedPerimeter
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Readings.RectangularObservationAssembly
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy
+public import Purelib.Curves.Hyperelliptic.Topology.NewtonGlobalSurfaceBoundary
+import Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonSynchronizedSurfaceRequests
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.NumericalAcquisition
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Basic
@@ -49,10 +49,16 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+
+open Purelib.Integration.Readings
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Vector (DependentVector)
 
@@ -65,14 +71,14 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.SurfaceEvaluation
 
 open Purelib.Curves
 open Purelib
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedPhysicalComponent.RequestedSurfaceRuns
   (Traces Perimeters PhysicalSamples prepareTraces preparePerimeters acquirePhysicalSamples)
 
-open Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary.SynchronizedSurfaceRequests
+open Purelib.Curves.Hyperelliptic.Topology.NewtonGlobalSurfaceBoundary.SynchronizedSurfaceRequests
   (PerimeterTraces PerimeterSamples SheetAssemblies SheetPerimeters SheetFaces)
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SurfaceRunSchedules.RequestedSurfaceRuns
@@ -93,7 +99,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation
     regular domains program}
 
-open Purelib.Riemann.Normalization.RectangularInverseModels
+open Purelib.Integration.InverseModel.RectangularInverseModels
 
 namespace RequestedSurfaceRuns
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes.RegularMeshes
@@ -139,7 +145,7 @@ variable (numerical :
 /-- Cache complete whole-face assemblies on the same physical mesh used by acquisition. -/
 @[expose] def WholeAssemblies := DependentVector (fun sheet : Fin 2 => DependentVector
   (fun position : Fin grid.faces.regulars.length =>
-    Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly
+    RectangularObservationAssembly.ObservationMesh.ClippedAssembly
     ((acquired.spatial.refined.entries.get sheet).meshes.entries.get position)
     (Surface.SeamAreas.seamValues (sheet := sheet) cache coefficients position)))
 
@@ -222,14 +228,14 @@ namespace Evaluation
     WholeAssemblies acquired
     cache coefficients := DependentVector.ofFn fun sheet =>
     DependentVector.ofFn fun position =>
-      Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly.build
+      RectangularObservationAssembly.ObservationMesh.ClippedAssembly.build
       ((acquired.spatial.refined.entries.get sheet).meshes.entries.get position)
       (Surface.SeamAreas.seamValues (sheet := sheet) cache coefficients position)
   let wholePerimeters :
     WholePerimeters acquired
     cache coefficients whole := DependentVector.ofFn fun sheet =>
     DependentVector.ofFn fun position =>
-      Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly.Perimeter.build ((whole.get sheet).get
+      RectangularObservationAssembly.ObservationMesh.ClippedAssembly.Perimeter.build ((whole.get sheet).get
       position)
   exact ⟨traces, perimeters, physical, observationTraces, observed, assemblies, observationPerimeters, faces, whole,
     wholePerimeters⟩

@@ -28,16 +28,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SeamReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SheetEntries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshPathWalks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
-import Purelib.Riemann.Integration.PreparedQueryNegation
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Paths.ClearBoxPaths
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Integration.PreparedQueryNegation
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Roots.Continuation.ClearBoxPaths
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -59,45 +59,49 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.EdgeSides
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Integration.RectangularSharedPrimitives
-import Purelib.Riemann.Meshes.PuncturedEdgeFaces
-import Purelib.Riemann.Meshes.PuncturedFaceLookup
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularExteriorBoundary
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedEdgeFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedFaceLookup
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.RectangularExteriorBoundary
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Roots.Continuation.RootOwnerFrames
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Roots.Continuation
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Curves
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.Riemann
-open Purelib.RootIsolation
+open Purelib.Curves.Hyperelliptic
+open Purelib.Roots
 
 public section
 
 /-! Requested transport of original partial increments to actual grid-edge routes. -/
 
-open Purelib.Riemann.Integration.RectangularSharedPrimitives renaming SharedPrimitiveValues -> SharedValues
+open Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives renaming SharedPrimitiveValues -> SharedValues
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RouteContacts
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
 
 variable {numerator : CoefficientPolynomial}
 
@@ -116,7 +120,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 /-- The original incoming query owner is materialized once for the shared
 partial-edge preparation. Its named-root certificate remains proof data. -/
 @[expose] def startOwner (piece : RootedWords.LiftedFragment axes domains
-  mesh source count target) : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval piece.first) :=
+  mesh source count target) : SquareRootContinuationChain.Owner (curve.polynomial.eval piece.first) :=
   Integration.PreparedQueryNegation.PreparedEdge.ownerAtPoint piece.parent.edge piece.interval.lower
     piece.assigned.fractionInside piece.first piece.fragment.located.first_eq.symm
 
@@ -178,8 +182,8 @@ theorem route_start_reached (piece : RootedWords.LiftedFragment axes domains
 
 /-- Cache, sheet and domain identity laws for the left entered path of `RouteContact`. -/
 structure RouteContactLeftLaws (piece : RootedWords.LiftedFragment axes domains mesh source count target)
-    {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval piece.first)}
-    {route : Paths.ClearBoxPaths.Route curve.polynomial piece.fragment.face.located.face.cell.box piece.first
+    {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval piece.first)}
+    {route : ClearBoxPaths.Route curve.polynomial piece.fragment.face.located.face.cell.box piece.first
       piece.last}
     {prepared : CoveredTracedPath route.path owner}
     (cache : ParentCache prepared source 0)
@@ -196,8 +200,8 @@ structure RouteContactLeftLaws (piece : RootedWords.LiftedFragment axes domains 
 /-- Cache, sheet and domain identity laws for the right entered path of `RouteContact`. -/
 structure RouteContactRightLaws (piece : RootedWords.LiftedFragment axes domains mesh source count target)
     (location : MeshPathWalks.EdgeRoute mesh piece.occurrence.side.edge)
-    {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval piece.first)}
-    {route : Paths.ClearBoxPaths.Route curve.polynomial piece.fragment.face.located.face.cell.box piece.first
+    {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval piece.first)}
+    {route : ClearBoxPaths.Route curve.polynomial piece.fragment.face.located.face.cell.box piece.first
       piece.last}
     {prepared : CoveredTracedPath route.path owner}
     (cache : ParentCache prepared source 0)
@@ -212,8 +216,8 @@ structure RouteContactRightLaws (piece : RootedWords.LiftedFragment axes domains
 /-- Owner-identity and paired side laws for `RouteContact`. -/
 structure RouteContactLaws (piece : RootedWords.LiftedFragment axes domains mesh source count target)
     (location : MeshPathWalks.EdgeRoute mesh piece.occurrence.side.edge)
-    (owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval piece.first))
-    {route : Paths.ClearBoxPaths.Route curve.polynomial piece.fragment.face.located.face.cell.box piece.first
+    (owner : SquareRootContinuationChain.Owner (curve.polynomial.eval piece.first))
+    {route : ClearBoxPaths.Route curve.polynomial piece.fragment.face.located.face.cell.box piece.first
       piece.last}
     {prepared : CoveredTracedPath route.path owner}
     (cache : ParentCache prepared source 0)
@@ -232,9 +236,9 @@ Both entries use the existing face domains and the actual lifted edge sheet. -/
 structure RouteContact (piece : RootedWords.LiftedFragment axes domains mesh source count target)
     (location : MeshPathWalks.EdgeRoute mesh piece.occurrence.side.edge) : Type 2 where
   /-- The shared original query owner at the fragment's first endpoint. -/
-  owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval piece.first)
+  owner : SquareRootContinuationChain.Owner (curve.polynomial.eval piece.first)
   /-- The actual partial route between the fragment's original endpoints. -/
-  route : Paths.ClearBoxPaths.Route curve.polynomial piece.fragment.face.located.face.cell.box piece.first piece.last
+  route : ClearBoxPaths.Route curve.polynomial piece.fragment.face.located.face.cell.box piece.first piece.last
   /-- The retained traced preparation of that same partial path and owner. -/
   prepared : CoveredTracedPath route.path owner
   /-- The shared parent cache for that exact prepared partial path. -/
@@ -306,9 +310,9 @@ exact sheets. -/
   domains mesh
   source count target)
     (location : MeshPathWalks.EdgeRoute mesh piece.occurrence.side.edge)
-    (owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval piece.first)) (ownerEq : owner =
+    (owner : SquareRootContinuationChain.Owner (curve.polynomial.eval piece.first)) (ownerEq : owner =
       RouteContacts.startOwner piece)
-    (route : Paths.ClearBoxPaths.Route curve.polynomial piece.fragment.face.located.face.cell.box piece.first
+    (route : ClearBoxPaths.Route curve.polynomial piece.fragment.face.located.face.cell.box piece.first
       piece.last)
     (prepared : Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath route.path owner) (cache :
       Paths.PreparedPathParentCaches.PreparedClearPathModels.ParentCache prepared source 0)
@@ -355,7 +359,7 @@ face occurrences. -/
     rw [piece.fragment.face.located.cell_eq]
     exact piece.fragment.last_inside
   let owner := RouteContacts.startOwner piece
-  let route := Paths.ClearBoxPaths.Route.build piece.fragment.face.located.face.clearance piece.first piece.last
+  let route := ClearBoxPaths.Route.build piece.fragment.face.located.face.clearance piece.first piece.last
     firstInside lastInside
   let prepared := Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath.build route.path
     route.within owner

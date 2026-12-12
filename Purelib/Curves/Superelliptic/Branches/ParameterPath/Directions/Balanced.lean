@@ -27,7 +27,7 @@ open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Data.Rat.Geometric.QuarterRadius
   (quarterRadius quarterRadius_eq_mul_pow)

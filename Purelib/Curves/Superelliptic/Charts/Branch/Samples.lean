@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Charts.Branch
-public import Purelib.RootIsolation.Track.Inverse.CoordinateSamples
+public import Purelib.Roots.Track.Inverse.CoordinateSamples
 import Purelib.Approximation.Gaussian.Geometric.Reciprocal
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Geometric
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -23,7 +23,7 @@ open Gaussian.Norm.Basic (normSq)
 open Rat.Fraction
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Track.Inverse.Neighborhood
+open Purelib.Roots.Track.Inverse.Neighborhood
 open Purelib.Approximation.Gaussian
 open Approximation.Gaussian.Geometric (GeometricApproximation)
 open Approximation.Gaussian.Equivalence (NamedEquivalent)
@@ -117,7 +117,7 @@ public theorem paidDerivative_lower (coordinate : Coordinate neighborhoods index
       let sample := Sample.ofCoordinate (neighborhood := inverse) (inside := targetInside) coordinate.original stage
       let margin := preparation.2.val.margin
       have originalFloor : coordinate.apart.certificate.lowerSq = margin / 8 :=
-        Purelib.RootIsolation.Owner.Local.Fibre.Neighborhood.Coordinate.lowerSq_eq
+        Purelib.Roots.Owner.Local.Fibre.Neighborhood.Coordinate.lowerSq_eq
           (inside := targetInside) coordinate.original
       have smaller : margin / 8 ≤ margin := (Order.Field.div_le_iff_pos (by decide : (0 : Rational) < 8)).mpr
         ((Field.mul_one_direct margin).symm.trans_le

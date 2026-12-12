@@ -2,13 +2,18 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Trace
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered
-public import Purelib.Riemann.Paths.PreparedSubdivisionTrace
-import Purelib.Riemann.Branches.PreparedSheetContinuation
-public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Spine
+public import Purelib.Roots.Continuation.PreparedSubdivisionTrace
+import Purelib.Roots.PreparedSheetContinuation
+public import Purelib.Roots.OwnerTracePath.Primitive.Spine
 import Purelib.Curves.Legendre.Periods.Jets.Source.Row
 import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Continuation
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Actual source comparisons on the same paid subdivision observation spine
@@ -34,13 +39,12 @@ open Purelib.Data.Rat.Fraction
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.Branches.PreparedSheetContinuation (Endpoint Subdivision)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenterStates centeredEdges)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
-open Purelib.Riemann.Paths.PreparedSubdivisionTrace
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.PreparedSheetContinuation (Endpoint Subdivision)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenterStates centeredEdges)
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Roots.OwnerTracePath.OwnerPath
+open Purelib.Roots.Continuation.PreparedSubdivisionTrace
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {baseStart baseFinish : LiftedPoint 2} {original : LiftedPath 2 baseStart baseFinish} {stage : Nat}
@@ -53,8 +57,8 @@ namespace PreparedParent
 
 /-- The actual retained original source target pays its cached primitive ceiling without an endpoint admission. -/
 theorem bound_le_endpoint
-    {parent : Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge (Fibre.frameCurve frame) basis}
-    {patch : Riemann.Branches.UniformPrimitiveSheetCompatibility.PreparedPatch parent}
+    {parent : Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore.CenteredEdge (Fibre.frameCurve frame) basis}
+    {patch : Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility.PreparedPatch parent}
     {covered : (patch.neighborhood count).box.Contains (parent.edge.point 1)}
     (prepared : PreparedParent patch count floor covered targets) :
     prepared.preparation.cell.primitives.bound ≤ targets.endpoint := by
@@ -69,8 +73,8 @@ end PreparedParent
 namespace PreparedParents.Trace
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] CertifiedSquareRoot.rawRoot
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 /-- The selected original primitive expression's old vertex cache at an arbitrary retained subdivision Owner. -/
 abbrev ObservedVertex (row : Row) (point : Canonical) (owner : Owner ((Paths.polynomial parameter).eval point)) :=

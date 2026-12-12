@@ -25,13 +25,12 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Integration.Path.IncrementAreaReplacement
 import Purelib.Integration.Path.IncrementRestoration
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RestoredEnergyBlocks
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartCorrectedCells
 import Mathlib.Algebra.Ring.Defs
@@ -51,14 +50,19 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Integration.Rectangular.RootRadialGeometry
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib
 
@@ -72,7 +76,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -94,12 +98,12 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
   {parent : Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : Branches.UniformPrimitiveSheetCompatibility.PreparedPatch parent} {data :
     UniformReciprocalModels.Data patch count}
-  {edge : Branches.ClearSheetContinuation.Subdivision.ParameterEdge} {cell :
+  {edge : ClearSheetContinuation.Subdivision.ParameterEdge} {cell :
     UniformReciprocalCover.Cell data edge}
   {regular : RegularBounds.Data cap} {owners :
     ParentOwners.OwnedEndpoints regular cell}
   {comparison : ArcSamples.Data regular cell} {target energyTarget joining :
-    Normalization.InverseRootPolynomial.Coordinate} {floor energyFloor pairFloor : Nat}
+    InverseRootPolynomial.Coordinate} {floor energyFloor pairFloor : Nat}
   {index depth stage minimum energyDepth : Nat} {box : Rational.Box}
   {sample : Cap.Primitives.Sample cap differential index box} {source :
     UniformReciprocalPrimitives.SourcePrimitive data index}
@@ -156,14 +160,14 @@ Reuse the retained radial roots, keep both endpoint corrections and preserve the
     rw [show pair.pair.lastValue - original.sample.lastValue = -(original.sample.lastValue - pair.pair.lastValue) by
       ring1, Gaussian.Norm.Basic.normSq_neg]
     exact pair.pair.last_close.le.trans (Fraction.Order.Field.divide_le_self joinNonnegative (by
-        decide : (1 : Normalization.InverseRootPolynomial.Coordinate) ≤ 4))
+        decide : (1 : InverseRootPolynomial.Coordinate) ≤ 4))
   exact ⟨raw,
     ⟨original.sample.firstValue, pair.pair.firstValue,
       Path.IncrementRestoration.potential raw.firstRadial raw.firstValue pair.pair.firstValue⟩,
     ⟨original.sample.lastValue, pair.pair.lastValue,
       Path.IncrementRestoration.potential raw.lastRadial raw.lastValue pair.pair.lastValue⟩,
     ⟨pair.pair.first_close.le.trans (Fraction.Order.Field.divide_le_self joinNonnegative (by
-        decide : (1 : Normalization.InverseRootPolynomial.Coordinate) ≤ 4)),
+        decide : (1 : InverseRootPolynomial.Coordinate) ≤ 4)),
       firstChart, firstOffset.le.trans (ChartCorrectedCells.tolerance_le_target request),
       firstOffset.le.trans request.small, rfl⟩,
     ⟨lastOld, lastChart, lastOffset.le.trans (ChartCorrectedCells.tolerance_le_target request),
@@ -180,7 +184,7 @@ theorem ofEvaluation_path (evaluated : ChartAreaRequest.AreaRequest.Evaluation
     (branch : HyperellipticReciprocal.originOrder curve = 1) (sameDepth :
       energy.request.depth = energyDepth)
     (pair : ChartEndpointReadings.Evaluation.EndpointPair evaluated pairRequest)
-      (joinNonnegative : 0 ≤ joining) (previous : Normalization.InverseRootPolynomial.Gaussian) :
+      (joinNonnegative : 0 ≤ joining) (previous : InverseRootPolynomial.Gaussian) :
     (ofEvaluation evaluated energy branch sameDepth pair
       joinNonnegative).path previous =
       let old := CorrectedCells.CorrectedCell.build original pair.pair

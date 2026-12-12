@@ -2,7 +2,7 @@ module
 
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Frame.RefinementChildren.Readback
 public import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Frame.Refinement.Children
-public import Purelib.RootIsolation.Power.Mesh.Exterior.Hosts
+public import Purelib.Roots.Power.Mesh.Exterior.Hosts
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Parameters
 import Purelib.Curves.Superelliptic.Branches.Mesh.Refinement.Occurrences.Coordinates
 import Purelib.Data.List.Map
@@ -19,12 +19,11 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Gaussian.Power.Bounds (inverseSlope)
 open Purelib.Data.List
 open Purelib.Geometry.Rational.Affine (line)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame)
-open Purelib.Riemann.Branches
 open ClearSheetContinuation (Subdivision)
 open Purelib.Topology.Surface.Sewing
 
@@ -37,8 +36,8 @@ variable {sheets depth extra : Nat}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchGrid neighborhoods higher}
   {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {coarse : Refinement cells depth} {fine : Refinement cells (depth + extra)}
   {coarseExteriors : Exteriors coarse} {fineExteriors : Exteriors fine}
   {coarseSewing : coarseExteriors.Sewing} {fineSewing : fineExteriors.Sewing}

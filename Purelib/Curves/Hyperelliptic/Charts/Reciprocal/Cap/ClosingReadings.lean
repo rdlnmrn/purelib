@@ -19,8 +19,8 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RefinedArea
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.ClosingCoordinates
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
@@ -54,23 +54,28 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.ContinuedInverseRootRequests
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootRequests
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.TracedPrimitiveNeighborhood
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
-import Purelib.Riemann.Readings.SeededPrimitiveBounds
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRootRequests
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootRequests
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.TracedPrimitiveNeighborhood
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
+import Purelib.Curves.Hyperelliptic.Readings.SeededPrimitiveBounds
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.SquareRoot.Continuation
 
 public section
 
@@ -87,7 +92,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathCover.Bank.Fine
 open Purelib.Curves
 open Purelib.Data
 open Purelib.Geometry
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates (Overlap)
@@ -102,24 +107,24 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {collar :
 /-- The displayed initial value is read from the first retained polygon. -/
 @[expose] public def firstValue : {parents : List (Parent curve
   differential)} → {bank : Bank cap differential count parents} →
-    {target slope : Normalization.InverseRootPolynomial.Coordinate} → {floor : Nat} → {requests :
+    {target slope : InverseRootPolynomial.Coordinate} → {floor : Nat} → {requests :
       PathRequests.Bank.Requests bank target floor} →
     {samples : PathRequests.Bank.Samples requests capSample} → {fine :
       FineRequests requests slope} →
       FineSamples samples fine →
-      Normalization.InverseRootPolynomial.Gaussian
+      InverseRootPolynomial.Gaussian
   | [], .nil, _, _, _, _, _, _, _ => 0
   | _ :: _, .cons _ _, _, _, _, _, _, _, charts => charts.1.first.vertex.value
 
 /-- The displayed final value is read from the final retained polygon. -/
 @[expose] public def lastValue : {parents : List (Parent curve
   differential)} → {bank : Bank cap differential count parents} →
-    {target slope : Normalization.InverseRootPolynomial.Coordinate} → {floor : Nat} → {requests :
+    {target slope : InverseRootPolynomial.Coordinate} → {floor : Nat} → {requests :
       PathRequests.Bank.Requests bank target floor} →
     {samples : PathRequests.Bank.Samples requests capSample} → {fine :
       FineRequests requests slope} →
       FineSamples samples fine →
-      Normalization.InverseRootPolynomial.Gaussian
+      InverseRootPolynomial.Gaussian
   | [], .nil, _, _, _, _, _, _, _ => 0
   | [_], .cons _ .nil, _, _, _, _, _, _, charts => charts.1.last.vertex.value
   | _ :: _ :: _, .cons _ (.cons _ _), _, _, _, _, _, _, charts =>
@@ -127,13 +132,13 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {collar :
 
 /-- The retained join from the original final fine chart to the supplied endpoint owner, trivial only for an empty bank.
 -/
-@[expose] public def LastEndpointJoin {point : Normalization.InverseRootPolynomial.Gaussian}
-    {owner : Topology.SquareRootContinuationChain.Owner
+@[expose] public def LastEndpointJoin {point : InverseRootPolynomial.Gaussian}
+    {owner : SquareRootContinuationChain.Owner
       ((HyperellipticReciprocal.polynomial curve).eval point)} (endpoint : Overlap cap
       point owner) :
     {parents : List (Parent curve differential)} → {bank :
       Bank cap differential count parents} →
-    {target slope : Normalization.InverseRootPolynomial.Coordinate} → {floor : Nat} → {requests :
+    {target slope : InverseRootPolynomial.Coordinate} → {floor : Nat} → {requests :
       PathRequests.Bank.Requests bank target floor} →
     {samples : PathRequests.Bank.Samples requests capSample} → {fine :
       FineRequests requests slope} →
@@ -144,16 +149,16 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {collar :
     LastEndpointJoin endpoint charts.2
 
 /-- Transport the original coarse final join to the actual retained fine endpoint and supplied endpoint owner. -/
-@[expose] public def lastEndpointJoin {firstPoint lastPoint : Normalization.InverseRootPolynomial.Gaussian}
-    {firstOwner : Topology.SquareRootContinuationChain.Owner
+@[expose] public def lastEndpointJoin {firstPoint lastPoint : InverseRootPolynomial.Gaussian}
+    {firstOwner : SquareRootContinuationChain.Owner
       ((HyperellipticReciprocal.polynomial curve).eval firstPoint)}
-    {lastOwner : Topology.SquareRootContinuationChain.Owner
+    {lastOwner : SquareRootContinuationChain.Owner
       ((HyperellipticReciprocal.polynomial curve).eval lastPoint)}
     {first : Overlap cap firstPoint firstOwner} {last : Overlap cap lastPoint lastOwner} (joined : Overlap.Join first
       last) :
     {parents : List (Parent curve differential)} → {bank :
       Bank cap differential count parents} →
-    {target slope : Normalization.InverseRootPolynomial.Coordinate} → {floor : Nat} → {requests :
+    {target slope : InverseRootPolynomial.Coordinate} → {floor : Nat} → {requests :
       PathRequests.Bank.Requests bank target floor} →
     {samples : PathRequests.Bank.Samples requests capSample} → {fine :
       FineRequests requests slope} →
@@ -169,14 +174,14 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {collar :
     coarse
 
 /-- Prepare the original final fine-endpoint comparison using its retained join and the supplied endpoint floor. -/
-@[expose] public def lastJunction {point : Normalization.InverseRootPolynomial.Gaussian}
-    {owner : Topology.SquareRootContinuationChain.Owner
+@[expose] public def lastJunction {point : InverseRootPolynomial.Gaussian}
+    {owner : SquareRootContinuationChain.Owner
       ((HyperellipticReciprocal.polynomial curve).eval point)}
-    (endpoint : Overlap cap point owner) (endpointFloor : Nat) (error : Normalization.InverseRootPolynomial.Coordinate)
+    (endpoint : Overlap cap point owner) (endpointFloor : Nat) (error : InverseRootPolynomial.Coordinate)
       (positive : 0 < error) :
     {parents : List (Parent curve differential)} → {bank :
       Bank cap differential count parents} →
-    {target slope : Normalization.InverseRootPolynomial.Coordinate} → {floor : Nat} → {requests :
+    {target slope : InverseRootPolynomial.Coordinate} → {floor : Nat} → {requests :
       PathRequests.Bank.Requests bank target floor} →
     {samples : PathRequests.Bank.Samples requests capSample} → {fine :
       FineRequests requests slope} →
@@ -197,14 +202,14 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {collar :
 termination_by structural _ bank _ _ _ _ _ _ _ _ _ => bank
 
 /-- The final retained comparison targets the exact supplied endpoint's chart approximation. -/
-theorem lastJunction_target {point : Normalization.InverseRootPolynomial.Gaussian}
-    {owner : Topology.SquareRootContinuationChain.Owner
+theorem lastJunction_target {point : InverseRootPolynomial.Gaussian}
+    {owner : SquareRootContinuationChain.Owner
       ((HyperellipticReciprocal.polynomial curve).eval point)}
-    (endpoint : Overlap cap point owner) (endpointFloor : Nat) (error : Normalization.InverseRootPolynomial.Coordinate)
+    (endpoint : Overlap cap point owner) (endpointFloor : Nat) (error : InverseRootPolynomial.Coordinate)
       (positive : 0 < error) :
     ∀ {parents : List (Parent curve differential)} {bank :
       Bank cap differential count parents}
-      {target slope : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat} {requests :
+      {target slope : InverseRootPolynomial.Coordinate} {floor : Nat} {requests :
         PathRequests.Bank.Requests bank target floor}
       {samples : PathRequests.Bank.Samples requests capSample} {fine :
         FineRequests requests slope}
@@ -221,14 +226,14 @@ theorem lastJunction_target {point : Normalization.InverseRootPolynomial.Gaussia
         endpointFloor error positive charts.2 joined (by intro impossible; cases impossible)
 
 /-- Refining the actual final chart reads the negative sample of the retained closing comparison's original source. -/
-theorem lastJunction_value {point : Normalization.InverseRootPolynomial.Gaussian}
-    {owner : Topology.SquareRootContinuationChain.Owner
+theorem lastJunction_value {point : InverseRootPolynomial.Gaussian}
+    {owner : SquareRootContinuationChain.Owner
       ((HyperellipticReciprocal.polynomial curve).eval point)}
-    (endpoint : Overlap cap point owner) (endpointFloor : Nat) (error : Normalization.InverseRootPolynomial.Coordinate)
+    (endpoint : Overlap cap point owner) (endpointFloor : Nat) (error : InverseRootPolynomial.Coordinate)
       (positive : 0 < error) :
     ∀ {parents : List (Parent curve differential)} {bank :
       Bank cap differential count parents}
-      {target slope : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat} {requests :
+      {target slope : InverseRootPolynomial.Coordinate} {floor : Nat} {requests :
         PathRequests.Bank.Requests bank target floor}
       {samples : PathRequests.Bank.Samples requests capSample} {fine :
         FineRequests requests slope}
@@ -254,12 +259,12 @@ theorem lastJunction_value {point : Normalization.InverseRootPolynomial.Gaussian
 one. All late discrepancies refer to the actual refined endpoint values. -/
 structure ClosingRequest {parents : List (Parent curve differential)}
   {bank : Bank cap differential count parents}
-    {target slope : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat} {requests :
+    {target slope : InverseRootPolynomial.Coordinate} {floor : Nat} {requests :
       PathRequests.Bank.Requests bank target floor}
     {samples : PathRequests.Bank.Samples requests capSample} {fine :
       FineRequests requests slope}
     (charts : FineSamples samples fine) (error :
-      Normalization.InverseRootPolynomial.Coordinate) where
+      InverseRootPolynomial.Coordinate) where
   /-- The retained list containing the original closing comparison when the parent bank is nonempty. -/ items : List
     (Junction error)
   /-- The actual closing comparison count is zero for an empty original parent bank and one otherwise. -/ count_eq :
@@ -287,16 +292,16 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathCover.Bank.FineSampl
 /-- Prepare the unique original closing comparison for a nonempty retained fine path, or the exact empty request. -/
 @[expose] public def build : ∀ {parents : List (Parent curve
   differential)} {bank : Bank cap differential count parents}
-    {target slope : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat} {requests :
+    {target slope : InverseRootPolynomial.Coordinate} {floor : Nat} {requests :
       PathRequests.Bank.Requests bank target floor}
     {samples : PathRequests.Bank.Samples requests capSample} {fine :
       FineRequests requests slope}
     (charts : FineSamples samples fine),
       ClosingJoin bank → (error :
-      Normalization.InverseRootPolynomial.Coordinate) → 0 < error →
+      InverseRootPolynomial.Coordinate) → 0 < error →
       ClosingRequest charts error
   | [], .nil, _, _, _, _, _, _, _, _, error, positive =>
-      ⟨[], rfl, 0, rfl, (by intros; change (0 : Normalization.InverseRootPolynomial.Gaussian) - 0 = 0; ring1),
+      ⟨[], rfl, 0, rfl, (by intros; change (0 : InverseRootPolynomial.Gaussian) - 0 = 0; ring1),
         (by intros; simpa only [firstValue,
           lastValue, Gaussian.Basic.sub_self,
           Gaussian.Norm.Basic.normSq_zero] using positive)⟩

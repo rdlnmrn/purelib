@@ -5,6 +5,11 @@ public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.Rem
 import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Leaves.Readback
 import Purelib.Data.Vector.Dependent
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Read the original cached primitive at a native cell, leaf and physical sheet -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -18,8 +23,7 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 
 variable {chosenDepth : Nat} {degree : Nat.Positive.RootDegree}
   {DegreeShape : CoefficientPolynomial → Type}

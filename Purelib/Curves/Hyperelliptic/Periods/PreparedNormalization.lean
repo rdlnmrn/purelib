@@ -2,21 +2,21 @@ module
 
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank
-public import Purelib.Riemann.Integration.ScalarTailLower.Action
-import Purelib.Riemann.Periods.PeriodMatrix
-public import Purelib.Riemann.Readings.CurveRawRequest
-public import Purelib.Riemann.Integration.ScalarTailLower
-public import Purelib.Riemann.Readings.TailSynchronizedEnergy
-public import Purelib.Riemann.Readings.TailEnergyRadii
-public import Purelib.Riemann.Periods.NormalizedCoefficients
+public import Purelib.Integration.Periods.ScalarTailLower.Action
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+public import Purelib.Curves.Hyperelliptic.Readings.CurveRawRequest
+public import Purelib.Integration.Periods.ScalarTailLower
+public import Purelib.Curves.Hyperelliptic.Readings.TailSynchronizedEnergy
+public import Purelib.Curves.Hyperelliptic.Readings.TailEnergyRadii
+public import Purelib.Curves.Hyperelliptic.Periods.NormalizedCoefficients
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Integration.Energy.Prepared
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Curves.Hyperelliptic.Periods.Normalization.SynchronizedNormalization
 import Purelib.LinearAlgebra.Gaussian.QuadraticForm
-public import Purelib.Riemann.Readings.NamedMatrixActionBound
-import Purelib.Riemann.Topology.PreparedObservationSurface
+public import Purelib.Integration.Periods.NamedMatrixActionBound
+import Purelib.Curves.Hyperelliptic.Topology.PreparedObservationSurface
 import Mathlib.Data.Nat.Basic
 import Purelib.Curves.Hyperelliptic.Integration.Energy.Certificate
 import Purelib.Curves.Hyperelliptic.Periods.Matrix.Positivity
@@ -28,15 +28,15 @@ import Purelib.LinearAlgebra.Matrix.Rational.Budget
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Riemann.Readings.NormalizedEnergyLower
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Integration.Periods.NormalizedEnergyLower
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Vector.Basic
 public import Purelib.Curves.Hyperelliptic.Integration.Observation.RawCoercivityCells
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Separation
-import Purelib.Riemann.Readings.PreparedObservationBoxes
-import Purelib.Riemann.Integration.RawActionLower
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationBoxes
+import Purelib.Integration.Periods.RawActionLower
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Field
@@ -46,9 +46,9 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Table.Basic
 import Purelib.Approximation.Gaussian.Table.Request
 import Purelib.LinearAlgebra.Matrix.Basic
-import Purelib.Riemann.BilinearRelations.Certificate
-import Purelib.Riemann.Integration.PreparedRefinementPrograms
-public import Purelib.Riemann.Periods.CurveFirstBilinearRelation
+import Purelib.Curves.Hyperelliptic.BilinearRelations.Certificate
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementPrograms
+public import Purelib.Curves.Hyperelliptic.Periods.CurveFirstBilinearRelation
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Process.Basic
 
@@ -62,13 +62,13 @@ open Purelib.LinearAlgebra.Gaussian
 
 open Purelib.LinearAlgebra.Gaussian.Energy
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
-open Purelib.Riemann.Readings.NamedMatrixActionBound
+open Purelib.Curves.Hyperelliptic.Readings.NamedMatrixActionBound
 
 public section
 
@@ -77,17 +77,17 @@ namespace Purelib.Curves.Hyperelliptic.Periods.Action.LowerBound
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Readings.NamedMatrixActionBound (UniformActionBound)
-open Purelib.Riemann.Periods.PeriodMatrix (sampledMatrix)
-open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
+open Purelib.Curves.Hyperelliptic.Readings.NamedMatrixActionBound (UniformActionBound)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (sampledMatrix)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity (coefficientNormSq)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank (PairedPeriodBank)
-open Purelib.Riemann.Readings.CurveRawRequest.PairedPeriodBank (RawRequest)
+open Purelib.Curves.Hyperelliptic.Readings.CurveRawRequest.PairedPeriodBank (RawRequest)
 open Purelib.LinearAlgebra.Gaussian.Energy (periodCombination)
-open Purelib.Riemann.Integration.RawActionLower (a_action_lower)
+open Purelib.Curves.Hyperelliptic.Integration.RawActionLower (a_action_lower)
 
-variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {bank :
-  Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank.PairedPeriodBank curve} {floor : Nat}
-  (request : Purelib.Riemann.Readings.CurveRawRequest.PairedPeriodBank.RawRequest bank floor)
+variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {bank :
+  Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank.PairedPeriodBank curve} {floor : Nat}
+  (request : Hyperelliptic.Readings.CurveRawRequest.PairedPeriodBank.RawRequest bank floor)
 
 /-- Retain the B-sample bound and the resulting positive A-action constant on the same raw request. -/
 structure ActionLower where
@@ -103,7 +103,7 @@ constructive_injectivity ActionLower
 namespace ActionLower
 
 /-- Retain the original B-action bound and derive the positive A-action coefficient on this exact raw request. -/
-@[expose] def build : Curves.Hyperelliptic.Periods.Action.LowerBound.ActionLower request :=
+@[expose] def build : Hyperelliptic.Periods.Action.LowerBound.ActionLower request :=
   let bBound := UniformActionBound.build bank.periodData.bMatrix
   ⟨bBound, request.lower ^ 2 / bBound.scale, rfl,
     Fraction.Order.Field.div_pos_direct
@@ -112,7 +112,7 @@ namespace ActionLower
             using Fraction.Order.Arithmetic.mul_pos_direct request.lower_positive request.lower_positive)
       bBound.scale_positive⟩
 
-variable {request} (bound : Purelib.Curves.Hyperelliptic.Periods.Action.LowerBound.ActionLower request)
+variable {request} (bound : Hyperelliptic.Periods.Action.LowerBound.ActionLower request)
 
 /-- Every original raw A sample above the retained stage floor bounds coefficient norm from below by the cached positive
 action coefficient. -/
@@ -141,7 +141,7 @@ open Purelib.Data.Rat
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -302,11 +302,11 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank
 
 open Purelib.Curves.Hyperelliptic.Periods.Action.LowerBound
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.Readings.CurveRawRequest
+open Purelib.Curves.Hyperelliptic.Readings.CurveRawRequest
 
 @[expose] public section
 
@@ -314,9 +314,9 @@ open Purelib.Riemann.Readings.CurveRawRequest
 namespace Purelib.Curves.Hyperelliptic.Periods.Normalization.CurveInverseTail.ActionLower
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
-open Purelib.Riemann.Integration.ScalarTailLower (ScalarTailLowerCertificate)
+open Purelib.Curves.Hyperelliptic.Integration.ScalarTailLower (ScalarTailLowerCertificate)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank (PairedPeriodBank)
-open Purelib.Riemann.Readings.CurveRawRequest.PairedPeriodBank (RawRequest)
+open Purelib.Curves.Hyperelliptic.Readings.CurveRawRequest.PairedPeriodBank (RawRequest)
 open Purelib.Curves.Hyperelliptic.Periods.Action.LowerBound (ActionLower)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {bank :
@@ -345,7 +345,7 @@ def curveInverseTail {genus : Nat} (curve : Hyperelliptic.Basic.HyperellipticCur
   let bank := PairedPeriodBank.ofCurve curve
   let raw := PairedPeriodBank.rawRequest bank 0
   let action := ActionLower.build raw
-  (Curves.Hyperelliptic.Periods.Normalization.CurveInverseTail.ActionLower.scalarTailLower
+  (Hyperelliptic.Periods.Normalization.CurveInverseTail.ActionLower.scalarTailLower
     action).toScalarTailSeparationCertificate
 
 end Purelib.Curves.Hyperelliptic.Periods.Normalization.CurveInverseTail.ClearGrid
@@ -372,9 +372,9 @@ open Purelib.LinearAlgebra.Gaussian
 
 open Purelib.LinearAlgebra.Matrix.Inverse
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
 /- The raw surface witness retains a positive normalized energy floor at
 every index beyond the computed inverse anchor. -/
@@ -383,15 +383,15 @@ namespace Purelib.Curves.Hyperelliptic.Periods.Normalization.CurveNormalizedEner
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (RationalVector NonzeroVector)
-open Purelib.Riemann.Readings.NamedMatrixActionBound (UniformActionBound)
-open Purelib.Riemann.Topology.PreparedObservationSurface (ObservationBoxEnergy)
-open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
+open Purelib.Curves.Hyperelliptic.Readings.NamedMatrixActionBound (UniformActionBound)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedObservationSurface (ObservationBoxEnergy)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity (coefficientNormSq)
 open Purelib.Curves.Hyperelliptic.Integration.Energy.Prepared (surfaceEnergy ControlledBoundaryReduction)
 open Purelib.LinearAlgebra.Gaussian.Energy (gaussianVectorOfRational scaledNormalizedCoefficients)
 open Purelib.Curves.Hyperelliptic.Integration.Energy.Certificate (synchronizedScaledInverse
   synchronizedNormalizedEnergyLower)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank (PairedPeriodBank)
-open Purelib.Riemann.Readings.CurveRawRequest.PairedPeriodBank (RawRequest)
+open Purelib.Curves.Hyperelliptic.Readings.CurveRawRequest.PairedPeriodBank (RawRequest)
 open Purelib.Curves.Hyperelliptic.Periods.Action.LowerBound (ActionLower)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.CurveRawCells (SurfaceWitness)
 open Purelib.Data.Rat.Fraction.Compatibility
@@ -453,7 +453,7 @@ theorem rawIndex_le_anchor : request.index ≤ (ActionLower.scalarTailLower
   have h := (ActionLower.scalarTailLower action).threshold_le_tailAnchor
   have hThresh : (ActionLower.scalarTailLower action).threshold = request.index := by
     unfold ActionLower.scalarTailLower
-    exact Riemann.Integration.ScalarTailLower.ScalarTailLowerCertificate.ofAction_threshold ..
+    exact Hyperelliptic.Integration.ScalarTailLower.ScalarTailLowerCertificate.ofAction_threshold ..
   rw [hThresh] at h
   exact h
 
@@ -476,15 +476,15 @@ positive. -/
 theorem normalized_energy_lower (later : request.index ≤ index)
     (scalarPositive : 0 < Data.Gaussian.Norm.Basic.normSq (Certificate.synchronizedScaledInverse
       bank.periodData index).scalar) :
-    Curves.Hyperelliptic.Periods.Normalization.CurveNormalizedEnergy.normalizedFloor request geometry aBound vector ≤
-      Purelib.Curves.Hyperelliptic.Integration.Energy.Certificate.synchronizedNormalizedEnergyLower bank.periodData
+    Hyperelliptic.Periods.Normalization.CurveNormalizedEnergy.normalizedFloor request geometry aBound vector ≤
+      Hyperelliptic.Integration.Energy.Certificate.synchronizedNormalizedEnergyLower bank.periodData
         index
         ((witness.controlledReduction later).effectiveCells
           (controlled_error_lt witness
           later)) := by
   unfold Certificate.synchronizedNormalizedEnergyLower
   rw [ControlledBoundaryReduction.cellEnergy_effectiveCells]
-  change Curves.Hyperelliptic.Periods.Normalization.CurveNormalizedEnergy.normalizedFloor request geometry aBound vector
+  change Hyperelliptic.Periods.Normalization.CurveNormalizedEnergy.normalizedFloor request geometry aBound vector
     ≤ (Prepared.surfaceEnergy witness.cells - 0) / _
   have zeroSub : Prepared.surfaceEnergy witness.cells - 0 = Prepared.surfaceEnergy witness.cells := by
     ring0
@@ -501,7 +501,7 @@ theorem uniform_energy_lower (later : request.index ≤ index)
       bank.periodData index).scalar) :
     uniformCoercivityConstant request geometry aBound *
         PreparedObservationCoercivity.coefficientNormSq (Energy.gaussianVectorOfRational vector) ≤
-      Purelib.Curves.Hyperelliptic.Integration.Energy.Certificate.synchronizedNormalizedEnergyLower bank.periodData
+      Hyperelliptic.Integration.Energy.Certificate.synchronizedNormalizedEnergyLower bank.periodData
         index
         ((witness.controlledReduction later).effectiveCells
           (controlled_error_lt witness later)) := by
@@ -523,14 +523,14 @@ open Purelib.Data.Rat
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 /- Automatic controlled normalized requests on the same retained raw period
 bank as the inverse-tail certificate. -/
 namespace Purelib.Curves.Hyperelliptic.Periods.Normalization.TailSchedule
 
 open Purelib.Curves.Hyperelliptic.Periods.Normalization
-open Purelib.Riemann.Readings.TailEnergyRadii
+open Purelib.Curves.Hyperelliptic.Readings.TailEnergyRadii
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {bank :
   Meshes.PuncturedGrid.Paired.PeriodBank.PairedPeriodBank curve} {floor : Nat}
@@ -657,7 +657,7 @@ open Purelib.Data.Rat
 
 open Purelib.LinearAlgebra renaming Matrix -> SquareMatrix
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -666,13 +666,13 @@ raw-program and inverse owners. A tail presentation retains its actual scalar
 source and equivalence; it is not identified with the canonical presentation. -/
 namespace Purelib.Curves.Hyperelliptic.Periods.PreparedNormalization
 
-open Purelib.Riemann.Periods.PeriodMatrix
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 
-open Purelib.Riemann.Integration.PreparedRefinementPrograms (PeriodCycleBasis)
-open Purelib.Riemann.Readings.CurveRawRequest.PairedPeriodBank (RawRequest rawRequest)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementPrograms (PeriodCycleBasis)
+open Purelib.Curves.Hyperelliptic.Readings.CurveRawRequest.PairedPeriodBank (RawRequest rawRequest)
 
-open Purelib.Riemann.Topology.PreparedObservationSurface (ObservationBoxEnergy)
-open Purelib.Riemann.Readings.NamedMatrixActionBound (UniformActionBound)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedObservationSurface (ObservationBoxEnergy)
+open Purelib.Curves.Hyperelliptic.Readings.NamedMatrixActionBound (UniformActionBound)
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus}
 

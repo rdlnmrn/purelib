@@ -9,6 +9,8 @@ import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Ordinate
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # Uniform original differential bounds on the regular parallel circle
 
 The original polynomial, scale and half-gap caches also bound the regular
@@ -35,7 +37,7 @@ open Purelib.Polynomial.Dense.Gaussian.Bounds
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Gaussian.UnitCircle
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Branches
 
 open Purelib.Algebra.Quadratic (Pair)
 

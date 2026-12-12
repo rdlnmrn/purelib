@@ -24,7 +24,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Enclosure (Ball)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Polynomial.Approximation
 
 /-- One common rational ball containing every sample of a retained original geometric program.
 

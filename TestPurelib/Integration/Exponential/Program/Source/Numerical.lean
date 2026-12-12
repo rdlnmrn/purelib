@@ -25,7 +25,7 @@ open Purelib.Integration.Exponential.Program.Source.Observation
 open Purelib.Integration.Exponential.Program.Source.Observation.Numerical
 open Purelib.Integration.Exponential.Program.Source.Observation.Runner.Numerical
 open Purelib.Approximation.Gaussian.Exponential.Horner
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 open Purelib.Computation
 open Purelib.Computation.Query.Program
 open Purelib.Integration.Program.Gaussian.CCL.Replay.Observation
@@ -159,7 +159,6 @@ example (input : Runner.Numerical.Paired.Input firstPolicy secondPolicy firstSch
 example (input : Runner.Numerical.Paired.Input firstPolicy secondPolicy firstSchedule secondSchedule 0 0)
     (result : Runner.Numerical.Result input.mixed) (entry : Runner.Numerical.Paired.CommonCompleted input result) :=
   Runner.Numerical.Paired.CommonCompleted.finite_reading input result entry
-
 
 example : Fraction.abs (first.stage.sample.re - numerical.answer) ≤
     (integralBound first.sourceResult.frontier.cells).width + (integralBound numerical.frontier.cells).width +

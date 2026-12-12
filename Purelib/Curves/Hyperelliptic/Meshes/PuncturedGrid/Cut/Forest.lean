@@ -6,19 +6,19 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingForest
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBoundary
-public import Purelib.Riemann.Meshes.GridLiftedEdgeUniqueness
-public import Purelib.Riemann.Meshes.GridLiftedDualConnectivity
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedEdgeUniqueness
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualConnectivity
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.Joining
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.Walk.Joining
 import Purelib.Topology.Polygon.Stokes
 
 open Purelib.Topology.Surface.Sewing
@@ -48,14 +48,14 @@ polygon with no caller-supplied connectivity premise. Reducing its boundary
 to the standard symplectic A/B word remains a separate obligation.
 -/
 
-namespace Purelib.Riemann.Meshes.LiftedPuncturedGrid
+namespace Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
-open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (LiftedPuncturedGrid)
 open _root_.Purelib.Topology.Surface.Sewing (SewingForest)
 open Purelib.Topology.Surface.Sewing.SewingTree (SewnPatch)
 open Purelib.Topology.Polygon.Stokes
@@ -101,4 +101,4 @@ theorem cutForest_basedBoundary (lifted : LiftedPuncturedGrid base)
       primitive :=
   (lifted.cutForest_boundary forest primitive).trans (lifted.boundary_eq_basedBoundary primitive)
 
-end Purelib.Riemann.Meshes.LiftedPuncturedGrid
+end Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid

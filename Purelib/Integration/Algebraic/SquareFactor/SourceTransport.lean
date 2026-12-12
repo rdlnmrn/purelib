@@ -10,7 +10,7 @@ public import Purelib.Integration.Algebraic.SquareFactor.NamedTransport
 public import Purelib.Integration.Algebraic.SquareFactor.OwnedCells
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Gaussian.Basic

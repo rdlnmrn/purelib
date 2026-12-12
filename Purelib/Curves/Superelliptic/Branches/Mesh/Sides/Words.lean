@@ -2,13 +2,13 @@ module
 
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Corners
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Sewing
-public import Purelib.RootIsolation.Power.Grid.EdgeBank.Frame
+public import Purelib.Roots.Power.Grid.EdgeBank.Frame
 public import Purelib.Polynomial.Geometry.Grid.CellBoundary.Sides
-public import Purelib.RootIsolation.Power.Mesh.Exterior.Words
+public import Purelib.Roots.Power.Mesh.Exterior.Words
 import Purelib.Curves.Superelliptic.Branches.Mesh
-import Purelib.RootIsolation.Power.Grid.EdgeBank.Cell
-import Purelib.RootIsolation.Power.Mesh.Transport
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Grid.EdgeBank.Cell
+import Purelib.Roots.Power.Mesh.Transport
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
 import Purelib.Data.Fin.Bijection.Path
 import Purelib.Polynomial.Geometry.Grid.Walks.Refinement.Paths
 import Purelib.Data.Fin.Bijection.Basic
@@ -26,9 +26,9 @@ open Purelib
 open Purelib.Data
 open Purelib.Polynomial
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
-open Purelib.RootIsolation.Power.Frame.Preparation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Roots.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 
@@ -40,8 +40,8 @@ variable {chosenDepth : Nat} {sheets : Nat}
 namespace PuncturedFaces.CellMeshes.Refinement
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
 
 namespace Side
 

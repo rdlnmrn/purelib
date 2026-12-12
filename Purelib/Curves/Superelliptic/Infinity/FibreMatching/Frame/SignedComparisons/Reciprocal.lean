@@ -3,17 +3,17 @@ module
 public import Purelib.Curves.Superelliptic.Infinity.FibreMatching.Frame.Vertices.Reciprocal
 import Purelib.Approximation.Gaussian.Name.Coherent.Power
 import Purelib.Curves.Superelliptic.Infinity.FibreMatching
-import Purelib.RootIsolation.Power.Localization
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
-import Purelib.RootIsolation.Power.Frame.Preparation.Region
-import Purelib.RootIsolation.Progressive.Power.Frame.Preparation.Products
+import Purelib.Roots.Power.Localization
+import Purelib.Roots.Power.Mesh.Edges.Coordinates
+import Purelib.Roots.Power.Frame.Preparation.Region
+import Purelib.Roots.Progressive.Power.Frame.Preparation.Products
 import Purelib.Curves.Superelliptic.Sheets.Construction
 import Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts
 import Purelib.Curves.Superelliptic.Infinity.Coordinates
 import Purelib.Curves.Superelliptic.Differentials.Polynomial
-import Purelib.RootIsolation.Residual.Global.Stability
-import Purelib.RootIsolation.Residual.Global.Assignment
-import Purelib.RootIsolation.Power.Isolation
+import Purelib.Roots.Residual.Global.Stability
+import Purelib.Roots.Residual.Global.Assignment
+import Purelib.Roots.Power.Isolation
 import Purelib.Curves.Superelliptic.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Data.Gaussian.Basic
@@ -27,12 +27,12 @@ import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Curves.Superelliptic.Infinity.FibreMatching.AffineSelection
 import Purelib.Curves.Superelliptic.Infinity.Reciprocal.OuterRadius.Parameters
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.Geometric
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.Geometric
 import Purelib.Approximation.Gaussian.Name.Apart.Exact
 import Purelib.Approximation.Gaussian.Name.Coherent.Division.Power
 import Purelib.Approximation.Gaussian.Geometric.Equivalence
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates.Comparison
-import Purelib.RootIsolation.Power.Mesh.Transport
+import Purelib.Roots.Power.Mesh.Edges.Coordinates.Comparison
+import Purelib.Roots.Power.Mesh.Transport
 import Purelib.Geometry.Rational.Affine
 
 open Purelib.Geometry
@@ -57,18 +57,17 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid (ClearGrid)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
-open Purelib.RootIsolation.Progressive.Power.Frame
-open Purelib.RootIsolation.Power.Frame.Preparation.Region (Budget)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget (Vertices Mesh)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank
+open Purelib.Roots
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
+open Purelib.Roots.Progressive.Power.Frame
+open Purelib.Roots.Power.Frame.Preparation.Region (Budget)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget (Vertices Mesh)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.RootContinuation
-open RootOwnerFrames (NameSelection)
+open Purelib.Roots.Continuation.RootOwnerFrames (NameSelection)
 open Residual.Global.Assignment.Preparation (RootSelection)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
@@ -243,18 +242,17 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid (ClearGrid)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
-open Purelib.RootIsolation.Progressive.Power.Frame
-open Purelib.RootIsolation.Power.Frame.Preparation.Region (Budget)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget (Vertices Mesh)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank
+open Purelib.Roots
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
+open Purelib.Roots.Progressive.Power.Frame
+open Purelib.Roots.Power.Frame.Preparation.Region (Budget)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget (Vertices Mesh)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.RootContinuation
-open RootOwnerFrames (NameSelection)
+open Purelib.Roots.Continuation.RootOwnerFrames (NameSelection)
 open Residual.Global.Assignment.Preparation (RootSelection)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
@@ -342,18 +340,17 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid (ClearGrid)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
-open Purelib.RootIsolation.Progressive.Power.Frame
-open Purelib.RootIsolation.Power.Frame.Preparation.Region (Budget)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget (Vertices Mesh)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank
+open Purelib.Roots
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
+open Purelib.Roots.Progressive.Power.Frame
+open Purelib.Roots.Power.Frame.Preparation.Region (Budget)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget (Vertices Mesh)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.RootContinuation
-open RootOwnerFrames (NameSelection)
+open Purelib.Roots.Continuation.RootOwnerFrames (NameSelection)
 open Residual.Global.Assignment.Preparation (RootSelection)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
@@ -451,11 +448,11 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid (ClearGrid)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region (Budget)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget (Vertices Mesh)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank
+open Purelib.Roots
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
+open Purelib.Roots.Power.Frame.Preparation.Region (Budget)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget (Vertices Mesh)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
@@ -573,18 +570,17 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid (ClearGrid)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
-open Purelib.RootIsolation.Progressive.Power.Frame
-open Purelib.RootIsolation.Power.Frame.Preparation.Region (Budget)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget (Vertices Mesh)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank
+open Purelib.Roots
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
+open Purelib.Roots.Progressive.Power.Frame
+open Purelib.Roots.Power.Frame.Preparation.Region (Budget)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget (Vertices Mesh)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.RootContinuation
-open RootOwnerFrames (NameSelection)
+open Purelib.Roots.Continuation.RootOwnerFrames (NameSelection)
 open Residual.Global.Assignment.Preparation (RootSelection)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 

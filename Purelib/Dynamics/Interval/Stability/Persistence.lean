@@ -3,7 +3,7 @@ module
 import Purelib.Dynamics.Interval.PolyIVT
 public import Purelib.Dynamics.Interval.ReturnSite
 public import Purelib.Polynomial.Dense.Derivative
-public import Purelib.RootIsolation.Real.SlopeHorner
+public import Purelib.Roots.Real.SlopeHorner
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Conjugation

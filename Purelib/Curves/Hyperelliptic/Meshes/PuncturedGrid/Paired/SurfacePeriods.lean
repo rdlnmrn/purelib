@@ -1,7 +1,7 @@
 module
 import Purelib.Algebra.FiniteSum.Fin
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.SpanningValues
-public import Purelib.Riemann.Periods.WeightedPeriods
+public import Purelib.Approximation.Budget.WeightedPeriods
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
@@ -30,18 +30,18 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFaceSegments
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Data.Vector.Dependent
-import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Mesh.RetracingWords
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewingRetraction
@@ -71,16 +71,20 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
-import Purelib.Riemann.Meshes.PuncturedFaceLookup
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.Vertex
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedFaceLookup
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Roots.SquareRoot.Grid.Walk.ChainComparison
+import Purelib.Roots.SquareRoot.Grid.Walk.Vertex
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.SquareRoot.Continuation
+
+open Purelib.Approximation.Budget
 
 open Purelib.Topology.Surface.Sewing
 
@@ -98,9 +102,9 @@ open Purelib.Integration
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 public section
 
@@ -126,7 +130,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 route from the projected endpoints. -/
 @[expose] def cornerRoutes : ∀ {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath
   curve.polynomial ambient start finish}
-    {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+    {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
       Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
       Paths.PreparedPathDecomposition.PreparedPath.CoveredSegments prepared}
     (assigned : PreparedFaceSegments.AssignedSegments mesh pieces),
@@ -142,7 +146,7 @@ theorem cornerRoutes_values {domains : Face.DomainBanks.FaceDomainBank frames
       (readings : TrianglePrimitiveReadings.TriangleReadings shared mesh) :
     ∀ {start finish : Gaussian.Basic.Canonical} {path : Geometry.ClearPath curve.polynomial ambient start
       finish}
-      {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
+      {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {prepared :
         Paths.PreparedClearPathModels.PreparedPath path owner} {pieces :
         Paths.PreparedPathDecomposition.PreparedPath.CoveredSegments prepared}
       (assigned : PreparedFaceSegments.AssignedSegments mesh pieces),
@@ -456,8 +460,8 @@ theorem word_accurate (request : SurfaceRequest prepared domains differential ta
     {word : List (Topology.Polygon.Stokes.OrientedEdge lifted.vertices.count)}
     {row : PeriodCoordinates.ClosedCoordinates word cut.integral}
     (coordinates : SpanningRows.BasisCoordinates cut row)
-    (aCoefficients : Periods.WeightedPeriods.Coefficients coordinates.a)
-    (bCoefficients : Periods.WeightedPeriods.Coefficients coordinates.b)
+    (aCoefficients : WeightedPeriods.Coefficients coordinates.a)
+    (bCoefficients : WeightedPeriods.Coefficients coordinates.b)
     (stage : Nat) (later : request.family.requested.stage ≤ stage) :
     Gaussian.Norm.Basic.normSq (SewingRetraction.wordValue request.value word -
       (aCoefficients.combine (fun index =>

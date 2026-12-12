@@ -2,11 +2,13 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source
 public import Purelib.Data.Cached
-public import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Uniform
+public import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.Primitive.Uniform
 import Purelib.Polynomial.Dense.Gaussian.Evaluation
 import Purelib.Tactic.Ring
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Approximation
 
 /-!
 # Fixed source requests for all six original Legendre integrands
@@ -26,10 +28,11 @@ open Purelib.Data (Cached)
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Coefficients)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood (UniformBounds UniformRequest)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (half)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood (UniformBounds
+  UniformRequest)
+open Purelib.Approximation.InverseRootPolynomial (half)
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Curves.Legendre.PicardFuchs
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Dense.Basic.DensePolynomial (eval_scale)

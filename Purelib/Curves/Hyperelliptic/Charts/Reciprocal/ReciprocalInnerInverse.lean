@@ -21,11 +21,11 @@ public import Purelib.Polynomial.Clearance.Box.Region
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-public import Purelib.Riemann.Normalization.InverseModelRootSamples
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+public import Purelib.Integration.InverseModel.InverseModelRootSamples
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
@@ -37,7 +37,11 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
-public import Purelib.Riemann.Normalization.InverseRootComparison
+public import Purelib.Approximation.InverseRootPolynomial.Comparison
+
+open Purelib.Approximation
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -81,23 +85,21 @@ open Purelib.Polynomial.Dense.Gaussian.Denominator
 
 open Purelib.Polynomial.Dense.Gaussian.Bounds
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Normalization.OwnerSeededInverseRoot
+open Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
 
-open Purelib.Riemann.Topology
-
-open Purelib.Riemann.Topology.SquareRootContinuationChain
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
-open Purelib.Riemann.Normalization.OwnerSeededInverseRoot (Seed)
-open Purelib.Riemann.Normalization.InverseModelRootSamples (refineValue)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Model correction residualStep)
+open Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot (Seed)
+open Purelib.Integration.InverseModel.InverseModelRootSamples (refineValue)
+open Purelib.Approximation.InverseRootPolynomial (Model correction residualStep)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar (innerBox innerRadius radius)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Polynomial.Dense.Basic.DensePolynomial
 open Purelib.Polynomial.Dense.Gaussian.Reciprocal (reversed)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 /-- Exact rational residual and geometric bounds. -/
 abbrev Coordinate := Fraction.Rational

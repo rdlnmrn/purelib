@@ -1,11 +1,11 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.Mesh
-import Purelib.RootIsolation.Power.Mesh.Exterior
-import Purelib.RootIsolation.Power.Mesh.Transport
-import Purelib.RootIsolation.Power.Mesh.Sewing
-import Purelib.RootIsolation.Power.Mesh.Edges
-import Purelib.RootIsolation.Power.Frame.Preparation.Region
+import Purelib.Roots.Power.Mesh.Exterior
+import Purelib.Roots.Power.Mesh.Transport
+import Purelib.Roots.Power.Mesh.Sewing
+import Purelib.Roots.Power.Mesh.Edges
+import Purelib.Roots.Power.Frame.Preparation.Region
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Clearance.Box.Region
 import Purelib.Data.Vector.Dependent
@@ -33,8 +33,8 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid (ClearGrid)
 open Purelib.Geometry
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.RootIsolation.Power.Frame.Preparation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 
 variable {chosenDepth : Nat}
 
@@ -46,8 +46,8 @@ variable {sheets : Nat}
 namespace PuncturedFaces.CellMeshes.Refinement
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
 
 /-- The original closed indexed exterior of every same uniformly refined ordinary-cell move bank.
 

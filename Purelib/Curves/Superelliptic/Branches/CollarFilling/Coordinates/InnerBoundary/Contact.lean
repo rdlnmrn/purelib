@@ -18,7 +18,7 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Data.Fin.Cyclic
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Mesh.IndexedQuadrilaterals
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing

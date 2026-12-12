@@ -12,7 +12,7 @@ namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary.Continuati
 
 open Purelib.Data
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Power.Grid
+open Purelib.Roots.Power.Grid
 
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}

@@ -7,6 +7,11 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Integration.Polynomial.Gaussian.Pullback.SubdividedWedge
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Opaque single-cap outer-fan dyadic wedge defect predicates and unpacking -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -20,9 +25,9 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate.DensePrimitive (dyadicEdgeWedge)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Integration.InverseModel
+open Purelib.Roots
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods

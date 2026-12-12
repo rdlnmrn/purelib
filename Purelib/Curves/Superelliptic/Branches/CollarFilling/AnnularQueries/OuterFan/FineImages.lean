@@ -5,7 +5,7 @@ public import Purelib.Curves.Superelliptic.Branches.CollarFilling.Coordinates.An
 import Purelib.Curves.Superelliptic.Branches.CollarFilling.OuterWall.Images
 public import Purelib.Curves.Superelliptic.Branches.BoundaryStrip.Faces.Refinement.Clocks
 import Purelib.Data.Fin.Product.Code
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
+import Purelib.Roots.Power.Mesh.Edges.Coordinates
 
 /-! # Read the original outer fan image in its retained fine side names -/
 
@@ -15,7 +15,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary.Continuations.Lift.Cycle.BranchOverlaps
@@ -28,7 +28,7 @@ open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 
 set_option cleanup.letToHave false in
 /-- Compare the supplied native cap's actual paired names with its signed fine host samples. -/

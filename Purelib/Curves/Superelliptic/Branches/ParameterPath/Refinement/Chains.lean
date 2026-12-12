@@ -5,7 +5,7 @@ public import Purelib.Curves.Superelliptic.Branches.Holes.Lift.Cycle.Link
 public import Purelib.Curves.Superelliptic.Branches.ParameterPath.Refinement.Joins
 import Purelib.Curves.Superelliptic.Branches.Mesh.Refinement.Occurrences
 import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.Hosts
-import Purelib.RootIsolation.Power.Mesh.Exterior.Hosts
+import Purelib.Roots.Power.Mesh.Exterior.Hosts
 import Purelib.Topology.Surface.Sewing.SewingProjection
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Chain.PathBoundary.Cyclic
@@ -35,18 +35,18 @@ open Purelib.Data.Rat
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 open Framed (ChartDomains)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 open Purelib.Topology.Chain
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 open Purelib.Data.List
 open Purelib.Data.Fin.Cyclic
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 
 variable {sheets : Nat}
   {DegreeShape : CoefficientPolynomial → Type}

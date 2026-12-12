@@ -2,8 +2,10 @@ module
 
 import TestPurelib.Curves.Legendre.ParallelDifferential
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Parameter.Bounds
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Transport
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Transport
 import Purelib.Data.Rat.Fraction.Cast
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Paid parameter rows on an actual original parallel layer
 
@@ -31,7 +33,7 @@ open Purelib.Data
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 open TestPurelib.Curves.Legendre
 
 /-- The actual midpoint-refined layer comes from the identical existing original first-quarter scalar piece. -/

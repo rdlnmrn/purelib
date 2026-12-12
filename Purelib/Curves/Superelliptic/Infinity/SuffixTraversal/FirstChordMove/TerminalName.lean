@@ -2,7 +2,7 @@ module
 
 import Purelib.Curves.Superelliptic.Infinity.SuffixTraversal.FirstChordMove.Product
 public import Purelib.Curves.Superelliptic.Infinity.SuffixTraversal.FirstChordMove
-public import Purelib.RootIsolation.Progressive.Power.Traversal.Move.InitialProduct
+public import Purelib.Roots.Progressive.Power.Traversal.Move.InitialProduct
 public import Purelib.Curves.Superelliptic.Branches.MeshBoundary.FibreGrid.MovesTrace.Name
 
 /-! # The original reversed product in the saved fine terminal fibre -/
@@ -16,13 +16,13 @@ open Purelib.Data.Nat.Coprime.Basic (CoprimeCertificate)
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Unit.Chain.Basic.UnitChain (EdgeEntries)
+open Purelib.Roots.Power.Unit.Chain.Basic.UnitChain (EdgeEntries)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 open BoundaryPreparation.FrameSources

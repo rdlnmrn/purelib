@@ -1,5 +1,5 @@
 module
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
+import Purelib.Integration.Surface.PreparedSurfaceCoercivity
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
@@ -16,11 +16,12 @@ import Purelib.Topology.Polygon.Stokes.Commutator.Triangulation
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Integration.Surface
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Algebra
-
 
 open Purelib.Data.Rat
 
@@ -30,9 +31,8 @@ open Purelib.LinearAlgebra.Gaussian
 
 open Purelib.LinearAlgebra.Gaussian.Energy
 
-open Purelib.Riemann.Topology
 
-open Purelib.Riemann.Topology.PreparedSurfaceCoercivity
+open Purelib.Integration.Surface.PreparedSurfaceCoercivity
 
 open Purelib.Topology.Polygon.Stokes.Commutator
 

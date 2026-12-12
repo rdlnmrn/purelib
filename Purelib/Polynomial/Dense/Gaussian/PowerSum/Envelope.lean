@@ -8,6 +8,8 @@ public import Purelib.Polynomial.Dense.Gaussian.Antiderivative
 import Purelib.Polynomial.Dense.Gaussian.PowerSum
 import Purelib.Data.List.OfFn.Basic
 
+open Purelib.Approximation
+
 /-! # Coefficient envelopes of the original weighted reciprocal polynomial -/
 
 namespace Purelib.Polynomial.Dense.Gaussian.PowerSum
@@ -19,7 +21,6 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Antiderivative (denseAntiderivative)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Coefficients (Envelope)
-open Purelib.Riemann.Normalization
 
 variable {count : Nat}
 

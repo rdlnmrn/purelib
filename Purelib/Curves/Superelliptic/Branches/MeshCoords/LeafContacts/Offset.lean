@@ -7,6 +7,11 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Geometry.Rational.Affine
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! Oriented primitive anchors at actual ordinary internal signed contacts. -/
 
 public section
@@ -23,9 +28,8 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Geometry.Rational
 
 variable {chosenDepth : Nat} {degree : Nat.Positive.RootDegree}

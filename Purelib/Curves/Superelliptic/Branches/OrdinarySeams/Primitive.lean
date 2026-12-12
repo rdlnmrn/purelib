@@ -9,7 +9,12 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Vector.Dependent
 import Purelib.Tactic.Ring
 
-open Purelib.RootIsolation
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
+open Purelib.Roots
 
 /-! Retained oriented offsets of the fixed full-row primitives on exterior contacts. -/
 
@@ -29,9 +34,8 @@ open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Frame.Preparation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
-open Purelib.Riemann.Normalization
+open Purelib.Roots.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 
 variable {chosenDepth : Nat} {degree : Nat.Positive.RootDegree}
   {DegreeShape : CoefficientPolynomial → Type} {curve : Curve degree.value DegreeShape}

@@ -32,6 +32,8 @@ import Purelib.LinearAlgebra.SpectralFlow.Clusters.Variation
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.ExactCount
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.MonicShape
 
+open Purelib.Roots.Coherent
+
 /-!
 # Compile-time import isolation for exact linear algebra and spectral boxes
 
@@ -54,7 +56,7 @@ private def isForbiddenImport (modName : Lean.Name) : Bool :=
     s.startsWith "Purelib.Data.CCL" ||
     s.startsWith "Purelib.LinearAlgebra.SpectralFlow.Cayley" ||
     s.startsWith "Purelib.Calculus" ||
-    s.startsWith "Purelib.Riemann.RootContinuation.CoherentRoot"
+    s.startsWith "CoherentRoot"
 
 run_cmd do
   let env ← Lean.getEnv

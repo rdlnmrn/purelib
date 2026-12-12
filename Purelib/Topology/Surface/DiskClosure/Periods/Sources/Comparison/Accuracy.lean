@@ -11,7 +11,7 @@ open Purelib.Approximation.Rational.Geometric
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianMatrix)
-open Purelib.Riemann.Periods.PeriodMatrix (NamedMatrix sampledMatrix)
+open Purelib.Approximation.Matrix.Operational.Named (NamedMatrix sampledMatrix)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle Triangulation)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps.Attachment (FamilyPreparation)
 open Purelib.Topology.Surface.Cut.BoundaryWord (ClosedCutWord)

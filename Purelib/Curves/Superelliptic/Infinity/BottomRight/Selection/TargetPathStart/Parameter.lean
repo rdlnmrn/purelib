@@ -19,7 +19,7 @@ open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Charts.Infinity.Attachment.OwnerCorrespondence (Anchored ComponentAnchorOrdinary)
 open Purelib.Geometry.Gaussian.UnitCircle
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 namespace SourcePayments.Radial.BottomRightSelection

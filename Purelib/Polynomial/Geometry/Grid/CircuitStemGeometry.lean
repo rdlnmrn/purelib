@@ -5,7 +5,6 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -17,12 +16,12 @@ import Purelib.Polynomial.Geometry.Grid.RowCircuitOrder
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Polynomial.Geometry.Grid.WindowBoundary
 import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.Walk.ChainComparison
 import Purelib.Polynomial.Geometry.Grid.AxisChainCoherence
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -34,9 +33,9 @@ open Purelib.Data.Gaussian.Components
 open Purelib.Polynomial.Geometry.Grid.AxisWalks (IncreasingWalk Lookup)
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell HorizontalLine Interval VerticalLine)
 open Purelib.Polynomial.Geometry.Grid.RowCircuitOrder (CellCircuits)
-open Purelib.RootIsolation.SquareRoot.Grid (RootEdgeBank)
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices (VertexBank)
-open Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank (ChainComparison)
+open Purelib.Roots.SquareRoot.Grid (RootEdgeBank)
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices (VertexBank)
+open Purelib.Roots.SquareRoot.Grid.RootEdgeBank (ChainComparison)
 
 open Purelib
 
@@ -66,7 +65,7 @@ open Purelib.Polynomial.Geometry.Grid.RowCircuitOrder.RowCircuits
 
 variable {polynomial : ClearPath.GaussianPolynomial} {ambient : Box} {grid :
   ClearGrid polynomial ambient}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames grid} {vertices :
+  {frames : Roots.SquareRoot.Grid.RootFrames grid} {vertices :
     VertexBank grid} {edges :
     RootEdgeBank frames}
 
@@ -236,7 +235,7 @@ theorem canonicalize_comparison
   {base : Gaussian.Basic.Canonical} {tree : CellCircuits grid base}
     (stems : AscendingStems edges vertices tree)
     (reference : ∀ point, FromStates.ContainsVertex grid point →
-      Riemann.Paths.OwnerLoopMonodromy.WindingOneLoop polynomial point)
+      Curves.Hyperelliptic.Paths.OwnerLoopMonodromy.WindingOneLoop polynomial point)
     (first : FromStates.ContainsVertex grid base) :
       ChainComparison edges vertices tree.product
       (tree.canonicalize first).product := by
@@ -314,8 +313,8 @@ namespace Purelib.Polynomial.Geometry.Grid.CircuitStemGeometry.CircuitPartition
 variable {genus : Nat} {curve : Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
   Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : Curves.Hyperelliptic.Branches.BranchCellBank curve branches higher}
-  {faces : Riemann.Meshes.PuncturedGridFaces.PuncturedFaces bank} {frames :
-    RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {vertices :
+  {faces : Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces bank} {frames :
+    Roots.SquareRoot.Grid.RootFrames bank.grid} {vertices :
     VertexBank bank.grid}
   {edges : RootEdgeBank frames} {base : Gaussian.Basic.Canonical}
 

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Radial
-public import Purelib.RootIsolation.Power.Frame.Preparation.Budget
+public import Purelib.Roots.Power.Frame.Preparation.Budget
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.NativeLabels
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Construction.Header
 
@@ -17,14 +17,14 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.RootIsolation.Power (Frame)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power (Frame)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Fin.Bijection.CompleteDecomposition (Position)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 
 namespace ComponentPoint

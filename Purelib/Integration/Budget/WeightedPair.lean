@@ -5,12 +5,14 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Vector.Basic
 
-public import Purelib.Riemann.Periods.WeightedPeriods
+public import Purelib.Approximation.Budget.WeightedPeriods
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation.Budget
 
 public section
 
@@ -21,7 +23,7 @@ namespace Purelib.Integration.Budget.WeightedPair
 
 variable {count : Nat} {firstWeights lastWeights : Data.Vector Int count}
 
-open Purelib.Riemann.Periods in
+open Purelib.Approximation.Budget in
 /-- Two retained coefficient-family targets and a shared positive component budget for an original positive target.
 
 Each family keeps its own per-component quarter-target allocation. The shared component is one sixteenth of their
@@ -48,12 +50,12 @@ constructive_injectivity TwoPeriodBudget
 
 namespace TwoPeriodBudget
 
-variable {first : Purelib.Riemann.Periods.WeightedPeriods.Coefficients firstWeights} {last :
-  Purelib.Riemann.Periods.WeightedPeriods.Coefficients lastWeights} {target :
-  Purelib.Riemann.Periods.WeightedPeriods.Coordinate}
+variable {first : WeightedPeriods.Coefficients firstWeights} {last :
+  WeightedPeriods.Coefficients lastWeights} {target :
+  WeightedPeriods.Coordinate}
 
 open Purelib.Data.Rat in
-open Purelib.Riemann.Periods in
+open Purelib.Approximation.Budget in
 /-- One sixteenth of a positive minimum pays the twice-fivefold component cost below that minimum. -/
 theorem paid_minimum {a b : WeightedPeriods.Coordinate} (positive : 0 < min a b) :
     2 * (4 * (min a b / 16) + min a b / 16) ≤ min a b := by
@@ -65,7 +67,7 @@ theorem paid_minimum {a b : WeightedPeriods.Coordinate} (positive : 0 < min a b)
 
 open Purelib in
 open Purelib.Data.Rat in
-open Purelib.Riemann.Periods in
+open Purelib.Approximation.Budget in
 /-- Allocate a shared component budget from the two exact retained coefficient families and positive original target. -/
 @[expose] def build (first : WeightedPeriods.Coefficients firstWeights) (last : WeightedPeriods.Coefficients
   lastWeights)

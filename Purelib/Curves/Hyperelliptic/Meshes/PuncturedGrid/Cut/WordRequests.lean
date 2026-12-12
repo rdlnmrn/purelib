@@ -15,10 +15,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.CyclePrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.FamilyTriangles
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PeriodFamilies
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveChargeBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.IntegralPairing
@@ -29,7 +29,7 @@ import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Word.Pairing
 import Purelib.Topology.Surface.Word.ProjectedEdgePairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.WordErrors
-public import Purelib.CCL.Calculus.WeightedAggregateBudget
+public import Purelib.Approximation.Rational.Budget.WeightedAggregate
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -45,9 +45,9 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 
@@ -57,7 +57,6 @@ open Purelib
 
 open Purelib.Approximation.Rational.Budget
 
-open Purelib.CCL.Calculus
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 
@@ -71,9 +70,9 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PeriodFamilies
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
 open Purelib.Topology.Chain
 
@@ -109,10 +108,10 @@ open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
-open Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds (Coordinate)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveChargeBounds (Coordinate)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryContacts (BoundaryContactPreparations)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.CyclePrograms (CutCycleProgram)
 open Purelib.Topology.Surface.Sewing.SewingTree (SewnPatch)
 open Purelib.Topology.Surface.Word.ProjectedEdgePairs (ProjectedEdgePairing)
@@ -122,7 +121,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ContactPeriodRequests (Co
 open Purelib.Topology.Surface.Cut.BoundaryWord (CutWordEntry)
 open _root_.Purelib.Topology.Surface.Cut.IntegralPairing renaming CutBoundaryWord -> IntegralPairing
 open _root_.Purelib.Topology.Surface.Sewing (ChordCycleBank)
-open Purelib.Riemann.Periods.PeriodMatrix (standardDifferential)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (standardDifferential)
 open Purelib.Topology.Surface.Cut.BoundaryWord.ProjectedEdgePairing (boundaryWord)
 open Purelib.Topology.Surface.Sewing.CenteredSewnSamples (Centered)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
@@ -192,7 +191,7 @@ materialized just to count its edges. Generated and intrinsic boundary programs 
   let perEntry := Aggregate.perTerm wordTarget wordCount
   let boundaryTarget := (2 * (Aggregate.countCoordinate prepared.pairCount + 1) ^ 2) * perEntry
   have boundaryPositive := Fraction.Order.Arithmetic.mul_pos_direct
-    (WeightedAggregateBudget.countScale_positive prepared.pairCount)
+    (WeightedAggregate.countScale_positive prepared.pairCount)
     (Aggregate.perTerm_positive wordPositive wordCount)
   ⟨wordPositive, wordCount, wordCount_eq, perEntry, rfl, boundaryTarget, rfl,
     ContactBudget.build family prepared lengthBound pathTarget pathPositive boundaryTarget boundaryPositive targets
@@ -206,7 +205,7 @@ theorem perPair_eq (budget : WordBudget family prepared
     prepared.pairCount_eq.symm
   exact budget.request.perPair_eq.trans
     ((congrArg₂ Aggregate.perTerm budget.boundaryTarget_eq countEq).trans
-      ((WeightedAggregateBudget.perTerm_rescale budget.perEntry prepared.pairCount).trans
+      ((WeightedAggregate.perTerm_rescale budget.perEntry prepared.pairCount).trans
         (budget.perEntry_eq.trans (congrArg (Aggregate.perTerm wordTarget) budget.wordCount_eq))))
 
 /-- The squared original word-count error scale remains strictly below the requested complete target. -/

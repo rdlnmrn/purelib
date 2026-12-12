@@ -7,7 +7,7 @@ import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.List.Map
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.RootIsolation.State.Raw
+import Purelib.Roots.State.Raw
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
@@ -19,13 +19,13 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentSideSources
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideBoundaryGeometry
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Integration.RectangularCenteredPerimeter
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Paths.RectangularPerimeterTraces
-import Purelib.Riemann.RootContinuation.NewtonBandBounds
-import Purelib.Riemann.RootContinuation.PreparedNewtonAreaRate
-import Purelib.Riemann.RootContinuation.PreparedNewtonBandFamilies
+import Purelib.Curves.Hyperelliptic.Integration.RectangularCenteredPerimeter
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Paths.RectangularPerimeterTraces
+import Purelib.Roots.Newton.NewtonBandBounds
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonAreaRate
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandFamilies
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BandSideReferences
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideOccurrenceReadings
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WeightedPerimeterAreas
@@ -40,10 +40,12 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
-import Purelib.RootIsolation.Newton.Band.Basic
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandSamples
+import Purelib.Roots.Newton.Band.Basic
+
+open Purelib.Roots.Newton
 
 public section
 
@@ -57,9 +59,9 @@ open Purelib
 
 open Purelib.Geometry
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-! Build band-side requests before acquiring the shared numerical bank.
 The later readings reuse the supplied trace geometry and normalized domains. -/
@@ -120,7 +122,7 @@ theorem samples_traces (traces : PerimeterTraceBank request)
 end PerimeterTraceBank
 
 variable {bandAmbient : Rational.Box} {current : State.Raw.RawWindingState curve.polynomial bandAmbient}
-  {profile : RootContinuation.NewtonBandBounds.Profile curve.squarefree current.box}
+  {profile : NewtonBandBounds.Profile curve.squarefree current.box}
   {family : RootContinuation.PreparedNewtonBandFamilies.DifferentialFamily profile genus} {bandTarget radius :
     Fraction.Rational}
 

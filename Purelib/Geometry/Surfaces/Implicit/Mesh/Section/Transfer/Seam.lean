@@ -39,7 +39,6 @@ public def cornerRow (bank : TargetBank images) (ready : ∀ child, bank.Located
     (corner : Corner stage.owner) :=
   ((bank.get corner.face).2.rowsIn (index := bank.cornerFace corner) rfl (ready corner.face)) corner.position
 
-
 /-- The corner row's original weight is the same weight in the retained corner inspection. -/
 public theorem cornerRow_weight (bank : TargetBank images) (ready : ∀ child, bank.Located child)
     (corner : Corner stage.owner) (coordinate : Fin 3) :

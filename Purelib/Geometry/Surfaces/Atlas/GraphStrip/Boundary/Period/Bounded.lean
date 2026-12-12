@@ -83,5 +83,4 @@ public def scanDirections (saved : Bank metric density geometry sides corners) (
     (checks.2.get slot).scan positive (accepted.2 slot)
   (native, corners, framed)
 
-
 end Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Frame.Bank

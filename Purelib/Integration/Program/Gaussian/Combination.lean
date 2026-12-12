@@ -1,4 +1,5 @@
 module
+public import Purelib.Approximation.Matrix.Operational.Named
 
 public import Purelib.Integration.Program.Comparison
 import Purelib.Data.Vector.Basic
@@ -27,7 +28,6 @@ import Purelib.Data.Nat.Order
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
-import Purelib.Riemann.Periods.PeriodMatrix
 
 /-!
 # Signed finite combinations of retained source programs
@@ -38,6 +38,12 @@ first scales every actual model integrand and observation by minus one,
 then repeats that retained bank. These operations describe a signed source
 combination, not a reversed geometric path.
 -/
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
+open Purelib.Approximation.Matrix.Operational.Named.ScaledInverseCertificate (
+  coherentMul_equivalent_geometricMul
+  geometricNamed_equivalent_of_samples
+)
 
 public section
 
@@ -51,7 +57,6 @@ open Purelib.Integration.Program
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison (geometricExact_equivalent_exact)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Periods
 open Purelib.Data renaming Vector → VectorData
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.List
@@ -189,7 +194,7 @@ Both sides retain the supplied program bank. The finite comparison uses
 each original program's geometric view and the same retained tail fold.
 -/
 def outputSum_equivalent_geometricSum : ∀ programs : List RefinementProgram,
-    Equivalence.NamedEquivalent (outputSum programs).name (PeriodMatrix.geometricNamed (geometricSum programs)).name
+    Equivalence.NamedEquivalent (outputSum programs).name (geometricNamed (geometricSum programs)).name
   | [] => Geometric.Coherent.Comparison.geometricExact_equivalent_exact 0 |>.symm
   | head :: tail => Geometric.Coherent.Comparison.coherentAdd_equivalent_geometricAdd
       head.output (outputSum tail) head.geometric (geometricSum tail)
@@ -199,7 +204,7 @@ def outputSum_equivalent_geometricSum : ∀ programs : List RefinementProgram,
 private structure GeometricFoldCache (programs : List RefinementProgram) where
   output : CoherentNamed
   geometric : GeometricApproximation
-  comparison : Equivalence.NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name
+  comparison : Equivalence.NamedEquivalent output.name (geometricNamed geometric).name
   output_eq : output = outputSum programs
   geometric_eq : geometric = geometricSum programs
 
@@ -232,7 +237,7 @@ the supplied whole output/geometric folds are never rebuilt by this adopter.
 def outputSum_equivalent_geometricSum_ofOutputs (programs : List RefinementProgram)
     (output : CoherentNamed) (geometric : GeometricApproximation)
     (output_eq : output = outputSum programs) (geometric_eq : geometric = geometricSum programs) :
-    Equivalence.NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name :=
+    Equivalence.NamedEquivalent output.name (geometricNamed geometric).name :=
   match programs with
   | [] =>
       let retained := geometricFoldCache []
@@ -241,9 +246,9 @@ def outputSum_equivalent_geometricSum_ofOutputs (programs : List RefinementProgr
       let before := Eq.ndrec (motive := fun name => Equivalence.NamedEquivalent output.name name)
         (Equivalence.NamedEquivalent.refl output.name) (congrArg (fun value : CoherentNamed => value.name) first)
       let after := Eq.ndrec
-        (motive := fun name => Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed geometric).name name)
-        (Equivalence.NamedEquivalent.refl (PeriodMatrix.geometricNamed geometric).name)
-        (congrArg (fun value => (PeriodMatrix.geometricNamed value).name) last)
+        (motive := fun name => Equivalence.NamedEquivalent (geometricNamed geometric).name name)
+        (Equivalence.NamedEquivalent.refl (geometricNamed geometric).name)
+        (congrArg (fun value => (geometricNamed value).name) last)
       before.trans (retained.comparison.trans after.symm)
   | head :: tail =>
       let retained := geometricFoldCache tail
@@ -257,9 +262,9 @@ def outputSum_equivalent_geometricSum_ofOutputs (programs : List RefinementProgr
       let before := Eq.ndrec (motive := fun name => Equivalence.NamedEquivalent output.name name)
         (Equivalence.NamedEquivalent.refl output.name) (congrArg (fun value : CoherentNamed => value.name) first)
       let after := Eq.ndrec
-        (motive := fun name => Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed geometric).name name)
-        (Equivalence.NamedEquivalent.refl (PeriodMatrix.geometricNamed geometric).name)
-        (congrArg (fun value => (PeriodMatrix.geometricNamed value).name) last)
+        (motive := fun name => Equivalence.NamedEquivalent (geometricNamed geometric).name name)
+        (Equivalence.NamedEquivalent.refl (geometricNamed geometric).name)
+        (congrArg (fun value => (geometricNamed value).name) last)
       let middle := Geometric.Coherent.Comparison.coherentAdd_equivalent_geometricAdd
         headOutput retained.output headGeometric retained.geometric
         (Comparison.output_equivalent_geometric head) retained.comparison
@@ -295,8 +300,8 @@ def outputSum_equivalent_of_samples_eq (left right : List RefinementProgram)
         Purelib.Data.Gaussian.Norm.Sum.Basic.gaussianSum
           (right.map (fun program => (program.model stage).integralSample))) :
     Equivalence.NamedEquivalent (outputSum left).name (outputSum right).name := by
-  have names : Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed (geometricSum left)).name
-      (PeriodMatrix.geometricNamed (geometricSum right)).name := by
+  have names : Equivalence.NamedEquivalent (geometricNamed (geometricSum left)).name
+      (geometricNamed (geometricSum right)).name := by
     apply Sequence.Name.Equivalence.approximationEquivalent_toNamed
     apply Sequence.Equivalence.approximationEquivalentOfSamplesEq
     intro stage
@@ -378,8 +383,8 @@ chart or endpoint is reconstructed from the permutation proof.
 -/
 def outputSum_reordering {left right : List RefinementProgram} (order : List.Perm left right) :
     Equivalence.NamedEquivalent (outputSum left).name (outputSum right).name := by
-  have samples : Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed (geometricSum left)).name
-      (PeriodMatrix.geometricNamed (geometricSum right)).name := by
+  have samples : Equivalence.NamedEquivalent (geometricNamed (geometricSum left)).name
+      (geometricNamed (geometricSum right)).name := by
     apply Sequence.Name.Equivalence.approximationEquivalent_toNamed
     apply Sequence.Equivalence.approximationEquivalentOfSamplesEq
     intro stage
@@ -402,8 +407,8 @@ def outputSum_reordering_ofOutputs {left right : List RefinementProgram} (order 
     (sourceGeometric_eq : sourceGeometric = geometricSum left)
     (targetGeometric_eq : targetGeometric = geometricSum right) :
     Equivalence.NamedEquivalent sourceOutput.name targetOutput.name := by
-  have samples : Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed sourceGeometric).name
-      (PeriodMatrix.geometricNamed targetGeometric).name := by
+  have samples : Equivalence.NamedEquivalent (geometricNamed sourceGeometric).name
+      (geometricNamed targetGeometric).name := by
     apply Sequence.Name.Equivalence.approximationEquivalent_toNamed
     apply Sequence.Equivalence.approximationEquivalentOfSamplesEq
     intro stage
@@ -439,12 +444,12 @@ def outputSum_scale_ofOutputs (programs scaledPrograms : List RefinementProgram)
     sourceOutput_eq sourceGeometric_eq
   let scaled := outputSum_equivalent_geometricSum_ofOutputs scaledPrograms scaledOutput scaledGeometric
     scaledOutput_eq scaledGeometric_eq
-  let multiplication := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+  let multiplication := coherentMul_equivalent_geometricMul
     (CoherentNamed.Coherence.exact factor) sourceOutput exact sourceGeometric
     (geometricExact_equivalent_exact factor).symm source
-  have samples : Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed scaledGeometric).name
-      (PeriodMatrix.geometricNamed product).name := by
-    apply PeriodMatrix.ScaledInverseCertificate.geometricNamed_equivalent_of_samples
+  have samples : Equivalence.NamedEquivalent (geometricNamed scaledGeometric).name
+      (geometricNamed product).name := by
+    apply geometricNamed_equivalent_of_samples
     intro stage
     change scaledGeometric.sample stage = factor * sourceGeometric.sample stage
     rewrite [scaledGeometric_eq, scaled_eq, sourceGeometric_eq]
@@ -652,8 +657,8 @@ theorem signedCopies_injective (programs : List RefinementProgram) (margin : Fra
     intro small large less names
     let left := geometricSum (signedCopies large programs)
     let right := geometricSum (signedCopies small programs)
-    have geometricNames : Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed left).name
-        (PeriodMatrix.geometricNamed right).name :=
+    have geometricNames : Equivalence.NamedEquivalent (geometricNamed left).name
+        (geometricNamed right).name :=
       (outputSum_equivalent_geometricSum _).symm.trans (names.trans (outputSum_equivalent_geometricSum _))
     have operational : Equivalence.Equivalent left.toApproximation right.toApproximation :=
       (Equivalence.Equivalent.toNamed_sampling left.toApproximation).symm.trans
@@ -1192,7 +1197,7 @@ private def observedGeometricOfOutput {Item : Type} (program : Item → Refineme
     (observations : Item → CoherentNamed) (original : ∀ item, observations item = (program item).output)
     (word : List Item) (output : CoherentNamed) (output_eq : output = outputSum (word.map program)) :
     Σ geometric : GeometricApproximation,
-      { _comparison : Equivalence.NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name //
+      { _comparison : Equivalence.NamedEquivalent output.name (geometricNamed geometric).name //
         geometric = geometricSum (word.map program) } :=
   let retained := observedGeometricFold program observations original word
   let same := output_eq.trans retained.output_eq.symm
@@ -1208,8 +1213,8 @@ private def reorderedObservations {Item : Type} (program : Item → RefinementPr
     (last_eq : last = outputSum (right.map program)) : Equivalence.NamedEquivalent first.name last.name := by
   let before := observedGeometricOfOutput program observations original left first first_eq
   let after := observedGeometricOfOutput program observations original right last last_eq
-  have samples : Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed before.1).name
-      (PeriodMatrix.geometricNamed after.1).name := by
+  have samples : Equivalence.NamedEquivalent (geometricNamed before.1).name
+      (geometricNamed after.1).name := by
     apply Sequence.Name.Equivalence.approximationEquivalent_toNamed
     apply Sequence.Equivalence.approximationEquivalentOfSamplesEq
     intro stage
@@ -1434,7 +1439,7 @@ def outputSum_equivalent_geometricSum_ofObservations {Item : Type}
     (output : CoherentNamed) (geometric : GeometricApproximation)
     (output_eq : output = outputSum (word.map program))
     (geometric_eq : geometric = geometricSum (word.map program)) :
-    Equivalence.NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name :=
+    Equivalence.NamedEquivalent output.name (geometricNamed geometric).name :=
   match word with
   | [] =>
       have first : output = CoherentNamed.Coherence.exact 0 := output_eq
@@ -1442,9 +1447,9 @@ def outputSum_equivalent_geometricSum_ofObservations {Item : Type}
       let before := Eq.ndrec (motive := fun name => Equivalence.NamedEquivalent output.name name)
         (Equivalence.NamedEquivalent.refl output.name) (congrArg (fun value : CoherentNamed => value.name) first)
       let after := Eq.ndrec
-        (motive := fun name => Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed geometric).name name)
-        (Equivalence.NamedEquivalent.refl (PeriodMatrix.geometricNamed geometric).name)
-        (congrArg (fun value => (PeriodMatrix.geometricNamed value).name) last)
+        (motive := fun name => Equivalence.NamedEquivalent (geometricNamed geometric).name name)
+        (Equivalence.NamedEquivalent.refl (geometricNamed geometric).name)
+        (congrArg (fun value => (geometricNamed value).name) last)
       before.trans (geometricZero_equivalent_exact.symm.trans after.symm)
   | item :: remaining =>
       let retained := observedGeometricFold program observations original remaining
@@ -1457,9 +1462,9 @@ def outputSum_equivalent_geometricSum_ofObservations {Item : Type}
       let before := Eq.ndrec (motive := fun name => Equivalence.NamedEquivalent output.name name)
         (Equivalence.NamedEquivalent.refl output.name) (congrArg (fun value : CoherentNamed => value.name) first)
       let after := Eq.ndrec
-        (motive := fun name => Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed geometric).name name)
-        (Equivalence.NamedEquivalent.refl (PeriodMatrix.geometricNamed geometric).name)
-        (congrArg (fun value => (PeriodMatrix.geometricNamed value).name) last)
+        (motive := fun name => Equivalence.NamedEquivalent (geometricNamed geometric).name name)
+        (Equivalence.NamedEquivalent.refl (geometricNamed geometric).name)
+        (congrArg (fun value => (geometricNamed value).name) last)
       let middle := coherentAdd_equivalent_geometricAdd headOutput retained.output headGeometric retained.geometric
         (Comparison.output_equivalent_geometric_ofOutput (program item) headOutput (original item)) retained.comparison
       before.trans (middle.trans after.symm)
@@ -1499,11 +1504,11 @@ def outputSum_scale_ofObservations {Index : Type} (source target : Index → Ref
     sourceOutput sourceGeometric sourceOutput_eq sourceGeometric_eq
   let targetComparison := outputSum_equivalent_geometricSum_ofObservations target targetHeads targetOriginal word
     targetOutput targetGeometric targetOutput_eq targetGeometric_eq
-  let multiplication := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+  let multiplication := coherentMul_equivalent_geometricMul
     coefficient sourceOutput exact sourceGeometric (geometricExact_equivalent_exact factor).symm sourceComparison
-  have samples : Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed targetGeometric).name
-      (PeriodMatrix.geometricNamed product).name := by
-    apply PeriodMatrix.ScaledInverseCertificate.geometricNamed_equivalent_of_samples
+  have samples : Equivalence.NamedEquivalent (geometricNamed targetGeometric).name
+      (geometricNamed product).name := by
+    apply geometricNamed_equivalent_of_samples
     intro stage
     change targetGeometric.sample stage = factor * sourceGeometric.sample stage
     rewrite [targetGeometric_eq, sourceGeometric_eq, scaledObservationWord source target factor scaled word]
@@ -1525,7 +1530,6 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison (coherentNeg_equivalent_geometricNeg)
-open Purelib.Riemann.Periods
 
 /-- Negating each retained finite scalar sample negates its same ordered Gaussian sum. -/
 private theorem negativeSampleWord {Index : Type} (value : Index → Canonical) : ∀ word : List Index,
@@ -1582,14 +1586,14 @@ def outputSum_reverseParameter_ofComparisons {Index : Type} (source target : Ind
     (sourceGeometric_eq : sourceGeometric = geometricSum (word.map source))
     (targetGeometric_eq : targetGeometric = geometricSum (backwards.map target))
     (sourceComparison : Equivalence.NamedEquivalent sourceOutput.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (targetComparison : Equivalence.NamedEquivalent targetOutput.name
-      (PeriodMatrix.geometricNamed targetGeometric).name) :
+      (geometricNamed targetGeometric).name) :
     Equivalence.NamedEquivalent targetOutput.name (CoherentNamed.neg sourceOutput).name := by
   let negative := coherentNeg_equivalent_geometricNeg sourceOutput sourceGeometric sourceComparison
-  have samples : Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed targetGeometric).name
-      (PeriodMatrix.geometricNamed sourceGeometric.neg).name := by
-    apply PeriodMatrix.ScaledInverseCertificate.geometricNamed_equivalent_of_samples
+  have samples : Equivalence.NamedEquivalent (geometricNamed targetGeometric).name
+      (geometricNamed sourceGeometric.neg).name := by
+    apply geometricNamed_equivalent_of_samples
     intro stage
     change targetGeometric.sample stage = -(sourceGeometric.sample stage)
     rewrite [sourceGeometric_eq, targetGeometric_eq, backwardsOriginal]
@@ -1670,9 +1674,9 @@ theorem outputSum_reverseParameter_ofObservations_agrees {Index : Type} (source 
       let targetComparison := outputSum_equivalent_geometricSum_ofObservations target targetHeads targetOriginal
         backwards targetOutput targetGeometric targetOutput_eq targetGeometric_eq
       let negative := coherentNeg_equivalent_geometricNeg sourceOutput sourceGeometric sourceComparison
-      have samples : Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed targetGeometric).name
-          (PeriodMatrix.geometricNamed sourceGeometric.neg).name := by
-        apply PeriodMatrix.ScaledInverseCertificate.geometricNamed_equivalent_of_samples
+      have samples : Equivalence.NamedEquivalent (geometricNamed targetGeometric).name
+          (geometricNamed sourceGeometric.neg).name := by
+        apply geometricNamed_equivalent_of_samples
         intro stage
         change targetGeometric.sample stage = -(sourceGeometric.sample stage)
         rewrite [sourceGeometric_eq, targetGeometric_eq, backwardsOriginal]
@@ -1772,8 +1776,8 @@ def outputSum_map_close_ofComparisons {Index : Type} (source target : Index → 
     (firstGeometric lastGeometric : GeometricApproximation)
     (firstGeometricOriginal : firstGeometric = geometricSum (word.map source))
     (lastGeometricOriginal : lastGeometric = geometricSum (word.map target))
-    (firstMeaning : Equivalence.NamedEquivalent first.name (PeriodMatrix.geometricNamed firstGeometric).name)
-    (lastMeaning : Equivalence.NamedEquivalent last.name (PeriodMatrix.geometricNamed lastGeometric).name)
+    (firstMeaning : Equivalence.NamedEquivalent first.name (geometricNamed firstGeometric).name)
+    (lastMeaning : Equivalence.NamedEquivalent last.name (geometricNamed lastGeometric).name)
     (_firstMeaningOriginal : firstMeaning = outputSum_equivalent_geometricSum_ofObservations
       source sourceHeads sourceOriginal word first firstGeometric firstOriginal firstGeometricOriginal)
     (_lastMeaningOriginal : lastMeaning = outputSum_equivalent_geometricSum_ofObservations
@@ -1810,8 +1814,8 @@ theorem outputSum_map_close_ofComparisons_eq {Index : Type} (source target : Ind
     (firstGeometric lastGeometric : GeometricApproximation)
     (firstGeometricOriginal : firstGeometric = geometricSum (word.map source))
     (lastGeometricOriginal : lastGeometric = geometricSum (word.map target))
-    (firstMeaning : Equivalence.NamedEquivalent first.name (PeriodMatrix.geometricNamed firstGeometric).name)
-    (lastMeaning : Equivalence.NamedEquivalent last.name (PeriodMatrix.geometricNamed lastGeometric).name)
+    (firstMeaning : Equivalence.NamedEquivalent first.name (geometricNamed firstGeometric).name)
+    (lastMeaning : Equivalence.NamedEquivalent last.name (geometricNamed lastGeometric).name)
     (firstMeaningOriginal : firstMeaning = outputSum_equivalent_geometricSum_ofObservations
       source sourceHeads sourceOriginal word first firstGeometric firstOriginal firstGeometricOriginal)
     (lastMeaningOriginal : lastMeaning = outputSum_equivalent_geometricSum_ofObservations

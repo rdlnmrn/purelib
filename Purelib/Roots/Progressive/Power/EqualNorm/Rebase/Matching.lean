@@ -1,0 +1,198 @@
+module
+
+import Purelib.Data.Fin.Bijection.Basic
+public import Purelib.Data.Fin.Bijection.Search
+import Purelib.Data.Gaussian.Basic
+import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Nat.Positive
+import Purelib.Polynomial.Dense.Basic
+import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
+import Purelib.Polynomial.Power.Gaussian
+import Purelib.Polynomial.Power.Gaussian.Reference
+import Purelib.Polynomial.Power.Gaussian.Squarefree
+import Purelib.Roots.Exact.Basic
+import Purelib.Roots.Exact.Ownership.Basic
+import Purelib.Roots.Exact.Ownership.Injective
+import Purelib.Roots.FTA.Squarefree.Basic
+import Purelib.Roots.Owner.Family.FTA
+import Purelib.Roots.Power.Isolation
+import Purelib.Roots.Progressive.Chamber.Frame
+import Purelib.Roots.Progressive.Power.EqualNorm.Move.Budget
+public import Purelib.Roots.Progressive.Power.EqualNorm.Move.Track
+import Purelib.Roots.Progressive.Power.Frame.Basic
+import Purelib.Roots.Track.Basic
+import Purelib.Data.Rat.Fraction
+import Purelib.Geometry.Rational.Box.Basic
+import Purelib.Polynomial.Dense.Gaussian.Basic
+import Purelib.Roots.Owner.Local.Basic
+import Purelib.Roots.State.WindingOne.Basic
+
+/-! Injective finite owner matching between transported and independent target tracks for equal-norm moves. -/
+
+public section
+
+namespace Purelib.Roots.Progressive.Power.EqualNorm.Rebase.Matching
+
+open Purelib.Polynomial.Power.Gaussian
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Data.Nat.Positive (RootDegree)
+open Purelib.Roots.Progressive.Power.EqualNorm.Move.Budget (GlobalMoveSmall)
+open Purelib.Data.Gaussian.Norm.Basic (normSq)
+open Purelib
+open Purelib.Data
+open Purelib.Polynomial
+open Purelib.Roots
+open Purelib.Data.Gaussian
+
+/-- The target isolation's raw list length equals the displayed chamber
+degree. -/
+theorem targetTrackCountEq
+    {target : Canonical} (targetNonzero : target ≠ 0)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value) :
+    (Power.Isolation.isolationResult targetNonzero degree
+        degreeAtLeastTwo).boxes.isolation.tracks.length =
+      (Power.Gaussian.reference target degree).degree := by
+  calc
+    (Power.Isolation.isolationResult targetNonzero degree
+        degreeAtLeastTwo).boxes.isolation.tracks.length =
+        (Power.Gaussian.rootPolynomial target degree).natDegree :=
+      (Power.Isolation.isolationResult targetNonzero degree
+        degreeAtLeastTwo).boxes.isolation.tracks_length
+    _ = degree.value := Power.Gaussian.rootPolynomial_degree target degree
+    _ = (Power.Gaussian.reference target degree).degree :=
+      (Power.Gaussian.reference_degree target degree).symm
+
+/-- The selected original target-isolation track starts in exactly the corresponding target chamber owner box. -/
+@[simp] theorem
+  targetTrack_get_box_eq_chamber_owner
+    {target : Canonical} (targetNonzero : target ≠ 0)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (index : Fin
+      (Power.Isolation.isolationResult targetNonzero degree
+        degreeAtLeastTwo).boxes.isolation.tracks.length) :
+    ((Power.Isolation.isolationResult targetNonzero degree
+        degreeAtLeastTwo).boxes.isolation.tracks.get index).initial.box =
+      ((Frame.Basic.chamberFrame targetNonzero degree degreeAtLeastTwo).owner
+        (Fin.cast (targetTrackCountEq targetNonzero degree degreeAtLeastTwo)
+          index)).box := by
+  simp [-eq_self, -iff_self, Frame.Basic.chamberFrame, Frame.Basic.fromResult,
+    Chamber.Frame.ChamberFrame.owner,
+    Owner.Family.Basic.OwnerFamily.ofResult,
+    FTA.Squarefree.AdapterResult.trackAt,
+    Exact.Basic.Output.trackAt,
+    Exact.Basic.Output.trackIndex]
+  rfl
+
+/-- Deterministic target-isolation ownership of a transported source track. -/
+@[expose] def transportedOwnerSelection
+    {source target : Canonical}
+    (sourceNonzero : source ≠ 0) (targetNonzero : target ≠ 0)
+    (equalNorm : normSq source = normSq target)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : GlobalMoveSmall sourceNonzero target degree degreeAtLeastTwo)
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
+    Exact.Ownership.Basic.OwnerSelection
+      (Power.Isolation.isolationResult targetNonzero degree
+        degreeAtLeastTwo).boxes.isolation
+      (Move.Track.transportedFrameTrack sourceNonzero targetNonzero equalNorm degree
+        degreeAtLeastTwo small index) :=
+  (Power.Isolation.isolationResult targetNonzero degree degreeAtLeastTwo).boxes.ownership
+    (Move.Track.transportedFrameTrack sourceNonzero targetNonzero equalNorm degree
+      degreeAtLeastTwo small index)
+    (Move.Track.transportedFrameTrack_supported sourceNonzero targetNonzero equalNorm
+      degree degreeAtLeastTwo small index)
+
+/-- The finite owner map from transported-frame indices to independently
+isolated target-frame indices. -/
+@[expose] def rebaseMap
+    {source target : Canonical}
+    (sourceNonzero : source ≠ 0) (targetNonzero : target ≠ 0)
+    (equalNorm : normSq source = normSq target)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : GlobalMoveSmall sourceNonzero target degree degreeAtLeastTwo) :
+    Fin (Power.Gaussian.reference target degree).degree →
+      Fin (Power.Gaussian.reference target degree).degree := fun index =>
+  Fin.cast (targetTrackCountEq targetNonzero degree degreeAtLeastTwo)
+    (transportedOwnerSelection sourceNonzero targetNonzero equalNorm degree
+      degreeAtLeastTwo small index).owner
+
+/-- Distinct transported tracks select distinct owners in the independent target isolation. -/
+theorem rebaseMap_injective
+    {source target : Canonical}
+    (sourceNonzero : source ≠ 0) (targetNonzero : target ≠ 0)
+    (equalNorm : normSq source = normSq target)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : GlobalMoveSmall sourceNonzero target degree degreeAtLeastTwo) :
+    Function.Injective (rebaseMap sourceNonzero targetNonzero equalNorm
+      degree
+      degreeAtLeastTwo small) := by
+  let output :=
+    (Power.Isolation.isolationResult targetNonzero degree degreeAtLeastTwo).boxes.isolation
+  let family : Fin (Power.Gaussian.reference target degree).degree →
+      Track.Basic.WindingOneTrack (Power.Gaussian.rootPolynomial target degree)
+        (Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox (Power.Gaussian.rootPolynomial target
+          degree))
+          :=
+    fun index => Move.Track.transportedFrameTrack sourceNonzero targetNonzero equalNorm
+      degree degreeAtLeastTwo small index
+  have rawInjective : Function.Injective (fun index =>
+      (transportedOwnerSelection sourceNonzero targetNonzero equalNorm
+        degree
+        degreeAtLeastTwo small index).owner) := by
+    change Function.Injective (fun index =>
+      (Exact.Ownership.Prepare.selectOutputOwner
+        (by rw [Power.Gaussian.rootPolynomial_degree]; exact degreeAtLeastTwo)
+        (Power.Gaussian.Squarefree.squarefree targetNonzero degree)
+        (Power.Isolation.isolationInput targetNonzero degree degreeAtLeastTwo).elimination
+        output (family index)
+        (Move.Track.transportedFrameTrack_supported sourceNonzero targetNonzero equalNorm
+          degree degreeAtLeastTwo small index)).owner)
+    exact Exact.Ownership.Injective.selectedOwner_injective
+      (by rw [Power.Gaussian.rootPolynomial_degree]; exact degreeAtLeastTwo)
+      (Power.Gaussian.Squarefree.squarefree targetNonzero degree)
+      (Power.Isolation.isolationInput targetNonzero degree degreeAtLeastTwo).elimination
+      output family
+      (Move.Track.transportedFrameTrack_supported sourceNonzero targetNonzero equalNorm
+        degree degreeAtLeastTwo small)
+      (Move.Track.transportedFrameTracks_pairwise sourceNonzero targetNonzero equalNorm
+        degree degreeAtLeastTwo small)
+  intro left right equal
+  apply rawInjective
+  apply Fin.ext
+  simpa only [rebaseMap, Fin.val_cast] using
+    congrArg (fun index => index.val) equal
+
+/-- Build the finite bijection from transported labels to independent target labels using the retained injective owner
+map. -/
+@[expose] def rebaseMatching
+    {source target : Canonical}
+    (sourceNonzero : source ≠ 0) (targetNonzero : target ≠ 0)
+    (equalNorm : normSq source = normSq target)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : GlobalMoveSmall sourceNonzero target degree degreeAtLeastTwo) :
+    Data.Fin.Bijection
+      (Power.Gaussian.reference target degree).degree
+      (Power.Gaussian.reference target degree).degree :=
+  Data.Fin.Bijection.ofInjectiveEndomap
+    (rebaseMap sourceNonzero targetNonzero equalNorm degree degreeAtLeastTwo
+      small)
+    (rebaseMap_injective sourceNonzero targetNonzero equalNorm degree
+      degreeAtLeastTwo small)
+
+/-- The matching's forward function is exactly the original retained owner-selection map. -/
+@[simp] theorem rebaseMatching_forward
+    {source target : Canonical}
+    (sourceNonzero : source ≠ 0) (targetNonzero : target ≠ 0)
+    (equalNorm : normSq source = normSq target)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : GlobalMoveSmall sourceNonzero target degree degreeAtLeastTwo)
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
+    (rebaseMatching sourceNonzero targetNonzero equalNorm degree
+      degreeAtLeastTwo small).forward index =
+      rebaseMap sourceNonzero targetNonzero equalNorm degree
+        degreeAtLeastTwo
+        small index := rfl
+
+end Purelib.Roots.Progressive.Power.EqualNorm.Rebase.Matching
+
+end

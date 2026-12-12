@@ -10,7 +10,7 @@ import Purelib.Curves.Superelliptic.Topology.Cells.Triangles
 import Purelib.Curves.Superelliptic.Topology.Cells.Components
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Data.Vector.Dependent
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 import Purelib.Topology.Chain.PathBoundary
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts

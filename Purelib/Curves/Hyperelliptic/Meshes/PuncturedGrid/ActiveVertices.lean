@@ -10,22 +10,20 @@ public import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Pairwise
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Topology.Mesh.CornerWalks
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryCounts
-import Purelib.Riemann.Meshes.GridLiftedTriangleStars
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedTriangleStars
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.GridLiftedCornerConnections
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedCornerConnections
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
 import Purelib.Topology.Mesh.CoordinateTriangulation
-import Purelib.Riemann.Integration.PuncturedVertexStars
+import Purelib.Curves.Hyperelliptic.Integration.PuncturedVertexStars
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Data.Gaussian.Components.Basic
 import Init.Data.List.OfFn
@@ -74,17 +72,17 @@ open Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 
 open Purelib.Polynomial.Geometry.Grid.FromStates
 
-open Purelib.Riemann.Integration.PuncturedVertexStars
+open Purelib.Curves.Hyperelliptic.Integration.PuncturedVertexStars
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Meshes.GridLiftedCornerConnections.FramedPuncturedGrid.RegularIncident
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedCornerConnections.FramedPuncturedGrid.RegularIncident
 
-open Purelib.Riemann.Meshes.GridLiftedTriangleStars
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedTriangleStars
 
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid
 
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices
 
 open Purelib.Topology.Mesh
 
@@ -94,11 +92,11 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Topology.Mesh.CoordinateTriangulation (vertexAt)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open _root_.Purelib.Polynomial.Geometry.Grid.ClearGrid (Interval VerticalLine HorizontalLine)
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices (VertexBank)
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices (VertexBank)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh)
 open Purelib.Topology.Mesh.CornerWalks.OrientedTriangle (ContainsVertex)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
 
 namespace Curves.Hyperelliptic.Meshes.PuncturedGrid.ActiveVertices
 
@@ -190,7 +188,7 @@ private theorem coordinates_nodup (vertical : List (VerticalLine polynomial ambi
 
 end Curves.Hyperelliptic.Meshes.PuncturedGrid.ActiveVertices
 
-namespace RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank
+namespace Roots.SquareRoot.Grid.LiftedVertices.VertexBank
 
 /-- The canonical vertex bank's retained coordinate list has no duplicates. -/
 theorem build_nodup
@@ -199,9 +197,9 @@ theorem build_nodup
   ActiveVertices.coordinates_nodup grid.vertical grid.horizontal
     grid.vertical_ordered grid.horizontal_ordered
 
-end RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank
+end Roots.SquareRoot.Grid.LiftedVertices.VertexBank
 
-namespace RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank
+namespace Roots.SquareRoot.Grid.LiftedVertices.VertexBank
 
 /-- The canonical lifted vertex count is twice the product of the original coordinate-line counts. -/
 theorem build_count
@@ -211,7 +209,7 @@ theorem build_count
   unfold VertexBank.count VertexBank.liftedCount VertexBank.build
   rw [Flatten.length_flatMap_map]
 
-end RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank
+end Roots.SquareRoot.Grid.LiftedVertices.VertexBank
 
 namespace Curves.Hyperelliptic.Meshes.PuncturedGrid.ActiveVertices
 
@@ -227,7 +225,7 @@ private theorem vertexAt_injective (coordinates : List Basic.Canonical) (unique 
 
 end Curves.Hyperelliptic.Meshes.PuncturedGrid.ActiveVertices
 
-namespace RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank
+namespace Roots.SquareRoot.Grid.LiftedVertices.VertexBank
 
 /-- With a unique coordinate bank, coordinate and sheet determine the literal retained index. This is deliberately not
 asserted for arbitrary duplicate-containing caches. -/
@@ -241,9 +239,9 @@ theorem eq_of_coordinate_sheet
         coordinates) sheets).trans
       (SheetIndex.encode_decode last))
 
-end RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank
+end Roots.SquareRoot.Grid.LiftedVertices.VertexBank
 
-namespace RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank
+namespace Roots.SquareRoot.Grid.LiftedVertices.VertexBank
 
 /-- A duplicate-free retained vertex bank reads each original coordinate and sheet back to its exact index. -/
 theorem index_coordinate
@@ -252,9 +250,9 @@ theorem index_coordinate
     vertices.index (vertices.coordinate index) (vertices.coordinate_onGrid index) (vertices.sheet index) = index :=
   vertices.eq_of_coordinate_sheet unique (vertices.coordinate_index _ _ _) (vertices.sheet_index _ _ _)
 
-end RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank
+end Roots.SquareRoot.Grid.LiftedVertices.VertexBank
 
-namespace RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank
+namespace Roots.SquareRoot.Grid.LiftedVertices.VertexBank
 
 /-- Transfer the unique Cartesian enumeration into the actual cache. The two root sheets remain separate even if that
 cache has repeated coordinates. -/
@@ -264,9 +262,9 @@ cache has repeated coordinates. -/
     ((VertexBank.build grid).coordinate_onGrid index)
     ((VertexBank.build grid).sheet index)
 
-end RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank
+end Roots.SquareRoot.Grid.LiftedVertices.VertexBank
 
-namespace RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank
+namespace Roots.SquareRoot.Grid.LiftedVertices.VertexBank
 
 /-- Transferring the canonical Cartesian sheet indices into the retained bank is injective. -/
 theorem canonicalIndex_injective
@@ -279,7 +277,7 @@ theorem canonicalIndex_injective
   · exact (vertices.sheet_index _ _ _).symm.trans
       ((congrArg vertices.sheet same).trans (vertices.sheet_index _ _ _))
 
-end RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank
+end Roots.SquareRoot.Grid.LiftedVertices.VertexBank
 
 namespace Curves.Hyperelliptic.Meshes.PuncturedGrid.ActiveVertices
 
@@ -295,7 +293,7 @@ private theorem index_congr_coordinates (vertices : VertexBank grid) {first last
 
 end Curves.Hyperelliptic.Meshes.PuncturedGrid.ActiveVertices
 
-namespace RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank
+namespace Roots.SquareRoot.Grid.LiftedVertices.VertexBank
 
 /-- Every retained index fixed by coordinate-and-sheet readback occurs in the canonical enumeration. -/
 theorem canonicalIndex_covers
@@ -314,7 +312,7 @@ theorem canonicalIndex_covers
   exact (ActiveVertices.index_congr_coordinates vertices coordinateEq _ _
     _).trans readback
 
-end RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank
+end Roots.SquareRoot.Grid.LiftedVertices.VertexBank
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}

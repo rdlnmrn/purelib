@@ -20,7 +20,7 @@ public import Purelib.Integration.Program.Gaussian.CCL.Replay.Representation
 import Purelib.Integration.Program.Gaussian.CCL.Replay.StepProjection
 import Purelib.Integration.Program.Gaussian.Query.CursorRepresentation
 
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Approximation.Gaussian.Sequence.Process
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Approximation.Gaussian.Process.Recipe.Cursor
@@ -96,7 +96,7 @@ public theorem consume_rep (program : Basic.CachedProgram) (emitted : List Bool)
           | cons bit rest => exact ⟨_, rfl, nextRep, rfl, rfl⟩
 
 section
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 open Purelib.Computation.Query
 open Purelib.Data.CCL.Transducer
 open Purelib.Integration.Program.Gaussian.CCL.Replay
@@ -109,7 +109,7 @@ that same selected result through certified consumption. -/
 public theorem nextBit_rep {program : Basic.CachedProgram} {actual : Machine} {machine :
   Replay.Machine}
     (represented : MachineRep program actual machine) :
-    ∃ next, ((Machine.nextBit (IntegrationReplay.control program) machine).run program.stage).value = .ok next ∧
+    ∃ next, ((Machine.nextBit (Queries.control program) machine).run program.stage).value = .ok next ∧
       MachineRep program (Machine.Step.nextBit actual).2 next := by
   cases actual with
   | mk actualMode actualEmitted actualPending =>
@@ -124,7 +124,7 @@ public theorem nextBit_rep {program : Basic.CachedProgram} {actual : Machine} {m
               obtain ⟨emission, valueEqual, emissionRep⟩ := StepProjection.step_rep modeRep
               rewrite [Machine.nextBit_run]
               change ∃ next,
-                (((Controller.step (IntegrationReplay.control program) mode).map
+                (((Controller.step (Queries.control program) mode).map
                   (fun result => result.bind (Replay.Machine.Consume.consume actualEmitted))).run program.stage).value =
                     .ok next ∧ _
               rw [Protocol.map_run_value, valueEqual]
@@ -140,7 +140,7 @@ procedure therefore share their complete selected state sequence. -/
 public theorem advance_rep {program : Basic.CachedProgram} (count : Nat) :
     ∀ {actual : Machine} {machine : Replay.Machine},
       MachineRep program actual machine →
-      ∃ result, ((Machine.advance (IntegrationReplay.control program) machine count).run program.stage).value = .ok
+      ∃ result, ((Machine.advance (Queries.control program) machine count).run program.stage).value = .ok
         result ∧
         MachineRep program (Machine.Advance.advance actual count) result := by
   induction count with
@@ -153,7 +153,7 @@ public theorem advance_rep {program : Basic.CachedProgram} (count : Nat) :
       rw [Machine.advance_run, Protocol.iterate, Protocol.bind_run_value]
       change ∃ result,
         ((Protocol.iterate _ count
-          ((Machine.nextBit (IntegrationReplay.control program) machine).run program.stage).value).run
+          ((Machine.nextBit (Queries.control program) machine).run program.stage).value).run
             program.stage).value =
             .ok result ∧ _
       rw [nextEqual, ← Machine.advance_run]
@@ -161,7 +161,7 @@ public theorem advance_rep {program : Basic.CachedProgram} (count : Nat) :
 
 end
 
-open Purelib.CCL.Progressive in
+open Purelib.Integration.CCL in
 open Purelib.Data.CCL.Transducer in
 open Purelib.Integration.Program.Gaussian.CCL.Replay in
 open Purelib.Integration.Program.Gaussian.Cached in
@@ -173,7 +173,7 @@ Its finite actual advance and retained replay advance remain related
 after every requested bit. -/
 public theorem initial_advance_rep (program : Basic.CachedProgram) (index count : Nat) :
     ∃ result,
-      ((Machine.advance (IntegrationReplay.control program) (Replay.Machine.initial index)
+      ((Machine.advance (Queries.control program) (Replay.Machine.initial index)
         count).run
         program.stage).value = .ok result ∧
       MachineRep program
@@ -182,7 +182,7 @@ public theorem initial_advance_rep (program : Basic.CachedProgram) (index count 
   advance_rep count (MachineRep.initial program index)
 
 open Purelib.Approximation.Gaussian in
-open Purelib.CCL.Progressive in
+open Purelib.Integration.CCL in
 open Purelib.Computation.Query in
 open Purelib.Data.CCL.Transducer in
 open Purelib.Integration.Program.Gaussian.CCL.Replay in
@@ -192,7 +192,7 @@ open Purelib.Integration.Program.Gaussian.Cached in
 The first-bit computation retains the source recipe refinement query
 and the oracle reply at exactly that source stage. No additional query
 or reordering is introduced by the singleton advance. -/
-public theorem initial_one_trace (control : IntegrationReplay.Control) (index : Nat)
+public theorem initial_one_trace (control : Queries.Control) (index : Nat)
     (oracle : Nat → Basic.CachedModel) :
     ((Machine.advance control (Replay.Machine.initial index) 1).run oracle).trace =
       [⟨Process.Recipe.refine control .source index Emission.Initial.Budget.initialRadiusSq,

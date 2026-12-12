@@ -4,22 +4,18 @@ import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Clearance.Box.Line.Restriction
 import Purelib.Data.List.Map
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Geometry.ClearPath
-public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchGrid
-import Purelib.Polynomial.Geometry.Grid.FromStates
+import Purelib.Polynomial.Geometry.Grid.Vertices
 public import Purelib.Polynomial.Geometry.Grid.Extension.NonrootConnector
-public import Purelib.Riemann.Paths.ClearBoxPaths
 
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 public import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.Riemann.Readings.PreparedBoundaryClosure
+public import Purelib.Polynomial.Geometry.ClearPath.Winding
 import Purelib.Polynomial.Geometry.Grid.Winding
+
 
 /-!
 # Coordinate-preserving extensions of a retained clear grid
@@ -36,7 +32,6 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry.Rational
 open Purelib.Polynomial
-open Purelib.Riemann
 
 public section
 
@@ -97,16 +92,6 @@ theorem path (included : CoordinateInclusion first second) {pathAmbient : Box} :
   | _, _, .nil _, member => included.vertex member
   | _, _, .cons _ tail, member => ⟨included.vertex member.1, included.path tail member.2⟩
 
-/-- Coordinate inclusion preserves the vertices of all four retained paths of a closed boundary tour. -/
-theorem tour {genus : Nat} {curve : Curves.Hyperelliptic.Basic.HyperellipticCurve genus}
-    {first second : ClearGrid curve.polynomial ambient} (included :
-      CoordinateInclusion first second)
-    (tour : Readings.PreparedBoundaryClosure.ClosedBoundaryDoublePath curve) (onGrid :
-      Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchGrid.Grid.ContainsTourVertices first tour) :
-    Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchGrid.Grid.ContainsTourVertices second tour :=
-  ⟨included.path _ onGrid.1, included.path _ onGrid.2.1,
-    included.path _ onGrid.2.2.1, included.path _ onGrid.2.2.2⟩
-
 end
 
 /-- Re-split the actual old walk at the new lines.  Its original endpoints
@@ -122,51 +107,11 @@ theorem resplit_winding (included : CoordinateInclusion first second) {start fin
   Gaussian.Basic.Canonical}
     (walk : Geometry.Grid.Walks.Walk first start finish) (finishMember : FromStates.ContainsVertex
       first finish) :
-    Riemann.Paths.PreparedPathWinding.ClearPath.rawWinding (included.resplit walk finishMember).path =
-      Riemann.Paths.PreparedPathWinding.ClearPath.rawWinding walk.path :=
+    Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath.rawWinding (included.resplit walk finishMember).path =
+      Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath.rawWinding walk.path :=
   Geometry.Grid.Winding.splitPath_winding second walk.path _
 
 end CoordinateInclusion
-
-section
-
-open Purelib.Polynomial.Elimination.Axis
-open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
-open Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider (AxisClearances)
-
-/-- The literal retained clear-box route uses only endpoint coordinates from the same grid.
-
-Its whole factory equation reduces the original zero, one or two-edge
-construction. The actual possible corner combines the retained target's
-real coordinate with the source's imaginary coordinate. No containing-edge
-claim is inferred from box containment, and the supplied route is unchanged.
--/
-theorem route_vertices {box : Box} (grid : ClearGrid polynomial ambient)
-    (clearance : Clearance.Box.Region.RegionClearance polynomial box)
-    (source target : Gaussian.Basic.Canonical) (first : box.Contains source) (last : box.Contains target)
-    (route : Paths.ClearBoxPaths.Route polynomial box source target)
-    (route_eq : route = Paths.ClearBoxPaths.Route.build clearance source target first last)
-    (sourceOn : FromStates.ContainsVertex grid source) (targetOn : FromStates.ContainsVertex grid target) :
-    FromStates.ContainsPathVertices grid route.path := by
-  cases route_eq
-  unfold Paths.ClearBoxPaths.Route.build
-  split
-  · rename_i same
-    cases same
-    exact sourceOn
-  · dsimp only
-    split
-    · change FromStates.ContainsVertex grid source ∧ FromStates.ContainsVertex grid target
-      exact ⟨sourceOn, targetOn⟩
-    · split
-      · change FromStates.ContainsVertex grid source ∧ FromStates.ContainsVertex grid target
-        exact ⟨sourceOn, targetOn⟩
-      · change FromStates.ContainsVertex grid source ∧
-          FromStates.ContainsVertex grid (Gaussian.Components.Basic.point target.re source.im) ∧
-          FromStates.ContainsVertex grid target
-        exact ⟨sourceOn, ⟨targetOn.1, sourceOn.2⟩, targetOn⟩
-
-end
 
 /-- Extend a clear grid with two displayed lists of certified lines.
 
@@ -282,3 +227,43 @@ end Enclosure
 end
 
 end Purelib.Polynomial.Geometry.Grid.Extension
+
+namespace Purelib.Polynomial.Geometry.Grid.Extension.CoordinateInclusion
+
+open Purelib
+open Purelib.Polynomial.Geometry.Grid
+open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
+
+variable {polynomial : Purelib.Polynomial.Geometry.ClearPath.GaussianPolynomial} {ambient :
+  Purelib.Geometry.Rational.Box}
+  {first second : ClearGrid polynomial ambient} (included :
+    CoordinateInclusion first second)
+
+/-- Enlarging the grid and resplitting the actual concatenated walk preserves its exact two original path factors. -/
+public theorem resplit_append {start middle finish : Data.Gaussian.Basic.Canonical}
+    (left : Walks.Walk first start middle) (right : Walks.Walk first middle finish)
+    (middleMember : FromStates.ContainsVertex first middle) (finishMember : FromStates.ContainsVertex first finish) :
+    included.resplit (left.append right) finishMember =
+      (included.resplit left middleMember).append (included.resplit right finishMember) := by
+  induction left with
+  | nil => rfl
+  | cons edge tail ih =>
+      change (Walks.splitSegment second edge.segment (included.vertex edge.vertices.1) (included.vertex
+        edge.vertices.2)).append
+        (included.resplit (tail.append right) finishMember) =
+          ((Walks.splitSegment second edge.segment (included.vertex edge.vertices.1) (included.vertex
+            edge.vertices.2)).append
+            (included.resplit tail middleMember)).append (included.resplit right finishMember)
+      rw [ih, Walk.append_assoc]
+
+/-- Resplitting commutes with erased transport of the actual original walk endpoints. -/
+public theorem resplit_castEndpoints {start finish nextStart nextFinish : Data.Gaussian.Basic.Canonical}
+    (walk : Walks.Walk first start finish) (startEq : start = nextStart) (finishEq : finish = nextFinish)
+    (member : FromStates.ContainsVertex first finish) :
+    included.resplit (walk.castEndpoints startEq finishEq) (finishEq ▸ member) =
+      (included.resplit walk member).castEndpoints startEq finishEq := by
+  cases startEq
+  cases finishEq
+  rfl
+
+end Purelib.Polynomial.Geometry.Grid.Extension.CoordinateInclusion

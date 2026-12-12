@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence
 import Purelib.Curves.Superelliptic.Branches.Mesh.Sides
 import Purelib.Curves.Superelliptic.Branches.Mesh.Sewing
-import Purelib.RootIsolation.Power.Mesh.Exterior
+import Purelib.Roots.Power.Mesh.Exterior
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Polygon.Stokes.Family
 import Purelib.Data.List.Search
@@ -31,7 +31,7 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Geometry.Rational (Box)
 
@@ -45,8 +45,8 @@ variable {sheets : Nat}
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : Refinement cells chosenDepth} {exteriors : Exteriors refined}
   {sewing : exteriors.Sewing} {vertices : VertexBank refined} {identified : sewing.Vertices vertices}
   {meshes : identified.Meshes}

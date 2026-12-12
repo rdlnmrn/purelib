@@ -12,14 +12,14 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Periods.WeightedPeriodNames
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Integration.Periods.WeightedPeriodNames
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ZeroPeriods
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces
 import Purelib.Polynomial.Geometry.Grid.Extension
@@ -38,12 +38,13 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Polynomial.Geometry.Grid.FromStates
-import Purelib.Riemann.Meshes.PuncturedGridBoundary
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridBoundary
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+
+open Purelib.Integration.Periods
 
 section
 
@@ -75,11 +76,11 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces.Framed
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid
 
 public section
 
@@ -93,12 +94,12 @@ open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Curves.Hyperelliptic.Branches.Cuts (Ambient)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
-open Purelib.Riemann.Periods.WeightedPeriodNames (programApproximation)
+open Purelib.Integration.Periods.WeightedPeriodNames (programApproximation)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank (FaceModels)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods (PeriodDomain ContainedPeriod PeriodMesh)
 
@@ -109,18 +110,18 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   (face : RegularFace bank) {base : FramedPuncturedGrid
     curve branches higher}
   (included : Purelib.Polynomial.Geometry.Grid.Extension.CoordinateInclusion bank.grid base.bank.grid)
-  (frames : RootIsolation.SquareRoot.Grid.RootFrames base.bank.grid)
+  (frames : Roots.SquareRoot.Grid.RootFrames base.bank.grid)
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.FacePeriods
 
 /-- Reuse the entire cached list; restrict only its coverage certificate. No root isolation or owner selection is
 repeated. -/
-@[expose] def includedFrames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid :=
+@[expose] def includedFrames : Roots.SquareRoot.Grid.RootFrames bank.grid :=
   ⟨frames.entries, fun point member => frames.covers point (included.vertex member)⟩
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.FacePeriods
 
-namespace Purelib.Riemann.Meshes.PuncturedGridFaces.RegularFace
+namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.RegularFace
 
 /-- Prepare the original regular face using the enlarged grid's exact retained frame cache. -/
 @[expose] def includedModels : BranchCellBank.FaceModels
@@ -180,6 +181,6 @@ theorem included_sample_small (sheet : Fin 2) (source : Differentials.Basic.Diff
   rw [show (_ - 0 : Data.Gaussian.Basic.Canonical) = _ by ring1] at bound
   exact bound
 
-end Purelib.Riemann.Meshes.PuncturedGridFaces.RegularFace
+end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.RegularFace
 
 end

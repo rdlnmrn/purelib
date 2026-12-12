@@ -4,9 +4,9 @@ public import Purelib.Curves.Legendre.Paths
 public import Purelib.Data.Rat.List.Minimum
 import Purelib.Data.Fin.Cases
 import Purelib.Data.Fin.Bijection.Basic
-import Purelib.RootIsolation.Owner.Bridge.Basic
-import Purelib.RootIsolation.Progressive.Chamber.Overlap
-import Purelib.RootIsolation.Progressive.Chamber.Frame
+import Purelib.Roots.Owner.Bridge.Basic
+import Purelib.Roots.Progressive.Chamber.Overlap
+import Purelib.Roots.Progressive.Chamber.Frame
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 
 /-!

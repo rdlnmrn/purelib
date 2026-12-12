@@ -17,8 +17,8 @@ import Purelib.Polynomial.Power.Gaussian
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent.Division.Power
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.Geometric
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.Geometric
 import Purelib.Data.Nat.GCD.Extended
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -54,7 +54,7 @@ open Purelib.Polynomial
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Approximation.Gaussian.Name
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent Comparison)
 open TestPurelib.Curves.Superelliptic.Inputs
 

@@ -3,16 +3,16 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 public import Purelib.Curves.Superelliptic.Infinity.Coordinates.Powers
 public import Purelib.Curves.Superelliptic.Infinity.Reciprocal
-public import Purelib.RootIsolation.Progressive.Power.Frame.Preparation.Products
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
+public import Purelib.Roots.Progressive.Power.Frame.Preparation.Products
+public import Purelib.Roots.Coherent.CoherentRoot.Polynomial
 import Purelib.Curves.Superelliptic.Basic
-import Purelib.RootIsolation.Power.Isolation
-import Purelib.RootIsolation.Residual.Global.Assignment
+import Purelib.Roots.Power.Isolation
+import Purelib.Roots.Residual.Global.Assignment
 import Purelib.Approximation.Gaussian.Geometric.Apart
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.RootIsolation.Exact.Basic
+import Purelib.Roots.Exact.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Division.Power
 import Purelib.Curves.Superelliptic.Charts.Infinity.Map
 import Purelib.Approximation.Gaussian.Name.Coherent.Power
@@ -21,6 +21,8 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruenc
 import Purelib.Approximation.Gaussian.Division.Cancellation
 import Purelib.Curves.Superelliptic.Infinity.Reciprocal.OuterRadius.Domain
 import Purelib.Curves.Superelliptic.Infinity.Reciprocal.OuterRadius.Parameters
+
+open Purelib.Roots.Coherent
 
 /-!
 # Retained parameter-root banks
@@ -43,10 +45,9 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Track.Neighborhood (Coordinates)
-open Purelib.RootIsolation.Progressive.Power.Frame
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
+open Purelib.Roots.Power.Track.Neighborhood (Coordinates)
+open Purelib.Roots.Progressive.Power.Frame
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)

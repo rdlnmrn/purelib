@@ -2,12 +2,14 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Clearance.Factors
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Parameter.Bounds
-public import Purelib.Riemann.Paths.PreparedTraceBudget
+public import Purelib.Roots.Continuation.PreparedTraceBudget
 import Purelib.Data.Gaussian.Power
 import Purelib.Data.Fin.Two
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Existing covered trace diameters on the original sharp spatial box
 
@@ -33,9 +35,8 @@ open Purelib.Geometry.Gaussian.UnitCircle.Basic (UnitVertex)
 open Purelib.Geometry.Rational renaming Box -> RationalBox
 open Purelib.Geometry.Rational.Box.Square.Centered (Separation)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.Topology
-open Purelib.Riemann.Paths (PreparedTraceBudget)
-open Purelib.Riemann.Branches.PreparedSheetContinuation
+open Purelib.Curves.Hyperelliptic.Paths (PreparedTraceBudget)
+open Purelib.Roots.PreparedSheetContinuation
 
 variable {site : Fin 2} {parameter : Canonical} {original : UnitVertex}
 variable {unit : SquareRootContinuationChain.Owner
@@ -214,7 +215,7 @@ theorem trace_lower_le_of_normSq (nonnegative : 0 ≤ radiusSq)
       exact ((Fraction.Order.Basic.min_le_right _ _).trans clearance).trans
         squaredBound
   · have coordinate := budget.clearance.coordinate_le 0 (by decide +kernel)
-    have raw := Riemann.Branches.SquareRootSheets.coordinateNormLower_sq_le_normSq
+    have raw := SquareRootSheets.coordinateNormLower_sq_le_normSq
       ((Paths.polynomial parameter).eval (segment.pointAt 0))
     rw [← Norm.Basic.normSq_eq_canonical] at raw
     have upper := Arithmetic.le_of_sq_le_sq_direct

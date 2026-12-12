@@ -1163,7 +1163,6 @@ private theorem pivot_rows_inRatSpan_complement (B : List (List Int)) (m : Nat) 
 
 /-! ### Constructive integer linear dependence (`r < m`) and `matRank_add_le_of_mul_zero` -/
 
-
 private theorem linCombAt_eq_sumFinInt :
     ∀ (cs : List Int) (U : List (List Int)) (j : Nat) (hLen : cs.length = U.length),
       linCombAt cs U j =
@@ -1446,7 +1445,6 @@ theorem matRank_le_cols (M : List (List Int)) (m : Nat)
   rw [← hLen]
   have hULen := nonPivotIndices_echelon_length m P hEch (fun pc hpc => (hAll pc hpc).2.1)
   omega0
-
 
 end
 

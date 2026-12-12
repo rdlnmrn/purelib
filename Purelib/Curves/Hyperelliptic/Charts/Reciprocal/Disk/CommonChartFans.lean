@@ -18,16 +18,16 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCov
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Integration.Path.Dyadic.RadialTriangles
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.ReciprocalCapBilinearBounds
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
-import Purelib.Riemann.RootContinuation.RootRadialPairedBoundary
-import Purelib.Riemann.RootContinuation.RootRadialRefinement
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.ReciprocalCapBilinearBounds
+import Purelib.Integration.Rectangular.RootRadialGeometry
+import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialPairedBoundary
+import Purelib.Integration.Rectangular.RootRadialRefinement
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartRadialJunctions
-public import Purelib.Riemann.RootContinuation.RootRadialPairedArcs
+public import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialPairedArcs
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -42,6 +42,8 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Dependent
+
+open Purelib.Integration.Rectangular
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -62,34 +64,34 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartConnections
 open Purelib.Data.Rat
 open Purelib.Integration.Path.Dyadic
 open Purelib.Integration.Path.Dyadic.RadialTriangles
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Periods
-open Purelib.Riemann.RootContinuation.RootRadialPairedArcs
-open Purelib.Riemann.RootContinuation.RootRadialPairedBoundary
-open Purelib.Riemann.RootContinuation.RootRadialRefinement
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Periods
+open Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialPairedArcs
+open Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialPairedBoundary
+open Purelib.Integration.Rectangular.RootRadialRefinement
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
-open Purelib.Riemann.Integration.PreparedEdgeRecasting (recastCenteredEdge)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting (recastCenteredEdge)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction.Compatibility
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels (Data)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover (Cover)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover (CommonCover)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartBank (ChartRequest)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartBank.ChartRequest (Evaluation)
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 open Purelib.Integration.Path.Dyadic.RadialTriangles (Parameters)
-open Purelib.Riemann.RootContinuation.RootRadialRefinement (BoundedRefinement)
-open Purelib.Riemann.RootContinuation.RootRadialPairedBoundary (PairedPolynomialSample)
+open Purelib.Integration.Rectangular.RootRadialRefinement (BoundedRefinement)
+open Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialPairedBoundary (PairedPolynomialSample)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 variable {genus count otherCount depth floor index : Nat} {curve : HyperellipticCurve
   genus}
   {differential other : Differential genus}
   {collar : ReciprocalExteriorCollar.Data curve} {cap :
     ReciprocalInnerInverse.Data curve collar}
-  {parent : Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
+  {parent : Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : PreparedPatch parent}
   {otherPatch : PreparedPatch
     (recastCenteredEdge other parent)}

@@ -11,7 +11,7 @@ namespace Purelib.Topology.Surface.Boundary.BoundaryCaps.DiskClosure
 
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle PrimitivePoint Triangulation)
 open Purelib.Topology.Surface.Boundary (NormalFormArea)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps.Attachment

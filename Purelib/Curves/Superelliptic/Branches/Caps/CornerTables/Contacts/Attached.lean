@@ -11,6 +11,11 @@ import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts.Order
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts.FaceReadback
 public import Purelib.Topology.Surface.BoundaryCaps.AttachmentFamily.Primitive
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # One common allowable mismatch on the actual ordinary and cap cut -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -22,8 +27,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Cut.Patch (CutPatch)
 open Purelib.Topology.Surface.Sewing

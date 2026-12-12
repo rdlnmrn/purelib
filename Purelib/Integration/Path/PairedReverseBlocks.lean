@@ -2,8 +2,8 @@ module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Integration.Path.PairedAreaReversal
 import Mathlib.Order.Basic
@@ -16,7 +16,7 @@ namespace Purelib.Integration.Path.PairedReverseBlocks
 
 open Purelib.Data.Gaussian
 open Purelib.Integration.Path
-open Purelib.Riemann.Readings
+open Purelib.Topology.Surface.Boundary
 open Purelib.Topology.Polygon
 /-- Reversing the original increments preserves a two-coordinate bound on their total. -/
 theorem reversed_total_bounded (values : List Stokes.PrimitivePoint) {bound : PairedIncrementArea.Coordinate}

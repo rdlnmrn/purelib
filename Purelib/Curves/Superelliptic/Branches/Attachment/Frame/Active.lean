@@ -5,7 +5,7 @@ public import Purelib.Topology.Polygon.Stokes.ActiveVertices.Compact
 import Purelib.Topology.Surface.BoundaryCaps.AttachmentFamily
 import Purelib.Curves.Superelliptic.Branches.Punctures.Neighbors
 import Purelib.Data.Rat.Fraction
-import Purelib.RootIsolation.Power.Mesh
+import Purelib.Roots.Power.Mesh
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Geometry.Rational.Box.Basic
 

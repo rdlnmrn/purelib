@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source
-public import Purelib.Riemann.Integration.ContinuedPrimitiveOverlap
+public import Purelib.Curves.Hyperelliptic.Integration.ContinuedPrimitiveOverlap
 import Purelib.Integration.Polynomial.Gaussian.Cell.Spatial
 public import Purelib.Integration.Polynomial.Gaussian.Cell.Spatial.Observation
 public import Purelib.Integration.Polynomial.Gaussian.Cell.Restriction
@@ -25,7 +25,7 @@ namespace Purelib.Curves.Legendre.Periods.Jets.Source
 open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 open Purelib.Integration.Polynomial.Gaussian.Cell
 open Purelib.Polynomial.Ascending.Gaussian
 open Purelib.Curves.Legendre.PicardFuchs
@@ -102,8 +102,8 @@ constructive_injectivity CellModels
 namespace CellModels
 
 open Purelib.Approximation.Rational.Geometric
-open Purelib.Riemann.Integration.ContinuedPrimitiveOverlap (PrimitivePairBudget)
-open Purelib.Riemann.Normalization.InverseModelEdgeTransition (EdgeTransition)
+open Purelib.Curves.Hyperelliptic.Integration.ContinuedPrimitiveOverlap (PrimitivePairBudget)
+open Purelib.Integration.InverseModel.InverseModelEdgeTransition (EdgeTransition)
 
 variable {parameter : Canonical} {count : Nat}
   {patch : ContinuedNeighborhood (Paths.polynomial parameter) count} {cache : Cache patch}

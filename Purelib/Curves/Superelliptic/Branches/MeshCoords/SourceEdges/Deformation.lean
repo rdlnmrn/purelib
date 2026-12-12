@@ -12,7 +12,7 @@ open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational.Affine (line)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Surface.Sewing
 open SewnPrimitiveContacts (SourceEdge)
 open SewnPrimitiveContacts.SourceEdge (UnitClocks halfTime)

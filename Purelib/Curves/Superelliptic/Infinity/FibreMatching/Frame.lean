@@ -8,26 +8,26 @@ import Purelib.Curves.Superelliptic.Branches.Punctures
 import Purelib.Curves.Superelliptic.Branches.Mesh
 import Purelib.Curves.Superelliptic.Branches.Mesh.Sewing
 import Purelib.Curves.Superelliptic.Branches.Mesh.Corners
-import Purelib.RootIsolation.Power.Grid.FrameBank
-import Purelib.RootIsolation.Power.Grid.EdgeBank
+import Purelib.Roots.Power.Grid.FrameBank
+import Purelib.Roots.Power.Grid.EdgeBank
 import Purelib.Curves.Superelliptic.Branches.MeshCoords
 import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
-import Purelib.RootIsolation.Power.Localization
+import Purelib.Roots.Power.Localization
 import Purelib.Approximation.Gaussian.Geometric.Equivalence
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
-import Purelib.RootIsolation.Power.Frame.Preparation.Region
-import Purelib.RootIsolation.Power.Mesh.Transport
-import Purelib.RootIsolation.Progressive.Power.Frame.Preparation.Products
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Mesh.Edges.Coordinates
+import Purelib.Roots.Power.Frame.Preparation.Region
+import Purelib.Roots.Power.Mesh.Transport
+import Purelib.Roots.Progressive.Power.Frame.Preparation.Products
 import Purelib.Curves.Superelliptic.Sheets.Construction
 import Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts
 import Purelib.Curves.Superelliptic.Infinity.Coordinates
 import Purelib.Curves.Superelliptic.Differentials.Polynomial
-import Purelib.RootIsolation.Residual.Global.Stability
-import Purelib.RootIsolation.Residual.Global.Assignment
-import Purelib.RootIsolation.Power.Isolation
+import Purelib.Roots.Residual.Global.Stability
+import Purelib.Roots.Residual.Global.Assignment
+import Purelib.Roots.Power.Isolation
 import Purelib.Curves.Superelliptic.Basic
-import Purelib.Riemann.RootContinuation.CoherentRoot.Family
+import Purelib.Roots.Coherent.CoherentRoot.Family
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
@@ -40,6 +40,8 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Geometry.Rational.Affine
 import Purelib.Data.Fin.Bijection.Basic
+
+open Purelib.Roots.Coherent
 
 open Purelib.Geometry
 
@@ -63,18 +65,17 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid (ClearGrid)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
-open Purelib.RootIsolation.Progressive.Power.Frame
-open Purelib.RootIsolation.Power.Frame.Preparation.Region (Budget)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget (Vertices Mesh)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank
+open Purelib.Roots
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
+open Purelib.Roots.Progressive.Power.Frame
+open Purelib.Roots.Power.Frame.Preparation.Region (Budget)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget (Vertices Mesh)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.RootContinuation
-open RootOwnerFrames (NameSelection)
+open Purelib.Roots.Continuation.RootOwnerFrames (NameSelection)
 open Residual.Global.Assignment.Preparation (RootSelection)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
@@ -103,8 +104,8 @@ open BranchGrid.PuncturedFaces.CellMeshes.Refinement
 
 variable {chosenDepth : Nat} {neighborhoods : Neighborhoods curve} {higher : 1 < curve.polynomial.natDegree}
   {grid : BranchGrid neighborhoods higher} {faces : PuncturedFaces grid}
-  {frames : RootIsolation.Power.Grid.FrameBank grid.grid curve.rootDegree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank grid.grid curve.rootDegree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : CellMeshes.Refinement cells chosenDepth} {exteriors : Exteriors refined}
   {sewing : exteriors.Sewing} {vertices : VertexBank refined}
 

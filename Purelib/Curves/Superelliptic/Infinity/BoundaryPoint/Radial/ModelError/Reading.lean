@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Radial.ModelError
 import Purelib.Curves.Superelliptic.Differentials.Polynomial.Infinity.Reading.Program
 public import Purelib.Curves.Superelliptic.Differentials.Charts.Infinity.NamedPullback
-public import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.Value
+public import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.Value
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 
 /-! # The synchronized original signed coefficient at the selected native q and unit clocks -/
@@ -18,10 +18,8 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-
-
 
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Fin.Bijection.CompleteDecomposition (Position)
@@ -31,7 +29,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Sequence.Name.Equivalence (approximationEquivalent_toNamed)
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation)
 open Purelib.Algebra.FiniteSum.Fin (sumFin_congr)
 
 namespace ComponentPoint

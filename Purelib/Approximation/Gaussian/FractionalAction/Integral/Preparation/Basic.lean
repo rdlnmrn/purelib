@@ -13,7 +13,6 @@ open Purelib.LinearAlgebra.Matrix
 
 open Purelib.LinearAlgebra.Matrix.Inverse
 
-
 section
 @[expose] public section
 

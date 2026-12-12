@@ -21,7 +21,6 @@ open Purelib
 
 open Purelib.Approximation.Gaussian.Exponential
 
-
 section
 @[expose] public section
 

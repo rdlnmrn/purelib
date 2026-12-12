@@ -10,7 +10,6 @@ import Purelib.Tactic.Ring
 
 /-! # Endpoint origins in retained cut loops -/
 
-
 namespace Purelib.Geometry.Triangles.BoxRefinement
 
 open Purelib.Data.Gaussian.Basic (Canonical)

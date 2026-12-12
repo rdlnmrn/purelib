@@ -13,7 +13,7 @@ import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 public import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
-public import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
+public import Purelib.Polynomial.Geometry.Grid.FramedClearGrid.Frame
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

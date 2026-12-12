@@ -1,8 +1,7 @@
 module
 import Purelib.Data.Nat.Order
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Data.Rat.Fraction
 import Purelib.LinearAlgebra.Gaussian.Energy
@@ -48,9 +47,9 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 
 public section
 
@@ -85,8 +84,8 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisBounds (
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisRequest (RegularBasisRequest)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisAggregate (RegularBasisCap)
 open Purelib.Polynomial.Geometry.Grid.CellBoundary (sumValues sumValues_congr sumValues_neg)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_zero sumFin_congr)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
@@ -111,16 +110,16 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {depth : Nat} {parameters : Purelib.Integration.Path.Dyadic.RadialTriangles.Parameters depth}
   {index : Nat} {box : Purelib.Geometry.Rational.Box}
 
-open Purelib.Riemann.Readings.AffineBasisEnergy (AffineBasis)
+open Purelib.Curves.Hyperelliptic.Readings.AffineBasisEnergy (AffineBasis)
 open Purelib.Integration.Energy.Polygon (energyPrimitivePoint)
-open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity (coefficientNormSq)
 
 open _root_.Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap (EnergyBounds)
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Algebra.FiniteSum.Fin (sumFin_mul_right)
 open Purelib.Integration.Energy.AffineTriangle (affinePrimitiveIncrement affinePrimitiveIncrementError)
 
-open Purelib.Riemann.Topology.PrimitiveSurfaceBudget (SurfaceTolerance)
+open Purelib.Curves.Hyperelliptic.Topology.PrimitiveSurfaceBudget (SurfaceTolerance)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow firstQuarterBelow_ge firstQuarterBelow_accurate)
 

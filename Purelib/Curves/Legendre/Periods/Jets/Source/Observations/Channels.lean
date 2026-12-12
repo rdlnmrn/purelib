@@ -21,7 +21,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Curves.Hyperelliptic.Integration.Algebraic.Uniform
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedCell)
 open Purelib.Integration.Polynomial.Gaussian.Cell
-open Purelib.Riemann.Normalization.ContinuedInverseRoot
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
 open ContinuedNeighborhood (UniformBounds)
 
 variable {parameter : Canonical} {count : Nat}

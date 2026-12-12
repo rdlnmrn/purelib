@@ -14,7 +14,7 @@ open Purelib.Data
 open Purelib.Data.List
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Polygon
 
 variable {chosenDepth sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}

@@ -4,6 +4,8 @@ public import Purelib.Curves.Legendre.Degeneration.Radial.BlockSources.Occurrenc
 import Purelib.Curves.Legendre.Degeneration.Radial.InitialSources.Reading
 import Purelib.Approximation.Gaussian.Equivalence.Observation
 
+open Purelib.Roots.SquareRoot.Continuation
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Signed repeated visits of two SAME actual paid Block source caches
 
@@ -31,7 +33,7 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
 open Factors.Segment.Reading.Payment (widthRequest)
 open Factors.Route.Acquisition.Comparison (Initial)
 
@@ -85,7 +87,7 @@ variable (samePoint : first.point = last.point)
 
 attribute [local irreducible] coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 /-- The two SAME actual fine source occurrences derive full-cubic agreement with their original owners intact. -/
 def agree_at_repeat : NamedEquivalent first.channel.name last.channel.name :=

@@ -14,7 +14,7 @@ public import Purelib.Measure.Distribution.Cumulative.Basic
 import Purelib.Measure.Event.RationalOrder
 import Purelib.Data.Rat.Distance.Basic
 
-import Purelib.CCL.Measure.Basic
+import Purelib.Data.Rat.Fraction
 public import Purelib.Measure.CCL.Prefix.Threshold.Basic
 public import Purelib.Measure.Distribution.Kernel.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -35,6 +35,8 @@ displayed rational cut.
 
 namespace Purelib.Measure.CCL.Prefix
 
+open Purelib.Data.Rat.Fraction (Rational)
+
 section
 open Purelib
 open Purelib.Data
@@ -49,12 +51,12 @@ probe value at most the cut. -/
 def prefixFamilyProbeCumulativeBound
     (distribution :
       Measure.Distribution Cylinder.CompletedPrefixCertificate)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
         factor * Chordal.Basic.chordalSq left right)
-    (threshold : CCL.Measure.Coordinate) : Data.Rat.Interval :=
+    (threshold : Rational) : Data.Rat.Interval :=
   CCL.Prefix.prefixFamilyThresholdBound distribution (Function.Rat.negProbe probe) factor
     factorNonnegative (Chordal.Probe.negProbe_sensitive probe factor sensitive) (-threshold)
 
@@ -63,12 +65,12 @@ def prefixFamilyProbeCumulativeBound
 theorem prefixFamilyProbeCumulativeBound_contains
     (distribution :
       Measure.Distribution Cylinder.CompletedPrefixCertificate)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
         factor * Chordal.Basic.chordalSq left right)
-    (threshold : CCL.Measure.Coordinate)
+    (threshold : Rational)
     (points : Cylinder.CompletedPrefixCertificate → Line.GaussianLine)
     (pointsRealize : ∀ atom, atom ∈ distribution.atoms →
       Cylinder.Basic.Realizes atom.item.blocks (points atom.item)) :
@@ -100,12 +102,12 @@ theorem prefixFamilyProbeCumulativeBound_contains
 theorem prefixFamilyProbeCumulativeBound_width
     (distribution :
       Measure.Distribution Cylinder.CompletedPrefixCertificate)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
         factor * Chordal.Basic.chordalSq left right)
-    (threshold : CCL.Measure.Coordinate) :
+    (threshold : Rational) :
     (CCL.Prefix.prefixFamilyProbeCumulativeBound distribution probe factor
       factorNonnegative sensitive threshold).width =
       distribution.probability
@@ -119,12 +121,12 @@ theorem prefixFamilyProbeCumulativeBound_width
 theorem prefixFamilyProbeCumulativeBound_lower_mono
     (distribution :
       Measure.Distribution Cylinder.CompletedPrefixCertificate)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
         factor * Chordal.Basic.chordalSq left right)
-    {lower upper : CCL.Measure.Coordinate} (order : lower ≤ upper) :
+    {lower upper : Rational} (order : lower ≤ upper) :
     (CCL.Prefix.prefixFamilyProbeCumulativeBound distribution probe factor
       factorNonnegative sensitive lower).lower ≤
       (CCL.Prefix.prefixFamilyProbeCumulativeBound distribution probe factor
@@ -140,12 +142,12 @@ theorem prefixFamilyProbeCumulativeBound_lower_mono
 theorem prefixFamilyProbeCumulativeBound_upper_mono
     (distribution :
       Measure.Distribution Cylinder.CompletedPrefixCertificate)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
         factor * Chordal.Basic.chordalSq left right)
-    {lower upper : CCL.Measure.Coordinate} (order : lower ≤ upper) :
+    {lower upper : Rational} (order : lower ≤ upper) :
     (CCL.Prefix.prefixFamilyProbeCumulativeBound distribution probe factor
       factorNonnegative sensitive lower).upper ≤
       (CCL.Prefix.prefixFamilyProbeCumulativeBound distribution probe factor
@@ -165,12 +167,12 @@ def extendedPrefixFamilyProbeCumulativeFrontier
     (extendedRealizes : ∀ certificate,
       Cylinder.Basic.Realizes
         (certificate.blocks ++ suffix certificate) certificate.witness)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
         factor * Chordal.Basic.chordalSq left right)
-    (threshold : CCL.Measure.Coordinate) :
+    (threshold : Rational) :
     List (Measure.Classified Cylinder.CompletedPrefixCertificate) :=
   CCL.Prefix.extendedPrefixFamilyThresholdFrontier distribution suffix extendedRealizes
     (Function.Rat.negProbe probe) factor factorNonnegative
@@ -184,12 +186,12 @@ theorem extendedPrefixFamilyProbeCumulativeFrontier_refines
     (extendedRealizes : ∀ certificate,
       Cylinder.Basic.Realizes
         (certificate.blocks ++ suffix certificate) certificate.witness)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
         factor * Chordal.Basic.chordalSq left right)
-    (threshold : CCL.Measure.Coordinate) :
+    (threshold : Rational) :
     Interval.Refines
       (Measure.eventBound
         (CCL.Prefix.extendedPrefixFamilyProbeCumulativeFrontier distribution suffix

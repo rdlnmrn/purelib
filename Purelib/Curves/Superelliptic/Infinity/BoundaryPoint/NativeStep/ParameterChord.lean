@@ -5,7 +5,7 @@ public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.NativeStep.Com
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Radial
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.RootIsolation.Power.Frame.Move
+import Purelib.Roots.Power.Frame.Move
 
 /-! # Finite named parameter payment on one actual native step -/
 
@@ -18,8 +18,8 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
-open Purelib.RootIsolation.Power.Frame (Move)
-open Purelib.RootIsolation.Power.Frame.Preparation (Budget)
+open Purelib.Roots.Power.Frame (Move)
+open Purelib.Roots.Power.Frame.Preparation (Budget)
 
 variable {lower upper : Rational} {degree : Nat.Positive.RootDegree} {budget : Budget lower upper degree}
   {firstParameter lastParameter : Canonical}
@@ -90,7 +90,6 @@ private def castInputs
   cases lastRead
   exact paid
 
-
 section SelectedPoints
 
 open Purelib.Data.Fin.Bijection.CompleteDecomposition (Position)
@@ -98,7 +97,7 @@ open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   {charts : ComponentCoordinates prepared} {coefficients : GaussianVector curve.differentialDimension}

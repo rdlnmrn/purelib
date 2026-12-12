@@ -102,7 +102,6 @@ theorem tail_length (depth : Nat) (first last : Fraction.Rational) : (DyadicTrac
   | zero => rfl
   | succ depth ih => rw [DyadicTrace.tail, Purelib.Data.List.Append.length_append, ih, ih, Nat.pow_succ]; omega0
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path.Dyadic in
 /-- Every retained squared edge width has the exact quarter-radius decay.

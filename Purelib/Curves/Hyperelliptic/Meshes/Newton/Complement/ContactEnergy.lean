@@ -22,26 +22,25 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedEvaluationPartition
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.RootContinuation.NewtonGlobalCenteredBoundary
-import Purelib.Riemann.RootContinuation.NewtonGlobalContactEnergy
-import Purelib.Riemann.RootContinuation.NewtonGlobalLiftedContacts
-import Purelib.Riemann.RootContinuation.NewtonObservationLocalEnergy
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
-import Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary
-import Purelib.Riemann.Topology.NewtonGlobalSurfaceEnergy
-import Purelib.Riemann.Topology.NewtonObservationSurfaceLower
-import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
-import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-public import Purelib.Riemann.RootContinuation.NewtonGlobalContactRequest
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalCenteredBoundary
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalContactEnergy
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalLiftedContacts
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonObservationLocalEnergy
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonGlobalSurfaceBoundary
+import Purelib.Curves.Hyperelliptic.Topology.NewtonGlobalSurfaceEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfaceLower
+import Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonSynchronizedSurfaceRequests
+import Purelib.Integration.Surface.PreparedSurfaceCoercivity
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+public import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalContactRequest
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.CenteredBoundary
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -58,13 +57,15 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Path.JoinedTrace
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.RectangularOwnedTriangulation
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.GridLiftedFaceLocations
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.Periods.CenteredBilinearPath
+import Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaceLocations
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Surface
 
 open Purelib.Data.Gaussian.Norm
 
@@ -87,61 +88,62 @@ open Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.SurfaceEnergy.Synchro
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.LocalEnergy
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 open Purelib.Data.Rat
-open Purelib.Riemann.Meshes.GridLiftedDualSteps
-open Purelib.Riemann.Meshes.PuncturedGridFaces
-open Purelib.Riemann.Readings
-open Purelib.Riemann.RootContinuation.NewtonGlobalCenteredBoundary.SynchronizedSurfaceRequests
-open Purelib.Riemann.RootContinuation.NewtonGlobalContactEnergy
-open Purelib.Riemann.RootContinuation.NewtonGlobalContactRequest
-open Purelib.Riemann.RootContinuation.NewtonGlobalLiftedContacts.SynchronizedSurfaceRequests
-open Purelib.Riemann.Topology
-open Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary
-open Purelib.Riemann.Topology.NewtonGlobalSurfaceEnergy
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+open Purelib.Curves.Hyperelliptic.Readings
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalCenteredBoundary.SynchronizedSurfaceRequests
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalContactEnergy
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalContactRequest
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalLiftedContacts.SynchronizedSurfaceRequests
+open Purelib.Curves.Hyperelliptic.Topology
+open Purelib.Curves.Hyperelliptic.Topology.NewtonGlobalSurfaceBoundary
+open Purelib.Curves.Hyperelliptic.Topology.NewtonGlobalSurfaceEnergy
 open Purelib.Topology.BranchedCover.Double
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
-open Purelib.Riemann.RootContinuation.NewtonObservationLocalEnergy.LocalMeshes (Numerics)
-open Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy (Preflights)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonObservationLocalEnergy.LocalMeshes (Numerics)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy (Preflights)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
-open Purelib.Riemann.RootContinuation.NewtonProtectedObservations (ProtectedObservations)
-open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations (ProtectedObservations)
+open Purelib.Curves.Hyperelliptic.Meshes (LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
-open Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy (SurfacePartitions SurfaceMeshes)
+open Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy (SurfacePartitions SurfaceMeshes)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.MeshCompatibility (SurfaceCuts surfaceMeshes)
-open Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests (SynchronizedSurfaceRequests)
-open Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary.SynchronizedSurfaceRequests (PerimeterTraces PerimeterSamples
+open Purelib.Curves.Hyperelliptic.Topology.NewtonSynchronizedSurfaceRequests (SynchronizedSurfaceRequests)
+open Topology.NewtonGlobalSurfaceBoundary.SynchronizedSurfaceRequests (PerimeterTraces PerimeterSamples
   SheetAssemblies SheetPerimeters SheetFaces)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.Excision (AllHoleExcision)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.CenteredBoundary.SynchronizedSurfaceRequests.PerimeterSamples
   (remainingPairedCentered remainingCornerBoundary remainingBoundaryCentered remaining_exterior_eq_corner_boundary)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.ObservationLower (remainingFaceMask)
-open Purelib.Riemann.RootContinuation.NewtonGlobalCenteredBoundary.SynchronizedSurfaceRequests.PerimeterSamples
+open RootContinuation.NewtonGlobalCenteredBoundary.SynchronizedSurfaceRequests.PerimeterSamples
   (centeredSideSum)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedEvaluationPartition (pairedEvaluation_bound)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
-open Purelib.Riemann.RootContinuation.NewtonGlobalContactEnergy.SynchronizedSurfaceRequests (contactTarget
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalContactEnergy.SynchronizedSurfaceRequests (contactTarget
   contactTarget_positive contactTarget_paid)
 open _root_.Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface (ConjugateRequest)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.LocalEnergy.ConjugateRequest (energyAllowanceTarget
   energyAllowanceTarget_paid)
-open Purelib.Riemann.RootContinuation.NewtonGlobalContactRequest.SynchronizedSurfaceRequests (GlobalContactRequest)
-open Purelib.Riemann.Topology.NewtonGlobalSurfaceEnergy.SynchronizedSurfaceRequests (GlobalEnergyRequest)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalContactRequest.SynchronizedSurfaceRequests (
+  GlobalContactRequest)
+open Purelib.Curves.Hyperelliptic.Topology.NewtonGlobalSurfaceEnergy.SynchronizedSurfaceRequests (GlobalEnergyRequest)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PartitionBankCompatibility (Compatible)
-open Purelib.Riemann.Topology.NewtonObservationSurfaceLower (surfaceLowerConstant)
-open Purelib.Riemann.RootContinuation.NewtonGlobalLiftedContacts.SynchronizedSurfaceRequests.PerimeterSamples
+open Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfaceLower (surfaceLowerConstant)
+open RootContinuation.NewtonGlobalLiftedContacts.SynchronizedSurfaceRequests.PerimeterSamples
   (centered_lifted_error_bound)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.LiftedEntries
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.SurfaceEnergy.SynchronizedSurfaceRequests.PerimeterSamples
   (remainingExterior)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Complement.SurfaceEnergy.SynchronizedSurfaceRequests.GlobalEnergyRequest
   (remaining_energy_lower)
-open Purelib.Riemann.Topology.PreparedSurfaceCoercivity (boundaryEnergy_sub_budget_le)
-open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
+open Purelib.Integration.Surface.PreparedSurfaceCoercivity (boundaryEnergy_sub_budget_le)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity (coefficientNormSq)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction.Order.Arithmetic (mul_nonneg_direct mul_le_mul_of_nonneg_left_direct
   mul_le_mul_of_nonneg_right_direct)
@@ -157,7 +159,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     preparation target radius}
   {lifted : LiftedPuncturedGrid grid.punctured}
   {observations : ProtectedObservations original} {frames :
-    RootIsolation.SquareRoot.Grid.RootFrames grid.shrunk.prepared.grid}
+    Roots.SquareRoot.Grid.RootFrames grid.shrunk.prepared.grid}
   {domains : FaceDomainBank frames grid.faces.regulars}
     {partitions : SurfacePartitions observations grid}
   {surfaceCuts : SurfaceCuts partitions domains}
@@ -215,8 +217,8 @@ theorem remaining_contact_paid {allowance : Rational} (positive : 0 < allowance)
         (Arithmetic.sq_nonneg_direct _)
     _ = _ := by ring1
 
-variable {vertices : RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank grid.shrunk.prepared.grid} {edges :
-  RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
+variable {vertices : Roots.SquareRoot.Grid.LiftedVertices.VertexBank grid.shrunk.prepared.grid} {edges :
+  Roots.SquareRoot.Grid.RootEdgeBank frames}
   (mesh : LiftedMesh vertices edges grid.faces)
 
 /-- The original sheet-transported contact bounds pay the complete centered paired contribution of the retained
@@ -263,8 +265,8 @@ variable {depth : Nat}
     Surface.MeshCompatibility.surfaceMeshes partitions domains surfaceCuts sheet
     depth) fixed error}
   {compatible : Compatible partitions}
-  {vertices : RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank grid.shrunk.prepared.grid} {edges :
-    RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
+  {vertices : Roots.SquareRoot.Grid.LiftedVertices.VertexBank grid.shrunk.prepared.grid} {edges :
+    Roots.SquareRoot.Grid.RootEdgeBank frames}
   {mesh : LiftedMesh vertices edges grid.faces} {traces :
     PerimeterTraces requests}
 

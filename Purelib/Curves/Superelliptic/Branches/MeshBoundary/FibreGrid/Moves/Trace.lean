@@ -2,14 +2,14 @@ module
 
 public import
   Purelib.Curves.Superelliptic.Branches.MeshBoundary.FibreGrid.Moves.Rows
-public import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace.Interpolation
+public import Purelib.Roots.Power.Frame.Preparation.Budget.Trace.Interpolation
 public import Purelib.Data.Fin.Cyclic.Successor
 import Purelib.Geometry.Rectangle.Partition.Transport.Rows
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace.Moves
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
-import Purelib.RootIsolation.Power.Frame.Move
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord
+import Purelib.Roots.Power.Frame.Preparation.Budget.Trace.Moves
+import Purelib.Roots.Power.Frame.Preparation.Budget.Trace
+import Purelib.Roots.Power.Frame.Preparation.Budget
+import Purelib.Roots.Power.Frame.Move
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.List.OfFn.Basic
 public import Purelib.Data.Fin.Bijection.Path
@@ -36,9 +36,8 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame)
 open Purelib.Data.Gaussian.Components.Basic (point)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame
-open Purelib.Riemann.Branches
+open Purelib.Roots
+open Purelib.Roots.Power.Frame
 open Purelib.Topology.Surface.Sewing
 
 variable {chosenDepth : Nat} {sheets : Nat}

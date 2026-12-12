@@ -15,7 +15,7 @@ open Purelib.Data
 open Purelib.Data.Fin (block)
 open Purelib.Data.List
 open Purelib.Geometry.Rational.Box.Gaussian
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open PreparedBoxPartitions
 
 /-- The original counterclockwise index of a directed rectangle side. -/

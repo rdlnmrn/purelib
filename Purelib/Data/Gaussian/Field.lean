@@ -757,9 +757,9 @@ end
 
 section
 @[expose] public section
-namespace Purelib.Riemann.Integration.QuotientVariation
+namespace Purelib.Curves.Hyperelliptic.Integration.QuotientVariation
 
-end Purelib.Riemann.Integration.QuotientVariation
+end Purelib.Curves.Hyperelliptic.Integration.QuotientVariation
 end
 
 section

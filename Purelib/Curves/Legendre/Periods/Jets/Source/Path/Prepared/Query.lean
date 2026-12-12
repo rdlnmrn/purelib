@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Parameter
-public import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility.Query
+public import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility.Query
 import Purelib.Integration.Polynomial.Gaussian.Cell.Spatial.Observation
 import Purelib.Polynomial.Geometry.ClearPath
 
@@ -27,11 +27,11 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Integration.Polynomial.Gaussian.Cell
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Integration.PreparedConstantModels (PreparedEdge)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood (UniformBounds)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels (PreparedEdge)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood (UniformBounds)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
     {parent : CenteredEdge (Fibre.frameCurve frame) basis} {patch : PreparedPatch parent} {count floor : Nat}

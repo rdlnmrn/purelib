@@ -8,7 +8,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Cast
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Multiplication
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 import Init.Core
 import Init.Data.Int.Basic
 import Init.Prelude
@@ -38,8 +38,6 @@ open Purelib.Data.Gaussian
 
 open Purelib.LinearAlgebra.Matrix
 
-open Purelib.Riemann.Periods
-
 section
 @[expose] public section
 
@@ -62,18 +60,18 @@ The comparison retains the same row and column indices. Its diagonal entries are
 entries are exact zero readings. -/
 public def integralNamedMatrix_identity_scaleIdentity
   :
-    PeriodMatrix.MatrixEquivalent
+    Named.MatrixEquivalent
       (Basic.integralNamedMatrix Multiplication.identity)
-      (PeriodMatrix.scaleIdentity
+      (Named.scaleIdentity
         (Coherence.exact 1)) := by
   intro row column
   rw [Basic.integralNamedMatrix_apply,
-    PeriodMatrix.scaleIdentity_apply]
+    Named.scaleIdentity_apply]
   by_cases equal : row = column
   · subst column
     rw [ite_eq_left rfl]
     change NamedEquivalent
-      (PeriodMatrix.geometricNamed
+      (Named.geometricNamed
         (GeometricApproximation.exact
           (Cast.integralGaussian
             (Multiplication.identity row row)))).name

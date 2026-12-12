@@ -2,8 +2,10 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Trace.Physical.Spine
 public import Purelib.Polynomial.Geometry.ClearPath.Distance
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents.Distance
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.Acquisition.Parents.Distance
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Query
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Actual source-query distance payments through the retained acquisition spine
@@ -29,8 +31,8 @@ open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Polynomial.Geometry (ClearPath)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {count floor : Nat} {sheet : Fin 2} {ambient : Geometry.Rational.Box}
@@ -38,7 +40,7 @@ variable {baseStart baseFinish : LiftedPoint 2} {original : LiftedPath 2 baseSta
 variable {targets : CellEndpoints.Targets original stage}
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 /-- Every literal source-model query point of every actual retained paid edge obeys one whole-source distance bound. -/
 @[expose] def DistanceBound (center : Canonical) (bound : Rational)

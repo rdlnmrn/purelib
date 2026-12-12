@@ -215,7 +215,7 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Coherent
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 open Purelib.Approximation.Gaussian.Arithmetic
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Data.List
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)

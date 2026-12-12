@@ -35,16 +35,15 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartTraces
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonConnectorBudget
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonRibbonValues
-import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Integration.Surface.PreparedSurfaceCoercivity
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -68,15 +67,20 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Integration.Rectangular.RootRadialGeometry
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Surface
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -92,7 +96,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -100,7 +104,7 @@ public section
 The retained connector budget pays their complete finite sum. -/
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonRibbons
 
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Topology
 
 variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
   Differentials.Basic.Differential genus}
@@ -113,19 +117,19 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
     SourceLocations.BasisSourceCovers parent}
   {regular : RegularBounds.Data cap} {bounds :
     ReciprocalPaddedInverse.UniformBounds regular.padded}
-  {depth floor sourceFloor : Nat} {target sourceTarget : Normalization.InverseRootPolynomial.Coordinate}
+  {depth floor sourceFloor : Nat} {target sourceTarget : InverseRootPolynomial.Coordinate}
   {index minimum stage : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
   {polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
   {anchorBank : UniformReciprocalPrimitives.PrimitiveCells data index cover.mesh.edges}
   {bank : SourceLocations.BasisSourceLocations.SampleBank covers index}
   {basis : ReciprocalPaddedBasisBounds.BasisBounds bounds}
-  {joinTarget : Normalization.InverseRootPolynomial.Coordinate} {joinFloor : Nat}
+  {joinTarget : InverseRootPolynomial.Coordinate} {joinFloor : Nat}
 
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Basic.Canonical
 
-variable {energyTarget : Normalization.InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
+variable {energyTarget : InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
 
 namespace Connectors
 
@@ -200,15 +204,15 @@ structure RibbonSample (energies : CommonChartEnergy.Energies energyTarget
       readings energies)
     (connectors : CommonConnectorBank.Connectors coefficients energyDepth
       joinTarget requests plans readings) where
-  /-- The cached original signed ribbon contributions. -/ values : List Normalization.InverseRootPolynomial.Gaussian
+  /-- The cached original signed ribbon contributions. -/ values : List InverseRootPolynomial.Gaussian
   /-- The cached contributions are exactly the ribbons from the retained samples and connectors. -/ values_eq : values =
     ribbonValues requests energies samples
     connectors
-  /-- The cached sum of the original signed ribbons. -/ total : Normalization.InverseRootPolynomial.Gaussian
+  /-- The cached sum of the original signed ribbons. -/ total : InverseRootPolynomial.Gaussian
   /-- The total is the exact Gaussian sum of the retained ribbon list. -/ total_eq : total =
     Gaussian.Norm.Sum.Basic.gaussianSum values
   /-- The actual interval count and connector target bound the complete cached ribbon sum. -/ bound :
-    Gaussian.Norm.Basic.normSq total ≤ (intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2 *
+    Gaussian.Norm.Basic.normSq total ≤ (intervals.length : InverseRootPolynomial.Coordinate)^2 *
     joinTarget * (Readings.PreparedObservationCoercivity.coefficientNormSq coefficients)^2
 
 constructive_injectivity RibbonSample
@@ -232,7 +236,7 @@ constructive_injectivity RibbonSample
       energies samples connectors)
   exact ⟨values, rfl, Gaussian.Norm.Sum.Basic.gaussianSum values, rfl, bounded.trans_eq (by ring1)⟩
 
-variable {parentAllowance : Normalization.InverseRootPolynomial.Coordinate}
+variable {parentAllowance : InverseRootPolynomial.Coordinate}
 
 /-- The polygon insertion budget also pays the sum of signed radial ribbons. -/
 theorem RibbonSample.parent_bound
@@ -269,14 +273,14 @@ theorem RibbonSample.parent_lower
   have coefficientNonnegative : 0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
     FiniteSum.Fin.sumFin_zero.symm.trans_le
     (FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ : Fin genus => (0 :
-      Normalization.InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg
+      InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg
       (coefficients row)))
   have enlarged := Arithmetic.mul_le_mul_of_nonneg_right_direct (by
-      decide : (1 : Normalization.InverseRootPolynomial.Coordinate) ≤ 16)
+      decide : (1 : InverseRootPolynomial.Coordinate) ≤ 16)
     (Arithmetic.mul_nonneg_direct (Arithmetic.sq_nonneg_direct parentAllowance)
       (Arithmetic.sq_nonneg_direct (Readings.PreparedObservationCoercivity.coefficientNormSq
       coefficients)))
-  have error : Gaussian.Norm.Basic.normSq ((0 : Normalization.InverseRootPolynomial.Gaussian) - sampled.total)
+  have error : Gaussian.Norm.Basic.normSq ((0 : InverseRootPolynomial.Gaussian) - sampled.total)
     ≤ (4 * (parentAllowance * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients))^2 := by
     rw [Gaussian.Basic.zero_sub, Gaussian.Norm.Basic.normSq_neg]
     exact (sampled.parent_bound budget).trans
@@ -285,11 +289,11 @@ theorem RibbonSample.parent_lower
           ring1).trans_le
         (enlarged.trans_eq (by ring1)))
   have estimate := PreparedSurfaceCoercivity.boundaryEnergy_sub_budget_le (0 :
-    Normalization.InverseRootPolynomial.Gaussian) sampled.total
+    InverseRootPolynomial.Gaussian) sampled.total
     (parentAllowance * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients)
       (Arithmetic.mul_nonneg_direct nonnegative coefficientNonnegative) error
   exact (show -(parentAllowance * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients) =
-    (0 : Normalization.InverseRootPolynomial.Gaussian).im / 4 - parentAllowance *
+    (0 : InverseRootPolynomial.Gaussian).im / 4 - parentAllowance *
       Readings.PreparedObservationCoercivity.coefficientNormSq coefficients by
       change _ = 0 / 4 - _; simp only [-eq_self, -iff_self, Fraction.Field.div_eq_mul_inv_direct]; ring1).trans_le
         estimate
@@ -301,7 +305,7 @@ theorem Traces.with_ribbons_lower {coverFloor spatialFloor : Nat}
     {common : CommonCover.BasisCommonCover cover covers coverFloor}
     {coordinate : CommonCoordinateRequest.BasisCommonCoordinateRequest
       regular common.intervals spatialFloor}
-    {arcAllowance connectorAllowance : Normalization.InverseRootPolynomial.Coordinate}
+    {arcAllowance connectorAllowance : InverseRootPolynomial.Coordinate}
     (arcRequest : CommonArcRequest.BasisCommonArcRequest common basis
       coordinate arcAllowance)
     {requests : CommonChartSchedule.BasisCommonChartRequests regular

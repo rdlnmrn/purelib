@@ -1,9 +1,11 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.ShiftedAcquisition.RootComparison
-public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents.RootChain
-import Purelib.Riemann.Topology.PreparedBankRootChains
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.Acquisition.Parents.RootChain
+import Purelib.Curves.Hyperelliptic.Topology.PreparedBankRootChains
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+
+open Purelib.Roots.Coherent
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Linked actual shifted acquisitions at retained original endpoints
@@ -26,13 +28,13 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (RootChain)
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (RootChain)
+open Purelib.Curves.Hyperelliptic.Topology
 
 variable {parameter increment : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
     {parent : CenteredEdge (Fibre.frameCurve frame) basis} {patch : PreparedPatch parent} {count floor : Nat}
@@ -47,12 +49,12 @@ variable {parameter increment : Canonical} {frame : Paths.Frame parameter} {basi
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 open Purelib.Data.Rat
 
 attribute [local irreducible]
   Paths.polynomial
-  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
   Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
   Fraction.square
   CoherentRoot.StateCache.Entry.next CoherentRoot.StateCache.first

@@ -17,14 +17,13 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathClosure
-import Purelib.Riemann.Paths.PreparedPathGluing
-import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathGluing
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Boundary
-public import Purelib.Riemann.Curves.OwnerPolynomialImage
+public import Purelib.Roots.Track.OwnerPolynomialImage
 import Purelib.Polynomial.Geometry.RegionWinding
 import Init.Data.Int.Basic
 import Purelib.Data.Gaussian.Basic
@@ -33,12 +32,17 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Winding.Polygon.Basic
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Paths.PreparedPathTrace
+import Purelib.Roots.OwnerTracePath
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
 import Purelib.Tactic.Ring
 import Purelib.Data.List.Append
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots
+
+open Purelib.Roots.SquareRoot.Continuation
 open Purelib.Data.List
 
 open Purelib.Data.Rat
@@ -66,19 +70,19 @@ open Purelib.Polynomial.Dense.Gaussian.Monomial
 
 open Purelib.Polynomial.Winding.Box
 
-open Purelib.Riemann.Curves.OwnerPolynomialImage
+open Purelib.Roots.Track.OwnerPolynomialImage
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Paths.PreparedPathClosure
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathClosure
 
-open Purelib.Riemann.Paths.PreparedPathWinding
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
 
-open Purelib.Riemann.Paths.PreparedPathWinding.PreparedClearPathModels
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.PreparedClearPathModels
 
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Topology
 
 @[expose] public section
 
@@ -94,7 +98,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Boundary
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate Polynomial)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate Polynomial)
 open Purelib.Polynomial.Dense.Basic.DensePolynomial
 open Purelib.Polynomial.Winding.Box.Basic (quadrupledBoxWinding)
 open Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate (coordinatePolynomial)

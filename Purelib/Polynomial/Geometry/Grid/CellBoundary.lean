@@ -14,13 +14,13 @@ import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Winding.Box.Basic
-import Purelib.Polynomial.Geometry.Grid.FromStates
+public import Purelib.Polynomial.Winding.Box.Basic
+import Purelib.Polynomial.Geometry.Grid.Vertices
 
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 public import Purelib.Polynomial.Geometry.Grid.Axis.Span
 public import Purelib.Polynomial.Geometry.Grid.Walks
-public import Purelib.Riemann.Paths.PreparedPathWinding
+public import Purelib.Polynomial.Geometry.ClearPath.Winding
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Sample
@@ -670,12 +670,12 @@ theorem boundaryWalk_value (cell : ClearGrid.Cell polynomial ambient) (member : 
     Cell.box, -eq_self, -iff_self]
   ring1
 
-open Riemann.Paths.PreparedPathWinding in
+open Curves.Hyperelliptic.Paths.PreparedPathWinding in
 /-- The displayed boundary walk has the raw winding of its exact cell box. -/
 theorem boundaryWalk_winding (cell : ClearGrid.Cell polynomial ambient) (member : cell ∈ grid.cells) :
     ClearPath.rawWinding (boundaryWalk cell
       member).path =
-      Winding.Box.Basic.quadrupledBoxWinding polynomial cell.box := by
+      Purelib.Polynomial.Winding.Box.Basic.quadrupledBoxWinding polynomial cell.box := by
   let bottom := (horizontalEdge cell member false).segment
   let right := (verticalEdge cell member true).segment
   let top := (Walks.Edge.reverse (horizontalEdge cell member true)).segment
@@ -695,7 +695,7 @@ theorem boundaryWalk_winding (cell : ClearGrid.Cell polynomial ambient) (member 
     _ = a + (b + (c + d)) := congrArg (fun value => a + (b + (c + value))) (Int.add_zero d)
     _ = (a + b) + (c + d) := (Int.Arithmetic.add_assoc a b (c + d)).symm
     _ = (a + b + c) + d := (Int.Arithmetic.add_assoc (a + b) c d).symm
-    _ = _ := (Winding.Box.Basic.quadrupledBoxWinding_eq polynomial cell.box).symm
+    _ = _ := (Purelib.Polynomial.Winding.Box.Basic.quadrupledBoxWinding_eq polynomial cell.box).symm
 
 end Purelib.Polynomial.Geometry.Grid.CellBoundary.Cell
 
@@ -811,8 +811,6 @@ section
 open Purelib
 open Purelib.Data
 open Purelib.Algebra
-open Purelib.Topology
-open Purelib.Curves
 
 namespace Purelib.Polynomial.Geometry.Grid.CellBoundary
 

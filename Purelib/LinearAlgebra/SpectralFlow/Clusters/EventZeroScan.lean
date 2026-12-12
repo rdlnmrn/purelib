@@ -2,7 +2,7 @@ module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.ProgressiveDeflation
 import Purelib.Polynomial.Dense.Gaussian.Division
-import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
+import Purelib.Roots.Coherent.CoherentRoot.Polynomial
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Data.Gaussian.Field
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -24,8 +24,8 @@ open Purelib.Polynomial.Dense.Gaussian.Squarefree
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
-open Purelib.RootIsolation
+open Purelib.Roots.Coherent.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
+open Purelib.Roots
 
 /-- Consecutive coefficient zeros or the first unresolved exact division.
 

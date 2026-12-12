@@ -18,8 +18,8 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideChartRequests
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideConnections
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideChartConnections
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConnectedSide
 import Init.Prelude
@@ -37,10 +37,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalSideArea
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Integration.PreparedRefinementMovement
-import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-import Purelib.Riemann.Readings.PreparedPrimitiveRequests
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementMovement
+import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+import Purelib.Integration.Readings.PreparedPrimitiveRequests
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Gaussian.Norm
@@ -56,7 +56,7 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideChartConnections
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideChartRequests
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.SideConnections
 open Purelib.Data.Rat
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 /-!
 # Requested chart replacement of an existing connected exterior path
@@ -71,7 +71,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConnectedCharts
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentJoins.Path (Preparation)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConnectedSide (ConnectedRequest)
@@ -81,7 +81,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
   {collar : ReciprocalExteriorCollar.Data curve} {cap :
     ReciprocalInnerInverse.Data curve collar}
   {regular : RegularBounds.Data cap}
-  {parents : List (Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)}
+  {parents : List (Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)}
   {prepared : Preparation regular parents}
     {totalTarget areaTarget : Coordinate} {minimum : Nat}
   {request : ConnectedRequest prepared totalTarget

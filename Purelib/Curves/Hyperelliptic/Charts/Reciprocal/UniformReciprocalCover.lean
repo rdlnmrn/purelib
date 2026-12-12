@@ -22,18 +22,17 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInverseMo
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 import Purelib.Data.List.Membership
 import Purelib.Algebra.Group.Negation
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.UniformPrimitiveMesh
-import Purelib.Riemann.Normalization.InverseModelOverlap
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PreparedBoundarySegments
-import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedSegmentBoundaryGeometry
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Roots.SquareRoot.UniformPrimitiveMesh
+import Purelib.Approximation.InverseModelOverlap
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedSegmentBoundaryGeometry
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Init.Data.List.Lemmas
 import Init.Prelude
@@ -48,10 +47,21 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
 import Purelib.Tactic.Ring
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Dyadic
+
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (dyadicEdges_width)
+
+open Purelib.Roots.SquareRoot
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -97,37 +107,37 @@ open Purelib.Geometry.Rational.Box.Square
 open Purelib.Polynomial.Geometry.ClearPath
 open _root_.Purelib.Polynomial.Geometry renaming ClearPath -> ClearPath
 
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Branches
 
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Meshes
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Normalization.InverseModelOverlap
+open Purelib.Approximation.InverseModelOverlap
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Paths.PreparedClearPathModels
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
 
-open Purelib.Riemann.Paths.PreparedPathParentCaches
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels (Data)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
-open Purelib.Riemann.Paths.PreparedBoundarySegments (ParentOnBoundary SameSide)
-open Purelib.Riemann.Paths.PreparedClearPathModels.PreparedPath (StrictParameterEdges dyadicEdges_strictParameterEdges)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments (ParentOnBoundary SameSide)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels.PreparedPath (StrictParameterEdges
+  dyadicEdges_strictParameterEdges)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Meshes.UniformPrimitiveMesh (firstEndpoint)
-open Purelib.Riemann.Meshes.UniformPrimitiveMesh (lastEndpoint)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (ParameterEdge dyadicEdges)
-open Purelib.Riemann.Normalization.InverseModelOverlap (SignAlignment)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Model Gaussian Coordinate Box)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Roots.SquareRoot.UniformPrimitiveMesh (firstEndpoint)
+open Purelib.Roots.SquareRoot.UniformPrimitiveMesh (lastEndpoint)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (ParameterEdge dyadicEdges)
+open Purelib.Approximation.InverseModelOverlap (SignAlignment)
+open Purelib.Approximation.InverseRootPolynomial (Model Gaussian Coordinate Box)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow firstQuarterBelow_accurate)
@@ -202,7 +212,7 @@ theorem point_distance (mesh : Mesh data) {edge :
       edge.right.parameter) :
     Basic.normSq (parent.edge.point parameter - parent.edge.point edge.left.parameter) <
       data.radius ^ 2 := by
-  have width := UniformPrimitiveMesh.dyadicEdges_width mesh.depth firstEndpoint
+  have width := dyadicEdges_width mesh.depth firstEndpoint
     lastEndpoint edge
     (mesh.edges_eq ▸ member)
   change (edge.right.parameter - edge.left.parameter) ^ 2 = quarterRadius ((1 - 0 :
@@ -527,14 +537,14 @@ end ParentCovers
 
 namespace Segment
 
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Paths.PreparedPathDecomposition (CoveredSegment)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition (CoveredSegment)
 open Purelib.Curves.Hyperelliptic.Branches.Cuts (Ambient)
 
 variable {start finish : InverseRootPolynomial.Gaussian} {segment :
   ClearSegment curve.polynomial
   (Ambient curve) start finish}
-  {owner : Riemann.Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {piece :
+  {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {piece :
     CoveredSegment segment owner} {sheet : Fin 2}
 
 /-- A complete reciprocal model bank for an existing period segment on an ambient side. Every bound and finite mesh is

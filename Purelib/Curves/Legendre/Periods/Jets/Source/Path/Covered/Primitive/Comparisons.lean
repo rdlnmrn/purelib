@@ -2,8 +2,10 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Primitive
-public import Purelib.Riemann.Readings.UniformPreparedRequests.Covered
-import Purelib.Riemann.Readings.UniformPreparedRequests
+public import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests.Covered
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Retained comparisons for covered primitive requests
 
@@ -13,7 +15,7 @@ supplied prepared parent in the original request order.
 
 public section
 
-attribute [local irreducible] Purelib.Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
+attribute [local irreducible] CertifiedSquareRoot.rawRoot
 
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents
 
@@ -24,8 +26,8 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Integration.Polynomial.Gaussian.Cell
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest RequestedParents)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest RequestedParents)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1} {count floor : Nat}
     {baseStart baseFinish : LiftedPoint 2} {original : LiftedPath 2 baseStart baseFinish} {stage : Nat}

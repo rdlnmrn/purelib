@@ -20,7 +20,7 @@ open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Primitive.Certificate (DensePrimitive)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 open PrimitiveSewing (PrimitiveValues)

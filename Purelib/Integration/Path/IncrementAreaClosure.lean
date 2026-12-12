@@ -2,8 +2,8 @@ module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 
-import Purelib.Integration.Path.BoundaryRibbon
-public import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+public import Purelib.Geometry.Path.Gaussian.IncrementArea
 
 @[expose] public section
 

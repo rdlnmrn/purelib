@@ -25,6 +25,9 @@ import Purelib.Integration.CertifiedProgram
 import Purelib.Geometry.Rational.Plane.Turn.Path.Cover
 import Purelib.Integration.Partition.Affine.Normalization
 import Purelib.Data.Rat.Interval.Partition
+import Purelib.Approximation.Matrix.Operational.Named
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Physical source words and their canonical endpoint-period meaning
@@ -1860,7 +1863,6 @@ theorem output_equivalent_ofPrefixComparison_original (wholeCtx : ChordsWholeCon
     (Additive.subtractName folds.lastFold.1 folds.firstFold.1)
     (CoherentNamed.mul (CoherentNamed.Coherence.exact (count : Canonical)) folds.periodFold.1)) _ countOriginal
 
-open Purelib.Riemann.Periods
 
 /-- Complete original scan provenance retains its actual signed integer through a displayed edge owner. -/
 private theorem comparison_count {first last : Polynomial.Dense.Rational.Pair.Path.Basic.PolynomialEdge}
@@ -2038,12 +2040,12 @@ def output_equivalent_ofPrefixObservations (whole : Path.Winding.Comparison root
     (terminalObservation : Endpoint.Observation canonical periodView whole.traversal.terminal.direction)
     (cellOutput : CoherentNamed) (cellOutputOriginal : cellOutput =
       RefinementProgram.outputSum (cells.map (fun cell => (cellPrograms.get cell.1) cell.2)))
-    (cellCompared : NamedEquivalent cellOutput.name (PeriodMatrix.geometricNamed cellGeometric).name)
+    (cellCompared : NamedEquivalent cellOutput.name (geometricNamed cellGeometric).name)
     (initialCompared : NamedEquivalent initialObservation.fold.1.name
-      (PeriodMatrix.geometricNamed initialObservation.fold.2).name)
+      (geometricNamed initialObservation.fold.2).name)
     (terminalCompared : NamedEquivalent terminalObservation.fold.1.name
-      (PeriodMatrix.geometricNamed terminalObservation.fold.2).name)
-    (periodCompared : NamedEquivalent periodView.1.name (PeriodMatrix.geometricNamed periodView.2).name) :
+      (geometricNamed terminalObservation.fold.2).name)
+    (periodCompared : NamedEquivalent periodView.1.name (geometricNamed periodView.2).name) :
     Endpoint.Reading cellOutput initialObservation.fold.1 terminalObservation.fold.1 periodView.1
       whole.traversal.crossings := by
   let retained := Primitive.word_output_equivalent_ofPrefixComparisons canonical periodProgram periodProgramOriginal
@@ -2091,7 +2093,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Coherent.Additive
-open Purelib.Riemann.Periods
 
 open Purelib.Data.List
 open Purelib.Data.List.OfFn.Basic (map_ofFn)
@@ -2178,9 +2179,9 @@ def reading_ofObservations
     (periodGeometric : periodView.2 = RefinementProgram.geometricSum canonical.word)
     (initial : Endpoint.Observation canonical periodView whole.traversal.initial.direction)
     (terminal : Endpoint.Observation canonical periodView whole.traversal.terminal.direction)
-    (initialCompared : NamedEquivalent initial.fold.1.name (PeriodMatrix.geometricNamed initial.fold.2).name)
-    (terminalCompared : NamedEquivalent terminal.fold.1.name (PeriodMatrix.geometricNamed terminal.fold.2).name)
-    (periodCompared : NamedEquivalent periodView.1.name (PeriodMatrix.geometricNamed periodView.2).name) :
+    (initialCompared : NamedEquivalent initial.fold.1.name (geometricNamed initial.fold.2).name)
+    (terminalCompared : NamedEquivalent terminal.fold.1.name (geometricNamed terminal.fold.2).name)
+    (periodCompared : NamedEquivalent periodView.1.name (geometricNamed periodView.2).name) :
     Endpoint.Reading fold.value initial.fold.1 terminal.fold.1 periodView.1 whole.traversal.crossings := by
   have bounds_equal (left right : Interval.Bounds) (first : left.lower = right.lower)
       (last : left.upper = right.upper) : left = right := by
@@ -2263,9 +2264,9 @@ theorem reading_ofObservations_original
     (periodGeometric : periodView.2 = RefinementProgram.geometricSum canonical.word)
     (initial : Endpoint.Observation canonical periodView whole.traversal.initial.direction)
     (terminal : Endpoint.Observation canonical periodView whole.traversal.terminal.direction)
-    (initialCompared : NamedEquivalent initial.fold.1.name (PeriodMatrix.geometricNamed initial.fold.2).name)
-    (terminalCompared : NamedEquivalent terminal.fold.1.name (PeriodMatrix.geometricNamed terminal.fold.2).name)
-    (periodCompared : NamedEquivalent periodView.1.name (PeriodMatrix.geometricNamed periodView.2).name)
+    (initialCompared : NamedEquivalent initial.fold.1.name (geometricNamed initial.fold.2).name)
+    (terminalCompared : NamedEquivalent terminal.fold.1.name (geometricNamed terminal.fold.2).name)
+    (periodCompared : NamedEquivalent periodView.1.name (geometricNamed periodView.2).name)
     (wholeInterval : whole.interval = rootInterval)
     (domain : ∀ index : Fin leaves.length, ∀ time,
       (leaves[index.val]'index.isLt).1.Contains time → rootCurve.denominatorAt time ≠ 0) :
@@ -2409,9 +2410,9 @@ reading, prescribed count or period identity is an input.
     (periodGeometric : periodView.2 = RefinementProgram.geometricSum canonical.word)
     (initial : Endpoint.Observation canonical periodView scan.traversal.initial.direction)
     (terminal : Endpoint.Observation canonical periodView scan.traversal.terminal.direction)
-    (initialCompared : NamedEquivalent initial.fold.1.name (PeriodMatrix.geometricNamed initial.fold.2).name)
-    (terminalCompared : NamedEquivalent terminal.fold.1.name (PeriodMatrix.geometricNamed terminal.fold.2).name)
-    (periodCompared : NamedEquivalent periodView.1.name (PeriodMatrix.geometricNamed periodView.2).name)
+    (initialCompared : NamedEquivalent initial.fold.1.name (geometricNamed initial.fold.2).name)
+    (terminalCompared : NamedEquivalent terminal.fold.1.name (geometricNamed terminal.fold.2).name)
+    (periodCompared : NamedEquivalent periodView.1.name (geometricNamed periodView.2).name)
     (commonRanges : Option (∀ leaf, SlopeRange parameter (actual.pairedIntervals leaf 0)
       (pivots leaf 0) (transverses leaf 0))) :
     Endpoint.Reading whole.output initial.fold.1 terminal.fold.1 periodView.1 scan.traversal.crossings := by
@@ -2639,9 +2640,9 @@ per-entry reading, prescribed count or period identity is an input.
     (periodGeometric : periodView.2 = RefinementProgram.geometricSum canonical.word)
     (initial : Endpoint.Observation canonical periodView scan.traversal.initial.direction)
     (terminal : Endpoint.Observation canonical periodView scan.traversal.terminal.direction)
-    (initialCompared : NamedEquivalent initial.fold.1.name (PeriodMatrix.geometricNamed initial.fold.2).name)
-    (terminalCompared : NamedEquivalent terminal.fold.1.name (PeriodMatrix.geometricNamed terminal.fold.2).name)
-    (periodCompared : NamedEquivalent periodView.1.name (PeriodMatrix.geometricNamed periodView.2).name) :
+    (initialCompared : NamedEquivalent initial.fold.1.name (geometricNamed initial.fold.2).name)
+    (terminalCompared : NamedEquivalent terminal.fold.1.name (geometricNamed terminal.fold.2).name)
+    (periodCompared : NamedEquivalent periodView.1.name (geometricNamed periodView.2).name) :
     Endpoint.Reading whole.output initial.fold.1 terminal.fold.1 periodView.1 scan.traversal.crossings :=
   admitted_reading_ofObservationsWithRanges actual positive coverScan coverInterval coverOriginal scan defined proper
     rootPartials rootPartialsOriginal rawOriginal source sourceAdmitted whole observations chordPrograms chordAdmitted
@@ -2742,9 +2743,9 @@ normalized quotient, integer count or output relation is an input.
     (periodGeometric : periodView.2 = RefinementProgram.geometricSum canonical.word)
     (initial : Endpoint.Observation canonical periodView scan.traversal.initial.direction)
     (terminal : Endpoint.Observation canonical periodView scan.traversal.terminal.direction)
-    (initialCompared : NamedEquivalent initial.fold.1.name (PeriodMatrix.geometricNamed initial.fold.2).name)
-    (terminalCompared : NamedEquivalent terminal.fold.1.name (PeriodMatrix.geometricNamed terminal.fold.2).name)
-    (periodCompared : NamedEquivalent periodView.1.name (PeriodMatrix.geometricNamed periodView.2).name)
+    (initialCompared : NamedEquivalent initial.fold.1.name (geometricNamed initial.fold.2).name)
+    (terminalCompared : NamedEquivalent terminal.fold.1.name (geometricNamed terminal.fold.2).name)
+    (periodCompared : NamedEquivalent periodView.1.name (geometricNamed periodView.2).name)
     {originalWord : List RefinementProgram}
     (comparison : RefinementProgram.OutputSumComparison originalWord canonical.word)
     (outputs : VectorData CoherentNamed 4) (denominator : Division.Prepared comparison.first)
@@ -2872,9 +2873,9 @@ meaning and its signed coefficient are derived from those original caches.
     (periodGeometric : periodView.2 = RefinementProgram.geometricSum canonical.word)
     (initial : Endpoint.Observation canonical periodView scan.traversal.initial.direction)
     (terminal : Endpoint.Observation canonical periodView scan.traversal.terminal.direction)
-    (initialCompared : NamedEquivalent initial.fold.1.name (PeriodMatrix.geometricNamed initial.fold.2).name)
-    (terminalCompared : NamedEquivalent terminal.fold.1.name (PeriodMatrix.geometricNamed terminal.fold.2).name)
-    (periodCompared : NamedEquivalent periodView.1.name (PeriodMatrix.geometricNamed periodView.2).name)
+    (initialCompared : NamedEquivalent initial.fold.1.name (geometricNamed initial.fold.2).name)
+    (terminalCompared : NamedEquivalent terminal.fold.1.name (geometricNamed terminal.fold.2).name)
+    (periodCompared : NamedEquivalent periodView.1.name (geometricNamed periodView.2).name)
     {originalWord : List RefinementProgram}
     (comparison : RefinementProgram.OutputSumComparison originalWord canonical.word)
     (outputs : VectorData CoherentNamed 4) (denominator : Division.Prepared comparison.first)

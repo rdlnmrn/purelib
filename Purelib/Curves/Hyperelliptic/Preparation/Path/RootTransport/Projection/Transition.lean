@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Projection.Trace
-public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange
+public import Purelib.Roots.Progressive.Braid.Projected.DirectionChange
 import Purelib.Data.List.Map
 
 /-! # Change of chart at the exact same-fibre boundary of two moving cells
@@ -20,8 +20,8 @@ open Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Rotation (Before interpolate)
 open Purelib.Polynomial.Dense.Bivariate
-open Purelib.RootIsolation.Track
-open Purelib.RootIsolation.Progressive.Braid.Projected
+open Purelib.Roots.Track
+open Purelib.Roots.Progressive.Braid.Projected
 
 variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical}
   {interval : Interval.Bounds} {data : Prepared family origin direction interval}

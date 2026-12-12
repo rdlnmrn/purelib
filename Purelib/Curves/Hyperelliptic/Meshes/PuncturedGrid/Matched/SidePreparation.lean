@@ -14,16 +14,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Paths.ClearBoxPaths
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Readings.RectangularMatchedObservationSides
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Roots.Continuation.ClearBoxPaths
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Integration.Readings.RectangularMatchedObservationSides
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TraceContactBanks
-public import Purelib.Riemann.Paths.RectangularMatchedSideTrace
+public import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
@@ -33,7 +33,15 @@ import Purelib.Integration.Path.JoinedTrace
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
+
+open Purelib.Integration.Readings
+
+open Purelib.Roots.Continuation
+
+open Purelib.Roots.SquareRoot.Continuation
+
+open Purelib.Geometry.Rectangle.Partition
 
 open Purelib.Curves
 
@@ -47,9 +55,9 @@ open Purelib.Geometry
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 @[expose] public section
 
@@ -57,7 +65,7 @@ open Purelib.RootIsolation
 owners, shared by every differential contact bank. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.SidePreparation
 
-open Purelib.Riemann.Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide
+open Purelib.Integration.Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -67,18 +75,18 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     bank}
   {firstModels : Face.InverseModels.BranchCellBank.FaceModels frames firstFace}
     {lastModels : Face.InverseModels.BranchCellBank.FaceModels frames lastFace}
-  {start : Gaussian.Basic.Canonical} {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
+  {start : Gaussian.Basic.Canonical} {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
   {leftEntry : Face.Entries.FaceModels.Entry firstModels start owner} {rightEntry :
     Face.Entries.FaceModels.Entry lastModels start owner}
   {leftDomain : Face.Periods.PeriodDomain firstModels leftEntry.sheet} {rightDomain :
     Face.Periods.PeriodDomain lastModels rightEntry.sheet}
 
 variable {leftBox rightBox : Rational.Box}
-  {leftMesh : Meshes.RectangularObservationMesh.ObservationMesh leftDomain.cuts leftBox}
-  {rightMesh : Meshes.RectangularObservationMesh.ObservationMesh rightDomain.cuts rightBox}
+  {leftMesh : RectangularObservationMesh.ObservationMesh leftDomain.cuts leftBox}
+  {rightMesh : RectangularObservationMesh.ObservationMesh rightDomain.cuts rightBox}
   {leftRow : Fin leftMesh.partition.y.intervals.length} {rightRow : Fin rightMesh.partition.y.intervals.length}
   {height : Fraction.Rational} {depth : Nat}
-  {side : Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide leftMesh rightMesh leftRow
+  {side : RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide leftMesh rightMesh leftRow
     rightRow height}
 
 /-- One original common-origin path bank for the retained matched horizontal trace.
@@ -89,7 +97,7 @@ structure MatchedSidePreparation (trace : side.Trace depth) where
     (trace.vertices.indexed 0) = start
   /-- The original common-origin clear-box routes to every retained horizontal trace vertex. -/ routes :
     Vector.DependentVector (fun vertex : Fin (trace.vertices.rest.length + 1) =>
-    Paths.ClearBoxPaths.Route curve.polynomial firstFace.cell.box start (trace.point (trace.vertices.indexed vertex)))
+    ClearBoxPaths.Route curve.polynomial firstFace.cell.box start (trace.point (trace.vertices.indexed vertex)))
   /-- The exact original path preparations using the retained common root owner. -/ prepared :
     Vector.DependentVector (fun vertex =>
     Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath (routes.get vertex).path owner)
@@ -108,8 +116,8 @@ public theorem route_inBox {polynomial : Geometry.ClearPath.GaussianPolynomial} 
     (clearance : Clearance.Box.Region.RegionClearance polynomial box)
     (start finish : Gaussian.Basic.Canonical) (first : box.Contains start) (last : box.Contains finish)
     (otherFirst : other.Contains start) (otherLast : other.Contains finish) :
-    (Paths.ClearBoxPaths.Route.build clearance start finish first last).path.InBox other := by
-  unfold Paths.ClearBoxPaths.Route.build
+    (ClearBoxPaths.Route.build clearance start finish first last).path.InBox other := by
+  unfold ClearBoxPaths.Route.build
   split
   · rename_i equal
     subst finish
@@ -146,7 +154,7 @@ def build (trace : side.Trace depth) (origin_eq : trace.point (trace.vertices.in
   have leftStart : firstFace.cell.box.Contains start := origin_eq ▸ leftVertexInside 0
   have rightStart : lastFace.cell.box.Contains start := origin_eq ▸ rightVertexInside 0
   let routes := Vector.DependentVector.ofFn fun vertex =>
-    Paths.ClearBoxPaths.Route.build firstFace.clearance start (trace.point (trace.vertices.indexed vertex)) leftStart
+    ClearBoxPaths.Route.build firstFace.clearance start (trace.point (trace.vertices.indexed vertex)) leftStart
       (leftVertexInside vertex)
   refine ⟨origin_eq, routes, Vector.DependentVector.ofFn (fun vertex =>
     Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath.build (routes.get vertex).path

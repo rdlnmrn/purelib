@@ -1,13 +1,17 @@
 module
 
 public import Purelib.Curves.Superelliptic.Differentials.Polynomial.Face.Neighborhood
-public import Purelib.RootIsolation.Power.MeshCoords.InverseModel
+public import Purelib.Roots.Power.MeshCoords.InverseModel
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Nat.Order
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 /-!
 # Reciprocal-power seeds on the same selected physical face
@@ -34,10 +38,9 @@ open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Geometry.Rational
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Rational.Geometric
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
-open Purelib.Riemann.Normalization
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector NonzeroGaussianVector)
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}

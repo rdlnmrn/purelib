@@ -13,8 +13,8 @@ import Purelib.Curves.Hyperelliptic.Preparation.Fibre
 public import Purelib.Data.Gaussian.Cast
 public import Purelib.Integration.Program.Gaussian.Basic
 public import Purelib.LinearAlgebra.Matrix.Basic
-public import Purelib.Riemann.Periods.PeriodMatrix
-public import Purelib.Riemann.Periods.PeriodTheorem
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodTheorem
 public import Purelib.Topology.Knot.Braid.Word.Basic
 public import Purelib.Topology.Surface.CellularHomology
 public import Purelib.Topology.Surface.CellularHomology.Transvection
@@ -53,8 +53,8 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Cast (integralGaussian)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Polynomial.Dense.Bivariate.Specialization (atInner)
-open Purelib.Riemann.Periods.PeriodMatrix
-open Purelib.Riemann.Periods.PeriodTheorem
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+open Purelib.Curves.Hyperelliptic.Periods.PeriodTheorem
 open Purelib.Topology.Knot.Braid
 open Purelib.Topology.Surface.CellularHomology
 

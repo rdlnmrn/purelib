@@ -5,7 +5,7 @@ public import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Curves.Superelliptic.Branches.Punctures.Location
 import Purelib.Data.Fin.Cardinality
 import Purelib.Data.List.Pairwise
-import Purelib.RootIsolation.Grid.Branch.Preparation
+import Purelib.Roots.Grid.Branch.Preparation
 
 /-! # The retained branch-hole indices of the original punctured grid -/
 
@@ -16,7 +16,7 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid.Punctur
 open Purelib.Data.Fin
 open Purelib.Data.List
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Grid.Branch.Preparation (FaceKind)
+open Purelib.Roots.Grid.Branch.Preparation (FaceKind)
 
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}

@@ -16,8 +16,8 @@ open Purelib.Data.List
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open SourceComponentSampling (BranchPayments)
 
@@ -40,7 +40,7 @@ variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   (intervalsRead : intervals = Subdivision.dyadicEdges spatialDepth .first .last)
   (additional : Nat) (depthRead : depth radius branch vertices = spatialDepth + additional)
 
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
   (Endpoint EndpointWord dyadicEdges dyadicTargets)
 
 set_option cleanup.letToHave false in

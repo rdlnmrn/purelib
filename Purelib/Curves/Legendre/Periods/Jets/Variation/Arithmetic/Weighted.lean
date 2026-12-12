@@ -5,6 +5,8 @@ public import Purelib.Calculus.Jet.Quadratic.Weighted.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Roots.SquareRoot.Continuation
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Weighted Taylor samples on the retained original Legendre node observations
 
@@ -32,7 +34,6 @@ open Purelib.Data
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
-open Purelib.Riemann.RootContinuation
 
 variable {count : Nat} {parameter increment : Canonical}
 variable {points : Data.Vector Canonical count}

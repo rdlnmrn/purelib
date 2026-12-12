@@ -1,5 +1,6 @@
 module
 
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum.Observation
 import Purelib.Data.List.Append
@@ -20,6 +21,8 @@ import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Data.Vector.Dependent
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Original sphere cell sources and exact circle-period sewing
@@ -50,7 +53,6 @@ open Purelib.Geometry.Rational.Box (PolynomialBoundary)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.Periods
 open Purelib.RationalFunctions.Curve.Canonical
 open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
@@ -289,7 +291,7 @@ theorem quarterSource_samples (stage : Nat) :
 
 /-- The actual nonlinear restoring comparison identifies every sewn sector pair with the retained original quarter. -/
 def pair_quarter_equivalent (index : Quadrant) : Equivalence.NamedEquivalent
-    (PeriodMatrix.geometricNamed (pairedSources index)).name (PeriodMatrix.geometricNamed quarterSource).name :=
+    (geometricNamed (pairedSources index)).name (geometricNamed quarterSource).name :=
   Cap.Boundary.quarter_geometric_equivalent capFamily 1 (by decide) seed quarter.2.programs rfl differential
     (pairedSources index) quarterSource (pairedSources_sample index) quarterSource_samples
 
@@ -315,10 +317,10 @@ theorem periodSource_samples (stage : Nat) :
 
 /-- The geometric sum of four original quarter streams has the actual same samples as the full retained source loop. -/
 def quarters_period_equivalent : Equivalence.NamedEquivalent
-    (sumNamed fun _ : Quadrant => PeriodMatrix.geometricNamed quarterSource).name
-    (PeriodMatrix.geometricNamed periodSource).name := by
+    (sumNamed fun _ : Quadrant => geometricNamed quarterSource).name
+    (geometricNamed periodSource).name := by
   have sum := sumNamed_equivalent_geometricSum
-    (fun _ : Quadrant => PeriodMatrix.geometricNamed quarterSource) (fun _ => quarterSource)
+    (fun _ : Quadrant => geometricNamed quarterSource) (fun _ => quarterSource)
     (fun _ => Equivalence.NamedEquivalent.refl _)
   apply sum.trans
   exact Sequence.Name.Equivalence.approximationEquivalent_toNamed
@@ -341,7 +343,7 @@ def hemisphere_period : Equivalence.NamedEquivalent
     (RefinementProgram.outputSum realPeriodPrograms).name :=
   hemisphere_output.trans
     ((sumNamed_equivalent_geometricSum
-      (fun index : Quadrant => PeriodMatrix.geometricNamed (pairedSources index)) pairedSources
+      (fun index : Quadrant => geometricNamed (pairedSources index)) pairedSources
       (fun _ => Equivalence.NamedEquivalent.refl _)).symm.trans
       ((sumNamed_respects _ _ pair_quarter_equivalent).trans
         (quarters_period_equivalent.trans
@@ -355,7 +357,7 @@ def sphereSource : GeometricApproximation :=
 def sphere_output : Equivalence.NamedEquivalent
     (sumNamed fun face : Fin 8 => CoherentNamed.add
       (trianglePrograms.get (Cells.quadrant face)).output (capPrograms.get (Cells.quadrant face)).output).name
-    (PeriodMatrix.geometricNamed sphereSource).name :=
+    (geometricNamed sphereSource).name :=
   sumNamed_equivalent_geometricSum _ _ (fun face => paired_output_from_sources (Cells.quadrant face))
 
 /-- The actual sixteen-program face sum reads eight retained outer-quarter samples at every original stage. -/
@@ -374,8 +376,8 @@ theorem sphereSource_sample (stage : Nat) :
 
 /-- The eight original curved-face sources agree with two actual retained hemisphere source streams. -/
 def sphere_hemispheres : Equivalence.NamedEquivalent
-    (PeriodMatrix.geometricNamed sphereSource).name
-    (PeriodMatrix.geometricNamed (hemisphereSource.add hemisphereSource)).name :=
+    (geometricNamed sphereSource).name
+    (geometricNamed (hemisphereSource.add hemisphereSource)).name :=
   Sequence.Name.Equivalence.approximationEquivalent_toNamed
     (Sequence.Equivalence.approximationEquivalentOfSamplesEq _ _ (by
       intro stage

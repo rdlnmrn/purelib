@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Branches.CollarFilling.Primitive.Contacts
 public import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Polynomial.Gaussian.Cell.Spatial
-import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
+public import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 
@@ -21,7 +21,7 @@ open PrimitiveSewing (PrimitiveValues)
 open SewnPrimitiveContacts (SourceEdge SourceContact)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Primitive.Certificate (DensePrimitive)
 open Framed (ChartDomains)
@@ -64,7 +64,6 @@ open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 
 variable {coefficients : GaussianVector curve.differentialDimension}
     {rows : curve.RowPolynomials coefficients} {stage : Nat}
-
 
 /-- Integrate the original cap polynomial on the segment between its observed ordered corners.
 

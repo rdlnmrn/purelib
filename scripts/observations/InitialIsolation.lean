@@ -6,9 +6,9 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Degree
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decision
 import Purelib.Polynomial.Winding.Box.Basic
-import Purelib.RootIsolation.Exact.LargeSquare
-import Purelib.RootIsolation.FTA.Squarefree.Input
-public import Purelib.RootIsolation.FTA.Squarefree.Prepare
+import Purelib.Roots.Exact.LargeSquare
+import Purelib.Roots.FTA.Squarefree.Input
+public import Purelib.Roots.FTA.Squarefree.Prepare
 import Init.Prelude
 import Init.System.IO
 import Init.System.IOError
@@ -31,9 +31,9 @@ import Purelib.Polynomial.Dense.Gaussian.Coprime.Basic
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Decision
 import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Polynomial.Elimination.Axis.Certificate
-import Purelib.RootIsolation.Exact.Basic
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.Exact.Basic
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.Track.Basic
 
 set_option backward.match.sparseCases false
 
@@ -43,9 +43,9 @@ open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Polynomial.Dense.Gaussian.Squarefree
 
-open Purelib.RootIsolation.Exact
+open Purelib.Roots.Exact
 
-open Purelib.RootIsolation.FTA.Squarefree
+open Purelib.Roots.FTA.Squarefree
 
 public section
 
@@ -85,7 +85,7 @@ for every remaining region. -/
     match Decision.squarefreeOutcome p nonzero with
     | .commonDivisor _ => throw (IO.userError "regression polynomial is not squarefree")
     | .coprime squarefree =>
-        let input : Purelib.RootIsolation.FTA.Squarefree.Input p := ⟨squarefree, degree⟩
+        let input : Purelib.Roots.FTA.Squarefree.Input p := ⟨squarefree, degree⟩
         report
           s!"initial-isolation: {label}; squarefree coefficients checked in {(← IO.monoMsNow) - started} ms; computing \
             axis eliminants"

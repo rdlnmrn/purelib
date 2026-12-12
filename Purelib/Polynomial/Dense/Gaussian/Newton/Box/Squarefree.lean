@@ -39,23 +39,23 @@ end
 section
 @[expose] public section
 
-namespace Purelib.RootIsolation.Newton.Extraction
-end Purelib.RootIsolation.Newton.Extraction
+namespace Purelib.Roots.Newton.Extraction
+end Purelib.Roots.Newton.Extraction
 
 end
 
 section
 @[expose] public section
 
-namespace Purelib.RootIsolation.Newton.Raw
-end Purelib.RootIsolation.Newton.Raw
+namespace Purelib.Roots.Newton.Raw
+end Purelib.Roots.Newton.Raw
 
 end
 
 section
 @[expose] public section
 
-namespace Purelib.RootIsolation.Newton.Winding
-end Purelib.RootIsolation.Newton.Winding
+namespace Purelib.Roots.Newton.Winding
+end Purelib.Roots.Newton.Winding
 
 end

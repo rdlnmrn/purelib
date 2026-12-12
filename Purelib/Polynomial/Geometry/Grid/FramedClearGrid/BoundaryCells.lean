@@ -2,7 +2,6 @@ module
 
 public import Purelib.Polynomial.Geometry.Grid.ClearGrid.Cell.Neighbors
 public import Purelib.Polynomial.Geometry.Grid.CellBoundary.Sides
-import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 import Purelib.Polynomial.Geometry.Grid.AxisNeighbors
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
@@ -11,7 +10,7 @@ import Purelib.Polynomial.Geometry.Grid.CellBoundary
 public import Purelib.Polynomial.Geometry.Grid.Walks.Refinement
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary.Walk.Refinement
 import Purelib.Data.List.Flatten
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
+import Purelib.Geometry.Rectangle.Partition.GridSide
 import Purelib.Data.List.Map
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Reverse
@@ -37,7 +36,7 @@ open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.ClearGrid
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 
 variable {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Box}
   {grid : ClearGrid polynomial ambient}

@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Differentials.Value
 public import Purelib.Curves.Superelliptic.Charts.Branch.Map
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Jet
-public import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Value
+public import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Value
 public import Purelib.Algebra.Semiring.Normalization
 import Purelib.Approximation.Gaussian.Name.Coherent.Power.Exact
 import Purelib.Data.Nat.Division
@@ -402,7 +402,7 @@ including at the infinity origin.
     {sheet : Fin sheets} {point : Gaussian.Basic.Canonical}
     {inside : (curve.infinityInverseCoordinates sheet).box.Contains point}
     {coordinate : (curve.infinityInverseCoordinates sheet).Coordinate point inside}
-    (preparation : RootIsolation.Power.Track.Neighborhood.Coordinates.ValuePreparation
+    (preparation : Roots.Power.Track.Neighborhood.Coordinates.ValuePreparation
       (curve.infinityInverseCoordinates sheet) point inside coordinate) : CoherentNamed :=
   CoherentNamed.divPower
     (CoherentNamed.Coherence.exact (-(curve.infinityBasePower : Gaussian.Basic.Canonical) *
@@ -413,7 +413,7 @@ including at the infinity origin.
     {sheet : Fin sheets} {point : Gaussian.Basic.Canonical}
     {inside : (curve.infinityInverseCoordinates sheet).box.Contains point}
     {coordinate : (curve.infinityInverseCoordinates sheet).Coordinate point inside}
-    (preparation : RootIsolation.Power.Track.Neighborhood.Coordinates.ValuePreparation
+    (preparation : Roots.Power.Track.Neighborhood.Coordinates.ValuePreparation
       (curve.infinityInverseCoordinates sheet) point inside coordinate) :
     NamedEquivalent
       (CoherentNamed.mul (differential.infinityCoefficient preparation)
@@ -435,7 +435,7 @@ indexed infinity-power identity then compares the signed scalar numerators.
     {sheet : Fin sheets} {point : Gaussian.Basic.Canonical}
     {inside : (curve.infinityInverseCoordinates sheet).box.Contains point}
     {coordinate : (curve.infinityInverseCoordinates sheet).Coordinate point inside}
-    (preparation : RootIsolation.Power.Track.Neighborhood.Coordinates.ValuePreparation
+    (preparation : Roots.Power.Track.Neighborhood.Coordinates.ValuePreparation
       (curve.infinityInverseCoordinates sheet) point inside coordinate) (nonzero : point ≠ 0) :
     NamedEquivalent (differential.infinityCoefficient preparation).name
       (CoherentNamed.mul
@@ -461,7 +461,7 @@ certificate and original Taylor cache.
     {first : (curve.infinityInverseCoordinates sheet).Coordinate firstPoint firstInside}
     {second : (curve.infinityInverseCoordinates sheet).Coordinate secondPoint secondInside}
     (jet : Charts.Infinity.Jet curve sheet firstPoint secondPoint firstInside secondInside first second)
-    (preparation : RootIsolation.Power.Track.Neighborhood.Coordinates.ValuePreparation
+    (preparation : Roots.Power.Track.Neighborhood.Coordinates.ValuePreparation
       (curve.infinityInverseCoordinates sheet) secondPoint secondInside second)
     (firstNonzero : firstPoint ≠ 0) (secondNonzero : secondPoint ≠ 0) :
     NamedEquivalent (differential.infinityCoefficient preparation).name

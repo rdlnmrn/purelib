@@ -1,13 +1,15 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.MeshBoundary.FibreGrid.Moves.Trace
-public import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace.Interpolation
-public import Purelib.Riemann.RootContinuation.RootOwnerFrames
+public import Purelib.Roots.Power.Frame.Preparation.Budget.Trace.Interpolation
+public import Purelib.Roots.Continuation.RootOwnerFrames
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction
+
+open Purelib.Roots.Continuation
 
 /-!
 # Original frames of packed point fibres
@@ -26,9 +28,8 @@ open Purelib.Data
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 

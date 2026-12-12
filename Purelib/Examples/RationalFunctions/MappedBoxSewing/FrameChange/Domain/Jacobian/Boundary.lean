@@ -157,7 +157,6 @@ public theorem physical_reference_turn :
     rfl
   exact Connectors.filled_sum.1.trans (folded.trans reduced)
 
-
 end Jacobian.Boundary
 
 end Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain

@@ -20,8 +20,8 @@ open Gaussian.Norm.Basic (normSq)
 open Rat.Fraction (Rational)
 open Rat.Fraction.Order
 open Purelib.Geometry.Rational.Affine.Segment.ForwardDirection (coordinateLength)
-open Purelib.RootIsolation.Power.Frame (Move)
-open Purelib.RootIsolation.Power.Frame.Preparation (Budget)
+open Purelib.Roots.Power.Frame (Move)
+open Purelib.Roots.Power.Frame.Preparation (Budget)
 
 /-- A squared tolerance which pays both native residuals within the allotted coordinate error. -/
 public def movementTolerance (radius error : Rational) : Rational := error ^ 2 / (6 + 512 * radius ^ 2)

@@ -166,18 +166,18 @@ end
 section
 @[expose] public section
 
-namespace Purelib.RootIsolation.Sturm.CoordinateTaylor
+namespace Purelib.Roots.Sturm.CoordinateTaylor
 
 /-! ## A uniform squarefree root-orientation width -/
 
-end Purelib.RootIsolation.Sturm.CoordinateTaylor
+end Purelib.Roots.Sturm.CoordinateTaylor
 
 end
 
 section
 @[expose] public section
 
-namespace Purelib.RootIsolation.Sturm.RootCount
-end Purelib.RootIsolation.Sturm.RootCount
+namespace Purelib.Roots.Sturm.RootCount
+end Purelib.Roots.Sturm.RootCount
 
 end

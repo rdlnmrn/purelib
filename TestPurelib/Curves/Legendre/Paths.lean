@@ -10,7 +10,7 @@ namespace TestPurelib.Curves.Legendre.Paths
 open Purelib.Curves.Legendre
 open Paths (AxisSegment gaussian projectionSlope branchProjection)
 open Purelib.Examples.Curves.Legendre
-open Purelib.RootIsolation.Progressive.Braid
+open Purelib.Roots.Progressive.Braid
 
 /-- The original root owners and samples at parameter two with a nonzero shared projection slope. -/
 def halfSlopeFrame : Paths.Frame Frame.parameter :=

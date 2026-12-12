@@ -4,9 +4,9 @@ import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 public import Purelib.Polynomial.Dense.Gaussian.Degree
 public import Purelib.RationalFunctions.Isolation.Squarefree.Higher.Basic
 import Purelib.RationalFunctions.Reduction.Nonzero
-import Purelib.RootIsolation.FTA.Squarefree.Basic
-public import Purelib.RootIsolation.FTA.Squarefree.Build
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.FTA.Squarefree.Basic
+public import Purelib.Roots.FTA.Squarefree.Build
+import Purelib.Roots.Track.Basic
 
 public import Purelib.RationalFunctions.Bounds.Outer.Box
 
@@ -31,7 +31,7 @@ namespace HigherSquarefreeInput
 
 section
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.RationalFunctions
 /-- Construct winding-one isolation boxes for the reduced squarefree numerator.
 

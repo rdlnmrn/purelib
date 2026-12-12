@@ -2,7 +2,6 @@ module
 
 public import Purelib.Curves.Superelliptic.Infinity.CapRim
 import Purelib.Curves.Superelliptic.Branches.Perimeter.Components.Vertices
-import Purelib.Riemann.Branches.ClearSheetContinuation
 public import TestPurelib.Curves.Superelliptic.Infinity.ClosedCubic.Fixture
 
 -- The original fixture bodies reduce the exact dependent owner identities checked here.
@@ -20,7 +19,7 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open LiftedMeshes.VertexPreparation.Collars.Caps.FrameAttachment.Perimeter
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 /-- The original bounded cubic disk rim retains its two paid native parameter programs. -/
 public def cubicRimParameters (component : Fin perimeter.decomposition.components.length)

@@ -6,15 +6,22 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ContinuedCo
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Comparison.RectangularSharedPrimitiveComparison
-import Purelib.Riemann.Integration.RectangularPrimitiveGluing
-import Purelib.Riemann.Paths.PreparedPathTrace
+import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+import Purelib.Curves.Hyperelliptic.Comparison.RectangularSharedPrimitiveComparison
+import Purelib.Integration.Rectangular.RectangularPrimitiveGluing
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Geometric.QuarterRadius
+
+open Purelib.Integration.InverseModel
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Actual cross-domain primitive anchor drift at a signed junction
@@ -43,18 +50,18 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization.TransportedFaceInverseModels (TransportedCell)
-open Purelib.Riemann.Normalization.InverseModelEdgeTransition (EdgeTransition)
-open Purelib.Riemann.Readings.RectangularPointReadings (PointReadings)
-open Purelib.Riemann.Paths.OwnerTraceReadings (OwnerJoin)
-open Purelib.Riemann.Paths.PreparedPathTrace (TracedPath)
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.TransportedFaceInverseModels (TransportedCell)
+open Purelib.Integration.InverseModel.InverseModelEdgeTransition (EdgeTransition)
+open Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings (PointReadings)
+open Purelib.Roots.OwnerTraceReadings (OwnerJoin)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace (TracedPath)
 open Purelib.Polynomial.Geometry (ClearPath)
-open Purelib.Riemann.Comparison.PrimitiveEdgeComparison (PrimitiveOverlapBounds PrimitiveEdgeAnchor)
-open Purelib.RootIsolation.SquareRoot.Grid (RootFrames)
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison (PrimitiveOverlapBounds PrimitiveEdgeAnchor)
+open Purelib.Roots.SquareRoot.Grid (RootFrames)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches : BranchIsolation.Data curve}
 variable {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches higher}
@@ -136,7 +143,7 @@ abbrev EndInside {leftSheet rightSheet : Fin 2}
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.Normalization.InverseRootPolynomial.Model.refine
+  InverseRootPolynomial.Model.refine
   Purelib.Polynomial.Dense.Basic.DensePolynomial.normalize
   Purelib.Polynomial.Dense.Basic.DensePolynomial.mulPolynomial
   PrimitiveOverlapBounds.build PrimitiveEdgeAnchor.build

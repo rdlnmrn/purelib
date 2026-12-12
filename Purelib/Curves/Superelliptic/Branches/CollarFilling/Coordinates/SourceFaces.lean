@@ -8,7 +8,6 @@ import Purelib.Curves.Superelliptic.Branches.CollarFilling.Refinement
 import Purelib.Curves.Superelliptic.Branches.Holes.Overlap
 import Purelib.Data.Fin.Family
 import Purelib.Topology.Polygon.Stokes.Append
-import Purelib.Riemann.Branches.ClearSheetContinuation
 
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid.PuncturedFaces
 open Purelib.Polynomial.Dense.Gaussian
@@ -33,8 +32,8 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Geometry.Rational
 open Purelib.Polynomial
-open Purelib.RootIsolation
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Roots
+open Purelib.Polynomial.ClearSheetContinuation
 open Purelib.Topology.Polygon
 open Purelib.Topology.Mesh
 open Purelib.Topology.Mesh.IndexedQuadrilaterals

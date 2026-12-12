@@ -16,6 +16,11 @@ import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Field
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Minimal-binder basis clock schedules for ordinary, branch-cap, and infinity-disk contacts -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -29,9 +34,8 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseLipschitzBound denseLipschitzBound_pos)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid (LiftedMeshes)
@@ -351,10 +355,10 @@ variable {sheets : Nat} {curve : Curve sheets}
   (radiusBound : FixedSlopeSupportRadii frame collars)
   {fine : collars.Refinement}
   {poly : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
-  {consts : Riemann.Normalization.InverseRootComparison.Power.MismatchConstants
+  {consts : InverseRootComparison.Power.MismatchConstants
     ⟨sheets, neighborhoods.sheetsPositive⟩}
   {ceil : {v : Rational //
-    v = Riemann.Normalization.InverseRootPolynomial.Power.threshold
+    v = InverseRootPolynomial.Power.threshold
       ⟨sheets, neighborhoods.sheetsPositive⟩ ∧ 0 < v}}
   {sources : InverseSources prepared.cells poly consts ceil}
   (fineOrdered : sources.depth ≤ prepared.cells.depth + fine.1)

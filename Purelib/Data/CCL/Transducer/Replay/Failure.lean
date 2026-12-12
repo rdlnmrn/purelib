@@ -4,7 +4,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Data
 import Purelib.Approximation.Gaussian.Process.Recipe.Cursor
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Data.CCL.Transducer.Replay.Control
 public import Purelib.Data.CCL.Transducer.Replay.Emission
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -40,7 +40,7 @@ The alternatives distinguish source validation, an inaccurate radius, a missing 
 overshoot and an empty emitted chunk. Each observation remains attached to its original index or recipe cursor. -/
 inductive Failure where
   /-- Retain the exact invalid source reply and its existing validation evidence. -/ | source (error :
-    CCL.Progressive.IntegrationReplay.InvalidReply)
+    InvalidReply)
   /-- Retain the source index, requested target and returned ball violating nonnegative radius squared strictly below
     target. -/ | inaccurate (index : Nat) (target : Fraction.Rational) (ball : Enclosure.Ball.Data.BallData)
       (violated : ¬ (0 ≤ ball.radiusSq ∧ ball.radiusSq < target))

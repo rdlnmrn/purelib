@@ -5,7 +5,7 @@ import Purelib.Data.CCL.Transducer.Replay.Mode
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Data
 public import Purelib.Approximation.Gaussian.Enclosure.Ball.Data.Bounds
 import Purelib.Approximation.Gaussian.Process.Recipe.Cursor
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Data.CCL.Transducer.Replay.Control
 import Purelib.Data.CCL.Transducer.Mode.Basic
 public import Purelib.Data.CCL.Transducer.Replay.Failure
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
@@ -21,7 +21,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Data.CCL.Transducer.Replay
 open Purelib.Data.Gaussian.Basic.Canonical.Norm
 
 section

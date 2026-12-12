@@ -21,9 +21,9 @@ public import Purelib.Integration.Program.Gaussian.Sampling.Readback
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Polynomial.Clearance.Box.Line.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Preparation.Bank.Adaptive
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels.Integration
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Preparation.Bank.Adaptive
 public import Purelib.Topology.Polygon.Stokes.Commutator.Triangulation
 import Init.Core
 import Init.Prelude
@@ -35,6 +35,8 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Evaluation
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -89,15 +91,15 @@ open Purelib.Polynomial.Clearance.Box
 
 open Purelib.Polynomial.Geometry
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Paths.PreparedClearPathModels
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
 
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Topology
 
-open Purelib.Riemann.Topology.SquareRootContinuationChain
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 
-open Purelib.RootIsolation.SquareRoot.Preparation.Bank
+open Purelib.Roots.SquareRoot.Preparation.Bank
 
 open Purelib.Topology.Polygon
 
@@ -123,7 +125,7 @@ summation then derive the global surface lower theorem consumed by
 namespace Purelib.Curves.Hyperelliptic.Integration.Surface.Energy
 
 open Purelib.Data.Gaussian.Norm.Basic (normSq_eq_canonical)
-open Purelib.Riemann.Periods.PeriodMatrix (PeriodData sampledMatrix sampledMatrix_apply)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (PeriodData sampledMatrix sampledMatrix_apply)
 
 namespace SurfaceCell
 
@@ -447,7 +449,6 @@ theorem
     SurfaceCell.toEnergyCell
   exact Arithmetic.mul_le_mul_of_nonneg_left_direct
     densityLower (Content.boxContent_nonneg cell.box)
-
 
 end Purelib.Curves.Hyperelliptic.Integration.Surface.Energy
 

@@ -2,13 +2,13 @@ module
 
 public import
   Purelib.Curves.Superelliptic.Branches.MeshBoundary.FibreGrid.Moves.Trace
-public import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Intervals
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Dyadic
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Interpolation
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Interpolation.Words
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Transport
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Coordinates
-import Purelib.RootIsolation.Power.Track.Value
+public import Purelib.Roots.Progressive.Power.Unit.Circuit.Loop.Intervals
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Dyadic
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Interpolation
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Interpolation.Words
+import Purelib.Roots.Power.Frame.Preparation.Budget.Transport
+import Purelib.Roots.Power.Frame.Preparation.Budget.Coordinates
+import Purelib.Roots.Power.Track.Value
 import Purelib.Geometry.Rational.Affine
 import Purelib.Geometry.Rational.Affine.Segment.HalfPlane
 import Purelib.Polynomial.Geometry.Grid.CellBoundary.Sides
@@ -27,6 +27,8 @@ import Purelib.Topology.Chain.PathBoundary.Cyclic
 import Purelib.Geometry.Rational.Box.Subdivision
 import Purelib.Geometry.Rational.Box.Square.Symmetric.Norm
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Continuation
 
 /-!
 # Actual reflected frame rows and retained circuit quarters
@@ -65,19 +67,17 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Residual.Global
-open Purelib.RootIsolation.Power.Frame
-open Purelib.RootIsolation.Power.Frame.Preparation.Budget (FibreAt)
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
-open Purelib.RootIsolation.Power.Unit.Circuit
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots
+open Purelib.Roots.Residual.Global
+open Purelib.Roots.Power.Frame
+open Purelib.Roots.Power.Frame.Preparation.Budget (FibreAt)
+open Purelib.Roots.Progressive.Power.Unit.Circuit
+open Purelib.Roots.Power.Unit.Circuit
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Topology.Surface.Sewing
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
-open Purelib.Riemann.Branches
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 
 variable {chosenDepth sheets : Nat}
   {DegreeShape : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial → Type}
@@ -1290,7 +1290,7 @@ theorem target_native_circuit_lower (rows : RowPair entry source moves) (width :
   rewrite [rotationNorm] at original
   exact original
 
-open Purelib.RootIsolation.Power.Unit.Chain.Basic (UnitChain)
+open Purelib.Roots.Power.Unit.Chain.Basic (UnitChain)
 
 /-- A saved native row and a same-quarter circuit reading share a positive comparison floor. -/
 private theorem target_native_quarter_lower (rows : RowPair entry source moves) (width : Nat)

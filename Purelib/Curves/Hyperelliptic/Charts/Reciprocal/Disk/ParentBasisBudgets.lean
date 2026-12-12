@@ -22,11 +22,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisBudget
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -43,6 +41,11 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
+
+open Purelib.Approximation
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib
 
@@ -62,11 +65,11 @@ open Purelib.Data.Rat
 
 open Purelib.LinearAlgebra.Gaussian.Energy
 
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Branches
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
 @[expose] public section
 
@@ -75,13 +78,13 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisBudgets
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (ParameterEdge)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (ParameterEdge)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy (RegularBasisPolynomials)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisBounds (RegularBasisBounds)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisRequest (RegularBasisRequest)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisRequest.AreaRequest.Evaluation (RequestedBasisEnergy)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives (SourcePrimitive)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBank (Bank)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentOwners (Owners)
@@ -92,20 +95,20 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisRequests (Ba
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Rat.Fraction.Compatibility
-open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity (coefficientNormSq)
 
 variable {genus count index depth readingIndex floor minimum : Nat} {curve :
   HyperellipticCurve genus}
   {differential : Differential genus} {collar :
-    Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar.Data curve}
-  {cap : Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse.Data curve collar} {parent :
-    Purelib.Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
+    Reciprocal.ReciprocalExteriorCollar.Data curve}
+  {cap : Reciprocal.ReciprocalInnerInverse.Data curve collar} {parent :
+    Hyperelliptic.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : PreparedPatch parent} {data :
-    Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels.Data patch count}
-  {regular : Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds.Data cap} {source :
+    Reciprocal.UniformReciprocalModels.Data patch count}
+  {regular : Reciprocal.Disk.RegularBounds.Data cap} {source :
     SourcePrimitive data index}
   {box : Purelib.Geometry.Rational.Box} {capSample :
-    Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Sample cap differential index box}
+    Reciprocal.Cap.Primitives.Sample cap differential index box}
   {target : Coordinate}
   {polynomials : RegularBasisPolynomials cap
     index box}
@@ -132,7 +135,7 @@ def build : {edges : List ClearSheetContinuation.Subdivision.ParameterEdge} → 
     {requests : ParentChartRequests.ChartRequests target floor owners} → (plans : ParentChartRequests.ChartPlans
       capSample minimum requests) →
     (cells : ParentPaths.ComparedCells source capSample depth bank) → (evaluated : ChartPlans.EvaluationData
-      readingIndex plans cells) → Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisBudgets.BasisBoundaryBudgets
+      readingIndex plans cells) → Reciprocal.Disk.ParentBasisBudgets.BasisBoundaryBudgets
       plans cells evaluated
   | _, _, _, _, .nil, .nil, _ => ⟨⟩
   | _, _, _, _, .cons _ tail, .cons _ cells, evaluated =>
@@ -146,7 +149,7 @@ def maximum : {edges : List ClearSheetContinuation.Subdivision.ParameterEdge} �
     {requests : ParentChartRequests.ChartRequests target floor owners} → (plans : ParentChartRequests.ChartPlans
       capSample minimum requests) →
     (cells : ParentPaths.ComparedCells source capSample depth bank) → (evaluated : ChartPlans.EvaluationData
-      readingIndex plans cells) → Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisBudgets.BasisBoundaryBudgets
+      readingIndex plans cells) → Reciprocal.Disk.ParentBasisBudgets.BasisBoundaryBudgets
       plans cells evaluated → InverseRootPolynomial.Coordinate
   | _, _, _, _, .nil, .nil, _, _ => 0
   | _, _, _, _, .cons _ tail, .cons _ cells, evaluated, budgets => max budgets.1.bound
@@ -163,7 +166,7 @@ variable {edges : List ParameterEdge} {bank :
 theorem maximum_nonnegative (plans : ParentChartRequests.ChartPlans capSample minimum requests)
     (cells : ParentPaths.ComparedCells source capSample depth bank) (evaluated : ChartPlans.EvaluationData readingIndex
       plans cells)
-    (budgets : Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisBudgets.BasisBoundaryBudgets plans cells
+    (budgets : Reciprocal.Disk.ParentBasisBudgets.BasisBoundaryBudgets plans cells
       evaluated) : 0 ≤ budgets.maximum plans cells evaluated := by
   induction plans with
   | nil => cases cells; exact le_refl _
@@ -175,7 +178,7 @@ theorem maximum_nonnegative (plans : ParentChartRequests.ChartPlans capSample mi
 theorem maximum_le (nonnegative : 0 ≤ target) (plans : ParentChartRequests.ChartPlans capSample minimum requests)
     (cells : ParentPaths.ComparedCells source capSample depth bank) (evaluated : ChartPlans.EvaluationData readingIndex
       plans cells)
-    (budgets : Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisBudgets.BasisBoundaryBudgets plans cells
+    (budgets : Reciprocal.Disk.ParentBasisBudgets.BasisBoundaryBudgets plans cells
       evaluated) : budgets.maximum plans cells evaluated ≤ target := by
   induction plans with
   | nil => cases cells; exact nonnegative
@@ -191,7 +194,7 @@ theorem bounded (coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector gen
     (plans : ParentChartRequests.ChartPlans capSample minimum requests) (cells : ParentPaths.ComparedCells source
       capSample depth bank)
     (evaluated : ChartPlans.EvaluationData readingIndex plans cells) (budgets :
-      Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisBudgets.BasisBoundaryBudgets plans cells evaluated)
+      Reciprocal.Disk.ParentBasisBudgets.BasisBoundaryBudgets plans cells evaluated)
     (energies : ParentBasisRequests.BasisEnergyData (polynomials := polynomials) energyTarget energyFloor energyDepth
       plans cells evaluated) :
     ∀ error ∈ BasisEnergyData.cellErrors coefficients plans cells evaluated energies,

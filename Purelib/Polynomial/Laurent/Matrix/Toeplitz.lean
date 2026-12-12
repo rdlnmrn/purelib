@@ -203,7 +203,7 @@ structure MatrixComparison {n : Nat} (F : MatrixLaurent n) : Type 1 where
   diag : PolyDiag F.polyMatrix
   /-- Independent multiplicity-aware circle comparisons for each diagonal polynomial `d_i`. -/
   diagComparisons : ∀ i : Fin n,
-    RootIsolation.Multiplicity.Circle.Comparison
+    Roots.Multiplicity.Circle.Comparison
       (Boundary.Substitutions.prepare (diag.diag i))
       ((diag.diagCertificate detPolyCert i).onBoundary (Boundary.Substitutions.prepare (diag.diag i)))
 
@@ -219,7 +219,7 @@ def prepare {n : Nat} (F : MatrixLaurent n) (hDet : Certificate F.detPoly) : Mat
   let detCircle := Laurent.Circle.Comparison.prepare detNormalized detPaths detClearance
   let diag := PolyDiag.compute F.polyMatrix
   let diagComparisons := fun i : Fin n =>
-    RootIsolation.Multiplicity.Circle.Comparison.prepare
+    Roots.Multiplicity.Circle.Comparison.prepare
       (Boundary.Substitutions.prepare (diag.diag i))
       ((diag.diagCertificate hDet i).onBoundary (Boundary.Substitutions.prepare (diag.diag i)))
       (diag.diag_norm i)
@@ -234,7 +234,7 @@ def ofBlockRecurrence {n : Nat} {F : MatrixLaurent n} (rec : BlockRecurrence F) 
   let detClearance := (detNormalizedCert hDet detNormalized).onBoundary detPaths
   let detCircle := Laurent.Circle.Comparison.prepare detNormalized detPaths detClearance
   let diagComparisons := fun i : Fin n =>
-    RootIsolation.Multiplicity.Circle.Comparison.prepare
+    Roots.Multiplicity.Circle.Comparison.prepare
       (Boundary.Substitutions.prepare (rec.diag.diag i))
       ((rec.diag.diagCertificate hDet i).onBoundary (Boundary.Substitutions.prepare (rec.diag.diag i)))
       (rec.diag.diag_norm i)

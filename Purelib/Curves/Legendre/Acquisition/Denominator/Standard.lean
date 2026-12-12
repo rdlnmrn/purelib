@@ -1,6 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-public import Purelib.Riemann.Integration.LegendreModularMonodromy
+public import Purelib.Curves.Legendre.Periods.ModularMonodromy
 public import Purelib.Approximation.Gaussian.Name.Apart.Exact
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Run
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.State
@@ -35,7 +35,7 @@ open Purelib.Approximation.Gaussian.Name.Apart.Exact
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 
 open Purelib.Curves.Legendre
-open Purelib.Riemann.Integration.LegendreModularMonodromy (StandardOnePreparation StandardZeroPreparation
+open Purelib.Curves.Legendre.Periods.ModularMonodromy (StandardOnePreparation StandardZeroPreparation
   StandardInfinityPreparation one_denominator_one)
 
 /-- Prepare the one-loop denominator as the exact constant one.

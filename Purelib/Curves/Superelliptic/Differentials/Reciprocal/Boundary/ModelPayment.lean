@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Seam.Comparison
 public import Purelib.Curves.Superelliptic.Differentials.FacePrimitives.Canonical.Reference
 import Purelib.Polynomial.Dense.Gaussian.PowerSum.Variation
-import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Payment
+import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Payment
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Tactic.Ring
 
@@ -21,7 +21,7 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Dense.Gaussian.PowerSum (variationBound_mono_radius)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy (paid_epsilon_sq_le)
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy (paid_epsilon_sq_le)
 open FaceEvaluation.AlignedInversePreparation.CanonicalPrimitive (leafTolerance leafTolerance_positive)
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}

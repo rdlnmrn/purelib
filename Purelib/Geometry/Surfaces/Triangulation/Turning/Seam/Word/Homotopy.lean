@@ -508,7 +508,6 @@ theorem displacement_eq {bank : Bank common} {first last : Fin faceCount} {left 
     rewrite [Word.displacement_append, Word.displacement_reverse]
     exact Lifted.compose_inverse (route.displacement arcs)
 
-
 /-- Independent original coordinate scanners derive equal displacements for the two actual retrace-related words. -/
 theorem coordinates_turn {bank : Bank common} {first last : Fin faceCount}
     {left right : Word common first last} (original : Homotopy left right) (arcs : bank.Arcs)

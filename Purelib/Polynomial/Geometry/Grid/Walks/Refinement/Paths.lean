@@ -9,7 +9,7 @@ their original endpoint paths, including the complete reversed words. -/
 
 public section
 
-namespace Purelib.Riemann.Meshes.GridLiftedDualSteps.GridSide
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps.GridSide
 
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Rectangle.Partition
@@ -34,7 +34,7 @@ theorem edges_endpoints (side : GridSide) (depth : Nat) (box : Box) :
       exact (PreparedBoxBoundary.verticalEdges_endpoints depth _ _ _).reverse
         Prod.swap (fun _ => rfl) (fun _ => rfl)
 
-end Purelib.Riemann.Meshes.GridLiftedDualSteps.GridSide
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps.GridSide
 
 namespace Purelib.Polynomial.Geometry.Grid.Walks
 

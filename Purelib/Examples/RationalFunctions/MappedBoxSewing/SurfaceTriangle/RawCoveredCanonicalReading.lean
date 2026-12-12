@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 
 public import Purelib.Examples.RationalFunctions.MappedBoxSewing.SurfaceTriangle.RawNormalized
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.SurfaceTriangle.RawCovered
@@ -45,6 +46,8 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
+
 /-!
 # Local positive frame density on the original radial chart
 The original chart and pullback caches remain private in their parent, whose
@@ -79,7 +82,6 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Coherent.Additive
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
-open Purelib.Riemann.Periods
 open Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Traces.Sources.Chords
 open Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jacobian.Boundary.PhysicalSources
 
@@ -255,7 +257,7 @@ private theorem geometric_original (root : Fin 3) : (folds root).2 =
 
 /-- Complete whole-cell factor types retain both actual saved folded observations. -/
 private def FoldMeaning (root : Fin 3) := NamedEquivalent (folds root).1.name
-  (PeriodMatrix.geometricNamed (folds root).2).name
+  (geometricNamed (folds root).2).name
 
 /-- Compare the same actual cell folds using the original per-cell observation controllers. -/
 private def foldMeaningAt (root : Fin 3) : FoldMeaning root :=
@@ -273,9 +275,9 @@ private theorem fold_meaning_original (root : Fin 3) : foldMeanings.get root = f
 /-- The terminal controller adopts the saved next anchor factor through only its exact original fold equality. -/
 private def terminalCompared (root : Fin 3) :
     NamedEquivalent (CanonicalAnchors.terminal root).fold.1.name
-      (PeriodMatrix.geometricNamed (CanonicalAnchors.terminal root).fold.2).name :=
+      (geometricNamed (CanonicalAnchors.terminal root).fold.2).name :=
   Eq.mp (congrArg (fun pair : CoherentNamed × GeometricApproximation =>
-    NamedEquivalent pair.1.name (PeriodMatrix.geometricNamed pair.2).name)
+    NamedEquivalent pair.1.name (geometricNamed pair.2).name)
       (CanonicalAnchors.terminal_fold root).symm)
     (CanonicalAnchors.comparisons.get (Purelib.Topology.Surface.Triangulation.Corner.nextPosition root))
 

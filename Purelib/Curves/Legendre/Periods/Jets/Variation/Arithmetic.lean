@@ -3,11 +3,13 @@ module
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
 public import Purelib.Curves.Legendre.Periods.Jets.Variation.Sampling
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation.Cache
-public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Bounds
+public import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling.Bounds
 public import Purelib.Calculus.Jet.Quadratic.Perturbation
 public import Purelib.Data.Fin
 import Purelib.Curves.Legendre.Paths.Polynomial
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Actual arithmetic observations of the two retained Legendre coefficient banks
 
@@ -40,7 +42,6 @@ open Purelib.Data
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
-open Purelib.Riemann.RootContinuation
 
 /-- The two original value-differential observations retain their evaluator caches and actual observation floor. -/
 abbrev ValueReadings {radicand : Canonical} {accuracy : AccuracyRequest} (parameter : Canonical)

@@ -1,4 +1,5 @@
 module
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -14,13 +15,12 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalCollarTransport
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Riemann.Branches.PreparedPrimitiveSheets
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.InverseModelDifferentialResidual
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.TracedPrimitiveNeighborhood
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Integration.InverseModel.InverseModelDifferentialResidual
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.TracedPrimitiveNeighborhood
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PolynomialPullback
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
@@ -31,18 +31,22 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.Paths.ClearBoxPaths
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+import Purelib.Roots.Continuation.ClearBoxPaths
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
 open Purelib.Approximation
-
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
@@ -50,9 +54,7 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PolynomialPullback
 
-open Purelib.Riemann.Normalization.ContinuedInverseRoot
-
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
 
 @[expose] public section
 
@@ -67,15 +69,17 @@ The collar constructor preserves its actual crossing, and uniform path covers
 can supply their already prepared neighborhoods through the same interface.
 -/
 
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (rootEquivalent_of_initial_refines)
+
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.TerminalModels
 
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Curves.Hyperelliptic.Paths
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseModelDifferentialResidual (differentialResidual)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian)
+open Purelib.Integration.InverseModel.InverseModelDifferentialResidual (differentialResidual)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PolynomialPullback (Preparation Sample)
 open Purelib.Data.Gaussian.Basic.Canonical
 
@@ -142,7 +146,7 @@ private def seedPointEquivalent {polynomial : InverseRootPolynomial.Polynomial} 
     Gaussian.Equivalence.NamedEquivalent (OwnerTraceReadings.ownerName patch.base.seed.owner)
       sample.certificate.value.name := by
   cases equal
-  exact PreparedPrimitiveSheets.rootEquivalent_of_initial_refines sample.owner.parameterNonzero
+  exact rootEquivalent_of_initial_refines sample.owner.parameterNonzero
     patch.base.seed.owner.track sample.owner.track sample.refines
 
 /-- A point certificate at the retained neighborhood center represents the original seed owner channel. -/
@@ -152,7 +156,7 @@ def seedPointEquivalentForTerminal {polynomial : InverseRootPolynomial.Polynomia
     Gaussian.Equivalence.NamedEquivalent (OwnerTraceReadings.ownerName patch.base.seed.owner)
       sample.certificate.value.name := by
   cases equal
-  exact PreparedPrimitiveSheets.rootEquivalent_of_initial_refines sample.owner.parameterNonzero
+  exact rootEquivalent_of_initial_refines sample.owner.parameterNonzero
     patch.base.seed.owner.track sample.owner.track sample.refines
 
 /-- The original terminal owner and its retained center-point certificate are operationally equivalent. -/

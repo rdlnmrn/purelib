@@ -4,12 +4,14 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Ci
 import Purelib.Integration.CertifiedProgram.Comparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Bounds
-import Purelib.Riemann.Normalization.InverseModelDerivativeBounds
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelPrimitiveBounds
+import Purelib.Integration.InverseModel.InverseModelDerivativeBounds
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelPrimitiveBounds
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Cast.Order
+
+open Purelib.Integration.InverseModel
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Operational finite Laurent expansion of the original total-form programme -/
@@ -28,9 +30,9 @@ open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferen
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings
 open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.RationalFunctions.Curve.Canonical.Circle
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Normalization.InverseModelRootChannels (RootChannel)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Integration.InverseModel.InverseModelRootChannels (RootChannel)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
 open Purelib.Integration
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Approximation.Gaussian
@@ -247,8 +249,8 @@ is the unchanged nominal parent, while the actual supplied whole numerical
 preparation feeds the point handler without constructing its winding attachment.
 -/
 private def prepareFactors
-    (root : Riemann.Normalization.InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model)
-    (bounds : Riemann.Normalization.InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
+    (root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model)
+    (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
     (jetBounds : jet.Bounds collar.box)
     (anchor : Division.Prepared (RootCoordinates.originJetFactor origin jet))
     (setup : RootCoordinates.JetFactors.View origin jet root bounds jetBounds anchor :=
@@ -295,10 +297,10 @@ jet, residual and optional original setup caches are retained inputs.
 def prepare (nonzero : base ≠ 0) (pairs : differential.denominatorPairs = 0)
     (bound : differential.numerator.natDegree ≤ 2 * genus)
     (indexed : ∀ index, (source.stage index).model.1 = index)
-    (root : Riemann.Normalization.InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model :=
-      Riemann.Normalization.InverseModelDerivativeBounds.DerivativeBounds.build cap.clearance cap.model)
-    (bounds : Riemann.Normalization.InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial :=
-      Riemann.Normalization.InverseModelPrimitiveBounds.PrimitiveDerivativeBounds.build root cap.polynomial)
+    (root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model :=
+      InverseModelDerivativeBounds.DerivativeBounds.build cap.clearance cap.model)
+    (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial :=
+      InverseModelPrimitiveBounds.PrimitiveDerivativeBounds.build root cap.polynomial)
     (jetBounds : jet.Bounds collar.box := jet.bounds collar.box)
     (anchor : Division.Prepared (RootCoordinates.originJetFactor origin jet) :=
       RootCoordinates.originJetFactor_prepared origin jet)

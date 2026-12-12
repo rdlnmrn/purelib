@@ -1,6 +1,6 @@
 module
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Basic
@@ -23,8 +23,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapRefinement
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Caps
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Curves.Hyperelliptic.Topology.TriangulatedPartition.Boundary
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Integration.Path.Dyadic.RadialTriangles
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Topology.Surface.Boundary.BoundaryCaps
@@ -46,10 +46,10 @@ import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
-import Purelib.Riemann.Topology.PreparedSurfacePartitions
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Integration.Surface.PreparedSurfaceCoercivity
+import Purelib.Curves.Hyperelliptic.Topology.PreparedSurfacePartitions
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Tactic.Ring
 import Purelib.Geometry.Rational.Affine.ReciprocalRadial
@@ -181,18 +181,18 @@ open Purelib.Topology.Polygon.Stokes
 
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Caps.AllSurfacePreparation.CapAttachment (vertex apex)
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Topology.Surface.Boundary.BoundaryCaps
 
 section
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Caps.AllSurfacePreparation.CapAttachment
 /-- The radial contributions of one original fan telescope to its endpoint difference, leaving the reversed edge-arc
 sum. -/
-private theorem Riemann.Meshes.fan_radial_sum {count : Nat} (radial : Fin count → Gaussian)
+private theorem Curves.Hyperelliptic.Meshes.fan_radial_sum {count : Nat} (radial : Fin count → Gaussian)
     (arc : Fin count → Fin count → Gaussian) (apex : Fin count)
     {word : List (OrientedEdge count)} {first last : Fin count}
     (path : Topology.Chain.PathBoundary.PathEndpoints OrientedEdge.start OrientedEdge.finish word first last) :
@@ -212,7 +212,7 @@ private theorem Riemann.Meshes.fan_radial_sum {count : Nat} (radial : Fin count 
 
 /-- Closed original attachment words cancel all radial terms in the retained fans, leaving their actual reversed
 edge-arc sums. -/
-theorem Riemann.Meshes.fans_radial_sum {count target : Nat} (vertex : Fin count → Fin target)
+theorem Curves.Hyperelliptic.Meshes.fans_radial_sum {count target : Nat} (vertex : Fin count → Fin target)
     (radial : Fin target → Gaussian) (arc : Fin target → Fin target → Gaussian)
     (words : List (List (OrientedEdge count))) (apices : Fin words.length → Fin target)
     (closed : ∀ word ∈ words, ∃ anchor,
@@ -338,7 +338,7 @@ theorem Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapEnergy.RegularEner
   change CellBoundary.sumValues (fun triangle => radial triangle.second + arc triangle.second
     triangle.third - radial triangle.third)
     (Topology.Surface.Boundary.BoundaryCaps.fans vertex attached.words apex) = _
-  rw [Riemann.Meshes.fans_radial_sum vertex radial arc attached.words apex attached.words_closed]
+  rw [Curves.Hyperelliptic.Meshes.fans_radial_sum vertex radial arc attached.words apex attached.words_closed]
   apply CellBoundary.sumValues_congr
   intro word _
   apply CellBoundary.sumValues_congr

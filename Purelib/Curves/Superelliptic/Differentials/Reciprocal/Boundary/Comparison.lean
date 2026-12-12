@@ -1,7 +1,11 @@
 module
 
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Seam.Comparison
-public import Purelib.RootIsolation.Power.MeshCoords.InverseModel.Payment
+public import Purelib.Roots.Power.MeshCoords.InverseModel.Payment
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 /-! # Compare retained whole-leaf coefficients at a shared actual query point -/
 
@@ -17,14 +21,13 @@ open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region (Budget)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget (Mesh)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (Coordinates)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates (QueryAt FaceIndex)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.QueryAt (BoundaryPreparation)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.QueryAt.BoundaryPreparation
+open Purelib.Roots.Power.Frame.Preparation.Region (Budget)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget (Mesh)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (Coordinates)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates (QueryAt FaceIndex)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.QueryAt (BoundaryPreparation)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.QueryAt.BoundaryPreparation
   (RefinementBudget)
-open Purelib.Riemann.Normalization
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve degree.value DegreeShape} {coefficients : GaussianVector curve.differentialDimension}

@@ -3,7 +3,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.HandleAreaBounds
 import Purelib.Topology.Surface.Sewing.Bilinear.Samples
@@ -31,7 +31,7 @@ open Purelib.Data
 
 open Purelib.Data.Gaussian.Norm.Basic
 
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Topology.Polygon
 
@@ -65,7 +65,7 @@ open Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples (CachedSample)
 open _root_.Purelib.Topology.Surface.Sewing.Bilinear renaming Samples -> Bilinear
 open Purelib.Topology.Surface.Sewing.SewnPrimitivePaths.SewnPrimitiveFaces (PathSources OrientedOwner)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces (Coordinate FaceTrace corner)
-open Purelib.Riemann.Readings.PrimitiveAreaBounds.PrimitivePoint (Bounded)
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds.PrimitivePoint (Bounded)
 open Purelib.Topology.Surface.Boundary.HandleAreaBounds.PrimitivePoint (area_difference_bound)
 open Purelib.Topology.Surface.Sewing.Bilinear.Errors (traceAt traceAt_triangle traceAt_source)
 

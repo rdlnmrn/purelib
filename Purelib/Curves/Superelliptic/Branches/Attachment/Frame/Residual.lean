@@ -5,7 +5,6 @@ import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Partition
 import Purelib.Curves.Superelliptic.Branches.Mesh.Refinement.Occurrences.Children
 import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Data.List.Map
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Topology.Surface.Sewing.SewingProjection
 import Purelib.Topology.Surface.Sewing.VertexSewing
 
@@ -17,7 +16,7 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Sewing
 open Framed (ChartDomains)

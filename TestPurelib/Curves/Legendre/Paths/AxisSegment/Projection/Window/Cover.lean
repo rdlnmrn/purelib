@@ -7,9 +7,9 @@ import Purelib.Curves.Legendre.Paths.AxisSegment.Projection.Window.Samples
 import Purelib.Curves.Legendre.Paths.AxisSegment.Projection.Window.Overlap
 import Purelib.Curves.Legendre.Paths.AxisSegment.Projection.Window.Bridges
 import Purelib.Curves.Legendre.Paths.AxisSegment.Window
-import Purelib.RootIsolation.Owner.Local.Transport
-import Purelib.RootIsolation.Owner.Bridge.Basic
-import Purelib.RootIsolation.Progressive.Braid.Projected.Overlap
+import Purelib.Roots.Owner.Local.Transport
+import Purelib.Roots.Owner.Bridge.Basic
+import Purelib.Roots.Progressive.Braid.Projected.Overlap
 import Purelib.Topology.Knot.Braid.Event
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.Paths.Frame
@@ -25,7 +25,7 @@ namespace TestPurelib.Curves.Legendre.Paths.AxisSegment.Projection.Window.Cover
 
 open Purelib.Curves.Legendre.Paths
 open Purelib.Approximation.Rational
-open Purelib.RootIsolation
+open Purelib.Roots
 open AxisSegment.ProjectionCollision
 
 /-- An original separated horizontal segment has an internally computed finite cover. -/

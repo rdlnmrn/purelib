@@ -6,6 +6,8 @@ public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Factorization
 public import Purelib.Approximation.Gaussian.Provenance.Power
 import Purelib.Approximation.Gaussian.Equivalence
 
+open Purelib.Roots.Continuation
+
 /-!
 # Original primitive coefficient caches on a retained radial reading
 
@@ -34,7 +36,6 @@ open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferen
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}

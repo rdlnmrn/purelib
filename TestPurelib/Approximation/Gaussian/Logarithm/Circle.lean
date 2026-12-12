@@ -69,7 +69,7 @@ import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Integration.Path.Primitive
 import Purelib.Integration.Program.Gaussian.Approximation
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.RationalFunctions.Curve.Logarithm
 import Purelib.RationalFunctions.Curve.Logarithm.Reversal
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Basic
@@ -114,7 +114,7 @@ open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Integration.Program
 open Purelib.RationalFunctions.Curve.RationalCurve.Logarithm
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Data.List.OfFn.Basic
 open Purelib.Polynomial.Dense.Rational.Bounds
 open Purelib.Data.Rat.List

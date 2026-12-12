@@ -8,7 +8,7 @@ import Purelib.Data.CCL.Transducer.Machine.Advance
 import Purelib.Integration.CertifiedProgram
 import Purelib.Integration.Exponential.Program
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Record
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Examples.Integration.Exponential.Program.WorkedExamples
 import Purelib.Approximation.Gaussian.Name.CCL.Output
 import Purelib.Data.CCL.Transducer.Machine.Basic

@@ -4,7 +4,7 @@ import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 
-import Purelib.Integration.Path.PairedIncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Integration.Path.ConjugatePathReadback
 import Purelib.Integration.Polynomial.Rectangle.ClippedEnergyCombination

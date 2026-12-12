@@ -1,10 +1,10 @@
 module
 
-public import Purelib.RootIsolation.Roots.CCL.Terminal.RealBracket
+public import Purelib.Roots.CCL.Terminal.RealBracket
 
 public import Purelib.Dynamics.Interval.AlgebraicCoeff.IVT
 public import Purelib.Dynamics.Interval.EndpointCover
-import Purelib.RootIsolation.Real.TotalBank
+import Purelib.Roots.Real.TotalBank
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealOrderSort
@@ -50,7 +50,7 @@ open Purelib.Approximation.Gaussian.Provenance.Algebraic
 open Purelib.Dynamics.Interval.EndpointCover (Weak OwnedInterval IntervalWithin)
 open Purelib.Dynamics.Interval.RationalMap (weakTrans strict_not_equiv weak_not_strict_rev
   strict_of_weak_strict strict_of_strict_weak strict_replace_both enclosingSpan residualOfZero)
-open Purelib.RootIsolation.Real (TotalRealBank TotalRealSite isolateTotal)
+open Purelib.Roots.Real (TotalRealBank TotalRealSite isolateTotal)
 
 /-- Endpoint covering relation `F(source) ⊇ target` for a polynomial `F ∈ ℚ(√d)[X]`. -/
 abbrev QuadCovers (spec : QuadSpec) (F : QuadPoly) (source target : OwnedInterval) : Type :=
@@ -200,9 +200,9 @@ At a singleton the preimage equation certifies the terminal point directly, incl
 def QuadPreimageResult.readBracket {spec : QuadSpec} {F : QuadPoly} {u v t : CoherentNamed}
     (output : Data.CCL.Name.RealBracket.Realization (QuadPreimageResult spec F u v t) QuadPreimageResult.root)
     (owner : Sidecar t) (k : Nat) :
-    RootIsolation.Roots.CCL.Terminal.BracketReading (QuadPoly.gaussNormPoly spec.d owner.polynomial F)
+    Roots.CCL.Terminal.BracketReading (QuadPoly.gaussNormPoly spec.d owner.polynomial F)
       output.bracket k :=
-  RootIsolation.Roots.CCL.Terminal.readRealization output
+  Roots.CCL.Terminal.readRealization output
     (gaussNormPoly_vanishes_of_hit spec F owner output.result.imageEq) k
 
 /-- Exclude an operationally real `r ∈ [source.left, source.right]` with `F(r) ≃ t` from being

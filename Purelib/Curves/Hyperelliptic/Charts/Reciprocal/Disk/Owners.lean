@@ -10,12 +10,12 @@ import Purelib.Polynomial.Dense.Gaussian.Reciprocal.Bounds
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Inverse
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Owners
-public import Purelib.Riemann.Normalization.InverseModelRootAgreement
-import Purelib.Riemann.Normalization.InverseModelRootChannels
+public import Purelib.Integration.InverseModel.InverseModelRootAgreement
+import Purelib.Integration.InverseModel.InverseModelRootChannels
 import Init.Prelude
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -24,6 +24,10 @@ import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
+
+open Purelib.Integration.InverseModel
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib
 
@@ -41,11 +45,9 @@ open Purelib.Geometry.Rational.Box
 
 open Purelib.Polynomial.Dense.Gaussian
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Normalization.InverseModelRootChannels
-
-open Purelib.Riemann.RootContinuation
+open Purelib.Integration.InverseModel.InverseModelRootChannels
 
 @[expose] public section
 
@@ -60,7 +62,7 @@ both are defined. Inverse outer-boundary points need no guessed sheet label.
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Owners
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
 variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {collar :

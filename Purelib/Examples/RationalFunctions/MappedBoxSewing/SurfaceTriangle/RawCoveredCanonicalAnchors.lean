@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 
 public import Purelib.Examples.RationalFunctions.MappedBoxSewing.SurfaceTriangle.RawNormalized
 
@@ -44,6 +45,8 @@ public import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Approximation.Gaussian.Equivalence
 
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
+
 /-!
 # Local positive frame density on the original radial chart
 The original chart and pullback caches remain private in their parent, whose
@@ -71,7 +74,6 @@ open Purelib.Integration.Program
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Periods
 open Purelib.Geometry.Plane (Point Quadrant)
 open Purelib.Geometry.Rational.Plane.Turn
 open Purelib.Geometry.Rational.Plane.Turn.Path.Filling
@@ -285,7 +287,7 @@ public theorem quarter_view (entry : Fin 4) : quarterViews entry = (Anchors.cano
 
 /-- Complete only the absent controllers on the already saved canonical quarter heads and cached geometric views. -/
 @[expose] public def quarterComparisons : DependentVector fun entry : Fin 4 =>
-    NamedEquivalent (Anchors.canonicalHeads entry).name (PeriodMatrix.geometricNamed (quarterViews entry)).name :=
+    NamedEquivalent (Anchors.canonicalHeads entry).name (geometricNamed (quarterViews entry)).name :=
   .ofFn fun entry => Comparison.output_equivalent_geometric_ofObservations (Anchors.canonical.programs entry)
     (Anchors.canonicalHeads entry) (quarterViews entry) (Anchors.canonicalHead_original entry) (quarter_view entry)
 
@@ -305,7 +307,7 @@ private theorem prefix_view (index : Fin 2) : prefixViews index =
 
 /-- Complete each genuinely missing prefix controller on its same saved original head once. -/
 private def prefixComparisons : DependentVector fun index : Fin 2 =>
-    NamedEquivalent (observations.get index.succ).head.name (PeriodMatrix.geometricNamed (prefixViews index)).name :=
+    NamedEquivalent (observations.get index.succ).head.name (geometricNamed (prefixViews index)).name :=
   .ofFn fun index => Comparison.output_equivalent_geometric_ofObservations
     (observations.get index.succ).initial.program (observations.get index.succ).head (prefixViews index)
     (observations.get index.succ).head_eq (prefix_view index)
@@ -318,13 +320,13 @@ private theorem prefix_comparison (index : Fin 2) : prefixComparisons.get index 
 
 /-- Endpoint comparison types retain the two original fold fields without a scalar integral premise. -/
 @[expose] public def Compared (root : Fin 3) := NamedEquivalent (observations.get root).fold.1.name
-  (PeriodMatrix.geometricNamed (observations.get root).fold.2).name
+  (geometricNamed (observations.get root).fold.2).name
 
 /-- Adopt the old east controller or compare the two actual missing endpoint folds through retained head factors. -/
 public def compareAt (root : Fin 3) : Compared root := by
   refine Fin.cases ?_ (fun index => ?_) root
   · exact Eq.mp (congrArg (fun pair : CoherentNamed × GeometricApproximation =>
-      NamedEquivalent pair.1.name (PeriodMatrix.geometricNamed pair.2).name) east_fold.symm)
+      NamedEquivalent pair.1.name (geometricNamed pair.2).name) east_fold.symm)
         ComponentSources.relativeAnchorCompared
   · exact Endpoint.Observation.compared_ofHeadComparisons Anchors.canonical Anchors.canonicalFolds
       (phase index.succ) (observations.get index.succ) Anchors.canonicalHeads Anchors.canonicalHead_original

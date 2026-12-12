@@ -15,14 +15,14 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Rational.Box.Gaussian.Corners (lowerLeft)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint
   (targetRow_box targetBox)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector NonzeroGaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Curve.RowPolynomials (FaceEvaluation)
 open Curve.RowPolynomials.FaceEvaluation
 open Curve.RowPolynomials.FaceEvaluation.AlignedInversePreparation
@@ -67,7 +67,6 @@ public theorem LeafPrimitives.prepared_ordinary_energy_positive : LeafPrimitives
     coarseOrdered fineOrdered energy observation target centerRead within depthRead oldMixed oldBounds oldPaid
     oldRefined oldAfforded saved request paidLoss lossReady finePaid primitives footprint assembly table reads
   exact (Field.div_pos_direct positiveFloor (by decide)).trans_le lower
-
 
 end PuncturedFaces.CellMeshes.Refinement.Coordinates
 end Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid

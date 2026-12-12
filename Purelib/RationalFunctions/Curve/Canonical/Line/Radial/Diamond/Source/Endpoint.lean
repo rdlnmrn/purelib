@@ -28,7 +28,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Rat.Geometric.QuarterRadius
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Tactic.Ring
 
 /-!
@@ -43,6 +43,8 @@ and geometric folds; the original period primitive pays the source estimate.
 public section
 
 namespace Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint
+
+open Purelib.Approximation.Matrix.Operational
 
 open Purelib.Data renaming Vector → VectorData
 open Purelib.Data.Rat.Fraction (Rational)
@@ -63,7 +65,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 open Purelib.Approximation.Gaussian.Coherent
 open Purelib.Data.Rat.Geometric.QuarterRadius
-open Purelib.Riemann.Periods
 
 variable {parameter : Rational}
 
@@ -169,16 +170,16 @@ endpoint reading or source-period equality is a premise.
 def equivalent (entry : Quadrant) (time : Rational)
     (raw period actual : CoherentNamed × GeometricApproximation)
     (actual_original : actual = ofFolds entry time raw period)
-    (raw_equivalent : NamedEquivalent raw.1.name (PeriodMatrix.geometricNamed raw.2).name)
-    (period_equivalent : NamedEquivalent period.1.name (PeriodMatrix.geometricNamed period.2).name) :
-    NamedEquivalent actual.1.name (PeriodMatrix.geometricNamed actual.2).name := by
+    (raw_equivalent : NamedEquivalent raw.1.name (Named.geometricNamed raw.2).name)
+    (period_equivalent : NamedEquivalent period.1.name (Named.geometricNamed period.2).name) :
+    NamedEquivalent actual.1.name (Named.geometricNamed actual.2).name := by
   let before := Eq.ndrec (motive := fun name => NamedEquivalent actual.1.name name)
     (NamedEquivalent.refl actual.1.name) (congrArg (fun pair => pair.1.name) actual_original)
-  let after := Eq.ndrec (motive := fun name => NamedEquivalent (PeriodMatrix.geometricNamed actual.2).name name)
-    (NamedEquivalent.refl (PeriodMatrix.geometricNamed actual.2).name)
-    (congrArg (fun pair => (PeriodMatrix.geometricNamed pair.2).name) actual_original)
+  let after := Eq.ndrec (motive := fun name => NamedEquivalent (Named.geometricNamed actual.2).name name)
+    (NamedEquivalent.refl (Named.geometricNamed actual.2).name)
+    (congrArg (fun pair => (Named.geometricNamed pair.2).name) actual_original)
   have middle : NamedEquivalent (ofFolds entry time raw period).1.name
-      (PeriodMatrix.geometricNamed (ofFolds entry time raw period).2).name := by
+      (Named.geometricNamed (ofFolds entry time raw period).2).name := by
     by_cases third : entry.val = 3
     · by_cases terminal : time = 1
       · rewrite [ofFolds, ite_eq_left third, ite_eq_left terminal]
@@ -198,7 +199,7 @@ def folds_equivalent (source : Source parameter) (entry : Quadrant) (initialProg
     (output_original : actual.1 = RefinementProgram.outputSum ((occurrences entry).map (program source initialProgram)))
     (geometric_original : actual.2 = RefinementProgram.geometricSum
       ((occurrences entry).map (program source initialProgram))) :
-    NamedEquivalent actual.1.name (PeriodMatrix.geometricNamed actual.2).name :=
+    NamedEquivalent actual.1.name (Named.geometricNamed actual.2).name :=
   RefinementProgram.outputSum_equivalent_geometricSum_ofObservations
     (program source initialProgram) (observation outputs initialOutput)
     (observation_original source initialProgram outputs initialOutput outputs_original initial_original)

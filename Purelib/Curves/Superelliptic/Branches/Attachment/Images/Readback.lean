@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.Attachment.Coordinates
-import Purelib.RootIsolation.Power.MeshCoords.Images
+import Purelib.Roots.Power.MeshCoords.Images
 public import Purelib.Curves.Superelliptic.Branches.CollarFilling.Coordinates.Images.Readback
 import Purelib.Approximation.Gaussian.Name.Coherent.Power
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
@@ -24,8 +24,8 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 open Purelib.Approximation.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Topology.Polygon

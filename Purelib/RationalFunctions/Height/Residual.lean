@@ -10,7 +10,7 @@ public import Purelib.Polynomial.Dense.Gaussian.Denominator.Clearing.Polynomial
 import Purelib.Polynomial.Dense.Gaussian.Residual.NaturalDenominator
 public import Purelib.RationalFunctions.Residual.Basic
 import Purelib.RationalFunctions.Residual.Local.Basic
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Roots.State.WindingOne.Basic
 public import Purelib.RationalFunctions.Residual.Local.Prepare
 import Purelib.RationalFunctions.Residual.Local.Bounds
 import Purelib.Tactic.Ring
@@ -34,7 +34,7 @@ namespace Purelib.RationalFunctions.Height.Residual
 open Purelib.Data in
 open Purelib.Polynomial in
 open Purelib.Geometry in
-open Purelib.RootIsolation in
+open Purelib.Roots in
 open Purelib.RationalFunctions in
 /-- A nonzero protected quotient residual has a necessary denominator-height lower bound.
 

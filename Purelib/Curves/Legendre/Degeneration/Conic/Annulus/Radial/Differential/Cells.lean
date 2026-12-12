@@ -1,4 +1,5 @@
 module
+public import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 
 import Purelib.Polynomial.Dense.Gaussian.Basic
 
@@ -12,11 +13,11 @@ import Purelib.Data.Gaussian.Norm.Power
 import Purelib.Data.Gaussian.Norm.Reciprocal
 import Purelib.Algebra.Field.Inverse
 import Purelib.Data.Gaussian.Power
-public import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive
-public import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Request
-public import Purelib.Riemann.Normalization.InverseRootPrimitive
+public import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.Primitive
+public import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.Primitive.Request
+public import Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport
-public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Admission
+public import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling.Admission
 import Purelib.Integration.Polynomial.Gaussian.Cell.Constant
 public import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.Interval.Radius
@@ -27,6 +28,11 @@ import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Ordinate
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Paid original odd-power cells on the retained regular parallel chart
@@ -57,16 +63,15 @@ open Purelib.Geometry.Gaussian.UnitCircle
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Approximation
 open Purelib.Approximation.Gaussian
-open Purelib.Riemann.RootContinuation
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel LocalObservation)
 open Purelib.Polynomial.Ascending
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 open Purelib.Polynomial.Bounds (Horner)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point (PrimitiveReading)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point (PrimitiveReading)
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Algebra.Quadratic (Pair)
 
@@ -471,7 +476,7 @@ theorem primitiveResidual_le (model : Model data source accuracy)
 
 section PrimitiveRequest
 
-open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
+open Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive (PrimitiveModel)
 open Purelib.Polynomial.Dense.Power (OddPowers)
 
 variable {polynomial : Pair.Polynomial.Coefficients} {count : Nat}

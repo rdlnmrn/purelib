@@ -1,19 +1,18 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Classification
-public import Purelib.Riemann.Readings.UniformPreparedRequests.Face.Pieces
+public import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests.Face.Pieces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.Interior
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.CommonMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
-import Purelib.Riemann.Meshes.PuncturedFaceLookup
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedFaceLookup
 import Purelib.Polynomial.Winding.Polygon.Basic
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Roots.OwnerTracePath
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 
 /-! # Retained regular/hole comparisons on the actual ordered parent leaves
 
@@ -40,17 +39,17 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial.Winding.Polygon.Basic (chainRaw)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation HoleLocation LocatedCell)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Paths.RectangularSegmentSplitting (SegmentSplit SegmentPiece)
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest RequestedParents)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation HoleLocation LocatedCell)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Integration.Rectangular.RectangularSegmentSplitting (SegmentSplit SegmentPiece)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest RequestedParents)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential : Differential genus}
 variable {branches : BranchIsolation.Data curve} {higher : 1 < curve.polynomial.natDegree}
 variable {bank : BranchCellBank curve branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {parent : CenteredEdge curve differential} {target : Rational}
 
 section Partitions
@@ -272,7 +271,7 @@ theorem anchorToSample_eq :
 /-- The lower-sample connector preserves its actual cached outward route winding. -/
 theorem anchorToSample_winding :
     chainRaw curve.polynomial location.face.cell.box.anchor retained.anchorToSample.vertices =
-      Riemann.Paths.PreparedPathWinding.ClearPath.rawWinding retained.compared.acquired.outward.path :=
+      Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath.rawWinding retained.compared.acquired.outward.path :=
   retained.compared.acquired.anchorToOwner_winding
 
 /-- Return from the same retained lower Point owner to its actual selected regular-face sheet anchor. -/
@@ -288,7 +287,7 @@ theorem sampleToAnchor_eq :
 /-- The lower-sample return connector preserves its actual cached inward route winding. -/
 theorem sampleToAnchor_winding :
     chainRaw curve.polynomial fragment.first retained.sampleToAnchor.vertices =
-      Riemann.Paths.PreparedPathWinding.ClearPath.rawWinding retained.compared.acquired.inward.path :=
+      Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath.rawWinding retained.compared.acquired.inward.path :=
   retained.compared.acquired.ownerToAnchor_winding
 
 end RegularRequest

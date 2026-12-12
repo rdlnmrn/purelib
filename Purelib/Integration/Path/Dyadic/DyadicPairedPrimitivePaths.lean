@@ -4,12 +4,14 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
-public import Purelib.Integration.Path.PairedIncrementArea
+public import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
-public import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
+public import Purelib.Integration.Periods.DyadicBilinearBoundaryRibbon
 import Purelib.Integration.Path.PairedAreaBlocks
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
 
 public section
 
@@ -83,7 +85,7 @@ theorem increments_total (values : Fraction.Rational → Stokes.PrimitivePoint) 
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
 open Purelib.Integration.Path.Dyadic in
-open Purelib.Riemann.Periods in
+open Purelib.Curves.Hyperelliptic.Periods in
 open Purelib.Topology.Polygon in
 /-- Paired increment area retains the endpoint chord correction.
 

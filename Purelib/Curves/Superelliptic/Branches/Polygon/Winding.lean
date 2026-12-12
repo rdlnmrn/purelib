@@ -33,7 +33,7 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Topology.Polygon

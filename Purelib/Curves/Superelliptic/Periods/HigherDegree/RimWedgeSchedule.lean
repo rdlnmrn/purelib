@@ -13,6 +13,11 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Field
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Stage-independent pre-stage schedule for infinity-rim dyadic wedges -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -26,8 +31,8 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Integration.InverseModel
+open Purelib.Roots
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes (InverseSources Refinement)
@@ -207,6 +212,5 @@ public theorem prepareRimWedgeSchedule_spec
         c)
     exact (quarterRadius_antitone (rimParam c p).errorScale_nonneg (hSelLe.trans hObs)).trans
       (sel.allowance_eq.symm.trans_le sel.accurate.le)
-
 
 end Purelib.Curves.Superelliptic.Periods.HigherDegree

@@ -15,7 +15,7 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data
 open Purelib.Algebra.FiniteSum.Fin (sumFin_congr)
 open Purelib.Topology.Surface.Word
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 open PrimitivePoint (Bounded)
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge PrimitivePoint edgeArea)

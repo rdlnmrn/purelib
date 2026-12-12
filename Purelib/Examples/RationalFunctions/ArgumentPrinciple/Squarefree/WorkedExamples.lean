@@ -10,8 +10,8 @@ import Purelib.Polynomial.Dense.Gaussian.Coprime.SquarefreeSide
 import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
 public import Purelib.Polynomial.Dense.Gaussian.Linear.Translated.Squarefree
 public import Purelib.RationalFunctions.ArgumentPrinciple.General
-public import Purelib.RootIsolation.Squarefree.Observation.Certified
-public import Purelib.RootIsolation.Squarefree.Observation.Separation
+public import Purelib.Roots.Squarefree.Observation.Certified
+public import Purelib.Roots.Squarefree.Observation.Separation
 
 import Purelib.Tactic.Ring
 
@@ -21,7 +21,7 @@ open Purelib.Polynomial
 
 open Purelib.RationalFunctions
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 section
 @[expose] public section

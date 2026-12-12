@@ -8,8 +8,8 @@ import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.Integration.Path.PairedAreaBlocks
-public import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+public import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Integration.Path.PairedIncrementComparison
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -28,7 +28,7 @@ open Purelib.Data.Gaussian in
 open Purelib.Data.List in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Readings in
+open Purelib.Topology.Surface.Boundary in
 open Purelib.Topology.Polygon in
 /-- Compare the two original flattened paired-block areas using separate block-area and block-total errors.
 

@@ -1,14 +1,14 @@
 module
 
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Location
-public import Purelib.Riemann.RootContinuation.CoherentRoot
+public import Purelib.Roots.Coherent.CoherentRoot
 public import Purelib.Approximation.Gaussian.Geometric
 public import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Geometric.Comparison
 public import Purelib.Polynomial.Dense.Gaussian.Roots.Certificate
-public import Purelib.Riemann.RootContinuation.CoherentRoot.PointComparison
+public import Purelib.Roots.Coherent.CoherentRoot.PointComparison
 public import Purelib.Data.Rat.Geometric.QuarterRadius
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Reality
+public import Purelib.Roots.Coherent.CoherentRoot.Reality
 public import Purelib.Data.Gaussian.Components.Projection
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -27,8 +27,8 @@ open Purelib.Approximation.Gaussian
 open Purelib.Geometry
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_antitone)
-open Purelib.Riemann.RootContinuation.CoherentRoot
-open Purelib.RootIsolation.FTA.Positive
+open Purelib.Roots.Coherent.CoherentRoot
+open Purelib.Roots.FTA.Positive
 open Purelib.Polynomial.Dense.Gaussian.Roots.Certificate (ExactRoot)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)

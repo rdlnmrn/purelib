@@ -8,8 +8,8 @@ import Purelib.Curves.Superelliptic.Branches.Mesh.Sides.Words
 import Purelib.Data.List.Append
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary.Walk
 import Purelib.Polynomial.Geometry.Grid.CellBoundary.Sides
-import Purelib.RootIsolation.Power.Mesh.Exterior
-import Purelib.RootIsolation.Power.Grid.FrameBank
+import Purelib.Roots.Power.Mesh.Exterior
+import Purelib.Roots.Power.Grid.FrameBank
 import Purelib.Topology.Chain.PathBoundary.Cyclic
 
 /-! # The retained grid frame at the first paid inward occurrence -/
@@ -24,10 +24,10 @@ open Purelib.Data.Gaussian.Components.Basic (point)
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes
 open Refinement

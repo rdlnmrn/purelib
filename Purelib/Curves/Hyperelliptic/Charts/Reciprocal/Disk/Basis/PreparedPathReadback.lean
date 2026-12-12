@@ -26,10 +26,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PreparedWeightedPairs
 import Purelib.Integration.Path.DyadicPrimitiveLinearReadback
 import Mathlib.Algebra.Ring.Defs
@@ -39,8 +38,12 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Integration.Path.Dyadic
 
@@ -54,7 +57,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -78,14 +81,14 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
 open Purelib.Data.Rat.Fraction.Compatibility
 
 variable {cover : UniformReciprocalCover.Cover data} {target :
-  Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+  InverseRootPolynomial.Coordinate} {floor : Nat}
 
 variable {minimum : Nat} {common : CommonCover.BasisCommonCover cover covers
   minimum}
 
 namespace BasisPreparedCommonRequest.Acquisition
 
-variable {areaAllowance sourceTarget coefficientTarget : Normalization.InverseRootPolynomial.Coordinate}
+variable {areaAllowance sourceTarget coefficientTarget : InverseRootPolynomial.Coordinate}
   {request : PreparedCommonRequest.BasisPreparedCommonRequest regular common
     areaAllowance sourceTarget coefficientTarget floor}
   {polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
@@ -116,7 +119,7 @@ private theorem source_read (pairs :
     exact column.isLt
   have sourceInside : column.val < (pairs.values row).length :=
     (Data.List.Map.length_map Prod.fst (pairs.values row)) ▸ inside
-  have readback := congrArg (fun values : List Normalization.InverseRootPolynomial.Gaussian =>
+  have readback := congrArg (fun values : List InverseRootPolynomial.Gaussian =>
     Data.List.getElem? values column.val) equal
   rw [Data.List.getElem?_eq_getElem _ _ inside,
     Data.List.getElem?_eq_getElem _ _ ((DyadicPrimitivePaths.dyadicIncrements_length _ _ _ _).symm ▸

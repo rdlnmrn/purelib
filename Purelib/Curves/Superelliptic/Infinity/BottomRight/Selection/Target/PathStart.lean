@@ -6,7 +6,7 @@ import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Process.Apart.Possible
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 
 /-!
 # The signed bottom-right point at the start of the paid rim path
@@ -28,10 +28,10 @@ open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Charts.Infinity.Attachment.OwnerCorrespondence (Anchored ComponentAnchorOrdinary)
 open Purelib.Geometry.Gaussian.UnitCircle
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Localization (ownerIndex)
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Localization (ownerIndex)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 namespace SourcePayments.Radial.BottomRightSelection

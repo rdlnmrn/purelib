@@ -83,23 +83,23 @@ private theorem qNatPositiveSecond (n : Nat) (positive : 0 < n) :
   Fraction.Cast.Order.natCast_pos_direct positive
 end Purelib.Data.Rat.Fraction.Order.NatCast
 
-namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedCertificates
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedCertificates
 
 open Purelib.Data.Rat in
 /-- A positive natural number has positive canonical rational cast. -/
 private theorem qNatPositive (n : Nat) (positive : 0 < n) :
     (0 : Fraction.Rational) < n :=
   Fraction.Cast.Order.natCast_pos_direct positive
-end Purelib.Examples.Riemann.ExplicitQuarticPreparedCertificates
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedCertificates
 
-namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedSecondCell
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedSecondCell
 
 open Purelib.Data.Rat in
 /-- A positive natural number has positive canonical rational cast. -/
 private theorem qNatPositive (n : Nat) (positive : 0 < n) :
     (0 : Fraction.Rational) < n :=
   Fraction.Cast.Order.natCast_pos_direct positive
-end Purelib.Examples.Riemann.ExplicitQuarticPreparedSecondCell
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedSecondCell
 
 namespace Purelib.Data.Rat.Fraction.Order.NatCast
 

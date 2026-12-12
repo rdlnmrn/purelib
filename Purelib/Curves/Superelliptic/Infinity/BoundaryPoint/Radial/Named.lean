@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Radial
 public import Purelib.Approximation.Gaussian.Geometric.PositivePowerRoot
 import Purelib.Approximation.Gaussian.Geometric.Apart
-public import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+public import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 import Purelib.Data.Gaussian.Scale
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -28,8 +28,8 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Track.Neighborhood (Coordinates)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Track.Neighborhood (Coordinates)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   {charts : ComponentCoordinates prepared} {coefficients : GaussianVector curve.differentialDimension}

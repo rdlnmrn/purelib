@@ -1,0 +1,64 @@
+module
+
+import Purelib.Data.Gaussian.Basic
+import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Nat.Positive
+import Purelib.Data.Rat.Fraction
+import Purelib.Data.Rat.Fraction.Cast.Order
+import Purelib.Data.Rat.Fraction.Order.Field
+public import Purelib.Roots.Power.Unit.Clearance
+import Mathlib.Algebra.Ring.Defs
+import Purelib.Data.Rat.Fraction.Arithmetic
+import Purelib.Data.Rat.Fraction.Field
+import Purelib.Data.Rat.Fraction.Order.Basic
+
+/-! Step-size budgets for small unit-circle moves of `Z^d - w`. -/
+
+public section
+
+open Purelib.Data.Gaussian.Norm.Basic (normSq)
+open Purelib.Data
+open Purelib
+open Purelib.Data.Rat
+open Purelib.Roots
+
+namespace Purelib.Roots.Power.Unit.Move.Budget
+
+open Purelib.Data.Gaussian
+
+/-- A single parameter-distance comparison suffices for every robust owner. -/
+structure UnitMoveSmall
+    {source target : Gaussian.Basic.Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : Data.Nat.Positive.RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value) : Prop where
+  /-- The squared parameter displacement is strictly below the common robust boundary clearance. -/ distance : normSq
+    (source - target) <
+    Power.Unit.Clearance.uniformRobustClearance degree degreeAtLeastTwo
+  /-- The same squared displacement is at most the fixed power-lift margin of one over 128. -/ liftMargin : normSq
+    (source - target) ≤ (1 / 128 : Fraction.Rational)
+
+end Purelib.Roots.Power.Unit.Move.Budget
+
+namespace Purelib.Roots.Power.Unit.Move.Budget.UnitMoveSmall
+
+open Purelib.Data.Gaussian
+
+/-- A stationary unit-parameter move meets both the positive clearance budget and the fixed lift margin. -/
+theorem reflexive
+    {parameter : Gaussian.Basic.Canonical} (parameterUnit : normSq parameter = 1)
+    (degree : Data.Nat.Positive.RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value) :
+    Power.Unit.Move.Budget.UnitMoveSmall parameterUnit parameterUnit degree degreeAtLeastTwo where
+  distance := by
+    rw [Gaussian.Basic.sub_self, Gaussian.Norm.Basic.normSq_zero]
+    exact Power.Unit.Clearance.uniformRobustClearance_pos degree degreeAtLeastTwo
+  liftMargin := by
+    rw [Gaussian.Basic.sub_self, Gaussian.Norm.Basic.normSq_zero]
+    exact Fraction.Order.Field.div_nonneg_direct
+      (Fraction.Cast.Order.natCast_pos_direct
+        (n := 1) (by decide)).le
+      (Fraction.Cast.Order.natCast_pos_direct
+        (n := 128) (by decide)).le
+
+end Purelib.Roots.Power.Unit.Move.Budget.UnitMoveSmall
+
+end

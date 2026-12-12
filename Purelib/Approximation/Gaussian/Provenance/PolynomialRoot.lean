@@ -1,20 +1,22 @@
 module
 
 import Purelib.Polynomial.Approximation.Gaussian.Residual
-import Purelib.RootIsolation.Multiplicity.Site.Realization
+import Purelib.Roots.Multiplicity.Site.Realization
 public import Purelib.Polynomial.Approximation.Gaussian.Localization.Selection
 
-public import Purelib.RootIsolation.State.WindingOne.Admission
-public import Purelib.RootIsolation.Track.Newton.Build
-public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Admission
-import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Linear
-public import Purelib.Riemann.RootContinuation.CoherentRoot.PointComparison
+public import Purelib.Roots.State.WindingOne.Admission
+public import Purelib.Roots.Track.Newton.Build
+public import Purelib.Roots.Multiplicity.CCL.Polynomial.Admission
+import Purelib.Roots.Coherent.CoherentRoot.Polynomial
+public import Purelib.Roots.Coherent.CoherentRoot.Linear
+public import Purelib.Roots.Coherent.CoherentRoot.PointComparison
 public import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
 import Purelib.Approximation.Gaussian.Division.Prepared.Equivalence
 import Purelib.Polynomial.Elimination.Axis.Separated
 import Purelib.Polynomial.Dense.Gaussian.Roots.Candidates
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.Coherent
 
 /-!
 # General polynomial-root provenance on original numerical channels
@@ -29,16 +31,15 @@ public section
 
 namespace Purelib.Approximation.Gaussian.Provenance.PolynomialRoot
 
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Basic (NonzeroResult)
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Index.NonzeroResult (RootIndex)
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial (Admission)
+open Purelib.Roots.Multiplicity.CCL.Polynomial.Basic (NonzeroResult)
+open Purelib.Roots.Multiplicity.CCL.Polynomial.Index.NonzeroResult (RootIndex)
+open Purelib.Roots.Multiplicity.CCL.Polynomial (Admission)
 open Purelib.Polynomial
 open Purelib.Polynomial.Approximation.Gaussian renaming Residual -> PolynomialResidual
 open Purelib.Polynomial.Approximation.Gaussian.Localization (Preparation)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.RootContinuation
 open CoherentRoot (CertifiedName)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Provenance.Rational.Basic (RationalSidecar)
@@ -583,7 +584,7 @@ def equation {channel : CoherentNamed} (sidecar : Sidecar channel) :
 
 end Sidecar
 
-open Purelib.RootIsolation.State.WindingOne
+open Purelib.Roots.State.WindingOne
 
 /-- A squarefree proposed-box admission with its same checked state, original track and intrinsic sidecar.
 

@@ -16,20 +16,19 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBasisBounds
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Riemann.Integration.RectangularPrimitiveGluing
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Periods.BilinearCombination
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Riemann.Readings.RectangularSeamBounds
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Integration.Rectangular.RectangularPrimitiveGluing
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Topology.Surface.Sewing.BilinearCombination
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Integration.Readings.RectangularObservationAssembly
+import Purelib.Integration.Readings.RectangularSeamBounds
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ReadingCaps
-import Purelib.Riemann.Integration.RectangularClippedConjugateSeams
+import Purelib.Integration.Rectangular.RectangularClippedConjugateSeams
 import Purelib.Integration.Polynomial.Rectangle.ClippedExteriorCombination
-import Purelib.Riemann.Readings.RectangularBoundaryTranslations
+import Purelib.Integration.Readings.RectangularBoundaryTranslations
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -43,18 +42,24 @@ import Purelib.LinearAlgebra.Grid.Offsets
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularPrimitiveModels
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularClippedLocalBoundary
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Rectangular.RectangularPrimitiveModels
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Integration.Readings.RectangularClippedLocalBoundary
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Readings
+open Purelib.Integration.Rectangular
+
+open Purelib.Geometry.Rectangle.Partition
+open Purelib.Topology.Surface.Sewing
 
 open Purelib.Algebra
 
@@ -70,9 +75,9 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 public section
 
@@ -105,7 +110,7 @@ The fixed face slope allocates a retained reading cap, and the model request use
 mesh. -/
 structure ConjugateExteriorRequest (preflight : DomainBasisBounds.EnergyPreflight
   domain)
-    (mesh : Meshes.RectangularObservationMesh.ObservationMesh domain.cuts box) (target : Fraction.Rational) where
+    (mesh : RectangularObservationMesh.ObservationMesh domain.cuts box) (target : Fraction.Rational) where
   /-- The original face's cached common slope and exterior-reading cap. -/ tolerance :
     Exterior.ReadingCaps.DomainPrimitives.FaceExteriorTolerance preflight mesh target
   /-- The original basis model request at the exact retained cap. -/ models :
@@ -116,11 +121,11 @@ constructive_injectivity ConjugateExteriorRequest
 namespace ConjugateExteriorRequest
 
 variable {preflight : DomainBasisBounds.EnergyPreflight domain} {mesh :
-  Meshes.RectangularObservationMesh.ObservationMesh domain.cuts box} {target : Fraction.Rational}
+  RectangularObservationMesh.ObservationMesh domain.cuts box} {target : Fraction.Rational}
 
 /-- Prepare the original face tolerance and request every basis model at that same retained positive cap. -/
 @[expose] def build (preflight : DomainBasisBounds.EnergyPreflight domain) (mesh :
-  Meshes.RectangularObservationMesh.ObservationMesh domain.cuts box)
+  RectangularObservationMesh.ObservationMesh domain.cuts box)
     (target : Fraction.Rational) (positive : 0 < target) :
       ConjugateExteriorRequest preflight mesh target
       :=
@@ -138,18 +143,18 @@ theorem pair_bound (request : ConjugateExteriorRequest
     (cached : (row : Fin genus) → Face.PrimitiveData.DomainPrimitives domain
       (Periods.PeriodMatrix.standardDifferential row) stage)
     (first second : Fin genus)
-    (assembly : Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly mesh (fun column row point =>
+    (assembly : RectangularObservationAssembly.ObservationMesh.ClippedAssembly mesh (fun column row point =>
       ⟨conj ((cached first).anchors.alignedValue (cached first).offsets column row point),
         (cached second).anchors.alignedValue (cached second).offsets column row point⟩)) :
     Gaussian.Norm.Basic.normSq (assembly.localTotal - assembly.exterior) ≤ target := by
   let left := request.models.rowAtStage stage later first
   let right := request.models.rowAtStage stage later second
   have estimate :=
-    Integration.RectangularClippedConjugateSeams.ObservationMesh.ClippedAssembly.conjugate_local_sub_exterior_bound left
+    RectangularClippedConjugateSeams.ObservationMesh.ClippedAssembly.conjugate_local_sub_exterior_bound left
     right
     (cached first).anchors (cached second).anchors (cached first).offsets (cached second).offsets
       domain.patch.cell_refines assembly
-  have slopeNonnegative : 0 ≤ Readings.RectangularSeamBounds.boundarySlope (preflight.overlaps.get first) :=
+  have slopeNonnegative : 0 ≤ RectangularSeamBounds.boundarySlope (preflight.overlaps.get first) :=
     Fraction.Order.Arithmetic.mul_nonneg_direct (Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
       (Fraction.Order.Arithmetic.mul_nonneg_direct (preflight.overlaps.get first).numeratorUpper_nonnegative
         (preflight.overlaps.get first).inverseUpper_positive.le)) face.cell.box.diagonalSq_nonneg
@@ -162,9 +167,9 @@ type while referring to precisely the retained aligned primitive bank. -/
 @[expose] def EnergyAssembly
     (cached : (row : Fin genus) → Face.PrimitiveData.DomainPrimitives domain
       (Periods.PeriodMatrix.standardDifferential row) stage)
-    (mesh : Meshes.RectangularObservationMesh.ObservationMesh domain.cuts box) (coefficients :
+    (mesh : RectangularObservationMesh.ObservationMesh domain.cuts box) (coefficients :
       LinearAlgebra.Gaussian.Energy.GaussianVector genus) :=
-  Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly mesh (fun column row point =>
+  RectangularObservationAssembly.ObservationMesh.ClippedAssembly mesh (fun column row point =>
     ⟨sumFin (fun i => Gaussian.Basic.conj (coefficients i) * Gaussian.Basic.conj ((cached
       i).anchors.alignedValue (cached i).offsets column row point)),
       FiniteSum.Fin.sumFin (fun i => coefficients i * (cached i).anchors.alignedValue (cached i).offsets column row
@@ -210,7 +215,7 @@ theorem EnergyAssembly.raw_localTotal_eq
       column row point =
       coefficients i * (cached i).primitives.value column row point + coefficients i * (cached i).offsets.values column
         row from by
-        rw [Integration.RectangularPrimitiveGluing.PrimitiveAnchors.alignedValue]; ring1), FiniteSum.Fin.sumFin_add]
+        rw [RectangularPrimitiveGluing.PrimitiveAnchors.alignedValue]; ring1), FiniteSum.Fin.sumFin_add]
   dsimp only [raw, aligned, offsets, Energy.Polygon.energyPrimitivePoint, Topology.Polygon.Stokes.PrimitivePoint.add]
   rw [← ConjugateExteriorRequest.conjugate_combination
     coefficients (fun i => (cached i).anchors.alignedValue (cached i).offsets column row point),
@@ -230,7 +235,7 @@ theorem weighted_bound (request :
       (genus : Fraction.Rational) ^ 2 * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients ^ 2 *
         target := by
   let pairs := fun first second : Fin genus =>
-    Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly.build mesh
+    RectangularObservationAssembly.ObservationMesh.ClippedAssembly.build mesh
     (fun column row point => ⟨conj ((cached first).anchors.alignedValue (cached first).offsets column row point),
       (cached second).anchors.alignedValue (cached second).offsets column row point⟩)
   have expanded := assembly.local_sub_exterior_combination (fun i => Gaussian.Basic.conj (coefficients i))
@@ -239,7 +244,7 @@ theorem weighted_bound (request :
       row point))
     (fun i column row point => (cached i).anchors.alignedValue (cached i).offsets column row point) pairs
   rw [expanded]
-  have estimate := Periods.BilinearCombination.combination_bound (fun i => Gaussian.Basic.conj (coefficients
+  have estimate := BilinearCombination.combination_bound (fun i => Gaussian.Basic.conj (coefficients
     i)) coefficients
     (fun first second => (pairs first second).localTotal - (pairs first second).exterior)
     (fun first second => request.pair_bound later cached first second (pairs first second))

@@ -3,10 +3,11 @@ module
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.Endpoints.Physical
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.Comparison
 import Purelib.Polynomial.Winding.Polygon.Stationary
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Paths.ClearBoxPathWinding
-import Purelib.Riemann.Paths.PreparedPathWinding
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Roots
 
 /-! # Signed regular-face incidence of the SAME Point-owned physical crop
 
@@ -37,21 +38,21 @@ open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
 open Purelib.Polynomial.Winding.Polygon.Basic (chainRaw)
 open Purelib.Polynomial.Winding.Polygon.Stationary (chainRaw_cons_self)
-open Purelib.Riemann.Branches.PreparedSheetContinuation (parameterAt parameterAt_inside pointAt_parameterAt)
-open Purelib.Riemann.Integration.PreparedConstantModels (PreparedEdge)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.ClearBoxPathWinding.ClearBoxPaths (segment_winding windingPotential)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Paths.PreparedPathWinding.ClearSegment (rawWinding)
-open Purelib.Riemann.Paths.PreparedSubdivisionTrace.PreparedTraceBudget.Trace (CropComparisons)
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest)
+open Purelib.Roots.PreparedSheetContinuation (parameterAt parameterAt_inside pointAt_parameterAt)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels (PreparedEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding.ClearBoxPaths (segment_winding windingPotential)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearSegment (rawWinding)
+open Purelib.Roots.Continuation.PreparedSubdivisionTrace.PreparedTraceBudget.Trace (CropComparisons)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential : Differential genus}
 variable {branches : BranchIsolation.Data curve} {higher : 1 < curve.polynomial.natDegree}
 variable {bank : BranchCellBank curve branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {parent : CenteredEdge curve differential} {requestTarget : Rational}
 variable {cuts : List Rational} {partition : AxisPartition 0 1 cuts}
 variable {interval : PreparedAxisPartitions.Interval} {domains : FaceDomainBank frames faces.regulars}

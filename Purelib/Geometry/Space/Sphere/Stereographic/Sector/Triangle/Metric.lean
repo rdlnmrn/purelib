@@ -276,7 +276,6 @@ theorem compactDensity_on (index : Quadrant) :
     exact compactDensity_positive index point inside
   · exact (compact_factorization index).identity
 
-
 namespace CompactProof
 
 open Purelib.Polynomial.Multivariate
@@ -285,7 +284,6 @@ private theorem mul_readback (left right : RationalFunction 2) : left * right = 
 private theorem add_readback (left right : RationalFunction 2) : left + right = RationalFunction.add left right := rfl
 private theorem sparse_mul (left right : Sparse Rational 2) : Sparse.mul left right = left * right := rfl
 private theorem sparse_add (left right : Sparse Rational 2) : Sparse.add left right = left + right := rfl
-
 
 /-- Retain the sphere density's original numerator coefficient table. -/
 private theorem density_numerator : density.numerator.terms = [⟨.cons 0 (.cons 0 .nil), 4⟩] := by decide
@@ -409,7 +407,6 @@ private theorem native_factors (u v : Sparse Rational 2) :
   constructor
   · ring1
   constructor <;> ring1
-
 
 /-- The native factored Gram product represents the three compact coefficients. -/
 private theorem native_even_identities (u v : Sparse Rational 2) (environment : Fin 2 → Rational)
@@ -562,7 +559,6 @@ private theorem odd_pullback (a b c z d s p first mixed last : Sparse Rational 2
           congrArg (fun value : Sparse Rational 2 =>
             value * ((d ^ 12 * (s * s)) * (d * d) ^ 4)) lastBalance
         _ = _ := by ring1
-
 
 end CompactProof
 

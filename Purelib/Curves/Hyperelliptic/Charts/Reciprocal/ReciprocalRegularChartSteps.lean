@@ -28,17 +28,17 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularCoordinatePolynomial
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartCoordinateSteps
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularChartEdges
-import Purelib.Riemann.Normalization.ReciprocalDiskCoordinateOrientation
+import Purelib.Integration.InverseModel.ReciprocalDiskCoordinateOrientation
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -56,14 +56,18 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.Dyadic.DyadicTrace
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.InverseModel
+open Purelib.Integration.Periods
+
+open Purelib.Topology.Surface.Boundary
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartSources
 
@@ -81,10 +85,10 @@ open Purelib.Curves
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
 
 open Purelib.Data.Rat.Fraction.Compatibility
 
@@ -261,7 +265,7 @@ private theorem regular_primitive_bound {numerator : Differentials.Basic.Differe
 theorem regularPolynomialPoint_bounded (unramified : HyperellipticReciprocal.originOrder
   curve = 0)
     (i : Fin (geometry.tail.length + 1)) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    PrimitiveAreaBounds.PrimitivePoint.Bounded
       (regularPolynomialPoint (geometry := geometry) sample
       otherSample i) regular.factorUpper := by
   have inside := ReciprocalExteriorCollar.inverse_inDisk curve (data.boundary.point
@@ -286,7 +290,7 @@ private theorem regular_coordinate_bound (evaluated :
   have squareScalar := ReciprocalRegularChartEdges.Evaluation.regular_square
     (evaluated.area.evaluated.readings.get i) unramified
   rw [Gaussian.Norm.Basic.normSq_eq_canonical] at squareScalar
-  have scalar := Normalization.ReciprocalDiskCoordinateOrientation.coordinate_norm_upper
+  have scalar := ReciprocalDiskCoordinateOrientation.coordinate_norm_upper
     (root := (evaluated.area.evaluated.readings.get i).first.coordinate) (point := (1 : Gaussian.Basic.Canonical))
     (by decide : Gaussian.Basic.Canonical.normSq (1 : Gaussian.Basic.Canonical) ≤ 1) small squareScalar
   rw [← Gaussian.Norm.Basic.normSq_eq_canonical] at scalar
@@ -327,11 +331,11 @@ theorem Evaluation.regular_edge_uniform (evaluated :
   have factor := Arithmetic.mul_le_mul_of_nonneg_left_direct
     (Arithmetic.add_le_add_direct (product.trans_eq (by ring1 : 2 * (16 * target) = 32 * target))
       (le_refl evaluated.area.budget.tolerance)) (by decide : (0 : Coordinate) ≤ 2)
-  have firstBound : Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded (polynomial a) regular.factorUpper :=
+  have firstBound : PrimitiveAreaBounds.PrimitivePoint.Bounded (polynomial a) regular.factorUpper :=
     regularPolynomialPoint_bounded unramified a
-  have lastBound : Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded (polynomial b) regular.factorUpper :=
+  have lastBound : PrimitiveAreaBounds.PrimitivePoint.Bounded (polynomial b) regular.factorUpper :=
     regularPolynomialPoint_bounded unramified b
-  have area := Readings.PrimitiveAreaBounds.PrimitivePoint.area_bound firstBound lastBound
+  have area := PrimitiveAreaBounds.PrimitivePoint.area_bound firstBound lastBound
   rw [← Gaussian.Norm.Basic.normSq_eq_canonical] at area
   have tolerancePositive : (0 : Coordinate) < evaluated.area.budget.tolerance :=
     evaluated.area.budget.positive
@@ -422,7 +426,7 @@ theorem Evaluation.regular_area_accurate (evaluated :
       Disk.CoordinatePolynomial first)
     (unramified : HyperellipticReciprocal.originOrder curve = 0) :
     Gaussian.Norm.Basic.normSq (evaluated.area.evaluated.chart.originalArea -
-      Periods.CenteredBilinearPath.area
+      CenteredBilinearPath.area
         (regularPolynomialPoint (geometry := geometry)
         sample otherSample)) ≤
       Evaluation.regularAreaError evaluated := open
@@ -467,7 +471,7 @@ theorem Evaluation.regular_area_uniform (evaluated :
         target)
         (Arithmetic.mul_pos_direct (by decide) positive) minimum).val ≤ index) :
     Gaussian.Norm.Basic.normSq (evaluated.area.evaluated.chart.originalArea -
-      Periods.CenteredBilinearPath.area
+      CenteredBilinearPath.area
         (regularPolynomialPoint (geometry := geometry)
         sample otherSample)) ≤
       (geometry.tail.length : Coordinate)^2 * (264 * regular.factorUpper^2 * target)
@@ -514,7 +518,7 @@ theorem Evaluation.regular_area_uniform_requested {requested : Coordinate}
         target)
         (Arithmetic.mul_pos_direct (by decide) positive) minimum).val ≤ index) :
     Gaussian.Norm.Basic.normSq (evaluated.area.evaluated.chart.originalArea -
-      Periods.CenteredBilinearPath.area
+      CenteredBilinearPath.area
         (regularPolynomialPoint (geometry := geometry)
         sample otherSample)) ≤
       (geometry.tail.length : Coordinate)^2 * (264 * regular.factorUpper^2 *
@@ -588,7 +592,7 @@ theorem regular_area_requested (original : Disk.CommonChartSources.SourceChartRe
     ∀ (evaluated : SourceChartRequest.Evaluation source first
       second tolerance), threshold ≤ index →
       Gaussian.Norm.Basic.normSq (evaluated.area.evaluated.chart.originalArea -
-        Periods.CenteredBilinearPath.area
+        CenteredBilinearPath.area
           (regularPolynomialPoint (geometry := geometry)
           sample otherSample)) ≤ error := by
   intro rate tolerance tolerancePositive source threshold evaluated later

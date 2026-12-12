@@ -1,7 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.LocalContinuation
-public import Purelib.RootIsolation.Multiplicity.Site.Realization
+public import Purelib.Roots.Multiplicity.Site.Realization
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Operations
 public import Purelib.Polynomial.Dense.Gaussian.Unit
 
@@ -18,7 +18,7 @@ open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
-open Purelib.RootIsolation
+open Purelib.Roots
 
 variable {n : Nat} {piece : RawPiece n} {t : Rational}
 variable (spectrum : BoxSpectrum piece t) (readbacks : ResultReadbacks piece t spectrum.result)

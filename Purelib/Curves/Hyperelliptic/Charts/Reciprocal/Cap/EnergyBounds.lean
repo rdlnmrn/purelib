@@ -16,9 +16,9 @@ import Purelib.Polynomial.Dense.Gaussian.Reciprocal.Bounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
-public import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
+public import Purelib.Integration.Surface.PreparedSurfaceCoercivity
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -30,6 +30,8 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Surface
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -53,9 +55,8 @@ open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Topology
 
 @[expose] public section
 
@@ -71,10 +72,10 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Integration.Energy.AffineTriangle (affinePrimitiveIncrement affinePrimitiveIncrementError)
-open Purelib.Riemann.Topology.PreparedSurfaceCoercivity (crossErrorSquare computedAffineTriangleError
+open Purelib.Integration.Surface.PreparedSurfaceCoercivity (crossErrorSquare computedAffineTriangleError
   computedAffineTriangleError_totalBudget_le)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives (Sample)
 

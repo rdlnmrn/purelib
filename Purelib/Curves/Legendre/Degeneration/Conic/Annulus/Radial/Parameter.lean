@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial
-public import Purelib.Riemann.Topology.SquareRootContinuationChain.Exact
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain.Exact
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Coordinates
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Gaussian.Power
@@ -15,6 +15,8 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Approximation.Gaussian.Division.Cancellation
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Fixed-spatial-point parameter channels from an original regular parallel point
@@ -41,9 +43,8 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Basic (UnitVertex)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Topology.SquareRootContinuationChain.Owner
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain.Owner
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed

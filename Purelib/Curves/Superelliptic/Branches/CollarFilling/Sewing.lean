@@ -28,7 +28,7 @@ open Purelib.Data.Rat
 open Purelib.Data.Fin (addCases_split)
 open Purelib.Data.List
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry
 open Purelib.Topology.Polygon
 open Purelib.Topology.Mesh

@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Transition
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored.Output
@@ -8,6 +9,8 @@ import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchor.Unit
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm.Reference
 import Purelib.Data.Rat.Fraction.Literal
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Small overlap of actual anchored source programs
@@ -150,7 +153,8 @@ theorem original_source_samples (depth : Nat) :
   decide
 
 /-- The same original source-program cache admits every possible later sample in the retained small cell. -/
-theorem original_source_membership : Cell.CellMember cell (Riemann.Periods.PeriodMatrix.geometricNamed source) := by
+theorem original_source_membership : Cell.CellMember cell (geometricNamed
+  source) := by
   constructor
   intro candidate possible
   rcases possible with ⟨index, _, valueEq⟩

@@ -122,7 +122,6 @@ theorem cap_y_deviation (prepared : Turning.Prepared (boundaries.curve index 1) 
       (t - c) * (arc prepared d).y) * ((t ^ 2 + 1) * (c ^ 2 + 1) * (d ^ 2 + 1))) := by ring1
     _ = _ := by rewrite [arc_y_deviation]; rfl
 
-
 /-- The original endpoint-chord reading at a supplied affine weight. -/
 @[expose] def chord (prepared : Turning.Prepared (boundaries.curve index 1) 0 1)
     (c d weight : Rational) : Point Rational :=
@@ -295,7 +294,6 @@ theorem chord_y_product (prepared : Turning.Prepared (boundaries.curve index 1) 
       rewrite [interpolation_product _ _ _ _ _ _ _ position]; rfl
     _ = _ := by rewrite [arc_y_deviation]; ring1
 
-
 /-- A nonnegative product of two ordered unit inputs is bounded by one. -/
 private theorem unit_product {a b : Rational} (aLower : 0 ≤ a) (aUpper : a ≤ 1)
     (bLower : 0 ≤ b) (bUpper : b ≤ 1) : 0 ≤ a * b ∧ a * b ≤ 1 := by
@@ -348,7 +346,6 @@ private theorem factor_bounds (c t d : Rational) (cLower : 0 ≤ c) (ct : c ≤ 
     exact low.trans (q.trans_eq (by ring1))
   · have q := Order.Arithmetic.sub_le_sub_direct values.2 triple.1
     exact q.trans_eq (by ring1)
-
 
 /-- Positive denominator and signed numerator factors give a two-sided rational error bound. -/
 private theorem signed_quotient_bound (error denominator factor coefficient bound : Rational)
@@ -414,7 +411,6 @@ private theorem distance_product (c t d : Rational) (ct : c ≤ t) (td : t ≤ d
       (by decide : (0 : Rational) ≤ 2)
     exact (show 2 * (t - c) * (d - t) = 2 * ((t - c) * (d - t)) by ring1).trans_le
       (q.trans_eq (by ring1))
-
 
 /-- Every actual prepared arc point is within six squared widths of its actual endpoint chord.
 
@@ -517,7 +513,6 @@ theorem cap_chord_bounds (prepared : Turning.Prepared (boundaries.curve index 1)
   rewrite [cap_chord_x, cap_chord_y]
   exact ⟨xBound.1, xBound.2, yBound.1, yBound.2⟩
 
-
 /-- The original time's affine weight between the supplied endpoints, including zero width. -/
 @[expose] def weight (c t d : Rational) : Rational :=
   if d = c then 0 else (t - c) / (d - c)
@@ -582,7 +577,6 @@ theorem cap_chord_squared_bound (prepared : Turning.Prepared (boundaries.curve i
   have x := Bounds.Square.sq_le_sq_of_bounds bounds.1 bounds.2.1
   have y := Bounds.Square.sq_le_sq_of_bounds bounds.2.2.1 bounds.2.2.2
   exact (Order.Arithmetic.add_le_add_direct x y).trans_eq (by ring1)
-
 
 /-- The actual prepared arc endpoint chord in the original physical coordinates. -/
 @[expose] def originalChord (prepared : Turning.Prepared (boundaries.curve index 1) 0 1)

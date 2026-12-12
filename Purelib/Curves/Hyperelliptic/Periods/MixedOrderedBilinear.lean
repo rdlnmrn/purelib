@@ -35,10 +35,10 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
 
@@ -76,7 +76,8 @@ The corrected route's endpoint. A `MixedResidualPiece` certifies the three
 typed pieces of one mixed surface residual: the value-generic stem aggregate
 term, the value-generic hole aggregate term, and the ending/exterior gap.
 Four pieces, at `c = 1, -1, i, -i`, feed
-`Purelib.Riemann.Periods.GridPairedBilinearIdentity.BilinearPolarization.bilinearResidual_normSq_le` and bound the
+`Purelib.Curves.Hyperelliptic.Periods.GridPairedBilinearIdentity.BilinearPolarization.bilinearResidual_normSq_le` and
+  bound the
 ordered
 first-bilinear determinant.
 

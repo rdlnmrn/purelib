@@ -1,4 +1,5 @@
 module
+public import Purelib.Integration.Program.Gaussian.Basic
 
 public import Purelib.Curves.Superelliptic.Branches.Caps.CornerTables.PathModel
 import Purelib.Curves.Superelliptic.Branches.CollarFilling.Primitive.PathModel.Restaging
@@ -18,7 +19,7 @@ open Purelib.Data.Rat
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement
 open Exteriors.HoleBoundary.Continuations.Lift.Cycle.BranchOverlaps.ParameterPath.Polygon

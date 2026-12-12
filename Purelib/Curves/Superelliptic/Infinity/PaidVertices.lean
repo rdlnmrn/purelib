@@ -21,9 +21,8 @@ import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace
+import Purelib.Roots.Power.Frame.Preparation.Budget
+import Purelib.Roots.Power.Frame.Preparation.Budget.Trace
 
 /-!
 # Paid vertices of the retained boundary word
@@ -47,8 +46,8 @@ open Purelib.Data.Gaussian.Power.Bounds
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Approximation.Rational.Geometric
 open SourceComponentSampling (BranchPayments)

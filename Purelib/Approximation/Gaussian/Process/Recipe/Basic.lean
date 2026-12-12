@@ -3,7 +3,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Norm.Comparison
 import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Gaussian.Enclosure.Ball.Data
-public import Purelib.CCL.Progressive.IntegrationQueries
+public import Purelib.Data.CCL.Transducer.Replay.Control
 import Purelib.Data.Gaussian.Basic
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -16,7 +16,7 @@ open Purelib
 
 open Purelib.Approximation.Gaussian.Enclosure.Ball
 
-open Purelib.CCL.Progressive
+open Purelib.Data.CCL.Transducer.Replay (Control)
 
 open Purelib.Data.Gaussian.Basic.Canonical.Norm
 
@@ -67,7 +67,7 @@ constructive_injectivity Recipe
 namespace Recipe
 
 /-- Read the cached center bound of the numerical recipe, using the original source control at leaves. -/
-def centerBound (control : IntegrationReplay.Control)
+def centerBound (control : Control)
   : Recipe → Fraction.Rational
   | .source => control.centerBound
   | .translate _ _ bound => bound
@@ -76,13 +76,13 @@ def centerBound (control : IntegrationReplay.Control)
   | .divide _ _ _ bound | .inverse _ _ _ bound => bound
 
 /-- Construct a translated numerical recipe with the computed squared-norm center bound. -/
-def translated (control : IntegrationReplay.Control)
+def translated (control : Control)
   (child : Recipe) (shift : Data.Gaussian.Basic.Canonical) :
   Recipe :=
   .translate child shift (2 * (child.centerBound control + Comparison.normSqFromReduced shift))
 
 /-- Construct a scaled numerical recipe with the computed squared-norm center bound. -/
-def scaled (control : IntegrationReplay.Control)
+def scaled (control : Control)
   (child : Recipe) (factor : Data.Gaussian.Basic.Canonical) :
   Recipe :=
   .scale child factor (Comparison.normSqFromReduced factor * child.centerBound control)

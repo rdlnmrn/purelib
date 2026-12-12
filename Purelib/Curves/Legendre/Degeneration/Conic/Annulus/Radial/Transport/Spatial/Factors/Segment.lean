@@ -1,12 +1,14 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Budgets
-public import Purelib.Riemann.RootContinuation.FixedRootBoxPath.Preparation.Reading
+public import Purelib.Roots.Continuation.FixedRootBoxPath.Preparation.Reading
 public import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.RootContinuation.FixedRootBoxPath
+import Purelib.Roots.Continuation.FixedRootBoxPath
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Continuation
 
 /-! # Actual factor preparations on retained spatial segments
 
@@ -27,7 +29,6 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.RootContinuation
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}

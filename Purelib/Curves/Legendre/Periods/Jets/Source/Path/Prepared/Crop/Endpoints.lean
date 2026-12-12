@@ -2,8 +2,8 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Query.Rooted
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Row.Queries
-public import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Comparison.Reading
-public import Purelib.Riemann.Paths.OwnerTracePath.Primitive
+public import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.Primitive.Comparison.Reading
+public import Purelib.Roots.OwnerTracePath.Primitive
 import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Legendre.Paths
@@ -14,10 +14,10 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Integration.Path.Primitive.Cells.Targets
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedConstantModels.Query
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Paths.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels.Query
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Roots.OwnerTraceReadings
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Actual fractional row comparisons on the same retained rooted query
@@ -41,10 +41,10 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point (PrimitiveValue)
-open Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point (PrimitiveValue)
+open Purelib.Roots.OwnerTracePath.OwnerPath
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {parent : CenteredEdge (Fibre.frameCurve frame) basis} {patch : PreparedPatch parent} {count floor : Nat}

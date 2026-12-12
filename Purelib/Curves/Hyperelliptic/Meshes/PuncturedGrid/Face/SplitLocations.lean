@@ -9,7 +9,7 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 public import Purelib.Polynomial.Geometry.Grid.ClearGrid.Cell
 public import Purelib.Polynomial.Geometry.Grid.Punctures.Location
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularNeighborUniqueness
 import Init.Data.Fin.Basic
 import Init.Prelude
@@ -25,9 +25,9 @@ open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.ClearGrid
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Meshes.PuncturedGridFaces
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 
 public section
 
@@ -38,14 +38,14 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Branches.Cuts (Ambient)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (FaceSplit PuncturedFaces RegularFace BranchHole)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (FaceSplit PuncturedFaces RegularFace BranchHole)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
 
-namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
+namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces
 
 /-- The retained regular-face or branch-hole position of an original cell, with exact indexed readback. -/
 inductive Location (faces :
@@ -55,9 +55,9 @@ inductive Location (faces :
   /-- Retain the original branch-hole position and equality of its indexed cell with the requested cell. -/ | hole
     (position : Fin faces.holes.length) (equal : (faces.holes[position.val]'position.isLt).cell = cell)
 
-constructive_injectivity Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces.Location
+constructive_injectivity Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces.Location
 
-open Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces (Location)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces (Location)
 
 /-- Locate the original cell in its retained regular/hole classification, preserving exact list positions and cell
 readback. -/
@@ -71,9 +71,9 @@ readback. -/
   | .hole position equal => .hole (Fin.cast (congrArg List.length faces.holes_eq.symm) position)
       ((congrArg BranchHole.cell (Data.List.at_cast faces.holes_eq.symm position)).trans equal)
 
-end Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
+end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces
 
-namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces.Location
+namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces.Location
 
 /-- A location of an original regular face must retain its exact original regular-list position. -/
 theorem regular_position {faces :
@@ -88,9 +88,9 @@ theorem regular_position {faces :
       exact (faces.regulars[position.val]'position.isLt).unassigned (faces.holes[found.val]'found.isLt).index
         (equal.symm.trans (faces.holes[found.val]'found.isLt).cell_eq)
 
-end Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces.Location
+end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces.Location
 
-namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
+namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces
 
 /-- Looking up an original regular face returns its exact retained regular-list position. -/
 theorem locate_regular (faces :
@@ -101,6 +101,6 @@ theorem locate_regular (faces :
     | .hole _ _ => False :=
   Location.regular_position position _
 
-end Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
+end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces
 
 end

@@ -13,10 +13,12 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.InfinityCoefficients
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
-import Purelib.Riemann.Normalization.InverseModelDerivativeBounds
-import Purelib.Riemann.Normalization.InverseModelPrimitiveBounds
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Bounds
+import Purelib.Integration.InverseModel.InverseModelDerivativeBounds
+import Purelib.Integration.InverseModel.InverseModelPrimitiveBounds
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Bounds
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.InverseModel
 
 /-!
 # Basis combinations on the original fixed-model normalized cap
@@ -44,9 +46,9 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial
 open Purelib.Polynomial.Ascending.Gaussian
 open Purelib.Integration
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.RationalFunctions.Curve.Canonical.Circle
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {jet : InfinityCoefficients.Jet curve}
     {coordinates : Data.Vector Canonical (2 * genus)} {scale : Canonical}

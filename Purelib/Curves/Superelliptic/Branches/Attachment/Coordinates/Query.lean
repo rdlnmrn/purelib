@@ -19,7 +19,7 @@ open Purelib.Data.Rat
 open Purelib.Data.Gaussian
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Boundary
 open Purelib.Topology.Surface.Sewing

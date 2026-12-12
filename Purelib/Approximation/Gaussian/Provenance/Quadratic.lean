@@ -6,6 +6,8 @@ public import Purelib.Algebra.Quadratic.Pair.Gaussian.Rational
 import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-!
 # Admitted rational quadratic evidence at an unchanged numerical channel
 
@@ -27,7 +29,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Provenance.Rational.Basic (RationalSidecar)
 open Purelib.Data.Gaussian
 open Purelib.Approximation.Gaussian.Division
-open Purelib.Riemann.RootContinuation
 
 /-- Admitted quadratic coordinates retaining the actual numerical channel and original supplied root owner. -/
 structure Sidecar (channel : CoherentNamed) where

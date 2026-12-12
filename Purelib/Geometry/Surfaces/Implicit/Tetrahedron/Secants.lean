@@ -422,5 +422,4 @@ public theorem affine_axisFactor {equation : Sparse Rational 3} {domain leaf : B
   change ((last axis - first axis) / (leaf.axis axis).width) * (values edge.2 - values edge.1) = _
   rw [difference, ← mul_assoc, Fraction.Field.div_mul_cancel_of_ne _ _ width.ne']
 
-
 end Purelib.Geometry.Space.Box.TetrahedronLocation

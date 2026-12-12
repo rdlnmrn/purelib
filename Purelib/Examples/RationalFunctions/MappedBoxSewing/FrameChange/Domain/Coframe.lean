@@ -138,7 +138,6 @@ private theorem owner_original :
     frame.quadrance = data.form.matrix.a ∧ parameterMap.factor = densityReading :=
   ⟨frame_quadrance, factor_reading⟩
 
-
 end Coframe
 
 end Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain

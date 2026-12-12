@@ -3,8 +3,8 @@ module
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Coprime.Basic
-import Purelib.RootIsolation.State.WindingOne.Basic
-public import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.State.WindingOne.Basic
+public import Purelib.Roots.Track.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
 section
@@ -23,7 +23,7 @@ namespace Purelib.RationalFunctions.Residual.Local.Basic
 
 open Purelib.Polynomial in
 open Purelib.Geometry in
-open Purelib.RootIsolation in
+open Purelib.Roots in
 /-- Retained source-root data and coprimality evidence for a local quotient.
 
 The source has positive degree. A winding-one track and a current winding-one state are both indexed by that source and

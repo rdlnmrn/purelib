@@ -5,14 +5,13 @@ import Purelib.Curves.Superelliptic.Infinity.FibreMatching.Frame.Endpoints
 import Purelib.Curves.Superelliptic.Infinity.BoundaryComponents.Observations.SourceComparison
 import Purelib.Curves.Superelliptic.Basic
 import Purelib.Curves.Superelliptic.Branches.MeshCoords
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
-import Purelib.RootIsolation.Power.Mesh.Transport
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Mesh.Transport
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Fin.Bijection.Decomposition.Positions
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
 /-!
 # Retained endpoint positions of boundary point headers
 
@@ -33,11 +32,11 @@ open Purelib.Data.Fin.Bijection.CompleteDecomposition (Position)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 section HeaderEndpointPositions

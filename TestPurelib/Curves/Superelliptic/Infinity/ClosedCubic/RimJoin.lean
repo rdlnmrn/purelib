@@ -3,7 +3,6 @@ module
 import Purelib.Curves.Superelliptic.Infinity.CapRim.ChildJoin
 import Purelib.Curves.Superelliptic.Branches.Perimeter.Components.Positions
 import Purelib.Data.Fin.Cyclic.Successor
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Data.Rat.Fraction.Order.Basic
 -- The original fixture bodies reduce the exact dependent owner identities checked here.
 import TestPurelib.Curves.Superelliptic.Infinity.ClosedCubic.Fixture
@@ -20,7 +19,7 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open LiftedMeshes.VertexPreparation.Collars.Caps.FrameAttachment.Perimeter
 open Purelib.Data.Fin.Cyclic.Successor (cyclicSuccessor)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 /-- The bounded successor agrees with itself in the same positive word. -/
 private theorem cyclic_successor_eq_self {size : Nat} (positive : 0 < size) (position : Fin size) :

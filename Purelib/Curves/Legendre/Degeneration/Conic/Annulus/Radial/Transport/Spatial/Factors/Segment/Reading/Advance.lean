@@ -1,9 +1,14 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Movement
-public import Purelib.Riemann.Branches.PreparedSheetContinuation.CachedSource.Transport
+public import Purelib.Roots.PreparedSheetContinuation.CachedSource.Transport
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
+
+open Purelib.Polynomial
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Actual full-cubic advance agreement from retained physical factors
 
@@ -26,9 +31,8 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Branches.PreparedSheetContinuation (Owner Endpoint StepRequest CachedSource)
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Roots.PreparedSheetContinuation (Owner Endpoint StepRequest CachedSource)
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}

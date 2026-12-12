@@ -2,10 +2,10 @@ module
 
 public import Purelib.Curves.Superelliptic.Infinity.Parameters.Bounds
 public import Purelib.Curves.Superelliptic.Infinity.Parameters.Radius
-import Purelib.RootIsolation.Progressive.Power.Frame.Preparation.Products
-import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
+import Purelib.Roots.Progressive.Power.Frame.Preparation.Products
+import Purelib.Roots.Coherent.CoherentRoot.Polynomial
 import Purelib.Curves.Superelliptic.Basic
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 import Purelib.Approximation.Gaussian.Geometric.Apart
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -33,10 +33,9 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Track.Neighborhood (Coordinates)
-open Purelib.RootIsolation.Progressive.Power.Frame
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
+open Purelib.Roots.Power.Track.Neighborhood (Coordinates)
+open Purelib.Roots.Progressive.Power.Frame
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
@@ -184,7 +183,7 @@ private theorem component_eq_of_images
         (paidRadius.inner_le_extra (combinedWidths_movement (movement.width_member last)))
         (roots.parameter lastIndex) lastOutput
         (fun stage => roots.sample_box lastIndex stage) later
-    exact (RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.power_values_not_equivalent_of_separated
+    exact (Roots.Power.Track.Neighborhood.Coordinates.Progressive.power_values_not_equivalent_of_separated
       firstOutput lastOutput curve.infinityBasePower (movement.outputRequest first).stage
       (movement.outputRequest last).stage
       (powers.frame.track (powers.owner first)).val.initial.box

@@ -23,7 +23,7 @@ open Purelib.Integration.Exponential.Real.Observation (original)
 open Purelib.Integration.Exponential.Program
 open Purelib.Integration.Exponential.Program.Source.Observation
 open Purelib.Approximation.Gaussian.Exponential.Horner
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 open Purelib.Computation.Query (Protocol)
 open Purelib.Integration.Program.Gaussian.CCL.Replay.Observation
 

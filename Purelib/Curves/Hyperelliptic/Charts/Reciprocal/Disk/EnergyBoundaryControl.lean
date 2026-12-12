@@ -26,10 +26,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
-import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.EnergyClosing
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction
@@ -37,6 +37,10 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves
 
@@ -46,7 +50,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
@@ -68,7 +72,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
     ReciprocalInnerInverse.Data curve collar}
   {regular : RegularBounds.Data cap}
   {sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget target energyTarget joining closingTarget :
-    Normalization.InverseRootPolynomial.Coordinate}
+    InverseRootPolynomial.Coordinate}
   {minimum index depth readingIndex energyFloor energyDepth joinFloor closingFloor : Nat} {box :
     Rational.Box}
   {sample : Cap.Primitives.Sample cap differential index box}
@@ -80,7 +84,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
   {evaluated : SideRequests.SideBank.Evaluations sample depth readingIndex
     requests} {charts : SideChartRequests.ChartReplacements target evaluated}
   {energies : SideEnergyRequests.EnergyData energyTarget energyFloor energyDepth
-    evaluated charts} {previous : Normalization.InverseRootPolynomial.Gaussian}
+    evaluated charts} {previous : InverseRootPolynomial.Gaussian}
 
 /-- The actual shifted energy boundary is bounded by the original internal join errors and closing error on the retained
 root-closed parent bank. -/
@@ -98,7 +102,7 @@ theorem boundary_small (energy : SideEnergy.EnergyConnection evaluated charts
       ClosingRequests.ClosingRequest closingTarget closingFloor prepared joined)
       (closingLater : closing.maximum ≤ readingIndex) :
     Gaussian.Norm.Basic.normSq (energy.boundary - Path.BoundaryRibbon.area previous connected.summary.total) ≤
-      2 * ((parents.length : Normalization.InverseRootPolynomial.Coordinate) ^ 2 * (80 * target + 2 * joining) + (80 *
+      2 * ((parents.length : InverseRootPolynomial.Coordinate) ^ 2 * (80 * target + 2 * joining) + (80 *
         target + 2 * closingTarget)) := open Purelib.Data.Rat in by
   subst previous
   let firstValue := SideConnections.Evaluations.firstValue evaluated
@@ -127,7 +131,7 @@ theorem boundary_small (energy : SideEnergy.EnergyConnection evaluated charts
   have bounded := EnergyBoundaryJoins.EnergyData.joins_bounded branch joinSmall
     evaluated charts energies junctions joinLater firstValue firstPotential initial
   have sumBound : Gaussian.Norm.Basic.normSq (Gaussian.Norm.Sum.Basic.gaussianSum errors) ≤
-    (parents.length : Normalization.InverseRootPolynomial.Coordinate) ^ 2 * (80 * target + 2 * joining) := by
+    (parents.length : InverseRootPolynomial.Coordinate) ^ 2 * (80 * target + 2 * joining) := by
     have bound := Gaussian.Norm.Sum.Bounds.normSq_sum_le errors _ bounded
     rw [EnergyBoundaryJoins.EnergyData.joinErrors_length evaluated charts energies
       firstValue firstPotential] at bound

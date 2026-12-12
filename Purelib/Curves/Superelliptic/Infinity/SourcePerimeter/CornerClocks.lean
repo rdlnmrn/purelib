@@ -7,7 +7,6 @@ import Purelib.Curves.Superelliptic.Ramification
 public import Purelib.Geometry.Rational.Affine.Segment.Ray
 public import Purelib.Geometry.Rational.Box.Square.Corners
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts
 import Purelib.Curves.Superelliptic.Infinity.Coordinates
 import Purelib.Curves.Superelliptic.Charts.Branch
@@ -54,7 +53,7 @@ open Purelib.Geometry.Rational
 open Purelib.Geometry.Rectangle.Partition
 open Affine.Segment
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   {charts : ComponentCoordinates prepared} {coefficients : GaussianVector curve.differentialDimension}

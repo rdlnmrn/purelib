@@ -9,8 +9,13 @@ public import Purelib.Curves.Superelliptic.Differentials.FacePrimitives.Energy.L
 import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Uniform.AffineReferenceFootprint.ModelGap
 import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Uniform.AffineReferenceFootprint.Spatial
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.PaidReading
-import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Sheets
+import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Sheets
 import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Source.Footprint.PreparedDepth
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Positive energy of the actual fully prepared ordinary assembly -/
 
@@ -25,14 +30,14 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Rational.Box.Gaussian.Corners (lowerLeft)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint
   (targetRow_box targetBox)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector NonzeroGaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Curve.RowPolynomials (FaceEvaluation)
 open Curve.RowPolynomials.FaceEvaluation
 open Curve.RowPolynomials.FaceEvaluation.AlignedInversePreparation

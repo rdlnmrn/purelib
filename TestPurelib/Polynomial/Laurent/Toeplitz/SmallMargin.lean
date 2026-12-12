@@ -2,7 +2,7 @@ module
 
 import Purelib.Polynomial.Laurent.Toeplitz
 import Purelib.Polynomial.Clearance.Circle.LinearFactor
-import Purelib.RootIsolation.Multiplicity.Circle.Roots.Reading.Bounds.Outside
+import Purelib.Roots.Multiplicity.Circle.Radial.Reading.Bounds.Outside
 import Purelib.System.IO
 
 /-!
@@ -26,8 +26,8 @@ open Data.Gaussian.Basic (Canonical)
 open Data.Rat.Fraction (Rational)
 open Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Polynomial.Clearance.Circle (Certificate)
-open RootIsolation.Multiplicity.Side.Basic (SideResult)
-open RootIsolation.Multiplicity.Circle
+open Roots.Multiplicity.Side.Basic (SideResult)
+open Roots.Multiplicity.Circle
 open RationalFunctions.Curve.Canonical.Circle
 
 /-- The actual rational root lies close to the unit circle. -/
@@ -40,7 +40,7 @@ private def paid {source opposite : CoefficientPolynomial} {clearance : Certific
       (argument : SideArgument side locations) → Recurrence.Side rows side locations argument → IO Unit
   | .constant _ _ _, _, _, _ => throw (IO.userError "the near-circle source unexpectedly became constant")
   | .positive _ _, _, _, ledger => do
-      let outside := Roots.Reading.Bounds.Outside.prepare ledger.bounds ledger.owners
+      let outside := Radial.Reading.Bounds.Outside.prepare ledger.bounds ledger.owners
       have _ := outside.restore
       have _ := outside.commonFloorAboveOne
       unless outside.commonFloor == 2 do
@@ -48,8 +48,8 @@ private def paid {source opposite : CoefficientPolynomial} {clearance : Certific
       for original in List.ofFn (fun index : Fin ledger.prepared.bank.blocks.length => index) do
         unless outside.selected original == false && outside.floors original == (225 / 256 : Rational) do
           throw (IO.userError "the outside floor cache changed an inside label or its original physical bound")
-      let request := Roots.Recurrence.Request.prepare ledger (1 / 16) (by decide +kernel) 2
-      let observation := Roots.Recurrence.Observation.prepare request
+      let request := Radial.Recurrence.Request.prepare ledger (1 / 16) (by decide +kernel) 2
+      let observation := Radial.Recurrence.Observation.prepare request
       let reading := observation.reading
       unless ledger.owners.selection.count == 1 && ledger.recurrence.fullWord.length == 1 &&
           reading.error == 0 && decide (reading.error < request.modes.tolerance) do
@@ -70,13 +70,13 @@ private def paid {source opposite : CoefficientPolynomial} {clearance : Certific
             throw (IO.userError "the actual near-circle formal mode exceeded its paid finite-window request")
         System.IO.println s!"Toeplitz small margin: original ceiling225/256; computed threshold{entry.inside.index}; \
           actual common reading paid both formal mode observations."
-      let coefficients : Roots.Recurrence.Combination.Coefficients ledger :=
+      let coefficients : Radial.Recurrence.Combination.Coefficients ledger :=
         Data.Vector.Basic.vectorOfFn fun _ =>
           Polynomial.Dense.Gaussian.Multiplicity.Roots.Stages.Images.coefficientMap
             ledger.prepared.separation.prepared.stages (2 : Canonical)
-      let combinedRequest := Roots.Recurrence.Combination.Request.prepare ledger coefficients
+      let combinedRequest := Radial.Recurrence.Combination.Request.prepare ledger coefficients
         (1 / 16) (by decide +kernel) 2
-      let combinedObservation := Roots.Recurrence.Combination.Observation.prepare combinedRequest
+      let combinedObservation := Radial.Recurrence.Combination.Observation.prepare combinedRequest
       have _ := combinedRequest.restore
       have _ := combinedObservation.restore
       unless combinedObservation.reading.error == 0 &&

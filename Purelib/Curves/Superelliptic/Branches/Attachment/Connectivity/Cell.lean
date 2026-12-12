@@ -7,7 +7,7 @@ import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.CellDual
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.LeafContacts
 import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.LeafDual
 import Purelib.Curves.Superelliptic.Branches.Attachment.Connectivity
-import Purelib.RootIsolation.Power.MeshCoords.Sides.Incoming
+import Purelib.Roots.Power.MeshCoords.Sides.Incoming
 
 /-! # Sheet coverage through one saved finite cap -/
 
@@ -15,7 +15,7 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Topology.Mesh.DualWalks
 open Purelib.Topology.Polygon

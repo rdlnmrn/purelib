@@ -6,7 +6,7 @@ import Purelib.Curves.Superelliptic.Infinity.BoundaryComponents.ParameterBank.En
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.ParameterFrames.Selection.SampleFloor
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Construction.Header
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.ParameterFrames
-public import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Intervals
+public import Purelib.Roots.Progressive.Power.Unit.Circuit.Loop.Intervals
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Frame
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
 import Purelib.Data.Nat.Coprime.Basic
@@ -29,7 +29,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Data.Rat.Fraction
-import Purelib.Riemann.Branches.ClearSheetContinuation
 
 /-!
 # Bottom-right selection from the retained boundary anchor
@@ -50,8 +49,8 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Roots.Progressive.Power.Unit.Circuit
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
 open Purelib.Geometry.Gaussian.UnitCircle
 open Purelib.Data.Nat.Coprime.Basic (CoprimeCertificate)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product

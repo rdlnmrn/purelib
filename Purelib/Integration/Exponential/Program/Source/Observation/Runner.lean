@@ -19,7 +19,7 @@ namespace Purelib.Integration.Exponential.Program.Source.Observation.Runner
 
 open Purelib.Approximation
 open Purelib.Approximation.Gaussian.Exponential
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 open Purelib.Computation.Query
 open Purelib.Data.Nat.Schedule
 open Purelib.Data.Rat

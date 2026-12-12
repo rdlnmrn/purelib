@@ -22,6 +22,7 @@ import Purelib.Integration.Program.Comparison
 import Purelib.Integration.Program.Gaussian.Admission
 import Purelib.Integration.Program.Gaussian.Name
 import Purelib.Tactic.Ring
+import Purelib.Approximation.Matrix.Operational.Named
 
 open Purelib.Data.Rat.Geometric
 /-! # The retained dyadic observation and the original diamond quarter program -/
@@ -38,6 +39,7 @@ open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.List
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 open Purelib.Data.Rat
 open Fraction (Rational)
 open Fraction.Order
@@ -50,7 +52,6 @@ open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Polynomial.Ascending.Gaussian
-open Purelib.Riemann.Periods
 open Purelib.RationalFunctions.Curve.RationalCurve.Turning (Prepared)
 
 local notation "real" => Cast.CoordinateTaylor.ofCoordinate
@@ -304,7 +305,7 @@ private theorem admitted_sample_close (program : RefinementProgram) {parameter :
 private def admitted_equivalent (program : RefinementProgram) {parameter : Rational} (positive : 0 < parameter)
     (admitted : program.Admits (fun t => real (kernel parameter t))) :
     NamedEquivalent program.output.name
-      (PeriodMatrix.geometricNamed (Quadrature.observation parameter positive)).name := by
+      (geometricNamed (Quadrature.observation parameter positive)).name := by
   let scale := 4 * (program.errorScale + (parameter⁻¹ * densityTimeSlope (min 1 parameter) parameter) ^ 2)
   have sumNonnegative : 0 ≤ program.errorScale + (parameter⁻¹ * densityTimeSlope (min 1 parameter) parameter) ^ 2 :=
     (show (0 : Rational) = 0 + 0 by decide +kernel).trans_le
@@ -322,7 +323,7 @@ Gaussian program. Restriction compares that program's actual coefficients
 with the same canonical coefficient read at each original dyadic tag. -/
 public def source_quarter_equivalent {parameter : Rational} (source : Source parameter) :
     NamedEquivalent (source.programs 0).output.name
-      (PeriodMatrix.geometricNamed (Quadrature.observation parameter source.positive)).name := by
+      (geometricNamed (Quadrature.observation parameter source.positive)).name := by
   let program := source.programs 0
   have endpoint : source.curves 0 = diamondSide 0 := source.curves_eq 0
   let original := source.preparations.get 0
@@ -350,7 +351,7 @@ private theorem unit_admission (source : Source 1) (index : Geometry.Plane.Quadr
 /-- Every actual Euclidean diamond quarter names the same rational quarter observation. -/
 public def source_unit_quarter_equivalent (source : Source 1) (index : Geometry.Plane.Quadrant) :
     NamedEquivalent (source.programs index).output.name
-      (PeriodMatrix.geometricNamed (Quadrature.observation 1 source.positive)).name := by
+      (geometricNamed (Quadrature.observation 1 source.positive)).name := by
   exact admitted_equivalent _ source.positive (unit_admission source index)
 
 /-- Scale a quarter's observation at its exact original sample index. -/
@@ -378,7 +379,7 @@ their order. The target reads its quarter once and scales that same
 sample by four. -/
 public def source_unit_period_equivalent (source : Source 1) :
     NamedEquivalent (RefinementProgram.outputSum source.word).name
-      (PeriodMatrix.geometricNamed
+      (geometricNamed
         ((GeometricApproximation.exact (real 4)).mul (Quadrature.observation 1 source.positive))).name := by
   let quarter := Quadrature.observation 1 source.positive
   let double := scaledObservation 2 quarter
@@ -387,13 +388,13 @@ public def source_unit_period_equivalent (source : Source 1) :
   let one := RefinementProgram.outputSum [source.programs 3]
   let two := RefinementProgram.outputSum [source.programs 2, source.programs 3]
   let three := RefinementProgram.outputSum [source.programs 1, source.programs 2, source.programs 3]
-  have last : NamedEquivalent one.name (PeriodMatrix.geometricNamed quarter).name :=
+  have last : NamedEquivalent one.name (geometricNamed quarter).name :=
     add_agreesWith (source.programs 3).output (RefinementProgram.outputSum []) quarter
       (GeometricApproximation.exact 0) quarter (source_unit_quarter_equivalent source 3)
       (geometricExact_equivalent_exact 0).symm (by
         intro index
         rw [GeometricApproximation.exact_sample, Data.Gaussian.Basic.add_zero])
-  have next : NamedEquivalent two.name (PeriodMatrix.geometricNamed double).name :=
+  have next : NamedEquivalent two.name (geometricNamed double).name :=
     add_agreesWith (source.programs 2).output one quarter quarter double
       (source_unit_quarter_equivalent source 2) last (by
         intro index
@@ -402,7 +403,7 @@ public def source_unit_period_equivalent (source : Source 1) :
           scaledObservation_succ, scaledObservation_sample]
         change quarter.sample index + 1 * quarter.sample index = _
         rw [Data.Gaussian.Basic.one_mul])
-  have following : NamedEquivalent three.name (PeriodMatrix.geometricNamed triple).name :=
+  have following : NamedEquivalent three.name (geometricNamed triple).name :=
     add_agreesWith (source.programs 1).output two quarter double triple
       (source_unit_quarter_equivalent source 1) next (by
         intro index

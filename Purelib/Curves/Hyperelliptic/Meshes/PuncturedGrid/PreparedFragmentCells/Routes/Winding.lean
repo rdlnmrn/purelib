@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Routes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Regular
 public import Purelib.Polynomial.Geometry.Grid.CellContacts.Routes.Winding
-public import Purelib.Riemann.Paths.PreparedPathWinding.Intervals
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.Intervals
 import Purelib.Polynomial.Geometry.Grid.Winding
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -34,10 +34,10 @@ open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell)
 open Purelib.Polynomial.Geometry.Grid.ClearGrid.Cell (relativePotential)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.ClearBoxPathWinding.ClearBoxPaths (windingPotential)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding.ClearBoxPaths (windingPotential)
 open PreparedPrimitiveSplits (PrimitiveAxes PrimitiveSplits)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {differential : Differential genus}
@@ -275,7 +275,8 @@ The whole original face-cell equality transports each original clearance.
 Only cached locations are read; no classification, trace or root query runs.
 -/
 def clearancesOfRegular {parents : List (CenteredEdge curve differential)} {splits : PrimitiveSplits axes parents}
-    (located : LocatedPrimitiveSplits axes splits) (faces : Riemann.Meshes.PuncturedGridFaces.PuncturedFaces bank)
+    (located : LocatedPrimitiveSplits axes splits) (faces :
+      Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces bank)
     (classified : Classifications faces located) (regular : RegularLocations located faces classified) :
     Clearances located :=
   DependentProduct.ofFn parents (fun index =>

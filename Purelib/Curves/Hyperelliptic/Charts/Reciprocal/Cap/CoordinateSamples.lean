@@ -22,7 +22,7 @@ import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Approximation.Gaussian.Sequence.Name
 import Purelib.Data.Gaussian.Basic
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
 
 open Purelib
 
@@ -71,7 +71,7 @@ open _root_.Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent Equivale
 open _root_.Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence (coherentMul_respects)
 open _root_.Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws (coherentMul_comm coherentMul_assoc)
 open _root_.Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open _root_.Purelib.Riemann.RootContinuation.CertifiedSquareRoot (Certificate)
+open _root_.Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot (Certificate)
 
 /-- Multiply the synchronized quotient streams for the original numerator and denominator root certificates. -/
 def inverseProduct {first second :

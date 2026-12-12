@@ -30,7 +30,6 @@ open Purelib.Approximation.Gaussian.SignedDigit
 
 open Purelib.Approximation.Gaussian.SignedDigit.Cell
 
-
 open Purelib.Data.Rat
 
 section

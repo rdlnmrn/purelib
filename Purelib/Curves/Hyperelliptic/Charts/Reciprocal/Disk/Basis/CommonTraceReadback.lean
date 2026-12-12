@@ -25,11 +25,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartTraces.Types
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonRibbonValues
 import Mathlib.Algebra.Ring.Defs
@@ -54,15 +54,18 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisReques
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Integration.Rectangular.RootRadialGeometry
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartReadings.BasisCommonChartRequests
 
@@ -78,7 +81,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -96,19 +99,19 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
     SourceLocations.BasisSourceCovers parent}
   {regular : RegularBounds.Data cap} {bounds :
     ReciprocalPaddedInverse.UniformBounds regular.padded}
-  {depth floor sourceFloor : Nat} {target sourceTarget : Normalization.InverseRootPolynomial.Coordinate}
+  {depth floor sourceFloor : Nat} {target sourceTarget : InverseRootPolynomial.Coordinate}
   {index minimum stage : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
   {polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
   {anchorBank : UniformReciprocalPrimitives.PrimitiveCells data index cover.mesh.edges}
   {bank : SourceLocations.BasisSourceLocations.SampleBank covers index}
   {basis : ReciprocalPaddedBasisBounds.BasisBounds bounds}
-  {joinTarget : Normalization.InverseRootPolynomial.Coordinate} {joinFloor : Nat}
+  {joinTarget : InverseRootPolynomial.Coordinate} {joinFloor : Nat}
 
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Basic.Canonical
 
-variable {energyTarget : Normalization.InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
+variable {energyTarget : InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
 
 variable {originals :
   CommonPrimitiveSamples.BasisSourceLocations.PrimitiveBank covers index}
@@ -116,16 +119,16 @@ variable {originals :
 
 namespace Traces
 
-variable {arcAllowance : Normalization.InverseRootPolynomial.Coordinate}
+variable {arcAllowance : InverseRootPolynomial.Coordinate}
 
 /-- Adding an endpoint increment to its starting value gives the terminal value. -/
-private theorem endpoint_add (first last : Normalization.InverseRootPolynomial.Gaussian) : first + (last - first) = last
+private theorem endpoint_add (first last : InverseRootPolynomial.Gaussian) : first + (last - first) = last
   := by ring1
 
 /-- An incoming connector followed by the original head and tail paths splits their trace area at the retained
 endpoints. -/
-private theorem trace_step (start incoming first last : Normalization.InverseRootPolynomial.Gaussian) (head tail : List
-  Normalization.InverseRootPolynomial.Gaussian)
+private theorem trace_step (start incoming first last : InverseRootPolynomial.Gaussian) (head tail : List
+  InverseRootPolynomial.Gaussian)
     (begins : start + incoming = first) (total : Gaussian.Norm.Sum.Basic.gaussianSum head = last - first) :
     Path.IncrementArea.traceArea start (incoming :: (head ++ tail)) = Path.BoundaryRibbon.area start first +
       (Path.IncrementArea.traceArea first head + Path.IncrementArea.traceArea last tail) := by
@@ -133,7 +136,7 @@ private theorem trace_step (start incoming first last : Normalization.InverseRoo
     endpoint_add]
 
 /-- The signed head and tail corrections telescope with the original connector potential difference. -/
-private theorem splice_corrections (a b c d e f g h i j : Normalization.InverseRootPolynomial.Gaussian)
+private theorem splice_corrections (a b c d e f g h i j : InverseRootPolynomial.Gaussian)
     (tail : e + f = -g + h - d + i) :
     ((-a + c - b) + e) + ((d - c - i) + f) = -(j + (a + g)) + h - b + j := by
   calc
@@ -161,7 +164,7 @@ theorem joined_total : {intervals : List (CommonCover.BasisCommonInterval
       paths energies samples) →
     (connectors : CommonConnectorBank.Connectors coefficients energyDepth
       joinTarget requests plans readings) →
-    intervals ≠ [] → (start incoming : Normalization.InverseRootPolynomial.Gaussian) →
+    intervals ≠ [] → (start incoming : InverseRootPolynomial.Gaussian) →
     start + incoming = Readings.firstChartValue
       coefficients requests readings →
     Gaussian.Norm.Sum.Basic.gaussianSum
@@ -228,7 +231,7 @@ theorem joined_trace : {intervals : List (CommonCover.BasisCommonInterval
       paths energies samples) →
     (connectors : CommonConnectorBank.Connectors coefficients energyDepth
       joinTarget requests plans readings) →
-    intervals ≠ [] → (start incoming : Normalization.InverseRootPolynomial.Gaussian) →
+    intervals ≠ [] → (start incoming : InverseRootPolynomial.Gaussian) →
     start + incoming = Readings.firstChartValue
       coefficients requests readings →
     Gaussian.Norm.Sum.Basic.gaussianSum traces.correctedAreas + Gaussian.Norm.Sum.Basic.gaussianSum

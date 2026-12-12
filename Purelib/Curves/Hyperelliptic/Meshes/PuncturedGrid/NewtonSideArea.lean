@@ -7,22 +7,21 @@ import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.RootIsolation.State.Raw
+import Purelib.Roots.State.Raw
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedBoundarySegments
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.Riemann.Readings.RectangularPointReadings
-import Purelib.Riemann.RootContinuation.NewtonBandBounds
-import Purelib.Riemann.RootContinuation.NewtonBandDifferentials
-import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
+import Purelib.Roots.Newton.NewtonBandBounds
+import Purelib.Roots.Newton.NewtonBandDifferentials
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandSamples
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SidePreparation
 public import Purelib.Integration.Path.NoisyPathArea
@@ -37,16 +36,22 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.Newton.Band.Basic
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.Newton.Band.Basic
+
+open Purelib.Integration.Periods
+
+open Purelib.Roots.Newton
+
+open Purelib.Topology.Surface.Boundary
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -62,9 +67,9 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 open Purelib
 
@@ -95,9 +100,9 @@ theorem area_bound (budget : Path.NoisyPathArea.LengthErrorBudget count allowanc
     (request : Face.SidePreparation.SideGeometry.Request geometry domain left right
       budget.tolerance)
     {bandAmbient : Rational.Box} {current : State.Raw.RawWindingState curve.polynomial bandAmbient}
-    {profile : RootContinuation.NewtonBandBounds.Profile curve.squarefree current.box}
-    {leftProfile : RootContinuation.NewtonBandDifferentials.DifferentialProfile profile left.exponent}
-    {rightProfile : RootContinuation.NewtonBandDifferentials.DifferentialProfile profile right.exponent}
+    {profile : NewtonBandBounds.Profile curve.squarefree current.box}
+    {leftProfile : NewtonBandDifferentials.DifferentialProfile profile left.exponent}
+    {rightProfile : NewtonBandDifferentials.DifferentialProfile profile right.exponent}
     {leftTarget rightTarget density : Fraction.Rational}
     (leftBand : RootContinuation.PreparedNewtonBandSamples.PreparedBandRequest leftProfile leftTarget)
     (rightBand : RootContinuation.PreparedNewtonBandSamples.PreparedBandRequest rightProfile rightTarget)
@@ -119,7 +124,7 @@ theorem area_bound (budget : Path.NoisyPathArea.LengthErrorBudget count allowanc
     (rightReadings : Readings.RectangularPointReadings.PointReadings rightData.anchors rightData.offsets points)
     {values : Fin (count + 1) → Topology.Polygon.Stokes.PrimitivePoint}
     (valuesEq : ∀ vertex, values vertex = ⟨leftReadings.values vertex, rightReadings.values vertex⟩)
-    (sample : Periods.CenteredBilinearPath.Sample values) (lengths : Fin count → Fraction.Rational)
+    (sample : CenteredBilinearPath.Sample values) (lengths : Fin count → Fraction.Rational)
     (nonnegative : ∀ edge, 0 ≤ lengths edge)
     (movement : ∀ edge : Fin count, Gaussian.Norm.Basic.normSq (points edge.succ - points edge.castSucc) =
       (lengths edge)^2) :
@@ -130,7 +135,7 @@ theorem area_bound (budget : Path.NoisyPathArea.LengthErrorBudget count allowanc
       (pair : Face.SidePreparation.SideGeometry.PairRequest geometry domain left
         right budget.tolerance first last)
       (pairLater : pair.reference.index ≤ index) :
-      Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded ((values last).sub (values first))
+      PrimitiveAreaBounds.PrimitivePoint.Bounded ((values last).sub (values first))
         (3 * budget.tolerance + 4 * density * Gaussian.Norm.Basic.normSq (points last - points first)) := by
     rw [valuesEq last, valuesEq first]
     exact pair.reference.point_density_bound leftBand rightBand

@@ -5,6 +5,8 @@ public import Purelib.Curves.Legendre.Degeneration.Radial.DifferentialSources.Or
 import Purelib.Data.List.Flatten.Occurrence
 import Purelib.Curves.Legendre.Degeneration.Radial.BlockSources.Repeat
 
+open Purelib.Roots.SquareRoot.Continuation
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Literal fine-quarter source origins from the same shared Block occurrence
 
@@ -31,7 +33,7 @@ open Purelib.Data.List
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement
 open Layer.Spatial renaming Acquisition → LayerAcquisition
 open Layer.Spatial.Acquisition.Sources.Entry (Origin)
@@ -53,7 +55,7 @@ variable (position : Flatten.Occurrence (parentWords retained sources) (flattene
 
 attribute [local irreducible] coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 /-- The original fine Entry source-origin family at this SAME actual quarter parent and Piece decomposition. -/
 @[expose] def FineOrigin :=

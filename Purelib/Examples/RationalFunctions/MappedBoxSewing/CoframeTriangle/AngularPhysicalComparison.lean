@@ -127,7 +127,6 @@ private theorem period_original : period =
         (NamedEquivalent.refl Raw.Radial.Canonical.period.1.name)).trans
           (Add.coherentAdd_zero_left Raw.Radial.Canonical.period.1)) := by rfl
 
-
 end Coframe.Triangle.Angular.Physical
 
 end Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain

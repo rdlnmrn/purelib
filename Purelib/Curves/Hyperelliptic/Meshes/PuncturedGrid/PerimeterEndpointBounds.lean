@@ -7,17 +7,16 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedCornerMagnitude
-import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Integration.RectangularCenteredPerimeter
-import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Paths.RectangularPerimeterTraces
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+import Purelib.Curves.Hyperelliptic.Integration.RectangularCenteredPerimeter
+import Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Paths.RectangularPerimeterTraces
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
@@ -49,13 +48,15 @@ import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Integration.Path.JoinedTrace
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Readings.RectangularObservationAssembly
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Integration.Readings.RectangularObservationAssembly
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Rectangular
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -76,8 +77,8 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedCornerMagnitude
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PhysicalSideChords.RegularMeshes
 open Purelib.Data.Rat
 open Purelib.Integration.Polynomial.Rectangle.Accuracy.FragmentIndex
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 open Purelib.Topology.Polygon
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Topology.Surface.Boundary.HandleAreaBounds
@@ -89,13 +90,13 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes (Regu
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes.RegularMeshes (CommonCuts Preflights
   Numerics)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest (TwoSheetRequest)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank (FaceMagnitudeBank)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open _root_.Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.FacePerimeters (faceValues)
-open Purelib.Riemann.Integration.RectangularCenteredPerimeter (Centered)
+open Purelib.Curves.Hyperelliptic.Integration.RectangularCenteredPerimeter (Centered)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideCenteredRemainder (sideEndpoint sideCenteredArea
   side_centered_remainder)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleAreaRemainder (sideAreaRemainder)
@@ -115,8 +116,8 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     RegularMeshes.build domains cuts sheet
     coarseDepth) fixed target}
 
-open Purelib.Riemann.Paths.RectangularPerimeterTraces (PerimeterTraces)
-open Purelib.Riemann.Periods.CenteredBilinearPath (Sample)
+open Purelib.Curves.Hyperelliptic.Paths.RectangularPerimeterTraces (PerimeterTraces)
+open Purelib.Integration.Periods.CenteredBilinearPath (Sample)
 
 variable {position : Fin base.faces.regulars.length} {sheet : Fin 2}
 
@@ -150,17 +151,17 @@ variable
       (PeriodMatrix.standardDifferential j))
     (firstLater : firstMagnitude.index ≤ stage) (secondLater : secondMagnitude.index ≤ stage)
     {tolerance : Rational} (positive : 0 < tolerance) (small : 4 * tolerance ≤ 1)
-    {liBounds : Riemann.Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds
+    {liBounds : PrimitiveEdgeComparison.PrimitiveOverlapBounds
       (base.faces.regulars[position.val]'position.isLt).clearance
-      (Riemann.Readings.PreparedPrimitiveSamples.differentialNumerator
+      (Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples.differentialNumerator
         (PeriodMatrix.standardDifferential i))}
-    (li : Riemann.Integration.RectangularPrimitiveAccuracy.GridPrimitiveAccuracy liBounds
+    (li : RectangularPrimitiveAccuracy.GridPrimitiveAccuracy liBounds
       ((domains.get position).domain sheet).steps tolerance) (liLater : li.index ≤ stage)
-    {ljBounds : Riemann.Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds
+    {ljBounds : PrimitiveEdgeComparison.PrimitiveOverlapBounds
       (base.faces.regulars[position.val]'position.isLt).clearance
-      (Riemann.Readings.PreparedPrimitiveSamples.differentialNumerator
+      (Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples.differentialNumerator
         (PeriodMatrix.standardDifferential j))}
-    (lj : Riemann.Integration.RectangularPrimitiveAccuracy.GridPrimitiveAccuracy ljBounds
+    (lj : RectangularPrimitiveAccuracy.GridPrimitiveAccuracy ljBounds
       ((domains.get position).domain sheet).steps tolerance) (ljLater : lj.index ≤ stage)
     {traces : PerimeterTraces ((request.entries.get
       sheet).meshes.entries.get position)}

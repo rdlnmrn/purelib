@@ -15,7 +15,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Riemann.Integration.RectangularOwnedTriangulation
+import Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -24,16 +24,15 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.AffineBasisEnergy
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Readings.AffineBasisEnergy
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBasisBounds
-public import Purelib.Riemann.Integration.AffineBasisUniformBudget
-import Purelib.Riemann.Topology.PrimitiveSurfaceBudget
+public import Purelib.Curves.Hyperelliptic.Integration.AffineBasisUniformBudget
+import Purelib.Curves.Hyperelliptic.Topology.PrimitiveSurfaceBudget
 import Init.Prelude
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
@@ -53,10 +52,14 @@ import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Integration.Energy.Cell
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
+import Purelib.Integration.Surface.PreparedSurfaceCoercivity
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -88,19 +91,19 @@ open Purelib.Data.Vector
 
 open Purelib.LinearAlgebra.Gaussian.Energy
 
-open Purelib.Riemann.Integration.RectangularOwnedTriangulation
+open Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
-open Purelib.Riemann.Readings.AffineBasisEnergy
+open Purelib.Curves.Hyperelliptic.Readings.AffineBasisEnergy
 
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Topology
 
-open Purelib.Riemann.Topology.PrimitiveSurfaceBudget
+open Purelib.Curves.Hyperelliptic.Topology.PrimitiveSurfaceBudget
 
 public section
 
@@ -117,20 +120,20 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainEnergyRequest
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Geometry.Rational (Box)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
-open Purelib.Riemann.Meshes.RectangularObservationMesh (ObservationMesh)
-open Purelib.Riemann.Integration.RectangularOwnedTriangulation (ModelTriangle)
-open Purelib.Riemann.Topology.PrimitiveSurfaceBudget (SurfaceTolerance)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
+open Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh (ObservationMesh)
+open Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation (ModelTriangle)
+open Purelib.Curves.Hyperelliptic.Topology.PrimitiveSurfaceBudget (SurfaceTolerance)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBasisBounds (EnergyPreflight)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBasisEnergy (BasisReadings)
-open Purelib.Riemann.Readings.AffineBasisEnergy (AffineBasis)
+open Purelib.Curves.Hyperelliptic.Readings.AffineBasisEnergy (AffineBasis)
 open Purelib.Curves.Hyperelliptic.Integration.Energy.Prepared.PreparedEnergy (SurfaceCell)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.BranchCellBank (FaceModels)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods (PeriodDomain)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData (DomainPrimitives)
-open Purelib.Riemann.Integration.AffineBasisUniformBudget
+open Purelib.Curves.Hyperelliptic.Integration.AffineBasisUniformBudget
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_pos quarterRadius_nonneg)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow firstQuarterBelow_accurate)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr)
@@ -140,7 +143,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {face :
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {face :
     RegularFace bank} {models :
     FaceModels frames face} {sheet :
     Fin 2}
@@ -388,7 +391,7 @@ ceilings and surface tolerance are reused. -/
 
 variable {stage : Nat} {cached : (row : Fin genus) →
   DomainPrimitives domain
-  (Riemann.Periods.PeriodMatrix.standardDifferential row) stage}
+  (Curves.Hyperelliptic.Periods.PeriodMatrix.standardDifferential row) stage}
 
 /-- Build the actual triangle's affine energy budget from its retained readings, Taylor bound and paid common model
 request. -/

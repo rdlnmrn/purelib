@@ -3,6 +3,11 @@ module
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Source
 public import Purelib.Curves.Superelliptic.Branches.Mesh
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Cache-preserving mesh refinement to the retained energy payment depth -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid.PuncturedFaces.CellMeshes
@@ -16,9 +21,9 @@ open Purelib.Polynomial
 open Dense.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Geometry.Rational (Box)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve degree.value DegreeShape} {neighborhoods : Neighborhoods curve}

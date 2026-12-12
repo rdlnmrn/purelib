@@ -4,7 +4,7 @@ import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
 import Purelib.Data.Gaussian.Basic
 
 public import Purelib.Approximation.Gaussian.Acquisition.Provenance
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 import Init.Prelude
 meta import Purelib.Elab.ConstructiveInjectivity
 

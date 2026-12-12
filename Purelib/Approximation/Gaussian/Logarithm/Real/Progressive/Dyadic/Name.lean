@@ -25,12 +25,15 @@ import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Integration.Polynomial.Gaussian.Cell.Spatial
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Geometric
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
+
 import Purelib.Approximation.Rat.Logarithm.Reduction
 
 public import Purelib.Integration.Program.Gaussian.Rational.Affine
 
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 open Purelib
 
@@ -66,6 +69,8 @@ equation appears in the construction.
 -/
 
 namespace Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Dyadic.Name
+
+open Purelib.Approximation.Matrix.Operational
 
 /-- The local finite logarithm stream at the exact rational input `2`. -/
 def logTwo : Gaussian.Name.Basic.Named :=
@@ -159,7 +164,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Gaussian.RationalEmbedding.PolynomialEmbedding (coordinate)
 open Purelib.Approximation.Rat.Logarithm
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 /-- A supplied original local primitive output names the original exact logarithm-of-two stream.
 
@@ -177,14 +182,14 @@ def program_output_equivalent_ofObservations (reduced : Canonical)
     (source : GeometricApproximation) (sourceOriginal : source = Primitive.source reduced bound)
     (output : CoherentNamed) (geometric : GeometricApproximation)
     (outputOriginal : output = program.output) (geometricOriginal : geometric = program.geometric)
-    (comparison : NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name)
+    (comparison : NamedEquivalent output.name (geometricNamed geometric).name)
     (comparisonOriginal : comparison = Comparison.output_equivalent_geometric_ofObservations
       program output geometric outputOriginal geometricOriginal)
-    (primitiveMeaning : NamedEquivalent output.name (PeriodMatrix.geometricNamed source).name)
+    (primitiveMeaning : NamedEquivalent output.name (geometricNamed source).name)
     (_primitiveMeaningOriginal : primitiveMeaning = Primitive.output_equivalent_source_ofObservations
       stages bound program programOriginal source sourceOriginal output geometric outputOriginal geometricOriginal
       comparison comparisonOriginal)
-    (sourceMeaning : NamedEquivalent (PeriodMatrix.geometricNamed source).name logTwo)
+    (sourceMeaning : NamedEquivalent (geometricNamed source).name logTwo)
     (_sourceMeaningOriginal : sourceMeaning = Local.Name.source_equivalent_ofExact
       (Named.exact (coordinate 2)) (Local.Domain.Chart.exact 2 (by decide) (by decide)) 2
       (fun candidate possible => possible) reduced reducedOriginal bound source sourceOriginal) :
@@ -201,14 +206,14 @@ theorem program_output_equivalent_ofObservations_original (reduced : Canonical)
     (source : GeometricApproximation) (sourceOriginal : source = Primitive.source reduced bound)
     (output : CoherentNamed) (geometric : GeometricApproximation)
     (outputOriginal : output = program.output) (geometricOriginal : geometric = program.geometric)
-    (comparison : NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name)
+    (comparison : NamedEquivalent output.name (geometricNamed geometric).name)
     (comparisonOriginal : comparison = Comparison.output_equivalent_geometric_ofObservations
       program output geometric outputOriginal geometricOriginal)
-    (primitiveMeaning : NamedEquivalent output.name (PeriodMatrix.geometricNamed source).name)
+    (primitiveMeaning : NamedEquivalent output.name (geometricNamed source).name)
     (primitiveMeaningOriginal : primitiveMeaning = Primitive.output_equivalent_source_ofObservations
       stages bound program programOriginal source sourceOriginal output geometric outputOriginal geometricOriginal
       comparison comparisonOriginal)
-    (sourceMeaning : NamedEquivalent (PeriodMatrix.geometricNamed source).name logTwo)
+    (sourceMeaning : NamedEquivalent (geometricNamed source).name logTwo)
     (sourceMeaningOriginal : sourceMeaning = Local.Name.source_equivalent_ofExact
       (Named.exact (coordinate 2)) (Local.Domain.Chart.exact 2 (by decide) (by decide)) 2
       (fun candidate possible => possible) reduced reducedOriginal bound source sourceOriginal) :
@@ -253,8 +258,8 @@ structure LocalObservationsLaws (localProgram : LocalProgram) (head : CoherentNa
     (geometric : GeometricApproximation)
     (compared : NamedEquivalent head.name geometric.toApproximation.toNamed)
     (source : GeometricApproximation)
-    (primitiveMeaning : NamedEquivalent head.name (PeriodMatrix.geometricNamed source).name)
-    (sourceMeaning : NamedEquivalent (PeriodMatrix.geometricNamed source).name logTwo) : Prop where
+    (primitiveMeaning : NamedEquivalent head.name (geometricNamed source).name)
+    (sourceMeaning : NamedEquivalent (geometricNamed source).name logTwo) : Prop where
   /-- Provenance identifying `head` with `localProgram.program.output`. -/
   head_eq : head = localProgram.program.output
   /-- Provenance identifying `geometric` with `localProgram.program.geometric`. -/
@@ -285,9 +290,9 @@ structure LocalObservations (localProgram : LocalProgram) where
   /-- Retained local primitive geometric source stream. -/
   source : GeometricApproximation
   /-- Equivalence from `head` to the retained local primitive source stream. -/
-  primitiveMeaning : NamedEquivalent head.name (PeriodMatrix.geometricNamed source).name
+  primitiveMeaning : NamedEquivalent head.name (geometricNamed source).name
   /-- Equivalence from the retained local source stream to `logTwo`. -/
-  sourceMeaning : NamedEquivalent (PeriodMatrix.geometricNamed source).name logTwo
+  sourceMeaning : NamedEquivalent (geometricNamed source).name logTwo
   /-- Exact factory-provenance equations for the retained observations and controllers. -/
   laws : LocalObservationsLaws localProgram head geometric compared source primitiveMeaning sourceMeaning
 

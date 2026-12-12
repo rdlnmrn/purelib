@@ -1,21 +1,24 @@
 module
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Owner.Transport
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Circuit.Sources.Assembly
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Realization
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Roots.Continuation.RootOwnerFrames
 import Purelib.Curves.Legendre.Periods.Fibre
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours
-import Purelib.Riemann.Meshes.GridLiftedConnections
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedConnections
+import Purelib.Roots.SquareRoot.Grid.Walk.ChainComparison
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Elimination.Axis.Certificate
 import Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.Continuation
 
 /-! # The literal first middle of the complete signed detour
 
@@ -34,8 +37,8 @@ open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts
 open Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider (AxisClearances)
 open Purelib.Polynomial.Dense.Gaussian.Bounds
 open Purelib.Polynomial.Geometry
-open Purelib.Riemann.RootContinuation
-open Purelib.RootIsolation.SquareRoot.Owner.Transport (castOwnerParameter)
+open Purelib.Curves.Hyperelliptic.RootContinuation
+open Purelib.Roots.SquareRoot.Owner.Transport (castOwnerParameter)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 
 variable {site : Fin 2} {parameter : Canonical} {degreeBound : Nat}
@@ -46,7 +49,7 @@ open Purelib.Curves.Legendre.Periods
 open Execution.Cache
 open Execution.Cache.Lines.DetourCache
 open Purelib.Curves.Hyperelliptic.Branches
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 
 variable {circuit : Transport.Circuit site parameter} {firstInput : Input circuit.first}
 variable {sourceOwner : OwnerAt site parameter .first (of_decide_eq_true rfl) firstInput.sourceEndpoint}
@@ -80,8 +83,8 @@ private abbrev CanonicalLift {produced : SignedResult elimination clearances exe
     value = LiftedPuncturedGrid.build (FramedPuncturedGrid.ofBank incidence.val) }
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
 /-- The retained signed detour output paired with its canonical incidence bank. -/
@@ -120,7 +123,7 @@ private structure FirstAnchorConnector (lift : FirstAnchorLift elimination clear
   walk :
     let vertex := Input.Realization.sourceVertex elimination clearances lift.base.produced.1.val.cached.val.1
       execution.first lift.base.produced.1.val.lines.first lift.base.produced.1.val.cached.onGrid.1
-    RootIsolation.SquareRoot.Grid.RootEdgeBank.LiftedWalk lift.lifted.val.edges
+    Roots.SquareRoot.Grid.RootEdgeBank.LiftedWalk lift.lifted.val.edges
       (Cuts.Ambient (Fibre.frameCurve frame)).anchor anchorSheet
       vertex.val selected.index
 
@@ -160,7 +163,7 @@ private def retainedCircuit_firstAnchor : FirstAnchor elimination clearances exe
     (Cuts.Ambient (Fibre.frameCurve frame)).anchor
     vertex.val
     (BasedBranchTours.FramedBranchCellBank.baseMember incidence.val) firstOn
-  let anchorSheet := RootIsolation.SquareRoot.Grid.EdgeBank.RootEdgeBank.target
+  let anchorSheet := Roots.SquareRoot.Grid.EdgeBank.RootEdgeBank.target
     lifted.edges connector.reverse selected.index
   { lift := { base := { produced := produced, incidence := ⟨incidence, rfl⟩ }, lifted := ⟨lifted, rfl⟩ }
     connector :=

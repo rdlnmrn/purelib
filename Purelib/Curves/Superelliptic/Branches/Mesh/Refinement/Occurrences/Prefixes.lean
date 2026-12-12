@@ -17,9 +17,8 @@ open Purelib.Data
 open Purelib.Data.List
 open Purelib.Polynomial
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.Occurrence.Subdivision
 
@@ -64,8 +63,8 @@ variable {sheets depth extra : Nat}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchGrid neighborhoods higher}
   {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edgeBank : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edgeBank}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edgeBank : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edgeBank}
   {coarse : Refinement cells depth} {fine : Refinement cells (depth + extra)}
   {exteriors : Exteriors coarse} {fineExteriors : Exteriors fine}
 

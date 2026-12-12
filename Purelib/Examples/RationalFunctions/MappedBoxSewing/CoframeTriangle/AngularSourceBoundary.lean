@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 
 public import Purelib.Examples.RationalFunctions.MappedBoxSewing.CoframeTriangle.AngularDiagonalSources
 public import Purelib.Examples.RationalFunctions.MappedBoxSewing.CoframeTriangle.AngularSource
@@ -63,6 +64,8 @@ parameter map and frame there without asserting a positive global extension.
 The retained scalar, map and frame caches are built once outside readers.
 -/
 open Purelib.Data.Rat.Fraction.Cast.Order (natCast_pos_direct)
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 namespace Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain
 
@@ -277,7 +280,6 @@ public theorem left (index : Fin 6) : ((programs.get index).get 3).Admits
   · exact left_admitted 4
   · exact left_admitted 5
 
-
 end Coframe.Triangle.Angular.Source.Boundary
 
 end Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain
@@ -304,7 +306,7 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Coherent.Additive
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.RationalFunctions.Multivariate.RationalFunction
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 /-- Every actual signed side head is selected from its original complete retained source observation. -/
 @[expose] public def heads (index : Fin 6) (side : Fin 4) : CoherentNamed :=
@@ -524,7 +526,7 @@ end AngularImageAdmissions
 
 /-- The same original cached area head is its own geometric programme name, with no new observer factor. -/
 private theorem area_name (index : Fin 6) :
-    (Source.outputs.get index).name = (PeriodMatrix.geometricNamed (Source.geometries.get index)).name := by
+    (Source.outputs.get index).name = (geometricNamed (Source.geometries.get index)).name := by
   rewrite [Source.output_original, Source.geometry_original]
   rfl
 
@@ -538,7 +540,7 @@ public def compareAt (index : Fin 6) : Compared index := by
   · cases north
     exact Boundary.compared
   · let area : NamedEquivalent (Source.outputs.get index).name
-        (PeriodMatrix.geometricNamed (Source.geometries.get index)).name :=
+        (geometricNamed (Source.geometries.get index)).name :=
       Eq.ndrec (motive := fun endpoint => NamedEquivalent (Source.outputs.get index).name endpoint)
         (NamedEquivalent.refl (Source.outputs.get index).name) (area_name index)
     exact Family.source_comparison_ofComparisons
@@ -621,7 +623,6 @@ private theorem north_original : outputs.get 2 = Boundary.output ∧
       dsimp only [zeroAt]
       exact dite_eq_left rfl
     exact heq_of_eq ((zeroMeaning_original 2).trans retained)
-
 
 end Coframe.Triangle.Angular.Source.Boundary
 

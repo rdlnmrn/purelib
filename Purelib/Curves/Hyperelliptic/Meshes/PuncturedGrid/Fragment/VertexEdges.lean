@@ -12,12 +12,12 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RootedW
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.VertexOwners
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -31,13 +31,15 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.EdgeSides
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.PuncturedEdgeFaces
-import Purelib.Riemann.Meshes.PuncturedFaceLookup
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.RootIsolation.SquareRoot.Grid.EdgeCoherence
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedEdgeFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedFaceLookup
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Roots.SquareRoot.Grid.EdgeCoherence
+
+open Purelib.Roots
 
 open Purelib
 
@@ -53,7 +55,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 
 open Purelib.Polynomial.Geometry.Grid
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
 open Purelib.Topology.Polygon.Stokes
 
@@ -69,24 +71,26 @@ open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits (PrimitiveAxes)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RootedWords (LiftedFragment)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
-variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
-  Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
-  {higher : 1 < curve.polynomial.natDegree} {base : Purelib.Riemann.Meshes.FramedPuncturedGrid curve branches higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames base.bank.grid} {vertices :
-    Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank base.bank.grid} {edges :
-    Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
-  {source : Purelib.Curves.Hyperelliptic.Differentials.Basic.Differential genus} {axes :
-    Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits.PrimitiveAxes base.bank.grid}
-  {domains : Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks.FaceDomainBank frames
-    base.faces.regulars} {mesh : Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh vertices edges base.faces}
+variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
+  Hyperelliptic.Branches.BranchIsolation.Data curve}
+  {higher : 1 < curve.polynomial.natDegree} {base : Hyperelliptic.Meshes.FramedPuncturedGrid curve
+    branches higher}
+  {frames : Roots.SquareRoot.Grid.RootFrames base.bank.grid} {vertices :
+    Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank base.bank.grid} {edges :
+    Purelib.Roots.SquareRoot.Grid.RootEdgeBank frames}
+  {source : Hyperelliptic.Differentials.Basic.Differential genus} {axes :
+    Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits.PrimitiveAxes base.bank.grid}
+  {domains : Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks.FaceDomainBank frames
+    base.faces.regulars} {mesh : Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh vertices edges
+      base.faces}
   {count : Nat} {target : Purelib.Data.Rat.Fraction.Rational}
 
 /-- Grid edges with equal original endpoints induce the same retained indexed lifted edge on the supplied sheet. -/
@@ -131,13 +135,13 @@ theorem edge_eq_of_first_vertex (piece : RootedWords.LiftedFragment axes domains
     cases atStart with
     | false => exact piece.occurrence.side.finish_eq.trans (firstEq.trans queryEq.symm)
     | true => exact piece.occurrence.side.start_eq.trans (firstEq.trans queryEq.symm)
-  have sheet := Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.VertexEdges.first_vertex_sheet piece atStart endpoint
+  have sheet := Hyperelliptic.Meshes.PuncturedGrid.Fragment.VertexEdges.first_vertex_sheet piece atStart endpoint
     vertex (coordinate.trans queryEq.symm) root
   cases atStart with
   | true =>
       exact (piece.occurrence.side.indexed_eq piece.fragment.source.edge).trans
         ((congrArg (edges.indexedEdge vertices piece.fragment.source.edge) sheet).trans
-          (Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.VertexEdges.indexed_eq_of_endpoints
+          (Hyperelliptic.Meshes.PuncturedGrid.Fragment.VertexEdges.indexed_eq_of_endpoints
             piece.fragment.source.edge edge firstEq lastEq _))
   | false =>
       have targetSheet : vertices.sheet piece.occurrence.side.edge.finish =

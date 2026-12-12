@@ -12,7 +12,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Geometry.Rational.Triangulation (SegmentWord)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 
 variable {chosenDepth sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}

@@ -1,13 +1,16 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Variation.Sampling
-public import Purelib.Riemann.Normalization.ContinuedInverseRoot
-public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Transport
+public import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+public import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Transport
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Fixed-point parameter continuation from an actual original source query
@@ -34,10 +37,9 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.RootIsolation.SquareRoot.Clearance
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Clearance
 
 variable {parameter point : Canonical} {count : Nat}
     {patch : ContinuedNeighborhood (Paths.polynomial parameter) count}
@@ -150,8 +152,8 @@ theorem unit (step : Step source increment) : Norm.Basic.normSq increment ≤ 1 
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 

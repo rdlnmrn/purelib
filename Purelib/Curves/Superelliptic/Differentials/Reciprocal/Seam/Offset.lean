@@ -6,6 +6,10 @@ import Purelib.Geometry.Rational.Affine
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
 /-! Retained oriented primitive start differences and their affine-side drift. -/
 
 public section
@@ -22,7 +26,6 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}

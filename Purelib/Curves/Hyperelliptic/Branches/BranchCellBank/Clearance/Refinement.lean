@@ -10,13 +10,13 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
 import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Polynomial.Geometry.Grid.Extension
-import Purelib.RootIsolation.Grid.Branch.Location
+import Purelib.Roots.Grid.Branch.Location
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Separation
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.RootIsolation.Track.Exclusion.Uniform
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Roots.Track.Exclusion.Uniform
 
 /-! # Related framed branch banks from the same retained clearance preparation
 
@@ -40,8 +40,8 @@ open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame FramedExtension)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.RootIsolation.Grid.Branch.Location (BranchBudget)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Roots.Grid.Branch.Location (BranchBudget)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {branches : Data curve}
     {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches higher}
@@ -79,7 +79,7 @@ strict hole containment preserves the original cell. No callback runs here.
   have nested : reply.state.box.Refines original.location.state.box :=
     Eq.mpr (congrArg (fun value => value.box.Refines original.location.state.box)
       (prepared.reply_state_eq index))
-      (RootIsolation.Track.Exclusion.Uniform.refinePastUniformMargin_refines
+      (Roots.Track.Exclusion.Uniform.refinePastUniformMargin_refines
         (branches.track higher index) original.location.state prepared.lower prepared.lower_positive)
   ⟨original.original, ⟨reply.state, nested.trans original.location.refines,
     original.location.cell, original.location.member, prepared.reply_inside_hole index,

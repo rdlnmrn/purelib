@@ -6,8 +6,8 @@ import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Chain
 import Purelib.Integration.Path.Primitive.Cells.Targets
 import Purelib.Curves.Legendre.Periods.Fibre
 import Purelib.Curves.Legendre.Paths
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinementsCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
@@ -18,7 +18,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Integration.CertifiedProgram
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
-import Purelib.Riemann.Integration.PreparedCoveredParentLists
+import Purelib.Curves.Hyperelliptic.Integration.PreparedCoveredParentLists
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
@@ -40,8 +40,8 @@ open Purelib.Curves.Legendre.Periods.Jets.Source.Cell
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
@@ -187,7 +187,7 @@ example (covered : CoveredParents count parents)
   let actual := independentTargets covered chain firstPath lastPath firstFloor lastFloor earlier later channel
   exact PreparedParents.later_close covered chain actual.val.1 actual.val.2 channel order
 
-open Purelib.Riemann.Integration.PreparedCoveredParentLists.CoveredParents (append)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedCoveredParentLists.CoveredParents (append)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
 /-- Retain the three actual source programmes and construct their operational sum comparison.

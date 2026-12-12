@@ -1,11 +1,13 @@
 module
 
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
-public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Payment
+public import Purelib.Roots.OwnerTracePath.Primitive.Payment
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.OwnerTraceReadings
+import Purelib.Roots.OwnerTracePath
+import Purelib.Roots.OwnerTraceReadings
 import Purelib.Approximation.Gaussian.Provenance.Power
+
+open Purelib.Roots
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Original odd-power coefficient observations on a retained owner path
@@ -29,9 +31,8 @@ open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
-open Purelib.Riemann.Paths.OwnerTraceReadings (Owner OwnerJoin)
+open Purelib.Roots.OwnerTracePath.OwnerPath
+open Purelib.Roots.OwnerTraceReadings (Owner OwnerJoin)
 
 variable {polynomial : Coefficients}
 

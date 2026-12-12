@@ -10,8 +10,8 @@ import Purelib.Geometry.Rational.Box.Square.Centered.Interior
 import Purelib.Geometry.Rational.Box.Outside
 import Purelib.Polynomial.Clearance.Box.Interior
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.RootIsolation.Progressive.Chamber.Frame
-import Purelib.RootIsolation.Owner.Local.Basic
+import Purelib.Roots.Progressive.Chamber.Frame
+import Purelib.Roots.Owner.Local.Basic
 import Purelib.Data.Fin
 import Purelib.Data.Fin.Cases
 import Purelib.Data.Vector.Dependent
@@ -34,7 +34,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation
+open Purelib.Roots
 open Fraction.Order
 
 /-- Read the same original frame owner at a logical branch label.

@@ -13,23 +13,23 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.SidePreparation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.VerticalSidePreparation
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-public import Purelib.Riemann.Paths.RectangularOwnedPerimeterTraces
-import Purelib.Riemann.Paths.RectangularPerimeterTraces
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.RectangularMatchedObservationSides
-import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+public import Purelib.Curves.Hyperelliptic.Paths.RectangularOwnedPerimeterTraces
+import Purelib.Curves.Hyperelliptic.Paths.RectangularPerimeterTraces
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Integration.Readings.RectangularMatchedObservationSides
+import Purelib.Integration.Readings.RectangularObservationAssembly
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.ConjugateEnergy
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.VerticalConjugateEnergy
-import Purelib.Riemann.Integration.RectangularMatchedCenteredPerimeters
+import Purelib.Curves.Hyperelliptic.Integration.RectangularMatchedCenteredPerimeters
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Rat.Fraction
@@ -46,20 +46,30 @@ import Purelib.LinearAlgebra.Grid.Offsets
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularOwnedTriangulation
-import Purelib.Riemann.Integration.RectangularPrimitiveGluing
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Integration.RectangularStitchedPerimeter
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Geometry.Rectangle.Partition.RectangularOwnedTriangulation
+import Purelib.Integration.Rectangular.RectangularPrimitiveGluing
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Integration.Rectangular.RectangularStitchedPerimeter
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Roots.Continuation.RootOwnerFrames
 
-open Purelib.Riemann.Readings.RectangularMatchedObservationSides
+open Purelib.Integration.Readings
 
-open Purelib.Riemann.Periods.CenteredBilinearPath
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.SquareRoot.Continuation
+
+open Purelib.Geometry.Rectangle.Partition
+
+open Purelib.Integration.Readings.RectangularMatchedObservationSides
+
+open Purelib.Integration.Periods.CenteredBilinearPath
 
 public section
 
@@ -71,12 +81,12 @@ open Purelib.Algebra
 open Purelib.Curves
 open Purelib.Data
 open Purelib.Geometry
-open Purelib.Riemann
-open Purelib.RootIsolation
+open Purelib.Curves.Hyperelliptic
+open Purelib.Roots
 open Purelib
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Paths.RectangularOwnedPerimeterTraces (topOwned bottomOwned rightOwned leftOwned)
+open Purelib.Curves.Hyperelliptic.Paths.RectangularOwnedPerimeterTraces (topOwned bottomOwned rightOwned leftOwned)
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -86,7 +96,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     bank}
   {firstModels : Face.InverseModels.BranchCellBank.FaceModels frames firstFace}
     {lastModels : Face.InverseModels.BranchCellBank.FaceModels frames lastFace}
-  {start : Gaussian.Basic.Canonical} {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
+  {start : Gaussian.Basic.Canonical} {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
   {leftEntry : Face.Entries.FaceModels.Entry firstModels start owner} {rightEntry :
     Face.Entries.FaceModels.Entry lastModels start owner}
   {leftDomain : Face.Periods.PeriodDomain firstModels leftEntry.sheet} {rightDomain :
@@ -117,15 +127,15 @@ attribute [local congr] FiniteSum.Fin.sumFin_congr
 
 section
 variable {leftBox rightBox : Rational.Box}
-  {leftMesh : Meshes.RectangularObservationMesh.ObservationMesh leftDomain.cuts leftBox}
-  {rightMesh : Meshes.RectangularObservationMesh.ObservationMesh rightDomain.cuts rightBox}
-  {coordinate : Normalization.InverseRootPolynomial.Coordinate}
+  {leftMesh : RectangularObservationMesh.ObservationMesh leftDomain.cuts leftBox}
+  {rightMesh : RectangularObservationMesh.ObservationMesh rightDomain.cuts rightBox}
+  {coordinate : InverseRootPolynomial.Coordinate}
   {side : ObservationMesh.MatchedHorizontalSide leftMesh rightMesh
     (Fin.cast leftMesh.boundaryRows_eq (Fin.last leftMesh.boundaryRows))
     (Fin.cast rightMesh.boundaryRows_eq 0) coordinate}
   {depth : Nat} {trace : side.Trace depth}
   {preparation : SidePreparation.MatchedSidePreparation trace}
-  {target : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+  {target : InverseRootPolynomial.Coordinate} {floor : Nat}
 
 /-- The original horizontal contact request bounds the actual owned top-minus-bottom centered energy difference with the
 same homogeneous coefficient factor. -/
@@ -149,15 +159,15 @@ theorem
       (Paths.RectangularOwnedPerimeterTraces.bottomOwned rightTraces).indexed vertex
       OwnedEnergy.MatchedEnergy.values rightData coefficients owner.column
         owner.row owner.point))
-    (leftAssembly : Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly leftMesh
+    (leftAssembly : RectangularObservationAssembly.ObservationMesh.ClippedAssembly leftMesh
       (OwnedEnergy.MatchedEnergy.values leftData coefficients))
-    (rightAssembly : Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly rightMesh
+    (rightAssembly : RectangularObservationAssembly.ObservationMesh.ClippedAssembly rightMesh
       (OwnedEnergy.MatchedEnergy.values rightData coefficients))
     (leftPerimeter : leftAssembly.Perimeter) (rightPerimeter : rightAssembly.Perimeter)
     (leftDepth : depth = leftMesh.depth) (rightDepth : depth = rightMesh.depth)
     (leftEdge : coordinate = leftBox.yUpper) (rightEdge : coordinate = rightBox.yLower) :
     Gaussian.Norm.Basic.normSq (left.centeredArea - right.centeredArea) ≤
-      (genus : Normalization.InverseRootPolynomial.Coordinate)^2 * (FiniteSum.Fin.sumFin (fun i =>
+      (genus : InverseRootPolynomial.Coordinate)^2 * (FiniteSum.Fin.sumFin (fun i =>
         Gaussian.Norm.Basic.normSq (coefficients i)))^2 * target := by
   let leftReading := Sample.build (fun vertex => (⟨
     FiniteSum.Fin.sumFin (fun i => Gaussian.Basic.conj (coefficients i) * Gaussian.Basic.conj
@@ -206,16 +216,16 @@ end
 
 section
 variable {leftBox rightBox : Rational.Box}
-  {leftMesh : Meshes.RectangularObservationMesh.ObservationMesh leftDomain.cuts leftBox}
-  {rightMesh : Meshes.RectangularObservationMesh.ObservationMesh rightDomain.cuts rightBox}
-  {coordinate : Normalization.InverseRootPolynomial.Coordinate}
+  {leftMesh : RectangularObservationMesh.ObservationMesh leftDomain.cuts leftBox}
+  {rightMesh : RectangularObservationMesh.ObservationMesh rightDomain.cuts rightBox}
+  {coordinate : InverseRootPolynomial.Coordinate}
   {side : ObservationMesh.MatchedVerticalSide leftMesh rightMesh
     (Fin.cast leftMesh.boundaryColumns_eq (Fin.last leftMesh.boundaryColumns))
     (Fin.cast rightMesh.boundaryColumns_eq 0) coordinate}
   {depth : Nat} {trace : side.Trace depth}
   {preparation : VerticalSidePreparation.MatchedVerticalSidePreparation
     trace}
-  {target : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+  {target : InverseRootPolynomial.Coordinate} {floor : Nat}
 
 /-- The original vertical contact request bounds the actual owned right-minus-left centered energy difference with the
 same homogeneous coefficient factor. -/
@@ -238,15 +248,15 @@ theorem
     (right : Sample (fun vertex => let owner := (leftOwned rightTraces).indexed vertex
       OwnedEnergy.MatchedEnergy.values rightData coefficients owner.column
         owner.row owner.point))
-    (leftAssembly : Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly leftMesh
+    (leftAssembly : RectangularObservationAssembly.ObservationMesh.ClippedAssembly leftMesh
       (OwnedEnergy.MatchedEnergy.values leftData coefficients))
-    (rightAssembly : Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly rightMesh
+    (rightAssembly : RectangularObservationAssembly.ObservationMesh.ClippedAssembly rightMesh
       (OwnedEnergy.MatchedEnergy.values rightData coefficients))
     (leftPerimeter : leftAssembly.Perimeter) (rightPerimeter : rightAssembly.Perimeter)
     (leftDepth : depth = leftMesh.depth) (rightDepth : depth = rightMesh.depth)
     (leftEdge : coordinate = leftBox.xUpper) (rightEdge : coordinate = rightBox.xLower) :
     Gaussian.Norm.Basic.normSq (left.centeredArea - right.centeredArea) ≤
-      (genus : Normalization.InverseRootPolynomial.Coordinate)^2 * (FiniteSum.Fin.sumFin (fun i =>
+      (genus : InverseRootPolynomial.Coordinate)^2 * (FiniteSum.Fin.sumFin (fun i =>
         Gaussian.Norm.Basic.normSq (coefficients i)))^2 * target := by
   let leftReading := Sample.build (fun vertex => (⟨
     FiniteSum.Fin.sumFin (fun i => Gaussian.Basic.conj (coefficients i) * Gaussian.Basic.conj

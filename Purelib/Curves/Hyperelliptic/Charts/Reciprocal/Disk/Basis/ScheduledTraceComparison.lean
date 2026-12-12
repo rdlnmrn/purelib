@@ -26,16 +26,15 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalSideArea
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PreparedNestedDyadicPaths
-import Purelib.Riemann.Paths.PreparedWeightedRefinementTrace
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-public import Purelib.Riemann.Readings.PreparedWeightedRefinementArea
-import Purelib.Riemann.RootContinuation.PreparedSubedgeRootQueries
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.PreparedNestedDyadicPaths
+import Purelib.Curves.Hyperelliptic.Paths.PreparedWeightedRefinementTrace
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+public import Purelib.Curves.Hyperelliptic.Readings.PreparedWeightedRefinementArea
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedSubedgeRootQueries
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.ScheduledWeightedPaths
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction
@@ -45,9 +44,11 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Readings.UniformPreparedRequests
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Algebra
@@ -64,7 +65,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -82,7 +83,7 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
     Branches.UniformPrimitiveSheetCompatibility.PreparedPatch parent}
   {data : UniformReciprocalModels.Data patch count}
   {basis : ReciprocalPaddedBasisBounds.BasisBounds bounds}
-  {allowance coefficientTarget : Normalization.InverseRootPolynomial.Coordinate} {coverFloor floor : Nat}
+  {allowance coefficientTarget : InverseRootPolynomial.Coordinate} {coverFloor floor : Nat}
   {index minimum readingIndex : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
   {polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
@@ -97,8 +98,8 @@ open Purelib.Data.Rat.Fraction.Compatibility
 
 /-- Two coefficient-weighted comparisons through the same original trace bound their endpoint difference by twice the
 summed budgets. -/
-private theorem comparison_triangle (first common last : Normalization.InverseRootPolynomial.Gaussian) {resampling model
-  coefficient : Normalization.InverseRootPolynomial.Coordinate}
+private theorem comparison_triangle (first common last : InverseRootPolynomial.Gaussian) {resampling model
+  coefficient : InverseRootPolynomial.Coordinate}
     (firstBound : Gaussian.Norm.Basic.normSq (common - first) ≤ resampling * coefficient ^ 2)
     (lastBound : Gaussian.Norm.Basic.normSq (common - last) ≤ model * coefficient ^ 2) :
     Gaussian.Norm.Basic.normSq (first - last) ≤ 2 * (resampling + model) * coefficient ^ 2 := open
@@ -106,7 +107,7 @@ private theorem comparison_triangle (first common last : Normalization.InverseRo
   have bound := (Gaussian.Norm.Bounds.normSq_sub_le_two (common - last) (common - first)).trans
     (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
       (Fraction.Order.Arithmetic.add_le_add_direct lastBound firstBound) (by
-          decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2))
+          decide : (0 : InverseRootPolynomial.Coordinate) ≤ 2))
   rw [show common - last - (common - first) = first - last by ring1] at bound
   exact bound.trans_eq (by ring1)
 
@@ -134,17 +135,17 @@ theorem prepared_source_scheduled_trace_bound {parents children : List
     (later :
       WeightedResampling.BasisCommonParentBank.Samples.sourceDepthMaximum
       anchors sources bank plans inputs readings prepared samples comparisons ≤ scheduled)
-    (start : Normalization.InverseRootPolynomial.Gaussian) {distance originBound :
-      Normalization.InverseRootPolynomial.Coordinate}
+    (start : InverseRootPolynomial.Gaussian) {distance originBound :
+      InverseRootPolynomial.Coordinate}
     (nonnegative : 0 ≤ distance) (movements : ∀ child ∈ children, child.edge.pointMovement ≤ distance)
     (origin : Gaussian.Norm.Basic.normSq start ≤ originBound *
       Readings.PreparedObservationCoercivity.coefficientNormSq coefficients) :
     let requests := ScheduledRequests.Samples.scheduledRowRequests anchors
       sources bank plans inputs readings prepared samples comparisons
-    let error := (genus : Normalization.InverseRootPolynomial.Coordinate) * FiniteSum.Fin.sumFin
+    let error := (genus : InverseRootPolynomial.Coordinate) * FiniteSum.Fin.sumFin
       (Readings.PreparedWeightedRefinementArea.WeightedRefinement.errorBudget requests children distance)
-    let sample := (parents.length : Normalization.InverseRootPolynomial.Coordinate)^2 * (genus :
-      Normalization.InverseRootPolynomial.Coordinate) *
+    let sample := (parents.length : InverseRootPolynomial.Coordinate)^2 * (genus :
+      InverseRootPolynomial.Coordinate) *
       FiniteSum.Fin.sumFin (fun row =>
         (ReciprocalSideArea.ParentCovers.sourceSlopeMaximum (sources.get row)))
     let pairs :=
@@ -156,7 +157,7 @@ theorem prepared_source_scheduled_trace_bound {parents children : List
         FiniteSum.Fin.sumFin (fun row => coefficients row *
           (Integration.PreparedEdgeRecasting.recastCenteredEdge (Periods.PeriodMatrix.standardDifferential row)
             child).model.integralSample)))) ≤
-      2 * ((parents.length : Normalization.InverseRootPolynomial.Coordinate)^2 * quarterRadius
+      2 * ((parents.length : InverseRootPolynomial.Coordinate)^2 * quarterRadius
         (4 *
         (WeightedResampling.BasisCommonParentBank.Samples.weightedSourceSlopeMaximum
         anchors sources)^2) coverFloor +

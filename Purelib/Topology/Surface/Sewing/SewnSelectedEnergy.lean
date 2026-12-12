@@ -8,7 +8,7 @@ import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Data.Vector.Dependent
 public import Purelib.Integration.Surface.Sewn.Selection.Basic
 import Purelib.Integration.Surface.Sewn.Selection.BilinearReadback
-import Purelib.Riemann.Periods.BilinearCombination
+import Purelib.Topology.Surface.Sewing.BilinearCombination
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.Bilinear.Errors
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
@@ -45,7 +45,6 @@ open Purelib.Integration.Surface.Sewn.Selection.Basic.SewnPrimitiveFaces
 
 open Purelib.Integration.Surface.Sewn.Selection.Basic.SewnPrimitiveFaces.CachedSample
 
-open Purelib.Riemann.Periods
 
 open Purelib.Topology.Polygon
 
@@ -75,7 +74,7 @@ open Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples (CachedSample)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces (Coordinate)
 open Purelib.Topology.Surface.Sewing.SewnEnergyCombination (EnergySurfaces EnergyPairs localEnergy localEnergy_pairs)
 open Purelib.Integration.Surface.Sewn.Selection.Basic.SewnPrimitiveFaces.CachedSample (FaceSelection)
-open Purelib.Riemann.Periods.BilinearCombination (sumFin_combination combination_bound)
+open Purelib.Topology.Surface.Sewing.BilinearCombination (sumFin_combination combination_bound)
 
 variable {vertexCount faceCount genus : Nat} {faces : Fin faceCount → Stokes.OrientedTriangle vertexCount}
   {patch : SewingTree.SewnPatch faces} {localValues : Fin genus → Fin faceCount → PrimitiveSewing.PrimitiveValues 3}

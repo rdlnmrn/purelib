@@ -45,19 +45,19 @@ coefficient in every chain
 member from the two displayed source polynomials.
 -/
 
-namespace Purelib.RootIsolation.Sturm.Normalized
+namespace Purelib.Roots.Sturm.Normalized
 open Purelib.Algebra.Polynomial.DensePolynomial
 
 /-! ## Normalized endpoint execution and winding cost -/
 
-end Purelib.RootIsolation.Sturm.Normalized
+end Purelib.Roots.Sturm.Normalized
 
 section
 open Purelib.Algebra.Polynomial.DensePolynomial
 
 namespace Purelib.Polynomial.Dense.Rational.SignedRemainder.Resource
 
-open _root_.Purelib.RootIsolation.Sturm.Normalized
+open _root_.Purelib.Roots.Sturm.Normalized
 /-- Every member of the well-founded signed chain fits the larger input coefficient count. -/
 private theorem
   signedRemainderChainWF_slots_le :
@@ -124,11 +124,11 @@ private theorem
 end Purelib.Polynomial.Dense.Rational.SignedRemainder.Resource
 end
 
-namespace Purelib.RootIsolation.Sturm.Normalized
+namespace Purelib.Roots.Sturm.Normalized
 
 open Purelib.Algebra.Polynomial.DensePolynomial
 
-end Purelib.RootIsolation.Sturm.Normalized
+end Purelib.Roots.Sturm.Normalized
 
 end
 
@@ -150,17 +150,17 @@ end
 section
 @[expose] public section
 
-namespace Purelib.RootIsolation.Sturm.Normalized
+namespace Purelib.Roots.Sturm.Normalized
 open Purelib.Algebra.Polynomial.DensePolynomial
 
-end Purelib.RootIsolation.Sturm.Normalized
+end Purelib.Roots.Sturm.Normalized
 
 section
 open Purelib.Algebra.Polynomial.DensePolynomial
 
 namespace Purelib.Polynomial.Dense.Rational.SignedRemainder.Resource
 
-open _root_.Purelib.RootIsolation.Sturm.Normalized
+open _root_.Purelib.Roots.Sturm.Normalized
 /-- Bound every signed-chain coefficient by finite magnitude growth from the supplied common bound.
 
 Both input degree counts fit the retained degree limit; the number of rounds is controlled by the second polynomial's
@@ -292,11 +292,11 @@ private theorem
 end Purelib.Polynomial.Dense.Rational.SignedRemainder.Resource
 end
 
-namespace Purelib.RootIsolation.Sturm.Normalized
+namespace Purelib.Roots.Sturm.Normalized
 
 open Purelib.Algebra.Polynomial.DensePolynomial
 
-end Purelib.RootIsolation.Sturm.Normalized
+end Purelib.Roots.Sturm.Normalized
 
 end
 
@@ -391,10 +391,10 @@ end
 section
 @[expose] public section
 
-namespace Purelib.RootIsolation.Sturm.Normalized
+namespace Purelib.Roots.Sturm.Normalized
 open Purelib.Algebra.Polynomial.DensePolynomial
 
-end Purelib.RootIsolation.Sturm.Normalized
+end Purelib.Roots.Sturm.Normalized
 
 end
 

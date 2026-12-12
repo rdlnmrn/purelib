@@ -7,17 +7,17 @@ import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Je
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Bounds
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Program
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Primitive
-import Purelib.Riemann.Normalization.InverseRootPrimitive
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive
-import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Request
+import Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.Primitive
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.Primitive.Request
 import Purelib.Polynomial.Dense.Power
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Cells
-import Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Riemann.RootContinuation.SquareRootTrace
-import Purelib.Riemann.RootContinuation.FixedRootBoxPath
+import Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrace
+import Purelib.Roots.Continuation.FixedRootBoxPath
 import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Integration.Path.Dyadic.DyadicTrace
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
@@ -31,27 +31,32 @@ import Purelib.Curves.Legendre.Periods.Fibre
 import Purelib.Curves.Legendre.Periods.Jets.Specification
 import Purelib.Curves.Legendre.Periods.Jets.Source
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathParentContainment
-import Purelib.Riemann.RootContinuation.PreparedCachedParentRoots
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentContainment
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedCachedParentRoots
+import Purelib.Roots.OwnerTracePath
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
 import Purelib.Data.List.DependentProduct
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.List.GetD
 import Purelib.Data.Nat.List.Maximum
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
-import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Integration.PreparedDyadicRefinements
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Integration.PreparedDyadicRefinements
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Owner.Transport
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.OwnerTrace
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.CoefficientRequests
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
 
 import TestPurelib.Curves.Legendre.ParallelDifferential
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Primitive requests on the retained regular parallel circuits
@@ -93,16 +98,16 @@ private structure PrimitiveMoveEndpointsBundle.{u, v} {Retained : Type u} (spec 
   retained_eq : retained = spec
   /-- The retained source point on the same primitive patch paired with its scalar equivalence. -/
   sourcePoint : SourcePointT retained
-open Purelib.RootIsolation
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point (PrimitiveReading)
-open Purelib.Riemann.Normalization
+open Purelib.Roots
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point (PrimitiveReading)
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Polynomial.Dense.Power (OddPowers)
-open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive (PrimitiveModel)
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Data.List (DependentProduct)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
@@ -112,14 +117,14 @@ open TestPurelib.Curves.Legendre.ParallelDifferential
 
 section PrimitiveMove
 
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.RootContinuation
+open Purelib.Curves.Hyperelliptic.Topology
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Parallel.OwnerMove (PrimitiveTarget)
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest RequestedParents PrimitiveSumRequest)
-open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest RequestedParents PrimitiveSumRequest)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples (differentialNumerator)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.ContinuedPrimitiveOverlap (PrimitivePairGeometry)
+open Purelib.Curves.Hyperelliptic.Integration.ContinuedPrimitiveOverlap (PrimitivePairGeometry)
 
 /-- The exponent-zero differential of the genus-one parallel primitive requests. -/
 private abbrev standardDifferential : Differential 1 := ⟨⟨0, by decide⟩⟩
@@ -636,7 +641,8 @@ private def PrimitiveSpatialRequested
     actual = primitiveSpatialRequestGeometry site quarter endpoints frame covered cache index localRequest},
   Σ selection : Geometric.Search.Selection pair.val.budget.scale 0 tolerance,
   Σ refined : {actual : LocalRequest parent localCount target //
-    actual = localRequest.refine positive (Riemann.Integration.PreparedDyadicRefinements.AllParentsProper.get
+    actual = localRequest.refine positive
+      (Curves.Hyperelliptic.Integration.PreparedDyadicRefinements.AllParentsProper.get
       cache.proper index) selection.stage},
   {model : PrimitiveModel endpoints.retained.patch selection.stage
       (differentialNumerator standardDifferential) //
@@ -664,7 +670,7 @@ private def primitiveSpatialRequested
     PrimitiveSpatialRequested site quarter endpoints frame covered cache index localRequest positive tolerance := by
   let pair := primitiveSpatialRequestGeometry site quarter endpoints frame covered cache index localRequest
   let selection := pair.budget.choose 0 tolerance tolerancePositive
-  have proper := Riemann.Integration.PreparedDyadicRefinements.AllParentsProper.get cache.proper index
+  have proper := Curves.Hyperelliptic.Integration.PreparedDyadicRefinements.AllParentsProper.get cache.proper index
   let refined := localRequest.refine positive proper selection.stage
   let model := PrimitiveModel.ofIndex endpoints.retained.patch selection.stage
     (differentialNumerator standardDifferential)
@@ -736,7 +742,7 @@ private def primitiveSpatialSumRequested
   let retained := DependentProduct.get cache.parents
     (PrimitiveTarget.ParentPoints.points (primitiveBounds site quarter) points) index
   have attained := original.refine_increment_mismatch_lt localPositive
-    (Riemann.Integration.PreparedDyadicRefinements.AllParentsProper.get cache.proper index)
+    (Curves.Hyperelliptic.Integration.PreparedDyadicRefinements.AllParentsProper.get cache.proper index)
     pair retained.sample retained.equivalent selection model (Nat.le_refl _)
   have requested := requests.get_refine localPositive cache.proper selection.stage index
   refine ⟨selection, ⟨refined, rfl⟩, model, ⟨result, rfl, ?_, ?_, ?_⟩⟩
@@ -821,7 +827,7 @@ private theorem primitive_spatial_weaker_target_reuses
     let next := localTarget + localTarget
     let localPositive := Fraction.Order.Field.div_pos_direct positive (by decide +kernel : (0 : Fraction.Rational) < 8)
     let nextPositive := Arithmetic.add_pos_of_pos_of_nonneg_direct localPositive localPositive.le
-    let proper := Riemann.Integration.PreparedDyadicRefinements.AllParentsProper.get cache.proper index
+    let proper := Curves.Hyperelliptic.Integration.PreparedDyadicRefinements.AllParentsProper.get cache.proper index
     HEq (original.request.retarget next nextPositive proper original.request.index).model original.request.model ∧
       (original.request.retarget next nextPositive proper original.request.index).block = original.request.block := by
   dsimp only
@@ -829,7 +835,7 @@ private theorem primitive_spatial_weaker_target_reuses
   have nextPositive := Arithmetic.add_pos_of_pos_of_nonneg_direct localPositive localPositive.le
   have weaker := Arithmetic.add_le_add_right_direct localPositive.le (target / 8)
   rewrite [Fraction.Field.zero_add] at weaker
-  have proper := Riemann.Integration.PreparedDyadicRefinements.AllParentsProper.get cache.proper index
+  have proper := Curves.Hyperelliptic.Integration.PreparedDyadicRefinements.AllParentsProper.get cache.proper index
   exact ⟨original.request.retarget_model_heq_of_le _ nextPositive proper original.request.index weaker (Nat.le_refl _),
     original.request.retarget_block_of_le _ nextPositive proper original.request.index weaker (Nat.le_refl _)⟩
 

@@ -5,7 +5,7 @@ public import Purelib.Curves.Superelliptic.Charts.Infinity.Deck.Orbit.PhaseOwner
 public import Purelib.Curves.Superelliptic.Topology.Cells
 public import Purelib.Data.Fin.Bijection.OrbitLabeling
 import Purelib.Data.Fin.Cyclic.Bijection
-import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Preparation
+import Purelib.Roots.Progressive.Power.Unit.Circuit.Loop.Preparation
 
 /-!
 # Original owner correspondence at the infinity vertex link
@@ -23,8 +23,8 @@ namespace Purelib.Curves.Superelliptic.Charts.Infinity.Attachment
 
 open Purelib
 open Purelib.Data
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
+open Purelib.Roots
+open Purelib.Roots.Progressive.Power.Unit.Circuit
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Name.Coherent

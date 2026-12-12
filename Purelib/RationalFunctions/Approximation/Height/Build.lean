@@ -8,8 +8,8 @@ import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Polynomial.Elimination.Axis.Certificate
 public import Purelib.RationalFunctions.Approximation.Height.Basic
 import Purelib.RationalFunctions.Residual.Local.Basic
-import Purelib.RootIsolation.Approximation.Denominator
-import Purelib.RootIsolation.Newton.Band.State
+import Purelib.Roots.Approximation.Denominator
+import Purelib.Roots.Newton.Band.State
 import Purelib.Geometry.Rational.Box.Refinement
 public import Purelib.RationalFunctions.Residual.Local.Bounds
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
@@ -34,7 +34,7 @@ namespace Purelib.RationalFunctions.Approximation.Height.Build
 open Purelib.Data in
 open Purelib.Polynomial in
 open Purelib.Geometry in
-open Purelib.RootIsolation in
+open Purelib.Roots in
 open Purelib.RationalFunctions in
 /-- Construct a denominator-controlled sample with a protected quotient-residual estimate.
 

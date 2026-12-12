@@ -12,10 +12,10 @@ import Purelib.LinearAlgebra.Gaussian.QuadraticForm
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Rational.FiniteSum.Small
 public import Purelib.LinearAlgebra.Rational.Vector.Ones
-import Purelib.Riemann.Integration.PreparedRefinementPrograms
-import Purelib.Riemann.Periods.PeriodMatrix
-public import Purelib.Riemann.Periods.PeriodCurves
-public import Purelib.Riemann.Periods.PeriodTheorem
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementPrograms
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodCurves
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodTheorem
 import Purelib.Topology.BranchedCover.Double.Attachment
 import Purelib.Topology.Surface.CellularHomology
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -66,10 +66,10 @@ namespace Purelib.Examples.Curves.Hyperelliptic.Periods.Worked
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Examples
 open Purelib.LinearAlgebra.Gaussian
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 open Purelib.Curves.Hyperelliptic
 open Purelib
 open Purelib.Data
@@ -77,7 +77,7 @@ open Purelib.Data
 open Purelib.LinearAlgebra.Rational.Vector
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank (PairedPeriodBank)
 
-open Purelib.Riemann.Periods.PeriodCurves
+open Purelib.Curves.Hyperelliptic.Periods.PeriodCurves
 
 /-! ## Computed classical topology -/
 

@@ -5,7 +5,7 @@ public import Purelib.Curves.Superelliptic.Branches.MeshCoords.Faces
 import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence
 import Purelib.Data.List.Map
 import Purelib.Data.List.Membership
-import Purelib.RootIsolation.Power.Mesh.Exterior
+import Purelib.Roots.Power.Mesh.Exterior
 import Purelib.Topology.Mesh.EdgeCancellation.Boundary
 import Purelib.Topology.Polygon.Stokes.Occurrences
 import Purelib.Topology.Surface.Sewing.SewingProjection
@@ -18,7 +18,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.List
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Mesh
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Polygon

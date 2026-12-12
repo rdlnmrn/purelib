@@ -1,30 +1,32 @@
 module
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchGrid.Tours
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Roots.State.WindingOne.Basic
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchGrid
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchConfiguration
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 public import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Integration.PreparedOwnerClosedBridges
-import Purelib.Riemann.Paths.PreparedPathClosure
-import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.Riemann.Readings.PreparedBoundaryClosure
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedOwnerClosedBridges
+import Purelib.Polynomial.Geometry.ClearPath.Winding
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
+import Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryClosure
 import Purelib.Polynomial.Geometry.Grid.Winding
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Readings.PreparedBoundaryGluing
-import Purelib.Riemann.Topology.PreparedCycleModels
+import Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryGluing
+import Purelib.Curves.Hyperelliptic.Topology.PreparedCycleModels
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Roots
 
 open Purelib
 
@@ -46,23 +48,20 @@ open Purelib.Polynomial.Geometry.Grid
 
 open Purelib.Polynomial.Geometry.Grid.FromStates
 
-open Purelib.Polynomial.Geometry.Grid.FromStates
 
 open Purelib.Polynomial.Geometry.Grid.Winding
 
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Integration.PreparedOwnerClosedBridges
 
-open Purelib.Riemann.Integration.PreparedOwnerClosedBridges
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathClosure
 
-open Purelib.Riemann.Paths.PreparedPathClosure
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
 
-open Purelib.Riemann.Paths.PreparedPathWinding
+open Purelib.Curves.Hyperelliptic.Readings
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryClosure
 
-open Purelib.Riemann.Readings.PreparedBoundaryClosure
-
-open Purelib.RootIsolation.State
+open Purelib.Roots.State
 
 @[expose] public section
 
@@ -79,12 +78,12 @@ or a claim about geometric intersection numbers.
 namespace Purelib.Curves.Hyperelliptic.Branches.BranchGridPaths
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
-open Purelib.Riemann.Readings.PreparedBoundaryClosure (ClosedBoundaryDoublePath)
-open Purelib.Riemann.Integration.PreparedOwnerClosedBridges (OwnerClosedCyclePair)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryClosure (ClosedBoundaryDoublePath)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedOwnerClosedBridges (OwnerClosedCyclePair)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchGrid (branchGrid branchGrid_aTour branchGrid_bTour)
-open Purelib.Riemann.Paths.PreparedPathWinding.ClearPath (rawWinding)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath (rawWinding)
 
 namespace Grid
 

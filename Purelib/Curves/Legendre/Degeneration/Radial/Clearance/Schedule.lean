@@ -8,6 +8,8 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Nat.Order
 import Purelib.Tactic.Ring
 
+open Purelib.Roots.Continuation
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # A fixed six-row request and sufficient fine-layer depth before observations
 
@@ -32,8 +34,7 @@ open Purelib.Curves.Legendre.Periods.Jets
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
-open Purelib.Riemann.RootContinuation
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
 open Transport.Spatial.Factors
 open Transport.Spatial.Parallel (Geometry)
 open Segment.Reading

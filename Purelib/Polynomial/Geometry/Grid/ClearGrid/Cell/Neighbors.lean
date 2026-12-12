@@ -2,7 +2,7 @@ module
 
 public import Purelib.Polynomial.Geometry.Grid.FramedAxisNeighbors
 public import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
-public import Purelib.Riemann.Meshes.GridLiftedDualSteps
+public import Purelib.Geometry.Rectangle.Partition.GridSide
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map
@@ -23,7 +23,7 @@ open Purelib.Polynomial.Geometry.Grid.ClearGrid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame)
 open Purelib.Polynomial.Geometry.Grid.FramedAxisNeighbors
 open Purelib.Polynomial.Geometry.Grid.CellBoundary.Cell (intervals_mem)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Geometry.Rational
 open Purelib.Data.List
 

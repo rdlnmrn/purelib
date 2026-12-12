@@ -12,7 +12,7 @@ import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Event.RationalOrder
 import Purelib.Data.Rat.Distance.Basic
 
-public import Purelib.CCL.Measure.Basic
+public import Purelib.Data.Rat.Fraction
 public import Purelib.Measure.Distribution.Enclosure.Interval
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -32,6 +32,8 @@ that still touch a target boundary, and appended suffixes can only narrow it.
 
 namespace Purelib.Measure.CCL.Prefix
 
+open Purelib.Data.Rat.Fraction (Rational)
+
 section
 open Purelib
 open Purelib.Data.CCL.Encoding
@@ -43,7 +45,7 @@ The frontier preserves each occurrence's weight and distinguishes inside, outsid
 def prefixFamilyWithinBoundFrontier
     (distribution :
       Measure.Distribution Cylinder.CompletedPrefixCertificate)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
@@ -60,7 +62,7 @@ open Purelib.Measure in
 def prefixFamilyWithinBoundProbability
     (distribution :
       Measure.Distribution Cylinder.CompletedPrefixCertificate)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
@@ -72,7 +74,7 @@ def prefixFamilyWithinBoundProbability
 
 /-- Select certificates whose probe enclosure leaves target-interval membership unresolved. -/
 def prefixFamilyWithinBoundUnresolvedEvent
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
@@ -90,7 +92,7 @@ open Purelib.Measure
 theorem prefixFamilyWithinBoundProbability_width
     (distribution :
       Measure.Distribution Cylinder.CompletedPrefixCertificate)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
@@ -109,7 +111,7 @@ theorem prefixFamilyWithinBoundProbability_width
 theorem prefixFamilyWithinBoundProbability_contains
     (distribution :
       Measure.Distribution Cylinder.CompletedPrefixCertificate)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
@@ -141,7 +143,7 @@ def extendedPrefixFamilyWithinBoundFrontier
     (extendedRealizes : ∀ certificate,
       Cylinder.Basic.Realizes
         (certificate.blocks ++ suffix certificate) certificate.witness)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
@@ -163,7 +165,7 @@ theorem extendedPrefixFamilyWithinBoundFrontier_refines
     (extendedRealizes : ∀ certificate,
       Cylinder.Basic.Realizes
         (certificate.blocks ++ suffix certificate) certificate.witness)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
@@ -187,7 +189,7 @@ theorem extendedPrefixFamilyWithinBoundFrontier_refines
 theorem prefixFamilyWithinBoundProbability_width_eq_zero_of_resolved
     (distribution :
       Measure.Distribution Cylinder.CompletedPrefixCertificate)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
@@ -209,12 +211,12 @@ theorem prefixFamilyWithinBoundProbability_width_eq_zero_of_resolved
 theorem prefixFamilyWithinBoundProbability_width_lt_of_unresolved_budget
     (distribution :
       Measure.Distribution Cylinder.CompletedPrefixCertificate)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
         factor * Chordal.Basic.chordalSq left right)
-    (target : Data.Rat.Interval) (epsilon : CCL.Measure.Coordinate)
+    (target : Data.Rat.Interval) (epsilon : Rational)
     (budget : distribution.probability
       (CCL.Prefix.prefixFamilyWithinBoundUnresolvedEvent probe factor
         factorNonnegative sensitive target) < epsilon) :

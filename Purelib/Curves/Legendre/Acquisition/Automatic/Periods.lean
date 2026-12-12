@@ -10,7 +10,7 @@ import Purelib.Curves.Legendre.Monodromy
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.PeriodMonodromy
 public import Purelib.Curves.Legendre.Periods.Positive.Enclosure
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Output
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Positive
@@ -34,7 +34,7 @@ open Purelib.Curves.Legendre.Acquisition.Automatic
 
 open Purelib.Curves.Legendre.Periods.Positive
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 open Purelib.Topology.Knot.Braid
 

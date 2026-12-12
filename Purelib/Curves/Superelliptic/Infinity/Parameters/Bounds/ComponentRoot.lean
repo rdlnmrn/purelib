@@ -2,9 +2,11 @@ module
 
 import Purelib.Curves.Superelliptic.Infinity.Parameters.Bounds
 public import Purelib.Curves.Superelliptic.Infinity.Parameters.Roots
-import Purelib.Riemann.RootContinuation.CoherentRoot.Refinement.Containment
+import Purelib.Roots.Coherent.CoherentRoot.Refinement.Containment
 import Purelib.Curves.Superelliptic.Infinity.Reciprocal.OuterRadius.Domain
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.InverseModel
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.InverseModel
+
+open Purelib.Roots.Coherent
 
 /-! # Fixed selected parameter-root states in their original infinity components -/
 
@@ -16,7 +18,6 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.RootContinuation
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
   {charts : ComponentCoordinates products} {coefficients : GaussianVector curve.differentialDimension}

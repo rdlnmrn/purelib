@@ -4,7 +4,7 @@ public import Purelib.Curves.Superelliptic.Infinity.BottomRight.Column.Moves
 import Purelib.Curves.Superelliptic.Infinity.Radial
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Intervals
+import Purelib.Roots.Progressive.Power.Unit.Circuit.Loop.Intervals
 
 /-!
 # The first bottom-right comparison column at the retained selection
@@ -18,7 +18,7 @@ namespace BoundaryGrid
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib.Geometry.Gaussian.UnitCircle
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}

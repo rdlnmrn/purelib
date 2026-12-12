@@ -11,8 +11,8 @@ import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Substitution.Affine
 import Purelib.Polynomial.Path.Affine.SmallCoefficients
-public import Purelib.Riemann.Branches.ClearSheetContinuation
-public import Purelib.Riemann.Periods.PeriodCurves
+public import Purelib.Polynomial.ClearSheetContinuation
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodCurves
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -196,11 +196,11 @@ theorem horizontalQuarticCache_eq (origin :
   Gaussian.Basic.Canonical)
     (originNonzero : origin ≠ 0) :
     Affine.composeLine
-        Riemann.Periods.PeriodCurves.quarticPolynomial origin
+        Curves.Hyperelliptic.Periods.PeriodCurves.quarticPolynomial origin
           horizontalCellDirection =
             horizontalQuarticCache origin := by
   unfold Affine.composeLine Affine.composeLineCoeffs
-  rw [show Riemann.Periods.PeriodCurves.quarticPolynomial.coeffs =
+  rw [show Curves.Hyperelliptic.Periods.PeriodCurves.quarticPolynomial.coeffs =
     [(1 : Gaussian.Basic.Canonical), 0, 0, 0, -1] from by with_unfolding_all rfl]
   change Affine.mulLine origin
     horizontalCellDirection
@@ -257,10 +257,10 @@ theorem horizontalQuarticLipschitz_mono
       Gaussian.Norm.Basic.normSq target) :
     Dense.Gaussian.Bounds.Box.denseLipschitzBound
         (horizontalQuarticCache origin)
-          Riemann.Branches.ClearSheetContinuation.parameterAmbient ≤
+          ClearSheetContinuation.parameterAmbient ≤
       Dense.Gaussian.Bounds.Box.denseLipschitzBound
         (horizontalQuarticCache target)
-          Riemann.Branches.ClearSheetContinuation.parameterAmbient := open Purelib.Data.Rat in by
+          ClearSheetContinuation.parameterAmbient := open Purelib.Data.Rat in by
   have normNonnegative :=
     Gaussian.Norm.Basic.normSq_nonneg origin
   have squareLe :
@@ -310,8 +310,8 @@ theorem horizontalQuarticLipschitz_mono
       (Gaussian.Norm.Basic.normSq_nonneg
         horizontalCellDirection)
   unfold horizontalQuarticCache
-  rw [Riemann.Branches.ClearSheetContinuation.parameterAmbient_denseLipschitzBound_fiveCoeffs,
-    Riemann.Branches.ClearSheetContinuation.parameterAmbient_denseLipschitzBound_fiveCoeffs]
+  rw [ClearSheetContinuation.parameterAmbient_denseLipschitzBound_fiveCoeffs,
+    ClearSheetContinuation.parameterAmbient_denseLipschitzBound_fiveCoeffs]
   apply Basic.max_le
   · exact Basic.le_max_left _ _
   · apply Basic.le_trans _ _ _ ?_ (Basic.le_max_right _ _)

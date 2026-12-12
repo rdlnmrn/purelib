@@ -20,22 +20,22 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.SourceIntervals
 import Purelib.Integration.Path.NoisyPathArea
-import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Integration.RectangularPairedPointBanks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularPairedSegments
-import Purelib.Riemann.Paths.RectangularSegmentRefinement
-import Purelib.Riemann.Paths.RectangularTraceParameterReadings
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.RectangularPointReadings
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
+import Purelib.Curves.Hyperelliptic.Integration.RectangularPairedPointBanks
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Geometry.Rectangle.Partition.RectangularPairedSegments
+import Purelib.Geometry.Rectangle.Partition.RectangularSegmentRefinement
+import Purelib.Curves.Hyperelliptic.Paths.RectangularTraceParameterReadings
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockParameters
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentBlocks
 import Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
-import Purelib.Riemann.Paths.PreparedSegmentBoundaryGeometry
+import Purelib.Curves.Hyperelliptic.Paths.PreparedSegmentBoundaryGeometry
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -57,21 +57,30 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedParentSplitSelection
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.RectangularAxisParameterRange
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitSelection
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Integration.Rectangular.RectangularAxisParameterRange
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.InverseModel
+open Purelib.Integration.Periods
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Geometry.Rectangle.Partition
 
 section
 
@@ -83,7 +92,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib
 
@@ -91,9 +100,9 @@ public section
 
 /-! Full point readback for assigned exterior blocks. The fixed coordinate
 is inherited from the original segment, not inferred from an axis match. -/
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Data.Gaussian.Basic.Canonical
 variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
@@ -279,7 +288,7 @@ produces descending parameters, without reversing or resampling readings. -/
     {lc lr rc rr count : Nat}
     {lg : RectangularInverseModels.Geometry lc lr} {rg : RectangularInverseModels.Geometry
       rc rr}
-    {piece : Paths.RectangularPairedSegments.PairedSegmentPiece lg rg} (trace :
+    {piece : RectangularPairedSegments.PairedSegmentPiece lg rg} (trace :
       Integration.RectangularPairedPointBanks.Trace piece count)
     (firstAlong : Rectangle.SourceIntervals.axisCoordinate vertical piece.first = physical.lower)
     (lastAlong : Rectangle.SourceIntervals.axisCoordinate vertical piece.last = physical.upper)
@@ -305,7 +314,7 @@ the owner-aware area comparison are discharged by the retained data. -/
 @[expose] def ownedFragment (block :
   SourceBlockParameters evaluated vertical forward
   physical)
-    (located : Paths.RectangularSegmentRefinement.Subinterval
+    (located : RectangularSegmentRefinement.Subinterval
       (IndexedSourceSplits.sourceSplit evaluated block.index).split
         block.parameters.range)
     (coordinate : Coordinate)
@@ -314,7 +323,7 @@ the owner-aware area comparison are discharged by the retained data. -/
     {lc lr rc rr count index : Nat}
     {lg : RectangularInverseModels.Geometry lc lr} {rg : RectangularInverseModels.Geometry
       rc rr}
-    {piece : Paths.RectangularPairedSegments.PairedSegmentPiece lg rg} (trace :
+    {piece : RectangularPairedSegments.PairedSegmentPiece lg rg} (trace :
       Integration.RectangularPairedPointBanks.Trace piece count)
     (firstAlong : Rectangle.SourceIntervals.axisCoordinate vertical piece.first = physical.lower)
     (lastAlong : Rectangle.SourceIntervals.axisCoordinate vertical piece.last = physical.upper)
@@ -331,9 +340,9 @@ the owner-aware area comparison are discharged by the retained data. -/
       vertex))
     (second : Readings.RectangularPointReadings.PointReadings otherData.anchors otherData.offsets (fun vertex =>
       trace.points vertex))
-    (owned : Periods.CenteredBilinearPath.Sample
+    (owned : CenteredBilinearPath.Sample
       (fun vertex => (⟨first.values vertex, second.values vertex⟩ : Topology.Polygon.Stokes.PrimitivePoint)))
-    (source : Periods.CenteredBilinearPath.Sample (fun vertex =>
+    (source : CenteredBilinearPath.Sample (fun vertex =>
       PairedFragmentValues.sourceValues
       (IndexedSourceSplits.indexedEntry evaluated block.index)
       ((traceParameters block

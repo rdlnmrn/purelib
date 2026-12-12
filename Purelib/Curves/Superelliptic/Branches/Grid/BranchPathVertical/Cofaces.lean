@@ -13,7 +13,7 @@ open Purelib.Data.Fin (Bijection)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Geometry.Grid (ClearGrid)
-open Purelib.RootIsolation.Power.Grid (FrameBank EdgeBank)
+open Purelib.Roots.Power.Grid (FrameBank EdgeBank)
 open PuncturedFaces.CellMeshes.Refinement
 
 variable {sheets depth : Nat} {DegreeShape : CoefficientPolynomial → Type} {curve : Curve sheets DegreeShape}

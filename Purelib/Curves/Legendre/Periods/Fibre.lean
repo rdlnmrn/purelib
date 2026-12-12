@@ -4,9 +4,9 @@ import Purelib.Curves.Legendre.Paths.Preparation
 import Purelib.Data.List.Map
 import Purelib.Data.List.Nodup
 import Purelib.Data.List.Pairwise
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Polynomial.Geometry.Grid.WindowBoundary
@@ -16,7 +16,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 public import Purelib.Approximation.Gaussian.Vector.Operational.Basic
 import Purelib.Integration.Program.Gaussian.Name
 import Purelib.Integration.Program.Gaussian.Basic
-public import Purelib.Riemann.Periods.PeriodMatrix
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 public import Purelib.Curves.Legendre.Paths
@@ -25,7 +25,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
 import Purelib.Geometry.Path.Gaussian.Lifted.Family
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.RootIsolation.Progressive.Chamber.Frame
+import Purelib.Roots.Progressive.Chamber.Frame
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
@@ -55,7 +55,7 @@ open Purelib.Curves
 open Purelib.Curves.Legendre
 open Purelib.Integration
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 /-! ## Exact endpoint fibres -/
 
@@ -340,9 +340,9 @@ open Purelib.Data.List
 open Purelib.Data.Rat
 open Purelib.Data.Gaussian.Coordinates
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
-open Purelib.RootIsolation.SquareRoot.Grid
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices (VertexBank)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Roots.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices (VertexBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits.Window (OrderedBranches)
 
 namespace BranchLabels

@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport
 import Purelib.Curves.Legendre.Degeneration.UnitRoot.Transport
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Owner.Transport
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
@@ -14,6 +14,9 @@ import Purelib.Geometry.Rational.Box.Point
 import Purelib.Geometry.Rational.Affine.Segment
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -40,10 +43,9 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Rational (Box)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Bounds (Horner)
 open Purelib.Approximation.Rational
@@ -99,7 +101,7 @@ theorem ofQuarter_target_eq {site : Fin 2} {parameter : Canonical} {quarter : Un
 /-- The retained source cofactor is precisely the original preparation's source, with only its exact index re-read. -/
 theorem source_unit {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
     (leg : Leg site parameter quarter) :
-    leg.source.unit = RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter (leg.actual.data.point_eq 0)
+    leg.source.unit = Roots.SquareRoot.Owner.Transport.castOwnerParameter (leg.actual.data.point_eq 0)
       leg.actual.prepared.source := by
   rewrite [leg.source.unit_eq, leg.source.trace_eq, leg.actual.prepared.read_source]
   rfl
@@ -107,7 +109,7 @@ theorem source_unit {site : Fin 2} {parameter : Canonical} {quarter : UnitCircui
 /-- The retained finish cofactor is precisely the actual advanced finish of the same original preparation. -/
 theorem target_unit {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
     (leg : Leg site parameter quarter) :
-    leg.target.unit = RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter (leg.actual.data.point_eq 1)
+    leg.target.unit = Roots.SquareRoot.Owner.Transport.castOwnerParameter (leg.actual.data.point_eq 1)
       leg.actual.prepared.finishOwner := by
   rewrite [leg.target.unit_eq, leg.target.trace_eq, leg.actual.prepared.read_finish]
   rfl

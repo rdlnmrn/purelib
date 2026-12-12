@@ -236,7 +236,6 @@ theorem original_reversed_raw : left.edge.reverse.doubledWinding + right.edge.re
   rewrite [original_boundary_period.2] at actual
   exact actual
 
-
 /-- An original interior chart point with squared radius one half and retained rational Cartesian coordinates. -/
 private def interiorPoint : Point Rational := ⟨1 / 2, 1 / 2⟩
 

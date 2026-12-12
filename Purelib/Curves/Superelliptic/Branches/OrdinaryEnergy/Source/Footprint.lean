@@ -5,6 +5,11 @@ public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Source
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Uniform.AffineReference.Ordinary
 import Purelib.Tactic.Ring
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Ordinary source energy paid by the saved affine footprint -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -19,9 +24,9 @@ open Purelib.Polynomial
 open Purelib.Geometry.Rational
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 open PrimitiveSewing (PrimitiveValues)
@@ -55,16 +60,15 @@ namespace LeafPrimitives
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
 open Purelib.Data.Rat
 open Fraction.Order
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy (PreparedTriangle)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy (PreparedTriangle)
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint
   (targetRow targetMove)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region (Budget)
+open Purelib.Roots.Power.Frame.Preparation.Region (Budget)
 open Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 
 variable {paidPolynomial : CoefficientPolynomial} {paidBox : Box}
   {primitive : DensePrimitive paidPolynomial paidBox} {center reading : Canonical} {radius epsilon : Rational}
   {saved : PreparedTriangle primitive center radius epsilon reading} {floor : Nat}
-
 
 set_option cleanup.letToHave false in
 /-- A source loss family below the half floor preserves that half on the exact prepared assembly.

@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.SuffixTraversal.FirstChordTerminal
-public import Purelib.RootIsolation.Progressive.Power.Traversal.Move
-public import Purelib.RootIsolation.Progressive.Power.LiftEdges
+public import Purelib.Roots.Progressive.Power.Traversal.Move
+public import Purelib.Roots.Progressive.Power.LiftEdges
 
 /-! # The actual move behind the retained first reverse chord -/
 
@@ -15,7 +15,7 @@ open Purelib.Geometry.Rational
 open BoundaryGrid.SourcePayments.Radial (lowerSuffixEdges)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Unit.Chain.Basic.UnitChain (EdgeEntries)
+open Purelib.Roots.Power.Unit.Chain.Basic.UnitChain (EdgeEntries)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 open BoundaryPreparation.FrameSources

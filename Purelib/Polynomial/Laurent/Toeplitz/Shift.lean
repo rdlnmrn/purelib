@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Polynomial.Laurent.Toeplitz
-import Purelib.RootIsolation.Multiplicity.Circle.Comparison.Shift
+import Purelib.Roots.Multiplicity.Circle.Comparison.Shift
 
 /-!
 # Nonminimal polynomializing shifts of the same Laurent index
@@ -24,7 +24,7 @@ public theorem nonminimal_index {source : LaurentPolynomial} {normalized : Norma
     (comparison : Comparison normalized paths clearance) (extra : Nat)
     {shiftedPaths : Boundary.Substitutions (DensePolynomial.shift extra normalized.polynomial)}
     {shiftedClearance : Boundary.Clearance shiftedPaths}
-    (shifted : RootIsolation.Multiplicity.Circle.Comparison shiftedPaths shiftedClearance) :
+    (shifted : Roots.Multiplicity.Circle.Comparison shiftedPaths shiftedClearance) :
     ((normalized.poleOrder + extra : Nat) : Int) - (shifted.inventory.insideCount : Int) =
       comparison.index :=
   (comparison.circle.polynomial.shift_balance normalized.poleOrder extra shifted).trans comparison.index_eq.symm

@@ -5,11 +5,11 @@ import Purelib.Data.Fin.Product.Code
 import Purelib.Data.List.Nodup
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.OfFn.Nodup
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
-import Purelib.RootIsolation.Power.Mesh
-import Purelib.RootIsolation.Power.Mesh.Exterior
-import Purelib.RootIsolation.Power.Mesh.Sewing
-import Purelib.RootIsolation.Power.Mesh.Transport
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Mesh
+import Purelib.Roots.Power.Mesh.Exterior
+import Purelib.Roots.Power.Mesh.Sewing
+import Purelib.Roots.Power.Mesh.Transport
 import Purelib.Topology.Surface.Sewing.VertexSewing
 
 /-!
@@ -29,8 +29,8 @@ open Purelib.Data
 open Purelib.Data.Fin.Product
 open Purelib.Data.List
 open Purelib.Polynomial
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 

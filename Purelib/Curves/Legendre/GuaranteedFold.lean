@@ -72,7 +72,7 @@ open Purelib.LinearAlgebra.Matrix.Integral
 
 open Purelib.LinearAlgebra.Matrix.Inverse
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
 open Purelib.Topology.Knot
 

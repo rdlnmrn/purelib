@@ -26,13 +26,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.RootContinuation.RootRadialBoundary
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialBoundary
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisJunctions
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisJoins
 import Init.Prelude
@@ -58,13 +56,20 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib
 
@@ -84,11 +89,11 @@ open Purelib.Integration.Path
 
 open Purelib.LinearAlgebra.Gaussian.Energy
 
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Branches
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
 @[expose] public section
 
@@ -97,10 +102,10 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisJoinErr
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (ParameterEdge)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (ParameterEdge)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy (RegularBasisPolynomials)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives (SourcePrimitive)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBank (Bank)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentOwners (Owners)
@@ -110,24 +115,24 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentChartRequests.Cha
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisJunctions (BasisJunctionRequests)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse (UniformBounds)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBounds (BasisBounds)
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Rat.Fraction.Compatibility
-open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity (coefficientNormSq)
 
 variable {genus count index depth readingIndex floor minimum : Nat} {curve :
   HyperellipticCurve genus}
   {differential : Differential genus} {collar :
-    Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar.Data curve}
-  {cap : Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse.Data curve collar} {parent :
-    Purelib.Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
+    Reciprocal.ReciprocalExteriorCollar.Data curve}
+  {cap : Reciprocal.ReciprocalInnerInverse.Data curve collar} {parent :
+    Hyperelliptic.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : PreparedPatch parent} {data :
-    Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels.Data patch count}
-  {regular : Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds.Data cap} {source :
+    Reciprocal.UniformReciprocalModels.Data patch count}
+  {regular : Reciprocal.Disk.RegularBounds.Data cap} {source :
     SourcePrimitive data index}
   {box : Purelib.Geometry.Rational.Box} {capSample :
-    Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Sample cap differential index box}
+    Reciprocal.Cap.Primitives.Sample cap differential index box}
   {target : Coordinate}
   {polynomials : RegularBasisPolynomials cap
     index box}
@@ -268,16 +273,16 @@ def build (polynomials : CapBasisEnergy.RegularBasisPolynomials cap index box)
     {links : Owners.Links owners} (junctions : ParentBasisJunctions.BasisJunctionRequests basis joinTarget joinFloor
       owners links)
     (branch : HyperellipticReciprocal.originOrder curve = 1) (later : junctions.maximum ≤ readingIndex) :
-    Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisJoinErrors.BasisJoinSample polynomials coefficients
+    Reciprocal.Disk.ParentBasisJoinErrors.BasisJoinSample polynomials coefficients
       energyDepth plans cells evaluated joinTarget := by
-  let errors := Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisJoinErrors.basisJoinErrors polynomials
+  let errors := Reciprocal.Disk.ParentBasisJoinErrors.basisJoinErrors polynomials
     coefficients energyDepth plans cells evaluated
   let total := Data.Gaussian.Norm.Sum.Basic.gaussianSum errors
   have bound := Data.Gaussian.Norm.Sum.Bounds.normSq_sum_le errors _
-    (Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisJoinErrors.basisJoinErrors_bounded polynomials coefficients
+    (Reciprocal.Disk.ParentBasisJoinErrors.basisJoinErrors_bounded polynomials coefficients
       branch plans cells evaluated junctions later)
   exact ⟨errors, rfl, errors.length, rfl,
-    Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisJoinErrors.basisJoinErrors_length polynomials coefficients
+    Reciprocal.Disk.ParentBasisJoinErrors.basisJoinErrors_length polynomials coefficients
     energyDepth plans cells evaluated,
     total, rfl, bound.trans_eq (by ring1)⟩
 

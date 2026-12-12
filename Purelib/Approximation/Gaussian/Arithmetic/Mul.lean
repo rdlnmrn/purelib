@@ -234,7 +234,6 @@ def coherentMul_two_left (value : CoherentNamed) :
       (Sum.Congruence.coherentAdd_respects (CoherentNamed.mul one value) value
         (CoherentNamed.mul one value) value (coherentMul_one_left value) (coherentMul_one_left value)))
 
-
 /-- Negating an exact scalar factor agrees with stateful negation of the original product channel. -/
 def coherentMul_neg_left_constant (coefficient : Data.Gaussian.Basic.Canonical)
     (input : Coherent.CoherentNamed) :

@@ -1,11 +1,13 @@
 module
 
 public import Purelib.Polynomial.Geometry.Grid.CellContacts.Routes
-public import Purelib.Riemann.Paths.ClearBoxPathWinding
+public import Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
 import Purelib.Polynomial.Geometry.Grid.Winding
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Geometry.Rational.Box.Hull
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Roots.Continuation
 
 /-! # Winding of actual contact-anchor connectors
 
@@ -23,8 +25,8 @@ open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.ClearBoxPathWinding.ClearBoxPaths (windingPotential)
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding.ClearBoxPaths (windingPotential)
 
 variable {polynomial : ClearPath.GaussianPolynomial} {ambient : Box}
 variable {grid : ClearGrid polynomial ambient}

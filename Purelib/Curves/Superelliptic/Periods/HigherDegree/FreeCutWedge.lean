@@ -12,6 +12,11 @@ import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.AssemblyClocks
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.FreeCutSources
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Source-wedge smallness theorem for the higher-degree closed cut with opaque clocks -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -22,9 +27,9 @@ open Purelib
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Integration.InverseModel
+open Purelib.Roots
 open Purelib.Topology.Surface.Boundary.BoundaryContactSources (BoundaryContactBank)
 open Purelib.Topology.Surface.Sewing (SewingForest)
 open Purelib.Topology.Surface.Sewing.SewingConnected.SewingForest (SinglePolygon)
@@ -168,7 +173,7 @@ section
 open Purelib
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Topology.Surface.Boundary.BoundaryContactSources (BoundaryContactBank)
 open Purelib.Topology.Surface.Cut.BoundaryWord (ClosedCutWord)
 open Purelib.Topology.Surface.Sewing (SewingForest)
@@ -218,10 +223,10 @@ public theorem freeCut_wedgeOnSources {sheets : Nat} {curve : Curve sheets}
     (radiusBound : FixedSlopeSupportRadii frame collars)
     {fine : collars.Refinement}
     {poly : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
-    {consts : Riemann.Normalization.InverseRootComparison.Power.MismatchConstants
+    {consts : InverseRootComparison.Power.MismatchConstants
       ⟨sheets, neighborhoods.sheetsPositive⟩}
     {ceil : {v : Rational //
-      v = Riemann.Normalization.InverseRootPolynomial.Power.threshold
+      v = InverseRootPolynomial.Power.threshold
         ⟨sheets, neighborhoods.sheetsPositive⟩ ∧ 0 < v}}
     {sources : InverseSources prepared.cells poly consts ceil}
     (fineOrdered : sources.depth ≤ prepared.cells.depth + fine.1)

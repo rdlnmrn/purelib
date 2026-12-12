@@ -5,15 +5,15 @@ import Purelib.Curves.Legendre.Paths.Projection
 import Purelib.Curves.Legendre.Paths.Preparation
 public import Purelib.Curves.Legendre.Squarefree
 import Purelib.Data.Fin
-public import Purelib.RootIsolation.FTA.Squarefree.Input
+public import Purelib.Roots.FTA.Squarefree.Input
 public import Purelib.Data.Fin.Cases
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Rotation
 import Purelib.Geometry.Rational.Box.Outside
 public import Purelib.Data.Gaussian.Power
 public import Purelib.Data.Vector.Dependent
-import Purelib.RootIsolation.FTA.Squarefree.Prepare
-import Purelib.RootIsolation.Owner.Family.Basic
+import Purelib.Roots.FTA.Squarefree.Prepare
+import Purelib.Roots.Owner.Family.Basic
 
 /-!
 # Intrinsic preparation of original Legendre frames
@@ -32,7 +32,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial
 
 /-- The actual frame chart and its position-to-logical-branch reading at its same original parameter.

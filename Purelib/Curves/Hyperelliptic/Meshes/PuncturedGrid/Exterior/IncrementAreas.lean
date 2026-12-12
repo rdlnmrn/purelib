@@ -17,13 +17,12 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RequestedHoleCentering
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideCenteredRemainder
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideOccurrenceReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Integration.Path.CenteredPathIncrements
-public import Purelib.Riemann.Paths.RectangularTraceIncrementBlocks
+public import Purelib.Curves.Hyperelliptic.Paths.RectangularTraceIncrementBlocks
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -43,17 +42,17 @@ import Purelib.Integration.Path.JoinedTrace
 import Purelib.Integration.Path.JoinedTraceIncrements
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.RectangularCenteredPerimeter
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Paths.RectangularPerimeterTraces
-import Purelib.Riemann.Readings.RectangularObservationAssembly
+import Purelib.Curves.Hyperelliptic.Integration.RectangularCenteredPerimeter
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularPerimeterTraces
+import Purelib.Integration.Readings.RectangularObservationAssembly
 
 open Purelib.Integration.Path.CenteredPathIncrements
 
-open Purelib.Riemann.Paths.RectangularTraceIncrementBlocks
+open Purelib.Curves.Hyperelliptic.Paths.RectangularTraceIncrementBlocks
 
 open Purelib.Curves
 
@@ -63,7 +62,7 @@ open Purelib.Data.Rat
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib
 
@@ -74,10 +73,10 @@ The cached centered areas certify their internal path areas, with each source
 occurrence's orientation kept separate from its natural trace ordering. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.IncrementAreas
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Paths.RectangularTraceIncrementBlocks.MatchedHorizontalSide.Trace
-open Purelib.Riemann.Paths.RectangularTraceIncrementBlocks.MatchedVerticalSide.Trace
+open Purelib.Curves.Hyperelliptic.Paths.RectangularTraceIncrementBlocks.MatchedHorizontalSide.Trace
+open Purelib.Curves.Hyperelliptic.Paths.RectangularTraceIncrementBlocks.MatchedVerticalSide.Trace
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}

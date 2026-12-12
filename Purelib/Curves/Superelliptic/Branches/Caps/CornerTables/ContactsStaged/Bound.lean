@@ -6,6 +6,11 @@ import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Pay an attached cap contact at its materialized staged corner table -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -13,7 +18,6 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open Purelib
 open Purelib.Data
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_pos quarterRadius_scale_mono)
-open Purelib.Riemann.Normalization
 open Purelib.Data.Rat
 open Purelib.Data.Fin.Cyclic.Successor (cyclicSuccessor)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
@@ -22,7 +26,7 @@ open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (SourceContact)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps.Attachment (FamilyPreparation)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement
 open Exteriors.HoleBoundary.Continuations.Lift.Cycle.BranchOverlaps.ParameterPath.Polygon

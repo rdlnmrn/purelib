@@ -2,15 +2,15 @@ module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Affine
 
-import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Normalization.InverseModelEdgeTransition
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+import Purelib.Integration.InverseModel.InverseModelEdgeTransition
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveBoundary
-public import Purelib.Riemann.Integration.PrimitiveEdgeControl
+public import Purelib.Integration.Rectangular.PrimitiveEdgeControl
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
@@ -23,19 +23,23 @@ import Purelib.Data.Rat.Fraction
 import Mathlib.Algebra.Group.Defs
 import Purelib.Tactic.Ring
 
+open Purelib.Integration.InverseModel
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
 open Purelib.Data
 
 open Purelib.Data.Gaussian.Norm.Basic
 
 open Purelib.Geometry.Rational
 
-open Purelib.Riemann.Comparison
 
-open Purelib.Riemann.Comparison.PrimitiveEdgeComparison
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison
 
-open Purelib.Riemann.Integration
 
-open Purelib.Riemann.Normalization
 
 open Purelib.Topology.Polygon
 
@@ -61,17 +65,17 @@ from projected endpoint coincidence.
 namespace Purelib.Topology.Surface.Sewing.SewnPrimitiveAnalyticControl
 
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveBoundary
-open Purelib.Riemann.Integration.PrimitiveEdgeControl
+open Purelib.Integration.Rectangular.PrimitiveEdgeControl
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian Polynomial Box half correction
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian Polynomial Box half correction
   residualStep correction_residual residualStep_contracts Model)
 
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces (FaceBank)
-open Purelib.Riemann.Comparison.PrimitiveEdgeComparison (RegionClearance PrimitiveOverlapBounds DensePrimitive
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison (RegionClearance PrimitiveOverlapBounds DensePrimitive
   PrimitiveEdgeAnchor)
-open Purelib.Riemann.Normalization.InverseModelEdgeTransition (EdgeTransition)
+open Purelib.Integration.InverseModel.InverseModelEdgeTransition (EdgeTransition)
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)
 open Purelib.Topology.Surface.Cut.Patch (CutPatch)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveBoundary (TriangleEdgeOwner)
@@ -103,7 +107,7 @@ variable {polynomial numerator leftCoefficient rightCoefficient : InverseRootPol
 
 /-- Any two rational cuts are permitted, including reversed and degenerate segments. Only the genuinely local polynomial
 readbacks are required; the actual sewn increments may already carry nonzero errors. -/
-theorem sewn_charge_le (control : Riemann.Integration.PrimitiveEdgeControl bounds edge leftPrimitive rightPrimitive
+theorem sewn_charge_le (control : PrimitiveEdgeControl bounds edge leftPrimitive rightPrimitive
   anchor)
     (joined : EndpointGluing.PrimitiveSew leftValues rightValues firstEdge secondEdge)
     (left : FaceBank.EdgeReading leftBank firstOwner) (right : FaceBank.EdgeReading rightBank secondOwner)

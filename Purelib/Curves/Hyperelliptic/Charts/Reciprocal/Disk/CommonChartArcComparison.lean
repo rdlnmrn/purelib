@@ -26,12 +26,12 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCov
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.RootContinuation.RootRadialPairedArcs
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialPairedArcs
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonChartJoinedFans
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedPairedArcArea
@@ -46,9 +46,10 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Path.Dyadic.DyadicTrace
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Normalization.ReciprocalDiskCommonSourceCharts
+import Purelib.Curves.Hyperelliptic.Normalization.ReciprocalDiskCommonSourceCharts
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -63,10 +64,10 @@ open Purelib.Algebra
 open Purelib.Curves
 open Purelib.Data
 open Purelib
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 
 open Purelib.Data.Rat.Fraction.Compatibility
@@ -217,7 +218,7 @@ radial depth. -/
   intro radialDepth
   rw [(evaluated.entries.get i).evaluated.chart.retained.area.evaluated.chart.originalArea_eq]
   unfold CommonChartFanBank.FanBankRequest.ArcArea
-    Periods.CenteredBilinearPath.area
+    CenteredBilinearPath.area
   rw [← FiniteSum.Fin.sumFin_sub]
   exact weighted_bound _ _ (fun edge =>
     (prepared.edge_bound branch i edge radialDepth).trans_eq (readback edge).symm)

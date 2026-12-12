@@ -331,7 +331,6 @@ theorem firstColumn_readings (index : Quadrant)
   exact triangle_readings index expressions source columns original _ _ _
     firstInside middleInside lastInside firstScan middleScan lastScan
 
-
 section Readings
 
 variable (index : Quadrant)

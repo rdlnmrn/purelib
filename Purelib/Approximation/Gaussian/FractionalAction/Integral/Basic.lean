@@ -19,7 +19,7 @@ public import Purelib.Approximation.Matrix.Operational.Integral.Action
 import Purelib.Approximation.Matrix.Operational.Integral.Basic
 public import Purelib.Data.Gaussian.Cast
 public import Purelib.LinearAlgebra.Matrix.Basic
-public import Purelib.Riemann.Periods.PeriodMatrix
+public import Purelib.Approximation.Matrix.Operational.Named
 
 /-!
 # Integral fractional-linear operations on coherent Gaussian names
@@ -42,8 +42,7 @@ open Purelib.Approximation.Matrix.Operational.Integral
 open Purelib.Approximation.Matrix.Operational.Integral.Basic (integralNamedMatrix integralNamedMatrix_apply)
 open Purelib.Data.Gaussian
 open Purelib.LinearAlgebra.Matrix
-open Purelib.Riemann.Periods
-open Purelib.Riemann.Periods.PeriodMatrix
+open Purelib.Approximation.Matrix.Operational.Named
 
 /-- The two-dimensional integral matrix carrier. -/
 abbrev IntegralMatrix := Purelib.LinearAlgebra.Matrix.Basic.IntegralMatrix

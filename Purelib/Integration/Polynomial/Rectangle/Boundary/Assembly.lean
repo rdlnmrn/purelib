@@ -2,7 +2,7 @@ module
 
 import Purelib.Algebra.FiniteSum.Fin
 
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 public import Purelib.Integration.Polynomial.Rectangle.Boundary.Corners
 import Purelib.Data.Gaussian.Basic
 import Purelib.Tactic.Ring

@@ -1,9 +1,11 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Variation.Point
-import Purelib.Riemann.RootContinuation.RootContinuationCongruence
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+import Purelib.Roots.Continuation.RootContinuationCongruence
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
 import Purelib.Data.Gaussian.Norm.Basic
+
+open Purelib.Roots.Continuation
 
 /-! # Same-point comparison of independently retained parameter steps
 
@@ -23,9 +25,8 @@ open Purelib
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
 
 variable {parameter increment firstPoint lastPoint : Canonical} {firstCount lastCount : Nat}
     {firstPatch : ContinuedNeighborhood (Paths.polynomial parameter) firstCount}

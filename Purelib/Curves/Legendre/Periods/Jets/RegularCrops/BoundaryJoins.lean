@@ -6,10 +6,12 @@ import Purelib.Data.Sigma.Factories
 public import
   Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Parents
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Routes
-import Purelib.Riemann.Topology.PreparedRefinementRootChains.Occurrence
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain.Occurrence
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains.Occurrence
+import Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements.CenteredPathChain.Occurrence
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions.Endpoints
 import Purelib.Approximation.Gaussian.Equivalence
+
+open Purelib.Roots.Coherent
 
 /-! # Actual cross-parent and literal closing joins of the cached physical crops
 
@@ -38,14 +40,14 @@ open Purelib.Data.List (DependentProduct)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Integration.PreparedDyadicRefinements (AllParentsProper)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
-open Purelib.Riemann.Readings.UniformPreparedRequests (RequestedParents)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDyadicRefinements (AllParentsProper)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (RequestedParents)
 
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Geometry.Rational (Box)
 
@@ -77,7 +79,7 @@ variable {targets : CellEndpoints.Targets original stage}
 variable {branches : BranchIsolation.Data (Fibre.frameCurve frame)}
 variable {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
 variable {bank : BranchCellBank (Fibre.frameCurve frame) branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)} {splits : PrimitiveSplits axes parents}
 variable (located : LocatedPrimitiveSplits axes splits)
 variable (classified : LocatedPrimitiveSplits.Classifications faces located)
@@ -90,14 +92,14 @@ variable (domains : FaceDomainBank frames faces.regulars)
 
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial.Geometry.Grid.ClearGrid.Cell (Contacts)
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid
 
 variable {located classified regular requests occurrences domains}
 variable (kept : RegularCrops located classified regular requests occurrences domains)
 
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions (Interval)
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (RootChain Named)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (RootChain Named)
 
 namespace Selected
 
@@ -111,7 +113,8 @@ variable (selected : Selected (kept := kept) (parentIndex := parentIndex))
   (located.fragmentsAt parentIndex).fragmentAt selected.position
 
 /-- Read the actual regular-location payload already retained at this SAME crop occurrence. -/
-@[expose] def location : Riemann.Meshes.PuncturedGridFaces.RegularLocation faces.regulars selected.fragment.cell :=
+@[expose] def location : Curves.Hyperelliptic.Meshes.PuncturedGridFaces.RegularLocation faces.regulars
+  selected.fragment.cell :=
   (DependentProduct.get (splits.partitionAt parentIndex).intervals
     (DependentProduct.get parents regular parentIndex) selected.position).val
 
@@ -229,12 +232,12 @@ def adjacentEquivalent (roots : RootChain parents sourceName finishName) :
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Coherent.CoherentRoot.StateCache (Entry)
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 attribute [local irreducible]
   Purelib.Curves.Legendre.Paths.polynomial
-  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
   Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
@@ -393,12 +396,12 @@ def closingEquivalent (roots : RootChain parents root root) :
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Coherent.CoherentRoot.StateCache (Entry)
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 attribute [local irreducible]
   Purelib.Curves.Legendre.Paths.polynomial
-  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
   Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
@@ -486,12 +489,12 @@ variable (roots : RootChain parents root root)
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Coherent.CoherentRoot.StateCache (Entry)
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 attribute [local irreducible]
   Purelib.Curves.Legendre.Paths.polynomial
-  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
   Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
@@ -643,8 +646,8 @@ end ClosedForwarding
 
 namespace OnRoute
 
-variable {routeBase : Riemann.Meshes.FramedPuncturedGrid (Fibre.frameCurve frame) branches higher}
-variable (originalRoute : Riemann.Meshes.LiftedPuncturedGrid routeBase)
+variable {routeBase : Curves.Hyperelliptic.Meshes.FramedPuncturedGrid (Fibre.frameCurve frame) branches higher}
+variable (originalRoute : Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid routeBase)
 variable (covered : Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh.CoveredParents
   localCount parents)
 variable {routePoint : LiftedPoint 2}
@@ -652,7 +655,7 @@ variable (routeChain : CenteredPathChain parents (start := routePoint) (finish :
 variable (inside : ∀ parent ∈ parents,
   (Cuts.Ambient (Fibre.frameCurve frame)).Contains (parent.edge.point 0) ∧
     (Cuts.Ambient (Fibre.frameCurve frame)).Contains (parent.edge.point 1))
-variable (route : Riemann.Meshes.LiftedPuncturedGrid.CoveredRoute originalRoute covered routeChain inside)
+variable (route : Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid.CoveredRoute originalRoute covered routeChain inside)
 variable (occurrences) (routeTarget : Rational) (positive : 0 < routeTarget)
 variable (routeKept : OnRoute (parameter := parameter) (frame := frame) (basis := basis) (count := count)
     (floor := floor) (sheet := sheet) (targets := targets) (originalRoute := originalRoute) (covered := covered)

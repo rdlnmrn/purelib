@@ -12,9 +12,8 @@ import Purelib.Polynomial.Geometry.ClearPath
 
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
-public import Purelib.Riemann.Meshes.GridLiftedBoundarySimplicity
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundarySimplicity
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryCounts

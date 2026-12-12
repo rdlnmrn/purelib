@@ -9,13 +9,15 @@ import Purelib.Data.Rat.Fraction
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Topology.Polygon.Stokes
-public import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
-public import Purelib.Riemann.Periods.CenteredBilinearPath
+public import Purelib.Integration.Periods.DyadicBilinearBoundaryRibbon
+public import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
 
 public section
 
@@ -99,7 +101,6 @@ theorem tail_terminal (depth : Nat) (first last : Fraction.Rational) : Dyadic.Dy
 
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Periods in
 open Purelib.Topology.Polygon in
 /-- The ordered dyadic vertex trace has exactly the recursively defined dyadic boundary area.
 
@@ -138,7 +139,6 @@ end
 
 open Purelib.Algebra in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Periods in
 open Purelib.Topology.Polygon in
 /-- The indexed path area equals the ordered list trace area. -/
 theorem indexed_area {Vertex : Type} (values : Vertex → Stokes.PrimitivePoint) (first : Vertex) (rest : List Vertex) :
@@ -155,7 +155,6 @@ theorem indexed_area {Vertex : Type} (values : Vertex → Stokes.PrimitivePoint)
 
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Periods in
 open Purelib.Topology.Polygon in
 /-- The indexed dyadic trace area equals the original recursive dyadic boundary area. -/
 theorem indexed_dyadic_area (values : Fraction.Rational → Stokes.PrimitivePoint) (depth : Nat) (first last :

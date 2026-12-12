@@ -3,8 +3,8 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Bounds.Box
 public import Purelib.RationalFunctions.Residual.Local.Basic
-public import Purelib.RootIsolation.Isolation.Coprime.Protection
-import Purelib.RootIsolation.State.WindingOne.Basic
+public import Purelib.Roots.Isolation.Coprime.Protection
+import Purelib.Roots.State.WindingOne.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 
 section
@@ -25,7 +25,7 @@ namespace LocalQuotientContext
 variable {source opposite : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient :
   Purelib.Geometry.Rational.Box}
 
-open Purelib.RootIsolation in
+open Purelib.Roots in
 open Purelib.RationalFunctions in
 /-- Refine the retained source state to the coprimality-protected state.
 

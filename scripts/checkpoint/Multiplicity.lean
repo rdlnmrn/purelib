@@ -10,16 +10,18 @@ public import scripts.checkpoint.InitialExtraction
 public import scripts.checkpoint.CoherentRootSamples
 import scripts.checkpoint.RawSubdivision
 public import Purelib.Approximation.Gaussian.Sequence.SamplePrefix
-public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Admission
+public import Purelib.Roots.Multiplicity.CCL.Polynomial.Admission
 import Purelib.RationalFunctions.ArgumentPrinciple.CCL.Build
-import Purelib.RootIsolation.FTA.Positive.Build
-import Purelib.RootIsolation.Multiplicity.Family.Build
-import Purelib.RootIsolation.Multiplicity.Observation.Build
+import Purelib.Roots.FTA.Positive.Build
+import Purelib.Roots.Multiplicity.Family.Build
+import Purelib.Roots.Multiplicity.Observation.Build
 import Purelib.Polynomial.Dense.Gaussian.Unit
-public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Build
-public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Persistent
+public import Purelib.Roots.Multiplicity.CCL.Polynomial.Build
+public import Purelib.Roots.Multiplicity.CCL.Polynomial.Persistent
 import Purelib.Data.CCL.Transducer.Machine.History
 import Purelib.System.FilePath
+
+open Purelib.Roots.Coherent
 
 /-!
 # Original multiplicity and CCL results from checked saved isolation
@@ -41,7 +43,7 @@ public section
 
 namespace MultiplicityCheckpoint
 
-open Purelib.RootIsolation.Multiplicity
+open Purelib.Roots.Multiplicity
 open Purelib.RationalFunctions.ArgumentPrinciple
 open Purelib.Data.List (DependentProduct)
 
@@ -51,8 +53,7 @@ open Purelib.Data.Json (toJson)
 open IntegrationCheckpoint (fractionData gaussianData)
 open Purelib.Polynomial
 open Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
-open Purelib.RootIsolation
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
 open CoherentRoot (CertifiedName)
 open Purelib.Approximation.Gaussian
 open Purelib.RationalFunctions
@@ -550,7 +551,7 @@ channel, source equation and every admission field identical.
 
 section
 
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial
+open Purelib.Roots.Multiplicity.CCL.Polynomial
 open Purelib.Data.CCL.Transducer (Machine)
 
 /-- Prepare exact original numerical replies for one persistent observation request.

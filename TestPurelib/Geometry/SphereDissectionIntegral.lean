@@ -44,7 +44,7 @@ open Purelib.Geometry.Rational.Box (PolynomialBoundary)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.RationalFunctions.Curve.Canonical
 open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)

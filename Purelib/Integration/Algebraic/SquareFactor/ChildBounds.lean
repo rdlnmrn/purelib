@@ -16,8 +16,8 @@ import Purelib.Integration.Algebraic.SquareFactor.MeshBounds
 import Purelib.Integration.Algebraic.SquareFactor.OwnedCells
 import Purelib.Integration.Algebraic.SquareFactor.PathContinuation
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
+import Purelib.Geometry.Rational.Affine.ParameterSubdivision
+import Purelib.Roots.PreparedSheetContinuationCore
 public import Purelib.Integration.Algebraic.SquareFactor.ChildMeshes
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
@@ -28,6 +28,9 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial
+open Purelib.Roots
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
@@ -43,8 +46,8 @@ pays only for the parent's uncertainty and the new children's uncertainty.
 namespace Purelib.Integration.Algebraic.SquareFactor.ChildBounds
 
 open Purelib.Integration.Polynomial.Gaussian.Path
-open Purelib.Riemann
-open Purelib.Riemann.Branches Purelib.Integration.Algebraic.SquareFactor
+open Purelib.Curves.Hyperelliptic
+open Purelib.Integration.Algebraic.SquareFactor
 open Purelib.Integration.Algebraic.SquareFactor.ChildMeshes (Block)
 
 open Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
@@ -79,7 +82,6 @@ theorem cellCount : block.cells.length = 2 ^ depth := by
 open Purelib.Approximation.Rational in
 open Purelib.Data.List in
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.Branches in
 /-- Each retained child's squared parameter width is the original parent's width scaled by the depth's quarter radius.
 -/
 theorem width_sq (cell : Cell safe) (member : cell ∈ block.cells) :

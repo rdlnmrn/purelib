@@ -26,12 +26,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.RootContinuation.RootRadialBoundary
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialBoundary
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartReadings
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
@@ -47,13 +46,18 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves
 
@@ -65,7 +69,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -73,7 +77,7 @@ public section
 acquired on the two retained common intervals. -/
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonConnector
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 open Purelib.Data.Gaussian.Basic.Canonical
 
 variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
@@ -88,7 +92,7 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
   {regular : RegularBounds.Data cap} {bounds :
     ReciprocalPaddedInverse.UniformBounds regular.padded}
   {depth floor sourceFloor : Nat} {target sourceTarget rightSourceTarget :
-    Normalization.InverseRootPolynomial.Coordinate}
+    InverseRootPolynomial.Coordinate}
   {first next : CommonCover.BasisCommonInterval cover covers}
   {leftRequest : IntervalChartRequest.BasisIntervalChartRequest first regular
     depth target sourceTarget floor sourceFloor}
@@ -105,7 +109,7 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
   {bank : SourceLocations.BasisSourceLocations.SampleBank covers index}
   {basis : ReciprocalPaddedBasisBounds.BasisBounds bounds}
   {joined : ArcOwners.Join leftRequest.last.point rightRequest.first.point}
-  {joinTarget : Normalization.InverseRootPolynomial.Coordinate} {joinFloor : Nat}
+  {joinTarget : InverseRootPolynomial.Coordinate} {joinFloor : Nat}
 
 /-- The retained primitive values determine the actual connector increment;
 its radial estimate includes the signed joining ribbon. -/
@@ -115,16 +119,16 @@ structure BasisCommonConnector (left :
     (right : CommonChartReadings.BasisIntervalChartRequest.Plan.Acquisition
       rightPlan anchorBank bank stage)
     (coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus) (radialDepth : Nat) (joinTarget :
-      Normalization.InverseRootPolynomial.Coordinate) where
+      InverseRootPolynomial.Coordinate) where
   /-- The cached polynomial basis value at the original left interval's last root reading. -/ firstValue :
-    Normalization.InverseRootPolynomial.Gaussian
+    InverseRootPolynomial.Gaussian
   /-- The first value uses exactly the retained left endpoint coordinate. -/ first_eq : firstValue = polynomials.value
     coefficients left.evaluated.last.root.coordinate
   /-- The cached polynomial basis value at the original right interval's first root reading. -/ lastValue :
-    Normalization.InverseRootPolynomial.Gaussian
+    InverseRootPolynomial.Gaussian
   /-- The last value uses exactly the retained right endpoint coordinate. -/ last_eq : lastValue = polynomials.value
     coefficients right.evaluated.first.root.coordinate
-  /-- The cached actual connector increment. -/ increment : Normalization.InverseRootPolynomial.Gaussian
+  /-- The cached actual connector increment. -/ increment : InverseRootPolynomial.Gaussian
   /-- The connector is the last retained endpoint value minus the first. -/ increment_eq : increment = lastValue -
     firstValue
   /-- The connector increment meets the original joining target homogeneously in the coefficient norm. -/

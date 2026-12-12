@@ -346,7 +346,6 @@ end Purelib.Topology.Surface.Triangulation.Incidence.Path
 
 end
 
-
 public section
 
 namespace Purelib.Topology.Surface.Triangulation.VertexLink

@@ -1,9 +1,9 @@
 module
 
 public import Purelib.Curves.Superelliptic.Sheets.Owners
-import Purelib.RootIsolation.Power.MeshCoords.Evaluation.Probes.Bounds
-public import Purelib.RootIsolation.Power.MeshCoords.Evaluation.Probes
-import Purelib.RootIsolation.Power.MeshCoords.Images
+import Purelib.Roots.Power.MeshCoords.Evaluation.Probes.Bounds
+public import Purelib.Roots.Power.MeshCoords.Evaluation.Probes
+import Purelib.Roots.Power.MeshCoords.Images
 import Purelib.Approximation.Gaussian.Name.Coherent.Power
 import Purelib.Approximation.Gaussian.Geometric.Apart
 import Purelib.Approximation.Gaussian.Geometric.Equivalence
@@ -13,7 +13,7 @@ import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Geometric
 
 /-! # The original affine owners of the saved ordinary probes -/
 
-namespace Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.ProbeQueries
+namespace Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.ProbeQueries
 
 open Purelib
 open Purelib.Data
@@ -141,4 +141,4 @@ public def affineOwnerMatching_read (queries : ProbeQueries mesh coordinates cou
   exact (owners.sheetEquivalent sheet).transport rfl (congrArg (fun index =>
     (curve.sheetValues (queries.affinePoint probe) (queries.affinePoint_nonzero probe) index).value.name) same.symm)
 
-end Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.ProbeQueries
+end Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.ProbeQueries

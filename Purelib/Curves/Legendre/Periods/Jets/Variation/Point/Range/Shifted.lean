@@ -29,7 +29,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction
 open Purelib.Data.Rat.Bounds
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 
 variable {parameter point : Canonical} {count : Nat}
     {patch : ContinuedNeighborhood (Paths.polynomial parameter) count} (range : Range patch)

@@ -4,7 +4,6 @@ import Purelib.Curves.Superelliptic.Periods
 import Purelib.Curves.Superelliptic.Topology.RiemannHurwitz
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Gaussian.QuadraticForm
-import Purelib.Riemann.Periods.PeriodMatrix
 import TestPurelib.Curves.Superelliptic.Inputs
 
 /-!
@@ -24,7 +23,7 @@ open Purelib.Curves.Superelliptic
 open Purelib.Data.Vector.Basic (vectorOfFn)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm
   (NonzeroVector RationalVector imaginaryQuadraticForm)
-open Purelib.Riemann.Periods.PeriodMatrix
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
   (MatrixEquivalent matrixMul normalize transpose)
 open TestPurelib.Curves.Superelliptic.Inputs
   (linearCurve quadraticCurve quarticCurve quinticCurve)

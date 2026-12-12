@@ -1,8 +1,12 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Payment.Fold.Step
-public import Purelib.Riemann.Branches.PreparedSheetContinuation.Subdivision.Width
-import Purelib.Riemann.Branches.PreparedSheetContinuation
+public import Purelib.Roots.PreparedSheetContinuation.Subdivision.Width
+import Purelib.Roots.PreparedSheetContinuation
+
+open Purelib.Polynomial
+
+open Purelib.Roots.Continuation
 
 /-! # Physical factor comparison along the actual subdivision spine
 
@@ -25,12 +29,11 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Branches.PreparedSheetContinuation
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Roots.PreparedSheetContinuation
   (Owner Endpoint StepRequest CachedSource Subdivision prepared advance)
-open Purelib.Riemann.Paths (PreparedTraceBudget)
+open Purelib.Curves.Hyperelliptic.Paths (PreparedTraceBudget)
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}

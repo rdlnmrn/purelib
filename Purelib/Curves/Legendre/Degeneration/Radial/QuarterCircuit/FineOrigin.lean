@@ -7,6 +7,8 @@ import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.List.Flatten.Occurrence
 import Purelib.Curves.Legendre.Periods.Fibre
 
+open Purelib.Roots.SquareRoot.Continuation
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Literal global source origins on the same scheduled fine quarter execution
 
@@ -38,7 +40,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.List
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Input.Realization.Sources (FineOriginCache)
 
 variable {site : Fin 2} {parameter : Canonical} {circuit : Transport.Circuit site parameter}
@@ -59,7 +61,7 @@ variable (sources : Execution.Cache.Sources (frame := frame) (basis := basis) (m
 
 attribute [local irreducible] coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 /-- The actual selected fine Origin cache on one SAME quarter/Block occurrence of this original execution.
 

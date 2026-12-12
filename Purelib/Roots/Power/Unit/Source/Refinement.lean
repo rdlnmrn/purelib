@@ -1,0 +1,136 @@
+module
+
+import Purelib.Data.Gaussian.Basic
+import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Nat.Positive
+import Purelib.Data.Rat.Fraction
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Field
+import Purelib.Geometry.Rational.Box.CenteredSquare
+
+import Purelib.Geometry.Rational.Box.Separation
+import Purelib.Polynomial.Dense.Basic
+import Purelib.Polynomial.Power.Gaussian
+import Purelib.Roots.FTA.Squarefree.Basic
+import Purelib.Roots.Power.Isolation
+import Purelib.Roots.Power.Isolation.Track
+public import Purelib.Roots.Power.Unit.Box
+import Purelib.Roots.Power.Unit.Newton
+import Purelib.Roots.Power.Unit.Radius
+import Purelib.Roots.Power.Unit.Source
+import Purelib.Data.Rat.Fraction.Arithmetic
+import Purelib.Geometry.Rational.Box.Refinement
+import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.Track.Basic
+import Purelib.Tactic.Ring
+
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Data.Nat.Positive (RootDegree)
+
+open Purelib.Data.Gaussian.Norm.Basic (normSq)
+
+open Purelib.Data
+
+open Purelib
+
+open Purelib.Data.Rat
+
+open Purelib.Geometry.Rational
+
+open Purelib.Polynomial
+
+open Purelib.Roots
+
+public section
+
+/-! Refinement and separation of the source boxes for unit power roots. -/
+
+namespace Purelib.Roots.Power.Unit.Source.Refinement
+
+open Purelib.Data.Gaussian
+
+/-- The source state used to compute the Newton correction is retained inside
+its resulting robust owner. -/
+theorem unitRobustSourceState_refinesBox
+    {parameter : Canonical} (parameterNonzero : parameter ≠ 0)
+    (parameterUnit : normSq parameter = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (index : Fin degree.value) :
+    (Power.Unit.Source.unitRobustSourceState parameterNonzero parameterUnit degree
+      degreeAtLeastTwo index).box.Refines
+        (Power.Unit.Box.unitRobustBox parameterNonzero parameterUnit degree degreeAtLeastTwo
+          index) := open Purelib.Algebra.Field in by
+  let r := Power.Unit.Radius.unitRobustRadius parameterUnit degree degreeAtLeastTwo
+  let q := r / 4
+  have qNonnegative : (0 : Fraction.Rational) ≤ q :=
+    Fraction.Order.Field.div_nonneg_direct
+      (Power.Unit.Radius.unitRobustRadius_pos parameterUnit degree degreeAtLeastTwo).le
+      (by decide)
+  have twiceQLe : 2 * q ≤ r := by
+    have inverseFour : (4 : Fraction.Rational)⁻¹ = 1 / 4 := by decide
+    dsimp only [q]
+    rw [ExplicitField.div_eq_mul_inv, inverseFour]
+    have coefficient : (2 : Fraction.Rational) * (1 / 4) = 1 / 2 := by decide
+    calc
+      2 * (r * (1 / 4 : Fraction.Rational)) =
+          ((2 : Fraction.Rational) * (1 / 4)) * r := by ring1
+      _ = (1 / 2 : Fraction.Rational) * r := by rw [coefficient]
+      _ ≤ 1 * r :=
+        Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
+          (by decide) (Power.Unit.Radius.unitRobustRadius_pos parameterUnit degree
+            degreeAtLeastTwo).le
+      _ = r := by ring1
+  exact Box.CenteredSquare.box_refines_centeredSquare_of_anchor_near qNonnegative
+    (Power.Unit.Radius.unitRobustRadius_pos parameterUnit degree degreeAtLeastTwo).le
+    (Power.Unit.Source.unitRobustSourceState_diagonalSq_le_quarterRadius_sq parameterNonzero
+      parameterUnit degree degreeAtLeastTwo index)
+    (Power.Unit.Newton.unitRobustNewton_displacement_le_quarterRadius_sq parameterNonzero
+      parameterUnit degree degreeAtLeastTwo index)
+    twiceQLe
+
+/-- The robust source state refines its own original isolated track's initial box. -/
+theorem unitRobustSourceState_refinesInitial
+    {parameter : Canonical} (parameterNonzero : parameter ≠ 0)
+    (parameterUnit : normSq parameter = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (index : Fin degree.value) :
+    (Power.Unit.Source.unitRobustSourceState parameterNonzero parameterUnit degree
+      degreeAtLeastTwo index).box.Refines
+        (Power.Isolation.Track.isolatedTrack parameterNonzero degree degreeAtLeastTwo index).initial.box :=
+  (Power.Isolation.Track.isolatedTrack parameterNonzero degree degreeAtLeastTwo index).nested
+    (Power.Isolation.Track.isolatedTrack parameterNonzero degree degreeAtLeastTwo index).initial
+    (Power.Unit.Radius.unitRobustSourceRadius parameterUnit degree degreeAtLeastTwo)
+    (Power.Unit.Radius.unitRobustSourceRadius_pos parameterUnit degree degreeAtLeastTwo)
+
+/-- The two source states retain the original isolation family's positive
+coordinate separation. -/
+theorem unitRobustSourceState_pairwiseSeparated
+    {parameter : Canonical} (parameterNonzero : parameter ≠ 0)
+    (parameterUnit : normSq parameter = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (left right : Fin degree.value) (different : left ≠ right) :
+    (Power.Unit.Source.unitRobustSourceState parameterNonzero parameterUnit degree
+      degreeAtLeastTwo left).box.Separated
+        (Power.Unit.Source.unitRobustSourceState parameterNonzero parameterUnit degree
+          degreeAtLeastTwo right).box := by
+  let castIndex : Fin degree.value →
+      Fin (Purelib.Polynomial.Power.Gaussian.rootPolynomial parameter degree).natDegree :=
+    Fin.cast (Purelib.Polynomial.Power.Gaussian.rootPolynomial_degree parameter degree).symm
+  have castDifferent : castIndex left ≠ castIndex right := by
+    intro equal
+    apply different
+    apply Fin.ext
+    have values := congrArg (fun index => index.val) equal
+    change left.val = right.val at values
+    exact values
+  have initialSeparated := FTA.Squarefree.AdapterResult.trackAt_pairwiseSeparated
+    (Power.Isolation.isolationResult parameterNonzero degree degreeAtLeastTwo)
+    (castIndex left) (castIndex right) castDifferent
+  exact Box.Separated.of_refines initialSeparated
+    (unitRobustSourceState_refinesInitial parameterNonzero parameterUnit degree
+      degreeAtLeastTwo left)
+    (unitRobustSourceState_refinesInitial parameterNonzero parameterUnit degree
+      degreeAtLeastTwo right)
+
+end Purelib.Roots.Power.Unit.Source.Refinement

@@ -18,8 +18,8 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Dense.Gaussian.Primitive.Certificate (DensePrimitive)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy (preparePositiveTriangle)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy (preparePositiveTriangle)
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
 open Mesh.Coordinates (ProbeQueries QueryAt firstRow)

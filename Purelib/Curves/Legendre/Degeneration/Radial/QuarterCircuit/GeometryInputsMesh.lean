@@ -5,6 +5,8 @@ public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterPayment.Regular
 public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterPayment.PaymentProgramme
 public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterPayment.Crops
 
+open Purelib.Roots.Coherent
+
 /-! # Source assembly and certified gap preparation on a geometric execution -/
 
 public section
@@ -24,7 +26,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
 variable {site : Fin 2} {parameter : Canonical} {circuit : Transport.Circuit site parameter}
 variable {data : (index : Fin 6) →
@@ -77,12 +79,12 @@ with the original source programme. -/
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Coherent.CoherentRoot.StateCache (Entry)
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 attribute [local irreducible]
   Purelib.Curves.Legendre.Paths.polynomial
-  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
   Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add

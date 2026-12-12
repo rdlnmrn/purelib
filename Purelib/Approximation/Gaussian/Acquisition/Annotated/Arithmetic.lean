@@ -9,7 +9,7 @@ import Purelib.Approximation.Gaussian.Acquisition.Provenance
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 public import Purelib.Approximation.Gaussian.Arithmetic.Mul
 public import Purelib.Approximation.Gaussian.Provenance.Rational.Arithmetic
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 import Purelib.Approximation.Gaussian.Name.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Data.Gaussian.Basic

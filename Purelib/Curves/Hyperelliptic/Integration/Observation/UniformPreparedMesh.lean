@@ -14,16 +14,16 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuation
-public import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
-import Purelib.Riemann.Integration.PreparedDyadicRefinements
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods
-import Purelib.Riemann.Meshes.UniformPrimitiveMesh
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Riemann.Integration.PreparedSubdivisionAutomaticModels
+import Purelib.Polynomial.ClearSheetContinuation
+import Purelib.Roots.PreparedSheetContinuation
+public import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinementsCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedDyadicRefinements
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods
+import Purelib.Roots.SquareRoot.UniformPrimitiveMesh
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionAutomaticModels
 import Init.Data.List.Lemmas
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -34,12 +34,18 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Power.Gaussian
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.RootContinuation.SquareRootDegree
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootDegree
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.Track.Basic
+
+open Purelib.Roots.SquareRoot
+
+open Purelib.Roots
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Covered executable prepared subdivisions
@@ -64,15 +70,13 @@ open Purelib.Geometry
 open Purelib.Geometry.Path.Gaussian
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Branches.ClearSheetContinuation
-open Purelib.Riemann.Branches.PreparedSheetContinuation
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Meshes.UniformPrimitiveMesh
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Polynomial.ClearSheetContinuation
+open Purelib.Roots.PreparedSheetContinuation
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements
+open Purelib.Roots.SquareRoot.UniformPrimitiveMesh
 
 /-- Exact rational coordinates and quantitative bounds. -/
 private abbrev Coordinate := Fraction.Rational
@@ -82,15 +86,15 @@ private abbrev Gaussian := Data.Gaussian.Basic.Canonical
 private abbrev Box := Rational.Box
 /-- The executable Gaussian polynomial defining the curve. -/
 private abbrev Polynomial := Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial
-open Purelib.Riemann.Meshes.UniformPrimitiveMesh (firstEndpoint lastEndpoint)
+open Purelib.Roots.SquareRoot.UniformPrimitiveMesh (firstEndpoint lastEndpoint)
 
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods (Bounds)
-open Purelib.Riemann.Meshes.UniformPrimitiveMesh (Mesh)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods (Bounds)
+open Purelib.Roots.SquareRoot.UniformPrimitiveMesh (Mesh)
 
 /-- The retained square-root owner for the polynomial value at an endpoint. -/
 abbrev Owner := SquareRootContinuationChain.Owner
@@ -284,7 +288,7 @@ variable {ambient : Rational.Box} {start finish :
   {segment : ClearPath.ClearSegment curve.polynomial ambient start finish} {within :
     segment.WithinAmbient}
   {owner : Owner (curve.polynomial.eval
-    (segment.pointAt Purelib.Riemann.Meshes.UniformPrimitiveMesh.firstEndpoint.parameter))} {sheet : Fin 2}
+    (segment.pointAt UniformPrimitiveMesh.firstEndpoint.parameter))} {sheet : Fin 2}
 
 /-- Retain a covered segment from supplied subdivision and center caches.
 

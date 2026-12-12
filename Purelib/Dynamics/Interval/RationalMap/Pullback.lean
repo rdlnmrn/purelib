@@ -1,11 +1,11 @@
 module
 
-public import Purelib.RootIsolation.Roots.CCL.Terminal.RealBracket
+public import Purelib.Roots.CCL.Terminal.RealBracket
 
 public import Purelib.Dynamics.Interval.EndpointCover
 public import Purelib.Dynamics.Interval.RationalMap.Iterate
 public import Purelib.Dynamics.Interval.RationalMap.IVT
-import Purelib.RootIsolation.Real.TotalBank
+import Purelib.Roots.Real.TotalBank
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 import Purelib.Approximation.Gaussian.Name.Coherent.RealProjection
@@ -73,7 +73,7 @@ open Purelib.Approximation.Gaussian.Provenance.Algebraic (Sidecar)
 open Purelib.Approximation.Gaussian.Provenance.Algebraic
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_antitone)
 open Purelib.Dynamics.Interval.EndpointCover (Weak OwnedInterval IntervalWithin)
-open Purelib.RootIsolation.Real (TotalRealBank TotalRealSite isolateTotal)
+open Purelib.Roots.Real (TotalRealBank TotalRealSite isolateTotal)
 
 private theorem nat_le_max_left' (a b : Nat) : a ≤ Nat.max a b := by
   change a ≤ if a ≤ b then b else a
@@ -401,9 +401,9 @@ At a singleton the saved cleared-denominator equation supplies the exact root, f
 def RatPreimageResult.readBracket {f : Map} {u v t : CoherentNamed}
     (output : Data.CCL.Name.RealBracket.Realization (RatPreimageResult f u v t) RatPreimageResult.root)
     (owner : Sidecar t) (d : Nat) (covers : owner.polynomial.coeffs.length ≤ d + 1) (k : Nat) :
-    RootIsolation.Roots.CCL.Terminal.BracketReading
+    Roots.CCL.Terminal.BracketReading
       (homogSubst owner.polynomial d (gaussianPolynomial f.num) (gaussianPolynomial f.den)) output.bracket k :=
-  RootIsolation.Roots.CCL.Terminal.readRealization output
+  Roots.CCL.Terminal.readRealization output
     (homogSubst_vanishes_of_mulEq f owner d covers output.result.mulEq) k
 
 /-- Exclude an operationally real `r ∈ [source.left, source.right]` with `f(r) ≃ t` from being

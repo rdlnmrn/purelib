@@ -4,9 +4,8 @@ import Purelib.Curves.Legendre.Degeneration.Radial.QuarterCircuit.InputsMesh
 import Purelib.Curves.Legendre.Degeneration.Radial.QuarterPayment.Physical
 public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.System.IO
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.Riemann.Branches.ClearSheetContinuation
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 public import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 
 import Purelib.Examples.Curves.Legendre.Degeneration.PhysicalPayment.Fixture
@@ -39,7 +38,7 @@ open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
 open Steps.Acquisition.Quarter.Circuit
 open Steps.Acquisition.Quarter
 open Radial.Clearance.Envelope
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
 /-- Positivity of the unit target request. -/
 private theorem one_positive : (0 : Rational) < 1 := by decide
@@ -47,7 +46,7 @@ private theorem one_positive : (0 : Rational) < 1 := by decide
 /-- Positivity of the fixed radial circuit scale. -/
 private theorem two_positive : (0 : Rational) < 2 := by decide
 
-open Purelib.RootIsolation in
+open Purelib.Roots in
 /-- Construct the lifted mesh from one retained bank of original line frames.
 
 The displayed counts force the actual retained base, frame, edge and triangle

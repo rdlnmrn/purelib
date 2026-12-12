@@ -1,7 +1,7 @@
 module
 
 import TestPurelib.Curves.Superelliptic.Grid
-import Purelib.RootIsolation.Power.Grid.EdgeBank.Cell
+import Purelib.Roots.Power.Grid.EdgeBank.Cell
 import Purelib.Polynomial.Geometry.Grid.Extension
 -- The paid fixture bodies identify its original source and retained chart-domain bank.
 import TestPurelib.Curves.Superelliptic.Infinity.ClosedQuintic.Fixture
@@ -12,8 +12,8 @@ namespace TestPurelib.Curves.Superelliptic.Infinity.ClosedQuintic
 
 open TestPurelib.Curves.Superelliptic.Inputs
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid (RegularFace)
-open Purelib.RootIsolation.Power
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power
+open Purelib.Roots.Power.Frame.Preparation
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Geometry.Grid.FromStates (ContainsVertex)
 

@@ -26,8 +26,8 @@ variable {sheets : Nat}
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {coarseDepth extra : Nat} {coarse : Refinement cells coarseDepth}
   {fine : Refinement cells (coarseDepth + extra)}
   {coarseExteriors : Exteriors coarse} {fineExteriors : Exteriors fine}

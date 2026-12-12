@@ -1,9 +1,14 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Source
-public import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.OrdinaryLoss
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.OrdinaryLoss
 public import Purelib.Curves.Superelliptic.Differentials.FacePrimitives.Energy.Leaf.DescendantPayment
 import Purelib.Data.Nat.Order
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Pre-mesh ordinary payments for the original affine footprint -/
 
@@ -21,10 +26,10 @@ open Dense.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 open Purelib.Geometry.Rational (Box)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy (PreparedTriangle)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy (PreparedTriangle)
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve degree.value DegreeShape} {neighborhoods : Neighborhoods curve}

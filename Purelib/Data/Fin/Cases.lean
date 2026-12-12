@@ -14,7 +14,7 @@ split successor-size indices into their first coordinate or retained predecessor
 Each proof uses natural constructor cases and the supplied strict finite bound.
 -/
 
-namespace Purelib.Examples.Riemann.ExplicitLegendreConnectors
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendreConnectors
 
 /-- Every index of `Fin 3` equals one of its 3 displayed coordinates.
 
@@ -32,29 +32,9 @@ private theorem finThree_cases (index : Fin 3) :
   exact False.elim (Nat.not_lt_zero value (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
     (bound)))))
 
-end Purelib.Examples.Riemann.ExplicitLegendreConnectors
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendreConnectors
 
-namespace Purelib.Examples.Riemann.ExplicitLegendreFrame
-
-/-- Every index of `Fin 3` equals one of its 3 displayed coordinates.
-
-Natural constructor cases identify each coordinate with its displayed finite
-value. The retained strict bound excludes every further successor. -/
-private theorem finThree_cases (index : Fin 3) :
-    index = 0 ∨ index = 1 ∨ index = 2 := by
-  rcases index with ⟨value, bound⟩
-  rcases value with _ | value
-  · exact Or.inl rfl
-  rcases value with _ | value
-  · exact Or.inr (Or.inl rfl)
-  rcases value with _ | value
-  · exact Or.inr (Or.inr (rfl))
-  exact False.elim (Nat.not_lt_zero value (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
-    (bound)))))
-
-end Purelib.Examples.Riemann.ExplicitLegendreFrame
-
-namespace Purelib.Examples.Riemann.ExplicitLegendreLoopBaseBranches
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendreFrame
 
 /-- Every index of `Fin 3` equals one of its 3 displayed coordinates.
 
@@ -72,29 +52,9 @@ private theorem finThree_cases (index : Fin 3) :
   exact False.elim (Nat.not_lt_zero value (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
     (bound)))))
 
-end Purelib.Examples.Riemann.ExplicitLegendreLoopBaseBranches
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendreFrame
 
-namespace Purelib.Examples.Riemann.ExplicitLegendreOneLoop
-
-/-- Every index of `Fin 3` equals one of its 3 displayed coordinates.
-
-Natural constructor cases identify each coordinate with its displayed finite
-value. The retained strict bound excludes every further successor. -/
-private theorem finThree_cases (index : Fin 3) :
-    index = 0 ∨ index = 1 ∨ index = 2 := by
-  rcases index with ⟨value, bound⟩
-  rcases value with _ | value
-  · exact Or.inl rfl
-  rcases value with _ | value
-  · exact Or.inr (Or.inl rfl)
-  rcases value with _ | value
-  · exact Or.inr (Or.inr (rfl))
-  exact False.elim (Nat.not_lt_zero value (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
-    (bound)))))
-
-end Purelib.Examples.Riemann.ExplicitLegendreOneLoop
-
-namespace Purelib.Examples.Riemann.ExplicitLegendrePreparedPeriods
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendreLoopBaseBranches
 
 /-- Every index of `Fin 3` equals one of its 3 displayed coordinates.
 
@@ -112,29 +72,9 @@ private theorem finThree_cases (index : Fin 3) :
   exact False.elim (Nat.not_lt_zero value (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
     (bound)))))
 
-end Purelib.Examples.Riemann.ExplicitLegendrePreparedPeriods
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendreLoopBaseBranches
 
-namespace Purelib.Examples.Riemann.ExplicitLegendreSegment
-
-/-- Every index of `Fin 3` equals one of its 3 displayed coordinates.
-
-Natural constructor cases identify each coordinate with its displayed finite
-value. The retained strict bound excludes every further successor. -/
-private theorem finThree_cases (index : Fin 3) :
-    index = 0 ∨ index = 1 ∨ index = 2 := by
-  rcases index with ⟨value, bound⟩
-  rcases value with _ | value
-  · exact Or.inl rfl
-  rcases value with _ | value
-  · exact Or.inr (Or.inl rfl)
-  rcases value with _ | value
-  · exact Or.inr (Or.inr (rfl))
-  exact False.elim (Nat.not_lt_zero value (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
-    (bound)))))
-
-end Purelib.Examples.Riemann.ExplicitLegendreSegment
-
-namespace Purelib.Examples.Riemann.ExplicitLegendreZeroLoop
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendreOneLoop
 
 /-- Every index of `Fin 3` equals one of its 3 displayed coordinates.
 
@@ -152,7 +92,67 @@ private theorem finThree_cases (index : Fin 3) :
   exact False.elim (Nat.not_lt_zero value (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
     (bound)))))
 
-end Purelib.Examples.Riemann.ExplicitLegendreZeroLoop
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendreOneLoop
+
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendrePreparedPeriods
+
+/-- Every index of `Fin 3` equals one of its 3 displayed coordinates.
+
+Natural constructor cases identify each coordinate with its displayed finite
+value. The retained strict bound excludes every further successor. -/
+private theorem finThree_cases (index : Fin 3) :
+    index = 0 ∨ index = 1 ∨ index = 2 := by
+  rcases index with ⟨value, bound⟩
+  rcases value with _ | value
+  · exact Or.inl rfl
+  rcases value with _ | value
+  · exact Or.inr (Or.inl rfl)
+  rcases value with _ | value
+  · exact Or.inr (Or.inr (rfl))
+  exact False.elim (Nat.not_lt_zero value (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
+    (bound)))))
+
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendrePreparedPeriods
+
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendreSegment
+
+/-- Every index of `Fin 3` equals one of its 3 displayed coordinates.
+
+Natural constructor cases identify each coordinate with its displayed finite
+value. The retained strict bound excludes every further successor. -/
+private theorem finThree_cases (index : Fin 3) :
+    index = 0 ∨ index = 1 ∨ index = 2 := by
+  rcases index with ⟨value, bound⟩
+  rcases value with _ | value
+  · exact Or.inl rfl
+  rcases value with _ | value
+  · exact Or.inr (Or.inl rfl)
+  rcases value with _ | value
+  · exact Or.inr (Or.inr (rfl))
+  exact False.elim (Nat.not_lt_zero value (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
+    (bound)))))
+
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendreSegment
+
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendreZeroLoop
+
+/-- Every index of `Fin 3` equals one of its 3 displayed coordinates.
+
+Natural constructor cases identify each coordinate with its displayed finite
+value. The retained strict bound excludes every further successor. -/
+private theorem finThree_cases (index : Fin 3) :
+    index = 0 ∨ index = 1 ∨ index = 2 := by
+  rcases index with ⟨value, bound⟩
+  rcases value with _ | value
+  · exact Or.inl rfl
+  rcases value with _ | value
+  · exact Or.inr (Or.inl rfl)
+  rcases value with _ | value
+  · exact Or.inr (Or.inr (rfl))
+  exact False.elim (Nat.not_lt_zero value (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
+    (bound)))))
+
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendreZeroLoop
 
 namespace Purelib.Data.Fin.Cases
 

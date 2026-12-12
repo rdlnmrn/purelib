@@ -2,7 +2,7 @@ module
 
 public import Purelib.Polynomial.Piecewise.Basic
 public import Purelib.LinearAlgebra.SpectralFlow.Scalar.BoundaryAlgebraic
-public import Purelib.RootIsolation.Sturm.SignTable.Systems
+public import Purelib.Roots.Sturm.SignTable.Systems
 import Purelib.Algebra.Galois.OrderedExtension.Taylor
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -28,7 +28,7 @@ open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
 open Purelib.Polynomial.Dense.Rational.Roots
 open FactorAt (negativeInertia)
 open Purelib.LinearAlgebra.SpectralFlow.Scalar
-open Purelib.RootIsolation.Sturm
+open Purelib.Roots.Sturm
 open Cut (SingletonCut)
 
 /-! ## 1. Exact nonnegativity and L-infinity bounds over all finite ordered extensions -/

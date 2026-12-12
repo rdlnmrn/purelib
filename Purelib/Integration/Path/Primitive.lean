@@ -1,9 +1,9 @@
 module
+public import Purelib.Approximation.Matrix.Operational.Named
 
 public import Purelib.Data.List.Path
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Map
-import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Arithmetic.Distributive
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
@@ -41,6 +41,8 @@ open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
 integration programs. Their boundary certificates compare the retained endpoint
 names and integral outputs without replacing either owner. -/
 
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
+
 public section
 
 namespace Purelib.Integration.Path.Primitive
@@ -48,7 +50,6 @@ namespace Purelib.Integration.Path.Primitive
 open Purelib.Approximation.Gaussian
 open Purelib.Integration.Path
 open Purelib
-open Purelib.Riemann.Periods
 
 /-- The coherent difference of the original finish and start values, formed as negative start plus finish. -/
 @[expose] def primitiveDifference (start finish : CoherentNamed) : CoherentNamed :=
@@ -788,7 +789,7 @@ tails, without a program-output factory or another complete source fold.
 def geometricComparison {start finish : CoherentNamed} {path : PrimitivePath start finish}
     (actual : Integral path) (geometric : Geometric.GeometricApproximation)
     (original : geometric = Program.Gaussian.Basic.RefinementProgram.geometricSum path.programs) :
-    Equivalence.NamedEquivalent actual.output.name (PeriodMatrix.geometricNamed geometric).name := by
+    Equivalence.NamedEquivalent actual.output.name (geometricNamed geometric).name := by
   let programs := path.programs
   let positions := List.ofFn (fun index : Fin programs.length => index)
   have ordered : positions.map (fun index => programs[index.val]'index.isLt) = path.programs :=
@@ -1256,7 +1257,7 @@ entry. Successor recursion compares the head output and the same indexed tail. -
   | 0, start, _programs => by
       change Equivalence.NamedEquivalent
         (CoherentNamed.Coherence.exact 0).name
-        (PeriodMatrix.geometricNamed
+        (geometricNamed
           (Geometric.GeometricApproximation.exact
             0)).name
       exact Equivalence.NamedEquivalent.symm
@@ -1299,7 +1300,7 @@ The comparison reassociates their ordered additions without choosing new names. 
             (sumNamed fun index => (programs index).output)).name
   | 0, start, _programs => by
       let exactZero := CoherentNamed.Coherence.exact 0
-      let geometricZero := PeriodMatrix.geometricNamed
+      let geometricZero := geometricNamed
         (Geometric.GeometricApproximation.exact 0)
       have insertExact : Equivalence.NamedEquivalent start.name
           (CoherentNamed.add start exactZero).name :=
@@ -1314,7 +1315,7 @@ The comparison reassociates their ordered additions without choosing new names. 
           (Equivalence.NamedEquivalent.symm
             Geometric.Coherent.Comparison.geometricZero_equivalent_exact)
       simpa only [cumulativePrimitiveFinish, sumNamed, exactZero,
-        geometricZero, PeriodMatrix.geometricNamed] using
+        geometricZero, geometricNamed] using
         Equivalence.NamedEquivalent.trans insertExact
           replaceZero
   | count + 1, start, programs => by

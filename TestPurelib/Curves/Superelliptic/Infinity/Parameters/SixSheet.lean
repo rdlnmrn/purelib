@@ -11,7 +11,7 @@ import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Polynomial.Power.Gaussian.Bezout
 import Purelib.Polynomial.Power.Gaussian.Squarefree
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 import Purelib.Data.Nat.GCD.Extended
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -40,7 +40,7 @@ open RootProducts.ComponentCoordinates.ReciprocalPreparation
 open RootProducts.ComponentCoordinates.ReciprocalPreparation.OuterRadius
 open Purelib.Polynomial
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
 open TestPurelib.Curves.Superelliptic.Inputs
 
 /-- Six sheets retain the same original quartic polynomial and validity certificates. -/

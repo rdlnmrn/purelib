@@ -13,7 +13,7 @@ open Purelib.Data renaming Vector → Vec
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
-open Purelib.Riemann.Periods.PeriodMatrix (NamedMatrix)
+open Purelib.Approximation.Matrix.Operational.Named (NamedMatrix)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle Triangulation)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps.Attachment (FamilyPreparation)
 open Purelib.Topology.Surface.Cut.BoundaryWord (ClosedCutWord)

@@ -24,7 +24,7 @@ open Purelib.LinearAlgebra.Matrix.Determinant.Laplace (scalarDeterminant scalarD
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
 open Purelib.Polynomial.Dense.Rational.Roots
-open Purelib.RootIsolation.Sturm.Count.Basic (sturmRootCount2)
+open Purelib.Roots.Sturm.Count.Basic (sturmRootCount2)
 open Purelib.Data.Rat.Sign.Basic (sign sign_of_pos sign_of_neg)
 open Clusters
 

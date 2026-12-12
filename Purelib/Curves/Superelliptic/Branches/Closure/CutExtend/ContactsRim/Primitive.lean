@@ -5,6 +5,11 @@ import Purelib.Curves.Superelliptic.Branches.Closure.CutExtend.ContactsRimPrimit
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.CutPayment
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts.Order
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # The original primitive increments at a finite to infinity cut contact -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -15,12 +20,11 @@ open Gaussian.Basic (Canonical)
 open Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Topology.Surface.Boundary
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.Topology.Surface.Sewing
 open PrimitiveSewing (PrimitiveValues)
 open SewnPrimitiveContacts

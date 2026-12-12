@@ -67,7 +67,6 @@ theorem chordalSq_invert_one (x y : GaussianLine) :
   rw [cross, Basic.normSq_neg, add_comm (Basic.normSq x.q), add_comm (Basic.normSq y.q)]
   rfl
 
-
 /-- Squared chordal quadrance is nonnegative. -/
 theorem chordalSq_nonneg (x y : GaussianLine) :
   0 ≤ chordalSq x y := by

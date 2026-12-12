@@ -2,10 +2,14 @@ module
 
 public import Purelib.Curves.Superelliptic.Differentials.Polynomial.Face.InverseModel.Alignment
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Primitive
-import Purelib.Riemann.Normalization.InverseModelDerivativeBounds
+import Purelib.Integration.InverseModel.InverseModelDerivativeBounds
 import Purelib.Polynomial.Clearance.Box.Region
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Power.Residual.Bounds
+
+open Purelib.Integration.InverseModel
+
+open Purelib.Approximation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -34,10 +38,9 @@ open Dense.Gaussian
 open Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Geometry.Rational
 open Purelib.Approximation.Rational.Geometric
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
-open Purelib.Riemann.Normalization
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector NonzeroGaussianVector)
 open Purelib.Algebra.FiniteSum.Fin
 

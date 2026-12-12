@@ -1,4 +1,5 @@
 module
+public import Purelib.Integration.Energy.AffineTriangle
 
 public import Purelib.Curves.Superelliptic.Infinity.DiskPrimitives.PathModel
 import Purelib.Integration.Energy.AffineTriangle.InversePowerOrientation
@@ -22,7 +23,7 @@ open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Integration.Energy.AffineTriangle
   (crossEnergy crossEnergy_pos_of_inversePower_payment)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (Disk)
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)

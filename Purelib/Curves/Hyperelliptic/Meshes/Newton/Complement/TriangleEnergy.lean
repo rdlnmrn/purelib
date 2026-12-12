@@ -14,30 +14,32 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.OuterCornerReadback
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SelectedPerimeterIdentity
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleSums
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.BilinearGridBoundary
-import Purelib.Riemann.RootContinuation.NewtonObservationLocalEnergy
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
-import Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary
-import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
-import Purelib.Riemann.Topology.NewtonSewnExcision
-import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
-public import Purelib.Riemann.RootContinuation.NewtonGlobalTriangleEnergyReadback
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Integration.Periods.BilinearGridBoundary
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonObservationLocalEnergy
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRequestedObservationEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonGlobalSurfaceBoundary
+import Purelib.Curves.Hyperelliptic.Topology.NewtonRequestedSurfaceEnergy
+import Purelib.Curves.Hyperelliptic.Topology.NewtonSewnExcision
+import Purelib.Curves.Hyperelliptic.Topology.NewtonSynchronizedSurfaceRequests
+public import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalTriangleEnergyReadback
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 
-open Purelib.Riemann.Topology.NewtonGlobalSurfaceBoundary
+open Purelib.Integration.Periods
 
-open Purelib.Riemann.RootContinuation.NewtonGlobalTriangleEnergyReadback.SynchronizedSurfaceRequests
+open Purelib.Curves.Hyperelliptic.Topology.NewtonGlobalSurfaceBoundary
+
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonGlobalTriangleEnergyReadback.SynchronizedSurfaceRequests
 
 open Purelib.Algebra
 
@@ -49,7 +51,7 @@ open Purelib.Data.Rat
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
@@ -89,7 +91,7 @@ def remainingCachedCornerBoundary (cache : RootContinuation.NewtonObservationLoc
   FiniteSum.Fin.sumFin (fun position => PuncturedGrid.SelectedPerimeterIdentity.SelectedSides.value
     (ObservationLower.remainingFaceMask excision position) (FiniteSum.Fin.sumFin
     (fun sheet : Fin 2 =>
-    Periods.BilinearGridBoundary.cornerArea
+    BilinearGridBoundary.cornerArea
       (OuterCorners.cachedValue cache coefficients position
         sheet 0)
       (OuterCorners.cachedValue cache coefficients position
@@ -120,7 +122,7 @@ theorem remaining_cornerBoundary_cached {assemblies :
   apply FiniteSum.Fin.sumFin_congr
   intro sheet
   let face := (faces.get sheet).get position
-  change Periods.BilinearGridBoundary.cornerArea
+  change BilinearGridBoundary.cornerArea
     (OuterCorners.value face false false)
       (OuterCorners.value face true false)
     (OuterCorners.value face true true)

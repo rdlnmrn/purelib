@@ -40,7 +40,7 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
 open Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 /-- The actual latitude vector has constant coefficients zero and one in every original equatorial frame. -/
 theorem latitude_coordinates (point : Point Rational) : coordinates point latitude = ⟨0, 1⟩ := by

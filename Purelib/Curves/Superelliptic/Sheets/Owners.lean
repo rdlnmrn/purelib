@@ -1,9 +1,11 @@
 module
 
 public import Purelib.Curves.Superelliptic.Sheets.Construction
-import Purelib.RootIsolation.Power.Localization
+import Purelib.Roots.Power.Localization
 import Purelib.Data.Vector.Dependent
 public import Purelib.Data.Fin.Bijection.Search
+
+open Purelib.Roots.Coherent
 
 /-!
 # Original fibre-sheet owners of coherent curve readings
@@ -19,13 +21,12 @@ namespace Purelib.Curves.Superelliptic
 
 open Purelib
 open Purelib.Data
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Approximation.Gaussian.Name.Coherent
-open Purelib.Riemann.RootContinuation
 
 /-- Fixed original fibre owners with whole-program comparisons for the retained finite family of curve readings.
 

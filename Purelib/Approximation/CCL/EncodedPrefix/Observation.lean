@@ -7,7 +7,7 @@ import Purelib.Data.Rat.Interval.Basic
 import Purelib.Geometry.Projective.Chordal.Basic
 import Purelib.Measure.Distribution.Basic
 
-public import Purelib.CCL.Measure.Basic
+public import Purelib.Data.Rat.Fraction
 import Purelib.Data.CCL.Encoding.Cylinder.Certificate
 import Purelib.Data.Rat.Distance.Basic
 import Purelib.Geometry.Projective.Chordal.Probe.Sensitivity
@@ -65,13 +65,13 @@ finite projective-equivalence proof.  No quotient representative is chosen.
 
 namespace Purelib.Approximation.CCL.EncodedPrefix
 
-open Purelib.CCL.Measure (Coordinate)
+open Purelib.Data.Rat.Fraction (Rational)
 
 /-- Rational probe enclosure attached directly to one finite encoder run. -/
 def encodedProjectivePrefixProbeBound
     (fraction : SourceEncodingEncoderFracAlias)
     (numeratorNonzero : fraction.numerator ≠ 0)
-    (probe : GaussianLine → Coordinate) (factor : Coordinate)
+    (probe : GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
@@ -85,7 +85,7 @@ def encodedProjectivePrefixProbeBound
 theorem encodedProjectivePrefixProbeBound_contains_point
     (fraction : SourceEncodingEncoderFracAlias)
     (numeratorNonzero : fraction.numerator ≠ 0)
-    (probe : GaussianLine → Coordinate) (factor : Coordinate)
+    (probe : GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
@@ -104,7 +104,7 @@ theorem encodedProjectivePrefixProbeBound_contains_point
 theorem encodedProjectivePrefixProbeBound_contains_value
     (fraction : SourceEncodingEncoderFracAlias)
     (numeratorNonzero : fraction.numerator ≠ 0)
-    (probe : GaussianLine → Coordinate) (factor : Coordinate)
+    (probe : GaussianLine → Rational) (factor : Rational)
     (factorNonnegative : 0 ≤ factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
@@ -124,12 +124,12 @@ every compatible projective value. -/
 theorem encodedProjectivePrefixProbeBound_width_lt_requested
     (fraction : SourceEncodingEncoderFracAlias)
     (numeratorNonzero : fraction.numerator ≠ 0)
-    (probe : GaussianLine → Coordinate) (factor : Coordinate)
+    (probe : GaussianLine → Rational) (factor : Rational)
     (factorPositive : 0 < factor)
     (sensitive : ∀ left right,
       Distance.rationalSeparation (probe left) (probe right) ≤
         factor * Chordal.Basic.chordalSq left right)
-    (target : Coordinate) (targetPositive : 0 < target)
+    (target : Rational) (targetPositive : 0 < target)
     (enough : Budget.requiredProbeBlockCount target factor ≤
       (Blocks.encodeBlocks fraction numeratorNonzero).blocks.length) :
     (encodedProjectivePrefixProbeBound fraction numeratorNonzero probe factor

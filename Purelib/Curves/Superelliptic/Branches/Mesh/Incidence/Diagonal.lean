@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.DirectedSides
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.SourceEdges
 import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.Hosts
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Faces.DirectedSides
+import Purelib.Roots.Power.Frame.Preparation.Region.Faces.DirectedSides
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts.SourceSides
 import Purelib.Data.Fin.Cyclic.Successor
@@ -19,8 +19,8 @@ open Purelib.Data.List
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 open SewnPrimitiveContacts (SourceContact SourceEdge)

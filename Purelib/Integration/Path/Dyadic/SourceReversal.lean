@@ -15,7 +15,6 @@ import Purelib.Tactic.Ring
 Repeated parameters survive reversal, including stationary owner junctions. -/
 namespace Purelib.Integration.Path.Dyadic.SourceReversal
 
-
 section
 open Purelib.Integration.Path.Dyadic
 /-- Reverse the original parameter chain while moving its initial endpoint to the end. -/

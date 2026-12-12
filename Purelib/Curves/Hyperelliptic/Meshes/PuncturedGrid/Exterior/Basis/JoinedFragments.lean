@@ -29,14 +29,13 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Integration.Path.CenteredPathIncrements
 import Purelib.Integration.Path.ConjugateIncrementComparison
 import Purelib.Integration.Path.JoinedTrace
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Integration.Polynomial.Rectangle.SampleReadback
 public import Purelib.Integration.Polynomial.Rectangle.JoinedSampleBlocks
@@ -48,10 +47,16 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+
+open Purelib.Integration.Periods
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Integration.Polynomial.Rectangle
 
@@ -69,14 +74,14 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
 /-! Read complete cached physical paths through their common-source fragments. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.JoinedFragments
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.OwnerRequest (ownedValue)
 
@@ -125,7 +130,7 @@ structure SampledFragment {count : Nat} (values : Fin (count + 1) → Topology.P
   /-- The original coefficient-weighted common-basis owned fragment. -/ fragment :
     OwnedFragments.OwnedFragment (originals := originals)
     (coefficients := coefficients) data
-  /-- The cached centered sample of the supplied vertex values. -/ reading : Periods.CenteredBilinearPath.Sample values
+  /-- The cached centered sample of the supplied vertex values. -/ reading : CenteredBilinearPath.Sample values
   /-- The sample's increments are exactly the original fragment's cached owned increments. -/ increments_eq :
     Sample.increments reading = Sample.increments fragment.owned
 
@@ -228,7 +233,7 @@ theorem joined_fragments_area_bound {Vertex : Type} (values : Vertex → Topolog
       SampledFragment (originals := originals)
       (coefficients := coefficients) (data := data)
       (JoinedSampleBlocks.JunctionValues values (traces position.castSucc) (traces position.succ)))
-    {whole : Path.JoinedTrace.VertexTrace Vertex} (original : Periods.CenteredBilinearPath.Sample (fun vertex => values
+    {whole : Path.JoinedTrace.VertexTrace Vertex} (original : CenteredBilinearPath.Sample (fun vertex => values
       (whole.indexed vertex)))
     (traceEq : whole = Path.JoinedTrace.VertexTrace.concatenate traces) :
     let fragments := JoinedFragments.interleaveFragments (fun position
@@ -261,7 +266,7 @@ theorem joined_cached_source_area_bound {Vertex : Type} (values : Vertex → Top
       SampledFragment (originals := originals)
       (coefficients := coefficients) (data := data)
       (JoinedSampleBlocks.JunctionValues values (traces position.castSucc) (traces position.succ)))
-    {whole : Path.JoinedTrace.VertexTrace Vertex} (original : Periods.CenteredBilinearPath.Sample (fun vertex => values
+    {whole : Path.JoinedTrace.VertexTrace Vertex} (original : CenteredBilinearPath.Sample (fun vertex => values
       (whole.indexed vertex)))
     (traceEq : whole = Path.JoinedTrace.VertexTrace.concatenate traces)
     (chain : SourceChains.SourceChain

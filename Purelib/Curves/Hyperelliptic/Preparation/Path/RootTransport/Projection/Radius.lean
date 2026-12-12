@@ -7,9 +7,9 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
-import Purelib.RootIsolation.Newton.Restart.Separated.Boundary
+import Purelib.Roots.Newton.Restart.Separated.Boundary
 import Purelib.Tactic.Ring
-import Purelib.RootIsolation.Newton.Restart.Separated.Overlap.Separation
+import Purelib.Roots.Newton.Restart.Separated.Overlap.Separation
 
 /-! # A uniform restart radius paid by a separating projection
 
@@ -30,9 +30,9 @@ open Fraction.Order
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Bivariate
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor (denseTaylorRemainderBound denseTaylorRemainderBound_pos)
-open Purelib.RootIsolation.Track.Basic (WindingOneTrack)
-open Purelib.RootIsolation.Newton.Restart.Separated (uniquenessRadius_paid)
-open Purelib.RootIsolation.Newton.Restart.Separated.Basic (SeparatedRestartInput)
+open Purelib.Roots.Track.Basic (WindingOneTrack)
+open Purelib.Roots.Newton.Restart.Separated (uniquenessRadius_paid)
+open Purelib.Roots.Newton.Restart.Separated.Basic (SeparatedRestartInput)
 
 variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical}
   {interval : Interval.Bounds} {data : Prepared family origin direction interval} {bounds : data.RootBounds}

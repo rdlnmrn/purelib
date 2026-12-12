@@ -28,11 +28,10 @@ import Purelib.Data.Rat.Fraction
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Polynomial.Power.Gaussian
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.RootIsolation.Power.Bounds
-import Purelib.RootIsolation.Power.Frame.Move
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace
+import Purelib.Roots.Power.Bounds
+import Purelib.Roots.Power.Frame.Move
+import Purelib.Roots.Power.Frame.Preparation.Budget
+import Purelib.Roots.Power.Frame.Preparation.Budget.Trace
 
 /-!
 # Native tail of retained boundary point entries
@@ -60,9 +59,9 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power (Frame)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power (Frame)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseLipschitzBound)
 
 namespace ComponentPoint
@@ -165,7 +164,7 @@ def prepareNativePointTailWithChord
   let bound := inverse.state.localOwner.clearance.bound
   let slope := denseLipschitzBound (Power.Gaussian.rootPolynomial 0 curve.rootDegree) inverse.state.box
   have slopeRead : NativeStep.SourceSlopeRead saved coordinates sheet slope :=
-    RootIsolation.Power.Bounds.denseLipschitzBound_polynomial_eq 0
+    Roots.Power.Bounds.denseLipschitzBound_polynomial_eq 0
       (curve.polynomial.eval occurrence.entry.1.first) curve.rootDegree inverse.state.box
   have paid : NativeStep.SourcePaymentRead spatial residual (Frame.Preparation.margin budget.lower)
       allowance bound slope := native.allowance_paid.trans_eq native.uniform_eq

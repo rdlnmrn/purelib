@@ -2,7 +2,7 @@ module
 
 public import Purelib.Integration.Energy.AffineTriangle.PrimitiveBox
 public import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Readings.PrimitiveTriangleEnergy
+import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -23,7 +23,7 @@ open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Polynomial.Dense.Gaussian
 open Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Primitive.Certificate (DensePrimitive)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy (TriangleProductBudget)
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy (TriangleProductBudget)
 
 /-- A nonnegative ordered coordinate triangle has at most cubic signed loss in its actual primitive readings.
 

@@ -17,7 +17,7 @@ public section
 namespace Purelib.Integration.Polynomial.Gaussian.Partition.Cells.Continuous.Observation.Runner.Independent
 
 open Purelib.Approximation
-open Purelib.CCL.Progressive.IntegrationPrograms
+open Purelib.Integration.CCL.Programs
 open Purelib.Computation.Query
 open Purelib.Data.Gaussian
 open Purelib.Integration.Polynomial.Gaussian

@@ -1,12 +1,11 @@
 module
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
+import Purelib.Roots.SquareRoot.Grid.Walk
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Path.Box.Sides
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Winding.Box.Basic
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -15,13 +14,12 @@ import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Polynomial.Geometry.Grid.Winding
 import Purelib.Polynomial.Geometry.Grid.WindowBoundary
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WindowBranchWinding
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.Reversal
+import Purelib.Roots.SquareRoot.Grid.Walk.Reversal
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Rat.Fraction
@@ -47,15 +45,14 @@ open Purelib.Polynomial.Geometry.Grid.Winding
 
 open Purelib.Polynomial.Geometry.Grid.WindowBoundary
 
-open Purelib.Polynomial.Geometry.Grid.WindowBoundary
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Paths.PreparedPathWinding
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
 
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid
 
-open Purelib.RootIsolation.SquareRoot.Grid.EdgeBank
+open Purelib.Roots.SquareRoot.Grid.EdgeBank
 
 @[expose] public section
 
@@ -74,16 +71,16 @@ open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
 open Purelib.Polynomial.Geometry.Grid.Winding.Walk (append_winding reverse_winding)
 open _root_.Purelib.Polynomial.Geometry.Grid.WindowBoundary (Window)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Paths.PreparedPathWinding.ClearPath (rawWinding)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath (rawWinding)
 
 variable {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient :
   Geometry.Rational.Box} {grid : ClearGrid polynomial
   ambient}
   {frames : RootFrames grid}
 
-namespace Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+namespace Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 /-- Transport through the original retained grid walk is injective on the two starting root sheets. -/
 theorem target_injective
@@ -116,7 +113,7 @@ theorem target_eq_of_winding
   apply edges.target_injective reference last.reverse
   rw [returned, edges.target_reverse reference last]
 
-end Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+end Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 variable {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient :
   Geometry.Rational.Box} {grid : ClearGrid polynomial

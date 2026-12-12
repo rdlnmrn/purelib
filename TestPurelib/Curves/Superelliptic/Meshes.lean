@@ -1,8 +1,8 @@
 module
 
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Transport
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
+import Purelib.Roots.Power.Frame.Preparation.Budget.Transport
+import Purelib.Roots.Power.Frame.Preparation.Budget.Trace
+import Purelib.Roots.Power.Frame.Preparation.Budget
 import TestPurelib.Curves.Superelliptic.Grid
 import TestPurelib.Curves.Superelliptic.Inputs
 import Purelib.Curves.Superelliptic.Basic
@@ -51,36 +51,33 @@ public import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Extension
 public import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Polynomial.Winding.Box.Basic
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.Riemann.RootContinuation.RootOwnerFrames.Comparison
-import Purelib.RootIsolation.Grid.Branch.Location
-import Purelib.RootIsolation.Power.Frame
-import Purelib.RootIsolation.Power.Frame.Move
-import Purelib.RootIsolation.Power.Frame.Preparation
-import Purelib.RootIsolation.Power.Frame.Preparation.Region
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Corners
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Faces
-import Purelib.RootIsolation.Power.Mesh
-import Purelib.RootIsolation.Power.Mesh.Boundary
-import Purelib.RootIsolation.Power.Mesh.Edges
-import Purelib.RootIsolation.Power.Mesh.Exterior
-import Purelib.RootIsolation.Power.Mesh.Sewing
-import Purelib.RootIsolation.Power.Mesh.Transport
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
-import Purelib.RootIsolation.Power.Frame.Preparation.Segment
-import Purelib.RootIsolation.Power.Frame.Preparation.Segment.Trace
-public import Purelib.RootIsolation.Power.Frame.Preparation.Segment.Trace.Refinement
-public import Purelib.RootIsolation.Power.Frame.Preparation.Segment.Transport
-public import Purelib.RootIsolation.Power.Grid.Edge
-public import Purelib.RootIsolation.Power.Grid.EdgeBank
-import Purelib.RootIsolation.Power.Grid.EdgeBank.Cell
-public import Purelib.RootIsolation.Power.Grid.FrameBank
-import Purelib.RootIsolation.Power.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.Continuation.RootOwnerFrames.Comparison
+import Purelib.Roots.Grid.Branch.Location
+import Purelib.Roots.Power.Frame
+import Purelib.Roots.Power.Frame.Move
+import Purelib.Roots.Power.Frame.Preparation
+import Purelib.Roots.Power.Frame.Preparation.Region
+import Purelib.Roots.Power.Frame.Preparation.Region.Corners
+import Purelib.Roots.Power.Frame.Preparation.Region.Faces
+import Purelib.Roots.Power.Mesh
+import Purelib.Roots.Power.Mesh.Boundary
+import Purelib.Roots.Power.Mesh.Edges
+import Purelib.Roots.Power.Mesh.Exterior
+import Purelib.Roots.Power.Mesh.Sewing
+import Purelib.Roots.Power.Mesh.Transport
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Frame.Preparation.Segment
+import Purelib.Roots.Power.Frame.Preparation.Segment.Trace
+public import Purelib.Roots.Power.Frame.Preparation.Segment.Trace.Refinement
+public import Purelib.Roots.Power.Frame.Preparation.Segment.Transport
+public import Purelib.Roots.Power.Grid.Edge
+public import Purelib.Roots.Power.Grid.EdgeBank
+import Purelib.Roots.Power.Grid.EdgeBank.Cell
+public import Purelib.Roots.Power.Grid.FrameBank
+import Purelib.Roots.Power.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.Track.Basic
 import Purelib.Topology.Chain.PathBoundary
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Topology.Polygon.Stokes
@@ -96,7 +93,7 @@ import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius
 open Purelib.Curves.Superelliptic.Branches
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Bounds
-open Purelib.RootIsolation.Power.Frame
+open Purelib.Roots.Power.Frame
 open Purelib.Topology
 
 /-! # Superelliptic meshes constructions and regression laws -/
@@ -105,14 +102,12 @@ namespace TestPurelib.Curves.Superelliptic.Inputs
 
 open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
-open Purelib.Riemann.Branches
-
 open Purelib.Curves
 open Purelib.Curves.Superelliptic
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods (BranchGrid)
 
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid.PuncturedFaces (NeighborBank FaceNeighbors)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid.PuncturedFaces.CellMeshes.Refinement
 open Purelib.Data
 open Purelib.Polynomial
@@ -122,23 +117,23 @@ open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 
 open Purelib.Geometry
-open Purelib.RootIsolation
-open Purelib.Riemann.RootContinuation.RootOwnerFrames
+open Purelib.Roots
+open Purelib.Roots.Continuation.RootOwnerFrames
 
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget (Mesh)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget (Mesh)
 
 open Purelib.Geometry.Rectangle
 
 section
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 section
 
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
-open Purelib.RootIsolation.Power.Frame (Move)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame (Move)
 open Purelib.Geometry.Rectangle.Partition.Transport
 
 /-- Construct both retained endpoint classifications for an original controlled subedge and a supported cell word.
@@ -1210,7 +1205,7 @@ private theorem framed_grid_winding {sheets : Nat}
     {curve : Curve sheets DegreeShape} {neighborhoods : Branches.Neighborhoods curve}
     {higher : 1 < curve.polynomial.natDegree} {original : Neighborhoods.BranchGrid neighborhoods higher}
     (framed : Neighborhoods.BranchGrid.Framed original) :
-    Purelib.Riemann.Paths.PreparedPathWinding.ClearPath.rawWinding framed.exterior.path =
+    Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath.rawWinding framed.exterior.path =
       (4 : Int) * curve.polynomial.natDegree := framed.exterior_winding
 
 /-- Every point of the complete retained ambient square is located in an enclosing-grid cell. -/

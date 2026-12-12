@@ -7,25 +7,25 @@ import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Polynomial.Geometry.Grid.Winding
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Topology.Polygon.Stokes
-public import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
-public import Purelib.Riemann.Paths.PreparedExteriorPathGeometry
-public import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-public import Purelib.Riemann.Readings.PreparedPrimitiveRequestBatches
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.Riemann.Paths.PreparedBoundarySegments
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedExteriorPathGeometry
+public import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+public import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveRequestBatches
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Init.Prelude
@@ -41,19 +41,26 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Winding.Polygon.Basic
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.PreparedSwitchedRefinements
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.PreparedBankRootChains
-import Purelib.Riemann.Topology.PreparedRootSafeCycleStates
-import Purelib.RootIsolation.SquareRoot.Grid.Boundary.Values
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSwitchedRefinements
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Roots.OwnerTracePath
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Integration.Readings.PreparedPrimitiveRequests
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Curves.Hyperelliptic.Topology.PreparedBankRootChains
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRootSafeCycleStates
+import Purelib.Roots.SquareRoot.Grid.Boundary.Values
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Retained programs for the actual lifted exterior tours
@@ -71,26 +78,26 @@ open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.Winding
-open Purelib.Riemann
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.OwnerLoopMonodromy
-open Purelib.Riemann.Paths.PreparedExteriorPathGeometry
-open Purelib.Riemann.Paths.PreparedExteriorPathGeometry.Grid
-open Purelib.Riemann.Paths.PreparedPathParentCaches
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels
-open Purelib.Riemann.Paths.PreparedPathWinding
-open Purelib.Riemann.Paths.PreparedPathWinding.PreparedClearPathModels
-open Purelib.Riemann.Periods
-open Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-open Purelib.Riemann.Readings
-open Purelib.Riemann.Readings.PreparedPrimitiveRequestBatches
-open Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+open Purelib.Curves.Hyperelliptic.Paths.PreparedExteriorPathGeometry
+open Purelib.Curves.Hyperelliptic.Paths.PreparedExteriorPathGeometry.Grid
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.PreparedClearPathModels
+open Purelib.Curves.Hyperelliptic.Periods
+open Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+open Purelib.Curves.Hyperelliptic.Readings
+open Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveRequestBatches
+open Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+open Purelib.Curves.Hyperelliptic.Topology
 open Purelib.Topology.Polygon
 
 public section
@@ -99,23 +106,24 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Curves.Hyperelliptic.Branches.Cuts (Ambient)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
-open Purelib.Riemann.RootContinuation.PreparedGridRootClosure.Grid (RootClosedWalk)
-open Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests (ControlledSumRequest)
-open Purelib.Riemann.Paths.PreparedExteriorPathGeometry.ClearPath (OnBoxSides)
-open Purelib.Riemann.Paths.PreparedPathWinding.ClearPath (rawWinding)
-open Purelib.Riemann.Paths.PreparedBoundarySegments (ParentOnBoundary)
-open Purelib.Riemann.Integration.PreparedEdgeRecasting (recastCenteredEdge)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure.Grid (RootClosedWalk)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests (ControlledSumRequest)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedExteriorPathGeometry.ClearPath (OnBoxSides)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath (rawWinding)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments (ParentOnBoundary)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting (recastCenteredEdge)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
 open Purelib.Polynomial.Geometry.Grid.CellBoundary (sumValues)
-open Purelib.Riemann.Meshes.LiftedPuncturedGrid
+open Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
-  {higher : 1 < curve.polynomial.natDegree} {base : Purelib.Riemann.Meshes.FramedPuncturedGrid curve branches higher}
+  {higher : 1 < curve.polynomial.natDegree} {base : Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid curve
+    branches higher}
 
 /-- The existing exterior walk, with the actual required number of laps.
 
@@ -218,7 +226,7 @@ theorem build_sheet (lifted : Meshes.LiftedPuncturedGrid base) (source : Differe
   unfold PeriodPrograms.ExteriorProgram.ofCovered
   rfl
 
-variable {lifted : Purelib.Riemann.Meshes.LiftedPuncturedGrid base} {source :
+variable {lifted : Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid base} {source :
   Purelib.Curves.Hyperelliptic.Differentials.Basic.Differential genus}
 
 /-- Read the already retained traced path and primitive cover from the original period cache. -/

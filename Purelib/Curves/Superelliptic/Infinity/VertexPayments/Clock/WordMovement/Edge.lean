@@ -35,7 +35,7 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction.Order
 open ComponentSampling.PaidVertices (depth targets refinedTraceParent prepareSubspanMovement)
 open ComponentPoint.NativeSteps.Chords (movementRate)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
   (Endpoint EndpointWord ParameterEdge dyadicEdges parameterEdgesFrom)
 
 namespace ClockWord

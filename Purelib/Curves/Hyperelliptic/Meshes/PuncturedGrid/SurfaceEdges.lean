@@ -16,16 +16,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.WindowSize
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.GridLiftedEdgeUniqueness
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedEdgeUniqueness
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SkeletonEdges
 import Init.Prelude
@@ -36,7 +36,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -65,11 +65,11 @@ open Purelib.Data.List
 open Purelib.Data.Rat
 open Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 open Purelib.Polynomial.Geometry.Grid.WindowSize
-open Purelib.Riemann
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Meshes.GridLiftedFaces
-open Purelib.Riemann.Meshes.GridLiftedMesh
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Curves.Hyperelliptic
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+open Purelib.Roots.SquareRoot.Grid
 open Purelib.Topology.Polygon
 
 open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle triangleEdgeOccurrences)
@@ -112,28 +112,28 @@ open Purelib.Data.List
 open Purelib.Data.Rat
 open Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 open Purelib.Polynomial.Geometry.Grid.WindowSize
-open Purelib.Riemann
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Meshes.GridLiftedFaces
-open Purelib.Riemann.Meshes.GridLiftedMesh
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Curves.Hyperelliptic
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+open Purelib.Roots.SquareRoot.Grid
 open Purelib.Topology.Polygon
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Topology.Polygon.Stokes
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
-open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (LiftedPuncturedGrid)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices (VertexBank)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedFaces LiftedMesh)
-open Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices (VertexBank)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedFaces LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SkeletonEdges (PositiveAxis)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SurfaceEdges.PolygonStokes (EdgeRepresentativeBank)
-open Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh
 
 section
 
@@ -141,7 +141,7 @@ variable {polynomial : Polynomial.Geometry.ClearPath.GaussianPolynomial} {ambien
   Geometry.Rational.Box} {grid : Polynomial.Geometry.Grid.ClearGrid polynomial
   ambient}
 
-namespace Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank
+namespace Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank
 
 /-- The sum of the original vertex coordinates orders positive grid edges and diagonals. -/
 @[expose] def edgeHeight (vertices :
@@ -160,7 +160,7 @@ theorem axis_increasing (vertices :
   · rw [level]
     exact Fraction.Order.Arithmetic.add_lt_add_left_direct vertical _
 
-end Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank
+end Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank
 
 end
 
@@ -178,7 +178,7 @@ section
 
 variable {face : RegularFace bank} {sheet : Fin 2}
 
-namespace Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
 
 /-- The original lifted face diagonal strictly increases both actual coordinate components. -/
 theorem diagonal_positive (lifted :
@@ -192,7 +192,7 @@ theorem diagonal_positive (lifted :
   rw [lifted.coordinates.1, lifted.coordinates.2.2.1]
   exact face.cell.box_proper
 
-end Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SurfaceEdges.ClearGrid.BranchCellBank.LiftedFace
 
@@ -207,7 +207,7 @@ private theorem side_skeleton (lifted : LiftedFace vertices edges face sheet) (s
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SurfaceEdges.ClearGrid.BranchCellBank.LiftedFace
 
-namespace Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
 
 /-- Every original lifted rectangle edge is a retained skeleton edge or that face's actual diagonal, up to reversal. -/
 theorem edge_skeleton_or_diagonal (lifted :
@@ -235,13 +235,13 @@ theorem edge_skeleton_or_diagonal (lifted :
       (ClearGrid.BranchCellBank.LiftedFace.side_skeleton lifted
       .left)
 
-end Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace
 
 end
 
 section
 
-namespace Purelib.Riemann.Meshes.GridLiftedMesh.LiftedFaces
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedFaces
 
 /-- Enumerate the positive diagonal of each original retained lifted face in face and sheet order. -/
 @[expose] def diagonals : {faces : List
@@ -283,7 +283,7 @@ theorem diagonals_positive : ∀ {faces : List
         · exact one.diagonal_positive
         · exact tail.diagonals_positive member
 
-end Purelib.Riemann.Meshes.GridLiftedMesh.LiftedFaces
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedFaces
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SurfaceEdges.ClearGrid.BranchCellBank.LiftedFaces
 
@@ -299,7 +299,7 @@ private theorem local_covered {face : RegularFace bank} {sheet : Fin 2}
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SurfaceEdges.ClearGrid.BranchCellBank.LiftedFaces
 
-namespace Purelib.Riemann.Meshes.GridLiftedMesh.LiftedFaces
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedFaces
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SurfaceEdges.ClearGrid.BranchCellBank.LiftedFaces in
 /-- The retained skeleton and original face diagonals cover every actual lifted triangle edge up to reversal. -/
@@ -328,7 +328,7 @@ theorem edges_covered : ∀ {faces : List
         · exact Or.inr (Or.inl (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ direct)))
         · exact Or.inr (Or.inr (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ reversed)))
 
-end Purelib.Riemann.Meshes.GridLiftedMesh.LiftedFaces
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedFaces
 
 end
 
@@ -339,7 +339,7 @@ variable {base : FramedPuncturedGrid curve branches higher}
     VertexBank base.bank.grid} {edges :
     RootEdgeBank frames}
 
-namespace Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh
 
 /-- The actual lifted mesh edge representatives: retained positive grid edges followed by original positive face
 diagonals. -/
@@ -469,7 +469,7 @@ theorem automatic_punctured_euler (mesh :
       2 - 2 * curve.polynomial.natDegree :=
   mesh.punctured_euler (LiftedMesh.activeVertices mesh) mesh.surfaceEdges
 
-end Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh
 
 end
 end

@@ -2,11 +2,11 @@ module
 
 public import Purelib.Curves.Superelliptic.Branches.MeshBoundary.FibreGrid
 import Purelib.Data.Fin.Cyclic.Successor
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
-import Purelib.RootIsolation.Power.Frame.Move
-import Purelib.RootIsolation.Power.Frame.Move.Linear
-import Purelib.RootIsolation.Power.Frame.Preparation.Circuit
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord
+import Purelib.Roots.Power.Frame.Preparation.Budget
+import Purelib.Roots.Power.Frame.Move
+import Purelib.Roots.Power.Frame.Move.Linear
+import Purelib.Roots.Power.Frame.Preparation.Circuit
 import Purelib.Data.Vector.Dependent
 
 /-! Cached directed local moves on the same retained reciprocal homotopy fibres. -/
@@ -31,9 +31,8 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame)
 open Purelib.Data.Gaussian.Components.Basic (point)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame
-open Purelib.Riemann.Branches
+open Purelib.Roots
+open Purelib.Roots.Power.Frame
 open Purelib.Topology.Surface.Sewing
 
 variable {chosenDepth : Nat} {sheets : Nat}

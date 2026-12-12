@@ -2,7 +2,7 @@ module
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RationalFunctions.ArgumentPrinciple.CCL.Basic
 import Purelib.RationalFunctions.ArgumentPrinciple.General
-import Purelib.RootIsolation.Multiplicity.Side.CCL.Basic
+import Purelib.Roots.Multiplicity.Side.CCL.Basic
 
 open Purelib.Data.Rat.Fraction (Rational)
 
@@ -20,7 +20,7 @@ existing results without duplicating any RFAP isolation or winding proof.
 namespace Purelib.RationalFunctions.ArgumentPrinciple.CCL.Build
 
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.RationalFunctions
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 
@@ -65,7 +65,7 @@ end Purelib.RationalFunctions.ArgumentPrinciple.CCL.Build
 namespace Purelib.RationalFunctions.ArgumentPrinciple.CCL.Basic.Result
 
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-- Exact original Newton origins together with the original complete CCL attachment constructors.
 

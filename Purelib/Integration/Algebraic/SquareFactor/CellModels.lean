@@ -17,7 +17,7 @@ import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
-import Purelib.Riemann.Branches.SquareRootSheets
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSheets
 public import Purelib.Integration.Algebraic.SquareFactor.CoefficientBounds
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
@@ -28,6 +28,8 @@ import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -140,7 +142,6 @@ variable {polynomial : GaussianPolynomial} {request :
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.Branches in
 /-- A retained root enclosure and residual-certified starting root with cached coefficient and local variation
 allowance.
 
@@ -169,7 +170,6 @@ open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.Branches in
 /-- Build the original coefficient model with a retained exact coefficient cache.
 
 The source path, span, root enclosure and residual-certified root remain
@@ -201,7 +201,6 @@ open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.Branches in
 /-- Build the coefficient model from the original safe path, span, root box and residual-certified root.
 
 The local allowance combines parameter-slope times squared span width and root-slope times squared box diagonal,
@@ -261,7 +260,6 @@ open Purelib.Data.Gaussian in
 open Purelib.Geometry.Rational in
 open Purelib.Integration.Algebraic.SquareFactor in
 open Purelib.Polynomial.Ascending in
-open Purelib.Riemann.Branches in
 /-- An in-box residual-certified root at an in-span parameter gives a coefficient reading within the retained cell
 allowance.
 
@@ -288,7 +286,6 @@ open Purelib.Data.Gaussian in
 open Purelib.Integration.Algebraic.SquareFactor in
 open Purelib.Integration.Polynomial.Gaussian.Cell in
 open Purelib.Polynomial.Ascending in
-open Purelib.Riemann.Branches in
 /-- Build a local observation from the supplied residual-certified root and the retained model caches.
 
 The original local fraction, actual coefficient reading and its difference from the cached center are retained with an
@@ -314,7 +311,6 @@ open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Algebraic.SquareFactor in
 open Purelib.Polynomial.Ascending in
-open Purelib.Riemann.Branches in
 /-- A positive original square-factor margin transports the retained local error bound to the original differential
 coefficient. -/
 theorem original_candidate_error_le (model : Model data span) (safe : data.Safe)

@@ -6,7 +6,7 @@ import Purelib.RationalFunctions.Isolation.Squarefree.Higher.Basic
 public import Purelib.RationalFunctions.Isolation.Squarefree.Higher.Protection
 public import Purelib.RationalFunctions.Winding.Box.Basic
 import Purelib.RationalFunctions.Winding.Box.Quotient
-import Purelib.RootIsolation.Isolation.Coprime.Protection
+import Purelib.Roots.Isolation.Coprime.Protection
 
 import Purelib.RationalFunctions.Winding.Box.Outer
 import Purelib.Tactic.Ring
@@ -43,7 +43,7 @@ theorem
   input.nonzeroInput.outer_rationalWinding_eq_degreeDifference
 
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.RationalFunctions
 /-- Each protected numerator state has quadrupled quotient winding four.
 

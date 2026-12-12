@@ -1,8 +1,11 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Clearance.Factors
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Arithmetic
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Arithmetic
 import Purelib.Approximation.Gaussian.Equivalence
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Full cubic values on actual retained factor certificates
 
@@ -25,8 +28,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology
 
 /-- The actual supplied factor product has the original full cubic square at its unchanged physical coordinate. -/
 def cubicSquare (site : Fin 2) (parameter point : Canonical)
@@ -45,8 +46,8 @@ def cubicSquare (site : Fin 2) (parameter point : Canonical)
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   CoherentNamed.mul
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 

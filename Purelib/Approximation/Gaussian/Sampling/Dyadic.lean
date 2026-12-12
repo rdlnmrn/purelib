@@ -13,7 +13,6 @@ import Purelib.Tactic.Ring
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation
 
-
 section
 @[expose] public section
 

@@ -9,7 +9,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Curves.Legendre.Monodromy.Matrices
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Integral.Word
-public import Purelib.Riemann.Integration.LegendreModularMonodromy
+public import Purelib.Curves.Legendre.Periods.ModularMonodromy
 import Init.Prelude
 
 namespace Purelib.Curves.Legendre.FractionalWords.Standard
@@ -41,9 +41,9 @@ each homology matrix, and proves that this finite fold is exactly the dual
 
 open Purelib.Approximation
 
-open Purelib.Riemann.Integration.LegendreGaussManin
-open Purelib.Riemann.Integration.LegendreModularMonodromy
-open Purelib.Riemann.Integration.LegendreFractionalAction
+open Purelib.Curves.Hyperelliptic.Integration.LegendreGaussManin
+open Purelib.Curves.Legendre.Periods.ModularMonodromy
+open Purelib.Curves.Hyperelliptic.Integration.LegendreFractionalAction
 
 /-! ## Standard finite words -/
 

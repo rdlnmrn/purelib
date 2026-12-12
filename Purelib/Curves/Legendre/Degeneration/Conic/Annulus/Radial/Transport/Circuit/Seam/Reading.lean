@@ -3,8 +3,11 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Circuit
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Comparison
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Full-cubic seams at arbitrary retained original quarter endpoint readings
 
@@ -27,9 +30,8 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 variable {site : Fin 2} {parameter : Canonical} {leftQuarter rightQuarter : UnitCircuitQuarter}
 variable {left : Leg site parameter leftQuarter} {right : Leg site parameter rightQuarter}
@@ -106,14 +108,14 @@ variable (owner : Owner ((Paths.polynomial parameter).eval
 /-- Reindex the SAME supplied actual terminal Owner across the original oriented geometric seam. -/
 @[expose] def castOwner : Owner ((Paths.polynomial parameter).eval
     (Spatial.coordinate site parameter 2 rightQuarter (of_decide_eq_true rfl) sourceTime)) :=
-  RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter
+  Roots.SquareRoot.Owner.Transport.castOwnerParameter
     (congrArg (fun value : Canonical => (Paths.polynomial parameter).eval value)
       (point_eq (site := site) (parameter := parameter)
         (leftQuarter := leftQuarter) (rightQuarter := rightQuarter) atFinish atSource directions)) owner
 
 /-- The actual geometric seam transport retains the complete same original terminal Owner and every track cache. -/
 theorem castOwner_heq : HEq (castOwner atFinish atSource directions owner) owner :=
-  RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter_heq _ owner
+  Roots.SquareRoot.Owner.Transport.castOwnerParameter_heq _ owner
 
 /-- Exact original seam transport preserves the actual same terminal Owner's root name. -/
 theorem castOwner_name :

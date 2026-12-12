@@ -2,8 +2,13 @@ module
 
 import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Uniform.AffineReference
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Uniform
-public import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Sheets
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Sheets
 import Purelib.Algebra.FiniteSum.Fin
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # The actual native affine references on a saved paid footprint -/
 
@@ -19,9 +24,9 @@ open Purelib.Polynomial
 open Purelib.Geometry.Rational
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 
@@ -49,10 +54,10 @@ open Purelib.Integration.Energy
 namespace LeafPrimitives
 
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy (PreparedTriangle)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy (PreparedTriangle)
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint
   (targetRow targetRow_box targetBox targetMove weighted_density_sum_le)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region (Budget)
+open Purelib.Roots.Power.Frame.Preparation.Region (Budget)
 open Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 
 variable {paidPolynomial : CoefficientPolynomial} {paidBox : Box}

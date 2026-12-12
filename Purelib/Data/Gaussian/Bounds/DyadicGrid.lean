@@ -277,7 +277,7 @@ theorem eighthScaledPointsNormLe
 
 end Purelib.Data.Gaussian.Bounds.DyadicGrid
 
-namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedEighthCell
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedEighthCell
 
 /-- A coordinate-square sum at most 4398046511104 gives scaled grid squared norm at most four. -/
 private theorem quarticGridPointNormLeFour
@@ -309,7 +309,7 @@ private theorem quarticGridPointNormLeFour
           4 * (((1 / 1048576 : Fraction.Rational) * 1048576) *
             ((1 / 1048576 : Fraction.Rational) * 1048576)) := by ring1
         _ = 4 := by rw [cancel]; ring1
-end Purelib.Examples.Riemann.ExplicitQuarticPreparedEighthCell
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedEighthCell
 
 end
 
@@ -355,7 +355,7 @@ theorem fifthScaledPointsNormLe
 
 end Purelib.Data.Gaussian.Bounds.DyadicGrid
 
-namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedFifthCell
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedFifthCell
 
 /-- A coordinate-square sum at most 4398046511104 gives scaled grid squared norm at most four. -/
 private theorem quarticGridPointNormLeFour
@@ -387,7 +387,7 @@ private theorem quarticGridPointNormLeFour
           4 * (((1 / 1048576 : Fraction.Rational) * 1048576) *
             ((1 / 1048576 : Fraction.Rational) * 1048576)) := by ring1
         _ = 4 := by rw [cancel]; ring1
-end Purelib.Examples.Riemann.ExplicitQuarticPreparedFifthCell
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedFifthCell
 
 end
 
@@ -548,7 +548,7 @@ theorem seventhScaledPointsNormLe
 
 end Purelib.Data.Gaussian.Bounds.DyadicGrid
 
-namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedSeventhCell
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedSeventhCell
 
 /-- A coordinate-square sum at most 4398046511104 gives scaled grid squared norm at most four. -/
 private theorem quarticGridPointNormLeFour
@@ -580,7 +580,7 @@ private theorem quarticGridPointNormLeFour
           4 * (((1 / 1048576 : Fraction.Rational) * 1048576) *
             ((1 / 1048576 : Fraction.Rational) * 1048576)) := by ring1
         _ = 4 := by rw [cancel]; ring1
-end Purelib.Examples.Riemann.ExplicitQuarticPreparedSeventhCell
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedSeventhCell
 
 end
 
@@ -626,7 +626,7 @@ theorem sixthScaledPointsNormLe
 
 end Purelib.Data.Gaussian.Bounds.DyadicGrid
 
-namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedSixthCell
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedSixthCell
 
 /-- A coordinate-square sum at most 4398046511104 gives scaled grid squared norm at most four. -/
 private theorem quarticGridPointNormLeFour
@@ -658,7 +658,7 @@ private theorem quarticGridPointNormLeFour
           4 * (((1 / 1048576 : Fraction.Rational) * 1048576) *
             ((1 / 1048576 : Fraction.Rational) * 1048576)) := by ring1
         _ = 4 := by rw [cancel]; ring1
-end Purelib.Examples.Riemann.ExplicitQuarticPreparedSixthCell
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedSixthCell
 
 end
 

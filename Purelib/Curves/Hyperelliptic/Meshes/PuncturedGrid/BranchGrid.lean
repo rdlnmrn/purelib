@@ -3,26 +3,19 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.RootIsolation.State.WindingOne.Basic
 
-import Purelib.Curves.Hyperelliptic.Branches.BranchConfiguration
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 public import Purelib.Polynomial.Geometry.Grid.FromStates
-public import Purelib.Riemann.Integration.PreparedOwnerClosedBridges
-import Purelib.Riemann.Readings.PreparedBoundaryClosure
-import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Init.Data.List.OfFn
 import Purelib.Data.List.OfFn.Basic
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.Riemann.Readings.PreparedBoundaryGluing
-import Purelib.Riemann.Topology.PreparedCycleModels
+
 
 public section
 
@@ -46,12 +39,6 @@ open Purelib.Geometry
 open Purelib.Polynomial.Geometry
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FromStates
-open Purelib.Polynomial.Geometry.Grid.FromStates
-open Purelib.Riemann.Integration.PreparedOwnerClosedBridges
-open Purelib.Riemann.Readings
-open Purelib.Riemann.Readings.PreparedBoundaryClosure
-open Purelib.Riemann.Topology
-open Purelib.RootIsolation.State
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open _root_.Purelib.Polynomial.Geometry.Grid.ClearGrid (VerticalLine HorizontalLine)
@@ -117,80 +104,6 @@ theorem branchGrid_boundary {genus : Nat} (curve : HyperellipticCurve genus) (br
   FromStates.ofStates_boundary _
     (refinedState_mem_branchStates curve
     branches higher refinement index)
-
-namespace Grid
-
-/-- All original connector and boundary corners of a retained owner-closed tour lie in one grid. Reversing the connector
-introduces no new coordinates. -/
-@[expose] def ContainsTourVertices {genus : Nat} {curve : HyperellipticCurve genus} {gridAmbient :
-  Rational.Box}
-    (grid : ClearGrid curve.polynomial gridAmbient) (tour :
-      ClosedBoundaryDoublePath curve)
-      : Prop :=
-  ContainsPathVertices grid tour.joined.data.connector ∧
-    ContainsPathVertices grid tour.joined.data.rightBoundaryPath ∧
-    ContainsPathVertices grid (ClearPath.reverse tour.joined.data.connector) ∧
-    ContainsPathVertices grid tour.joined.data.leftBoundaryPath
-
-/-- Both return-check outcomes retain the supplied connector and boundary paths. Grid membership therefore uses their
-geometry without unfolding the chosen preparation banks. -/
-theorem containsTourVertices_total {genus : Nat} {curve : HyperellipticCurve genus}
-    {gridAmbient leftAmbient rightAmbient connectorAmbient : Rational.Box}
-    (grid : ClearGrid curve.polynomial gridAmbient)
-    (leftState : WindingOne.Basic.WindingOneState curve.polynomial leftAmbient)
-    (rightState : WindingOne.Basic.WindingOneState curve.polynomial rightAmbient)
-    (connector : Polynomial.Geometry.ClearPath curve.polynomial connectorAmbient leftState.box.anchor
-      rightState.box.anchor)
-    (within : connector.WithinAmbient)
-    (owner : SquareRootContinuationChain.Owner (curve.polynomial.eval leftState.box.anchor))
-    (connectorOn : ContainsPathVertices grid connector)
-    (rightOn : ContainsPathVertices grid (BranchCutLifts.ownerBoundaryPath
-      rightState))
-    (leftOn : ContainsPathVertices grid (BranchCutLifts.ownerBoundaryPath
-      leftState)) :
-    ContainsTourVertices grid
-      (ClosedBoundaryDoublePath.total leftState rightState connector
-        within owner) := by
-  unfold ClosedBoundaryDoublePath.total
-  dsimp only
-  split
-  · rename_i closed accepted
-    unfold ContainsTourVertices
-    rw [ClosedBoundaryDoublePath.checkReturn_joined _ closed accepted]
-    exact ⟨connectorOn, rightOn, ContainsPathVertices.reverse grid connector
-      connectorOn, leftOn⟩
-  · exact ⟨connectorOn, rightOn, ContainsPathVertices.reverse grid connector
-      connectorOn, leftOn⟩
-
-end Grid
-
-/-- The paired A construction uses precisely the geometry present in the common branch grid, not a separately acquired
-path with matching labels. -/
-theorem branchGrid_aTour {genus : Nat} (curve : HyperellipticCurve genus) (branches :
-  BranchIsolation.Data curve)
-    (higher : 1 < curve.polynomial.natDegree) (index : Fin genus) :
-    Grid.ContainsTourVertices
-      (branchGrid curve (BranchConfiguration.configurationOfData
-      curve branches).branches higher 0)
-      (OwnerClosedCyclePair.ofData curve branches index).aTour := by
-  apply Grid.containsTourVertices_total
-  · exact branchGrid_connector curve _ higher 0 _ _
-  · exact branchGrid_boundary curve _ higher 0 _
-  · exact branchGrid_boundary curve _ higher 0 _
-
-/-- Every paired B reference bridge uses the very same grid as A, including the additional actual branch-boundary loops
-needed for root closure. -/
-theorem branchGrid_bTour {genus : Nat} (curve : HyperellipticCurve genus) (branches :
-  BranchIsolation.Data curve)
-    (higher : 1 < curve.polynomial.natDegree) (index : Fin genus) :
-    Grid.ContainsTourVertices
-      (branchGrid curve (BranchConfiguration.configurationOfData
-      curve branches).branches higher 0)
-      (OwnerClosedCyclePair.ofData curve branches index).bTour := by
-  apply Grid.containsTourVertices_total
-  · exact branchGrid_connector curve _ higher 0 _ _
-  · exact branchGrid_boundary curve _ higher 0 _
-  · exact branchGrid_boundary curve _ higher 0 _
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchGrid
 

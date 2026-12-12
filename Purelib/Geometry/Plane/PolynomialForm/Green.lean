@@ -35,7 +35,7 @@ open Purelib.Polynomial.Ascending.Gaussian
 open Purelib.Integration.Polynomial.Gaussian.Segment.Basic (PolynomialSegment)
 open Purelib.Integration.Program.Gaussian.Cached.Basic (CachedProgram)
 open Purelib.Integration
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
@@ -196,8 +196,8 @@ def outputs_sewn (seam : first.RightTopSeam firstBox second secondBox)
       (coefficients firstExpressions original 0) (coefficients firstExpressions original 1))
     (secondBoundary : PolynomialBoundary secondBox
       (coefficients secondExpressions original 0) (coefficients secondExpressions original 1))
-    (firstPolicy : IntegrationPrograms.PartitionPolicy firstBoundary.source)
-    (secondPolicy : IntegrationPrograms.PartitionPolicy secondBoundary.source)
+    (firstPolicy : Programs.PartitionPolicy firstBoundary.source)
+    (secondPolicy : Programs.PartitionPolicy secondBoundary.source)
     (firstProgram secondProgram : CachedProgram)
     (firstOriginal : firstProgram = firstBoundary.program firstPolicy)
     (secondOriginal : secondProgram = secondBoundary.program secondPolicy)

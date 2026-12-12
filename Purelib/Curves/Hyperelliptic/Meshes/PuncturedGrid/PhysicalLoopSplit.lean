@@ -18,10 +18,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodCoordinates
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Periods.WeightedPeriods
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.Budget.WeightedPeriods
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Chord.Spanning
 import Purelib.Topology.Surface.Sewing.SewingRetraction
@@ -43,9 +43,9 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Boundary.BoundaryCoordinates
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.Patch
@@ -56,6 +56,8 @@ import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Approximation.Budget
 
 open Purelib.Data.Gaussian.Norm
 
@@ -69,7 +71,7 @@ open Purelib.Data
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -195,7 +197,7 @@ structure PhysicalLoopSplit (lifted : Meshes.LiftedPuncturedGrid base)
   /-- The exterior rows are exactly those from the original physical cycle decomposition. -/ exterior_eq : exterior.map
     Prod.snd = lifted.exteriorBoundaries
   /-- The retained weighted hole-row list. -/ weights : Data.Vector Int base.faces.holes.length
-  /-- The cached coefficient of each original hole owner. -/ coefficients : Periods.WeightedPeriods.Coefficients weights
+  /-- The cached coefficient of each original hole owner. -/ coefficients : WeightedPeriods.Coefficients weights
   /-- The physical cycle reading is exactly its exterior reading plus the cached hole-coefficient contraction. -/
     value_eq : ∀ value : OrientedEdge lifted.vertices.count → Gaussian.Basic.Canonical,
     Sum.Basic.gaussianSum (rows.map (fun row => (row.1 : Gaussian.Basic.Canonical) *
@@ -219,7 +221,7 @@ namespace PhysicalLoopSplit
     Meshes.PuncturedGridFaces.BranchHole base.bank.toBranchCellBank =>
     hole.liftedBoundary lifted.vertices lifted.edges) base.faces.holes
     lifted.exteriorBoundaries rows matching
-  let coefficients := Periods.WeightedPeriods.Coefficients.build split.weights
+  let coefficients := WeightedPeriods.Coefficients.build split.weights
   ⟨split.exteriorRows, split.exterior_eq, split.weights, coefficients, fun value =>
     (split.value_eq value).trans (congrArg (fun rest =>
       Sum.Basic.gaussianSum (split.exteriorRows.map (fun row => (row.1 : Gaussian.Basic.Canonical) *

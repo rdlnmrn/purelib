@@ -5,7 +5,7 @@ public import Purelib.Curves.Superelliptic.Branches.Perimeter
 public import Purelib.Curves.Superelliptic.Branches.Grid.Frame.BranchPath
 import Purelib.Curves.Superelliptic.Branches.Mesh.OccurrenceHosts
 public import Purelib.Data.Vector.Dependent
-import Purelib.RootIsolation.Power.Grid.EdgeBank
+import Purelib.Roots.Power.Grid.EdgeBank
 
 /-! # The native ordinary cofaces of the original signed bottom leg -/
 
@@ -19,7 +19,7 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement
 open Exteriors.Sewing.Vertices.Meshes.Incidence.BoundaryPreparation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior
 
 namespace LiftedMeshes.VertexPreparation.Collars.Caps.FrameAttachment
 

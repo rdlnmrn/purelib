@@ -12,14 +12,13 @@ import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Frame
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Parameters.Homotopy
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Parameters.Homotopy.Circuit
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.FibreGrid.Moves.Trace
-import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Intervals
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
+import Purelib.Roots.Progressive.Power.Unit.Circuit.Loop.Intervals
+import Purelib.Roots.Power.Frame.Preparation.Budget
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
 import Purelib.Geometry.Rational.Affine
 import Purelib.Geometry.Rational.Polygon.Chain.Edges
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Interpolation
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Interpolation
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Nat.Order
 import Purelib.Data.Nat.Positive
@@ -48,10 +47,10 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Gaussian.UnitCircle
 open Purelib.Approximation.Rational.Geometric
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Progressive.Power.Unit.Circuit
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 open BoundaryPreparation.FrameSources

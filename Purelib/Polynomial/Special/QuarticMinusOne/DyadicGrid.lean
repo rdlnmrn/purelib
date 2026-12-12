@@ -4,7 +4,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
-public import Purelib.Riemann.Periods.PeriodCurves
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodCurves
 import Purelib.Data.Rat.Fraction.Order.NatCast
 public import Purelib.Data.Gaussian.Components.Basic
 public import Purelib.Data.Rat.Dyadic.Grid
@@ -142,13 +142,13 @@ open Purelib.Polynomial
 /-- Exact symbolic value of `z^4 - 1` on the dyadic horizontal grid used by
 the first prepared connector cell. -/
 theorem quarticGridEvaluation (n : Fraction.Rational) :
-    Riemann.Periods.PeriodCurves.quarticPolynomial.eval
+    Curves.Hyperelliptic.Periods.PeriodCurves.quarticPolynomial.eval
         (Basic.point (-(n / 32)) (-1 / 2)) =
       Basic.point ((n ^ 4 - 1536 * n ^ 2 - 983040) / 1048576)
         ((n ^ 3 - 256 * n) / 16384) := open Purelib.Polynomial in by
-  unfold Riemann.Periods.PeriodCurves.quarticPolynomial
+  unfold Curves.Hyperelliptic.Periods.PeriodCurves.quarticPolynomial
   rw [Power.Gaussian.rootPolynomial_eval]
-  unfold Riemann.Periods.PeriodCurves.degreeFour
+  unfold Curves.Hyperelliptic.Periods.PeriodCurves.degreeFour
   have halfSquare : (-1 / 2 : Fraction.Rational) ^ 2 = 1 / 4 := by
     with_unfolding_all decide
   have negHalfPlusNegHalf : (-1 / 2 : Fraction.Rational) + (-1 / 2) = -1 := by
@@ -192,7 +192,7 @@ theorem quarticGridEvaluation (n : Fraction.Rational) :
 This form keeps grid parameters scaled uniformly for exact cell certificates. -/
 theorem quarticGridEvaluation_scaled (n :
   Fraction.Rational) :
-    Riemann.Periods.PeriodCurves.quarticPolynomial.eval
+    Curves.Hyperelliptic.Periods.PeriodCurves.quarticPolynomial.eval
         (Basic.point (-(n / 32)) (-1 / 2)) =
       Basic.point ((n ^ 4 - 1536 * n ^ 2 - 983040) * Dyadic.Grid.fineUnit)
         (64 * (n ^ 3 - 256 * n) * Dyadic.Grid.fineUnit) := by

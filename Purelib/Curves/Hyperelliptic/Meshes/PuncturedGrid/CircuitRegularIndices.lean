@@ -14,11 +14,11 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCir
 import Purelib.Data.List.Permutation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.RowCircuitOrder
-import Purelib.Riemann.Meshes.PuncturedFaceLookup
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedFaceLookup
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularNeighborUniqueness
 import Init.Prelude
 import Purelib.Geometry.Rational.Box.Sample
@@ -39,9 +39,9 @@ open Purelib.Polynomial.Geometry.Grid
 
 open Purelib.Polynomial.Geometry.Grid.RowCircuitOrder
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid
 
 public section
 
@@ -54,14 +54,15 @@ open Purelib.Curves.Hyperelliptic.Branches.Cuts (Ambient)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits.BranchCellBank (CircuitPartition)
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryCounts (nodup_ofFn_injective)
 
 variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : Purelib.Curves.Hyperelliptic.Branches.BranchCellBank curve branches
     higher}
-  {faces : Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces bank} {base : Purelib.Data.Gaussian.Basic.Canonical}
+  {faces : Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces bank} {base :
+    Purelib.Data.Gaussian.Basic.Canonical}
 
 /-- Positions come from the retained leaf locations; no face lookup is repeated. -/
 @[expose] def regularIndices : {tree : RowCircuitOrder.CellCircuits bank.grid base} → BranchCellBank.CircuitPartition
@@ -137,7 +138,7 @@ theorem regularIndices_unique {tree : RowCircuitOrder.CellCircuits bank.grid bas
         (congrArg (fun index : Fin faces.regulars.length => (faces.regulars[index.val]'index.isLt).cell) same)
 
 /-- Compiling the retained partition preserves its exact ordered list of regular-face positions. -/
-theorem compile_regularIndices {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid}
+theorem compile_regularIndices {frames : Roots.SquareRoot.Grid.RootFrames bank.grid}
     (edges : RootEdgeBank frames) (vertices : LiftedVertices.VertexBank bank.grid)
     {tree : RowCircuitOrder.CellCircuits bank.grid base} (partition : BranchCellBank.CircuitPartition faces tree) (sheet
       : Fin 2) :

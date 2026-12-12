@@ -4,6 +4,8 @@ public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation.Ca
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation.Interpretation
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # Independent evaluator payments on one retained scalar root observation
 
 A new arithmetic request consumes the old complete evaluator cache and the
@@ -26,7 +28,6 @@ open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferen
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
-open Purelib.Riemann.RootContinuation
 
 variable {radicand : Coefficients} {differential : OddPowerDifferential radicand}
     {point : Canonical} {sheet : CoherentNamed} {apart : Name.Basic.Named.Apart sheet.name}

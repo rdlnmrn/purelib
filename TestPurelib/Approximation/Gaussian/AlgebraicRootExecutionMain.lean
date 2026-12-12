@@ -1,7 +1,7 @@
 module
 
 import TestPurelib.Approximation.Gaussian.AlgebraicRootExecution
-import TestPurelib.Riemann.RootReconditioning
+import TestPurelib.Roots.RootReconditioning
 import scripts.checkpoint.RootRefinement
 import Purelib.System.IO
 
@@ -25,18 +25,18 @@ public unsafe def main (arguments : List String) : IO Unit := do
         directory true
   | ["--comparison-cases"] => Purelib.System.IO.println "prepared-cubic-endpoint"
   | ["--comparison-case", "prepared-cubic-endpoint", directory, "resume", "--input-digest-stdio-v1"] =>
-      TestPurelib.Riemann.RootReconditioning.checkPreparedCubicEndpoint
+      TestPurelib.Roots.RootReconditioning.checkPreparedCubicEndpoint
         (WindingCheckpoint.Control.standardIO false (pure ()) none) directory false
         (some WindingCheckpoint.streamedInputDigest)
   | ["--comparison-case", "prepared-cubic-endpoint", directory, "replay", "--input-digest-stdio-v1"] =>
-      TestPurelib.Riemann.RootReconditioning.checkPreparedCubicEndpoint
+      TestPurelib.Roots.RootReconditioning.checkPreparedCubicEndpoint
         (WindingCheckpoint.Control.standardIO false (pure ()) none) directory true
         (some WindingCheckpoint.streamedInputDigest)
   | ["--comparison-case", "prepared-cubic-endpoint", directory, "resume"] =>
-      TestPurelib.Riemann.RootReconditioning.checkPreparedCubicEndpoint
+      TestPurelib.Roots.RootReconditioning.checkPreparedCubicEndpoint
         (WindingCheckpoint.Control.standardIO false (pure ()) none) directory
   | ["--comparison-case", "prepared-cubic-endpoint", directory, "replay"] =>
-      TestPurelib.Riemann.RootReconditioning.checkPreparedCubicEndpoint
+      TestPurelib.Roots.RootReconditioning.checkPreparedCubicEndpoint
         (WindingCheckpoint.Control.standardIO false (pure ()) none) directory true
   | _ => throw (IO.userError
       "usage: algebraic_root_execution_harness [--prepare-isolation DIRECTORY | \

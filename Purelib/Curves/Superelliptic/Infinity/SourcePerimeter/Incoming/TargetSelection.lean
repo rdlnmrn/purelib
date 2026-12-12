@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Infinity.SourcePerimeter.Incoming.EndpointPositions
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryComponents.EndpointTables.Sheets
 import Purelib.Curves.Superelliptic.Infinity.BoundaryComponents.EndpointTables.Inverses
-import Purelib.RootIsolation.Power.Mesh.Transport
+import Purelib.Roots.Power.Mesh.Transport
 
 /-! # Inverse reading of an actual signed target table -/
 
@@ -16,7 +16,7 @@ open Purelib.Data.Fin.Cyclic.Successor (cyclicSuccessor)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   {charts : ComponentCoordinates prepared} {coefficients : GaussianVector curve.differentialDimension}

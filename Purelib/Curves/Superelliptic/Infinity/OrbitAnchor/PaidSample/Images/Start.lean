@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Infinity.OrbitAnchor.PaidSample.Path
 import Purelib.Curves.Superelliptic.Infinity.Parameters.Bounds
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.RootIsolation.Power.Localization
+import Purelib.Roots.Power.Localization
 
 /-!
 # Original input at the start of the paid path
@@ -23,8 +23,8 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Charts.Infinity.Attachment.OwnerCorrespondence (Anchored ComponentAnchorOrdinary)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Localization (ownerIndex)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Localization (ownerIndex)
 
 /-- Read the entire rim path at the first clock of the supplied paid sample. -/
 @[expose] public def rimStart {sheets : Nat} {input : CoprimeCurve sheets}

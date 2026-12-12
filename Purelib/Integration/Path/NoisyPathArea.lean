@@ -7,8 +7,8 @@ public import Purelib.Approximation.Rational.Budget.Weighted
 public import Purelib.Data.Rat.Fraction.Cast.Order
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-public import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+public import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Integration.Path.WeightedPathArea
 import Purelib.Data.Rat.Fraction
@@ -18,6 +18,8 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -30,8 +32,6 @@ namespace Purelib.Integration.Path.NoisyPathArea
 open Purelib.Algebra
 open Purelib.Integration.Path
 open Purelib.Data.Rat
-open Purelib.Riemann.Periods
-
 
 /-- A retained positive per-edge padding and its squared tolerance within an original total allowance.
 
@@ -105,7 +105,7 @@ theorem increment_bound (budget : LengthErrorBudget count allowance) {density le
       decide) densityNonnegative))).trans_eq (by ring1)
 
 open Purelib.Data.Gaussian in
-open Purelib.Riemann.Readings in
+open Purelib.Topology.Surface.Boundary in
 open Purelib.Topology.Polygon in
 /-- Bound the original centered sample area using noisy increments and the retained length budget.
 

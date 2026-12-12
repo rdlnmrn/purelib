@@ -3,9 +3,11 @@ import Purelib.Data.List.OfFn.Basic
 
 import Purelib.Integration.Path.CenteredPathIncrements
 import Purelib.Integration.Path.JoinedTrace
-import Purelib.Riemann.Periods.CenteredBilinearPath
+import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Integration.Path.JoinedTraceIncrements
+
+open Purelib.Integration.Periods
 
 @[expose] public section
 
@@ -29,7 +31,6 @@ def JunctionValues (values : Vertex → Stokes.PrimitivePoint) (first last : Joi
 open Purelib.Data.List in
 open Purelib.Integration.Path in
 open Purelib.Integration.Polynomial in
-open Purelib.Riemann.Periods in
 open Purelib.Topology.Polygon in
 /-- The sampled junction's increments consist of the exact difference from the first trace's end to the next trace's
 start. -/
@@ -43,7 +44,6 @@ theorem junction_increments (values : Vertex → Stokes.PrimitivePoint) (first l
 
 open Purelib.Integration.Path in
 open Purelib.Integration.Polynomial in
-open Purelib.Riemann.Periods in
 open Purelib.Topology.Polygon in
 /-- Read the retained piece and junction samples' own increment lists in their original alternating order.
 
@@ -66,7 +66,6 @@ def sampledBlocks (values : Vertex → Stokes.PrimitivePoint) : {count : Nat} �
 open Purelib.Data.List in
 open Purelib.Integration.Path in
 open Purelib.Integration.Polynomial in
-open Purelib.Riemann.Periods in
 open Purelib.Topology.Polygon in
 /-- The retained sample blocks equal the original trace family's canonical component-and-junction decomposition. -/
 theorem sampledBlocks_eq (values : Vertex → Stokes.PrimitivePoint) {count : Nat}
@@ -93,7 +92,6 @@ theorem sampledBlocks_eq (values : Vertex → Stokes.PrimitivePoint) {count : Na
 
 open Purelib.Integration.Path
 open Purelib.Integration.Polynomial
-open Purelib.Riemann.Periods
 open Purelib.Topology.Polygon
 /-- The retained piece and junction blocks flatten to the exact whole sample's increments when its trace is their
 concatenation. -/

@@ -3,7 +3,7 @@ module
 public import Purelib.Examples.Dynamics.Interval.LogisticThreeCycle
 public import Purelib.Dynamics.Interval
 public import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
-import Purelib.RootIsolation.Real.Bank
+import Purelib.Roots.Real.Bank
 import Purelib.Approximation.Gaussian.Geometric.SignBracket
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Interval
@@ -16,7 +16,7 @@ import Purelib.Polynomial.Approximation.Gaussian.Residual.Localization
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Polynomial.Dense.Rational.Bounds.Lipschitz
 import Purelib.Polynomial.Dense.Rational.RootCandidates
-import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
+import Purelib.Roots.Coherent.CoherentRoot.Polynomial
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.RationalEmbedding
@@ -25,12 +25,14 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner.AlgebraicInput
 
+open Purelib.Roots.Coherent
+
 /-!
 # Validated period-three input for the nonrational logistic three-cycle
 
 Constructs `logisticInput` on demand from the three real roots of the monic
 cubic `x³ - (7/4)*x² + (7/8)*x - 7/64` (`cycleFactor / 64`) isolated via
-`Purelib.RootIsolation.Real.tryIsolate` on `[3/16, 19/100]`, `[3/5, 5/8]`, and
+`Purelib.Roots.Real.tryIsolate` on `[3/16, 19/100]`, `[3/5, 5/8]`, and
 `[15/16, 1]`. Operational cycle identities `P(x_i) ≃ x_{i+1}` are certified
 directly on the isolated complex boxes using `image_identity` and the uniform
 secant lower bound of `monicCycleFactor`, avoiding any `FTA` localization or
@@ -68,7 +70,7 @@ open Purelib.Polynomial.Dense.Rational
 open Purelib.Polynomial.Approximation
 open Purelib.Polynomial.Approximation.Gaussian
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
-open Purelib.Riemann.RootContinuation.CoherentRoot (CertifiedName)
+open Purelib.Roots.Coherent.CoherentRoot (CertifiedName)
 open Purelib.Dynamics.Interval
 
 /-- The monic cubic `x³ - (7/4)*x² + (7/8)*x - 7/64`, equal to `cycleFactor / 64`. -/
@@ -468,12 +470,12 @@ private def monicStepEq
   let cofBound := Dense.Gaussian.Bounds.Box.denseEvalNormBound imageCofactorPoly view1.ambient
   have cofNonneg : 0 ≤ cofBound :=
     (Dense.Gaussian.Bounds.Box.denseHornerNormBounds_nonneg imageCofactorPoly view1.ambient).1
-  let s1 := Purelib.Riemann.RootContinuation.CoherentRoot.residualScale
+  let s1 := CoherentRoot.residualScale
     view1.polynomial view1.ambient view1.track
-  have s1Nonneg : 0 ≤ s1 := Purelib.Riemann.RootContinuation.CoherentRoot.residualScale_nonneg _ _ _
-  let s2 := Purelib.Riemann.RootContinuation.CoherentRoot.residualScale
+  have s1Nonneg : 0 ≤ s1 := CoherentRoot.residualScale_nonneg _ _ _
+  let s2 := CoherentRoot.residualScale
     view2.polynomial view2.ambient view2.track
-  have s2Nonneg : 0 ≤ s2 := Purelib.Riemann.RootContinuation.CoherentRoot.residualScale_nonneg _ _ _
+  have s2Nonneg : 0 ≤ s2 := CoherentRoot.residualScale_nonneg _ _ _
   let totalScale := (2 * (s1 * cofBound + s2)) / cSq
   have sumNn : 0 ≤ s1 * cofBound + s2 := by
     have h := add_le_add_direct (mul_nonneg_direct s1Nonneg cofNonneg) s2Nonneg
@@ -656,9 +658,9 @@ private theorem distinctOfOrder {first second : CoherentNamed} (order : Strict f
 private def tryFastLogisticInput (_ : Unit) :
     Option ((inp : Input) × PLift (Nonempty (NamedEquivalent
       (Horner.polynomialEval monicCubicPoly inp.first.channel).name (Coherence.exact 0).name))) :=
-  match Purelib.RootIsolation.Real.tryIsolate monicCubicPoly firstSpan,
-        Purelib.RootIsolation.Real.tryIsolate monicCubicPoly secondSpan,
-        Purelib.RootIsolation.Real.tryIsolate monicCubicPoly thirdSpan with
+  match Purelib.Roots.Real.tryIsolate monicCubicPoly firstSpan,
+        Purelib.Roots.Real.tryIsolate monicCubicPoly secondSpan,
+        Purelib.Roots.Real.tryIsolate monicCubicPoly thirdSpan with
   | some b1, some b2, some b3 =>
     match b1.sites, b2.sites, b3.sites with
     | [s1], [s2], [s3] =>

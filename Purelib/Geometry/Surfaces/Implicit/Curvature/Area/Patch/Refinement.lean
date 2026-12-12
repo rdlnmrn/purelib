@@ -74,7 +74,6 @@ public theorem liftRadiusOfWidths_mono (patch : Patch equation ambient normal)
     (Basic.max_le (yBound.trans ((Basic.le_max_left _ _).trans (Basic.le_max_right _ _)))
       (normalPaid.trans ((Basic.le_max_right _ _).trans (Basic.le_max_right _ _))))
 
-
 /-- The computed ambient radius is nonnegative. -/
 public theorem liftRadius_nonnegative (patch : Patch equation ambient normal) (cell : Box)
     (firstDepth lastDepth : Nat) : 0 ≤ patch.liftRadius cell firstDepth lastDepth :=

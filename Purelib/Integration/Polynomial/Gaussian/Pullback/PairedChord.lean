@@ -6,7 +6,7 @@ public import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
 public import Purelib.Geometry.Rational.Affine
 import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Integration.Path.Dyadic.DyadicPairedAreaRefinement
-import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
+import Purelib.Integration.Periods.DyadicBilinearBoundaryRibbon
 import Purelib.Tactic.Ring
 
 /-! # Paired wedge correction on the physical chord of a retained affine fan -/
@@ -24,7 +24,7 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box
   (denseLipschitzBound denseLipschitzBound_pos normSq_eval_sub_eval_le_denseLipschitzBound)
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint edgeArea)
-open Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
+open Purelib.Integration.Periods.DyadicBilinearBoundaryRibbon
   (dyadicArea dyadicArea_congr verticalBoundary_eq_dyadicArea)
 open Purelib.Integration.Path.Dyadic.DyadicPairedAreaRefinement (dyadicArea_chord_bound)
 

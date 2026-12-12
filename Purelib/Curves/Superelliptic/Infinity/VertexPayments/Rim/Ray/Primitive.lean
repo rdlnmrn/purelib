@@ -6,7 +6,6 @@ public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Radial.NamedRa
 import Purelib.Curves.Superelliptic.Branches.Mesh.Refinement.Occurrences.Coordinates
 import Purelib.Data.Gaussian.Basic
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
 
 /-! # The original signed coarse rim and radial increments in one selected infinity primitive -/
 
@@ -18,7 +17,7 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Integration
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open BranchGrid.PuncturedFaces.CellMeshes (Refinement)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement
 open Exteriors (Occurrence)

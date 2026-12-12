@@ -21,7 +21,7 @@ open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Geometry.Gaussian.UnitCircle
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}

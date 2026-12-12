@@ -14,30 +14,34 @@ import Purelib.Data.Gaussian.Norm.Sum.Indexed
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Riemann.Paths.PreparedPrimitivePaths
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPrimitivePaths
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Program
 import Purelib.Data.List.DependentProduct
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer
 import Purelib.Polynomial.Dense.Power
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Piece
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Cells
 import Purelib.Curves.Legendre.Periods.Jets.Specification.Table
-import Purelib.Riemann.Normalization.InverseRootPrimitive
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
 import Purelib.Approximation.Rational.Geometric.Search
 
-import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
 
-import Purelib.Riemann.Readings.UniformPreparedRequests
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
 
 import Purelib.Polynomial.Dense.Arithmetic
 
-import Purelib.Riemann.Integration.ContinuedPrimitiveOverlap
+import Purelib.Curves.Hyperelliptic.Integration.ContinuedPrimitiveOverlap
 
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Shared original coefficient requests along retained parallel moves
@@ -71,9 +75,9 @@ open Purelib.Data.Rat
 open Purelib.Data.List
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement (Piece Layer)
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.RootContinuation
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 open Purelib.Approximation
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Polynomial
@@ -112,7 +116,7 @@ section CoefficientRequests
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Curves.Legendre.Periods.Jets
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
-open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
+open Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive (PrimitiveModel)
 
 variable {span : Interval.Bounds} {scalarInside : FixedRootBoxPath.Inside span.lower}
 variable {scalarReading : Reading leg.actual span.lower scalarInside}
@@ -126,10 +130,10 @@ section ParentPayments
 open Purelib.Curves.Legendre.Periods
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
 
 /-- Every actual supplied preparation's common minimum covers its original model floor. -/
 theorem Preparation.modelFloor_le (cached : PrimitiveTarget bounds original count)
@@ -147,8 +151,8 @@ theorem Preparation.modelFloor_le (cached : PrimitiveTarget bounds original coun
 section
 
 attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Fraction.mul Fraction.add Fraction.div
 
@@ -379,11 +383,11 @@ theorem LayerBank.ParentSources.integral_accurate :
       requested pairTarget paidPairs targets spatial paidStages channel index
     have startEq : (spatialCache.parents[index.val]'index.isLt).edge.point 0 =
         (PreparedParent.startPoint (spatialCache.parents[index.val]'index.isLt)).coordinate :=
-      Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain.model_start
+      Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements.CenteredPathChain.model_start
         (spatialCache.parents[index.val]'index.isLt)
     have finishEq : (spatialCache.parents[index.val]'index.isLt).edge.point 1 =
         (PreparedParent.finishPoint (spatialCache.parents[index.val]'index.isLt)).coordinate :=
-      Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain.model_finish
+      Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements.CenteredPathChain.model_finish
         (spatialCache.parents[index.val]'index.isLt)
     have boundaryEq := congrArg₂ (fun left right : Canonical => left - right)
       (congrArg primitive finishEq) (congrArg primitive startEq)
@@ -397,17 +401,18 @@ theorem LayerBank.ParentSources.integral_accurate :
     spatialCache.covered spatial spatialCache.centeredChain channel
   have commonEq := (Data.Gaussian.Norm.Sum.Indexed.sumFin_map spatialCache.parents (fun parent =>
     primitive (parent.edge.point 1) - primitive (parent.edge.point 0))).trans
-      ((Riemann.Paths.PreparedPrimitivePaths.mapped_increment_sum primitive spatialCache.parents).trans
-        (Riemann.Paths.PreparedPrimitivePaths.incrementSum_eq primitive spatialCache.centeredChain.toDirectPathChain))
+      ((Curves.Hyperelliptic.Paths.PreparedPrimitivePaths.mapped_increment_sum primitive spatialCache.parents).trans
+        (Curves.Hyperelliptic.Paths.PreparedPrimitivePaths.incrementSum_eq primitive
+          spatialCache.centeredChain.toDirectPathChain))
   have differenceEq := (Algebra.FiniteSum.Fin.sumFin_sub samples increments).trans
     (congrArg₂ (fun left right : Canonical => left - right) sampleEq.symm commonEq)
   have scalarEq := (congrArg Norm.Basic.normSq differenceEq).symm
   exact scalarEq.trans_le estimate
 
 open Purelib.Data.Gaussian.Basic.Canonical (normSq)
-open Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests (ControlledSumRequest)
-open Purelib.Riemann.Integration.ContinuedPrimitiveOverlap (PrimitivePairBudget PrimitivePairGeometry)
-open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests (ControlledSumRequest)
+open Purelib.Curves.Hyperelliptic.Integration.ContinuedPrimitiveOverlap (PrimitivePairBudget PrimitivePairGeometry)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples (differentialNumerator)
 
 /-- The first scaled value-form numerator is the same normalized unit table as the genus-one basis numerator. -/
 private theorem valueZero_numerator (differential : Differential 1) :

@@ -4,9 +4,9 @@ public import Purelib.Curves.Superelliptic.Branches.Grid.Frame.Overlap
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
 import Purelib.Curves.Superelliptic.Branches.Grid.Frame.Residual
 import Purelib.Curves.Superelliptic.Charts.Branch.Progressive
-import Purelib.RootIsolation.Power.Frame
-import Purelib.RootIsolation.Power.Grid.FrameBank
-import Purelib.RootIsolation.Power.Grid.EdgeBank
+import Purelib.Roots.Power.Frame
+import Purelib.Roots.Power.Grid.FrameBank
+import Purelib.Roots.Power.Grid.EdgeBank
 import Purelib.Curves.Superelliptic.Branches.Mesh
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Equivalence
@@ -29,7 +29,7 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid.Punctur
 open Purelib
 open Purelib.Data
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence

@@ -2,11 +2,10 @@ module
 
 public import Purelib.Curves.Superelliptic.Branches.ParameterPath.Refinement
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Refinement.Occurrences
-public import Purelib.RootIsolation.Power.Mesh.Exterior.Hosts
+public import Purelib.Roots.Power.Mesh.Exterior.Hosts
 import Purelib.Geometry.Rational.Affine
 import Purelib.Curves.Superelliptic.Branches.Mesh
 import Purelib.Curves.Superelliptic.Branches.Holes.Lift.Cycle
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Data.List.Map
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.Nat.Subtraction
@@ -26,11 +25,11 @@ open Purelib.Data.Rat
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 open Framed (ChartDomains)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 
 variable {sheets : Nat}
   {DegreeShape : CoefficientPolynomial → Type}

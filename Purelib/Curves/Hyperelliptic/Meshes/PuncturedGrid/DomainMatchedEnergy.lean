@@ -14,18 +14,17 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainBasisBounds
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 public import Purelib.Integration.Path.EnergyRibbonCombination
-import Purelib.Riemann.Integration.RectangularWholeSideMagnitude
-import Purelib.Riemann.Integration.RectangularWholeVerticalSideMagnitude
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.RectangularMatchedObservationSides
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Integration.RectangularWholeSideMagnitude
+import Purelib.Curves.Hyperelliptic.Integration.RectangularWholeVerticalSideMagnitude
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Integration.Readings.RectangularMatchedObservationSides
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ReadingCaps
-public import Purelib.Riemann.Readings.RectangularMatchedEnergyRibbons
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+public import Purelib.Curves.Hyperelliptic.Readings.RectangularMatchedEnergyRibbons
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
@@ -40,23 +39,25 @@ import Purelib.Integration.Path.JoinedTrace
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Riemann.Integration.RectangularPrimitiveOverlap
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Integration.Readings.RectangularObservationAssembly
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Integration.Rectangular.RectangularPrimitiveOverlap
+
+open Purelib.Geometry.Rectangle.Partition
 
 open Purelib.Data.Rat.Fraction.Order
 
-open Purelib.Riemann.Readings.RectangularMatchedObservationSides
+open Purelib.Integration.Readings.RectangularMatchedObservationSides
 
-open Purelib.Riemann.Readings.RectangularMatchedEnergyRibbons.RectangularInverseModels.ObservationMesh
+open Purelib.Curves.Hyperelliptic.Readings.RectangularMatchedEnergyRibbons.RectangularInverseModels.ObservationMesh
 
 open Purelib.Curves
 
@@ -70,9 +71,9 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 public section
 
@@ -90,8 +91,8 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     : Face.InverseModels.BranchCellBank.FaceModels frames face} {sheet : Fin 2}
   {domain : Face.Periods.PeriodDomain models sheet} {preflight :
     DomainBasisBounds.EnergyPreflight domain}
-  {leftBox rightBox : Rational.Box} {left : Meshes.RectangularObservationMesh.ObservationMesh
-    domain.cuts leftBox} {right : Meshes.RectangularObservationMesh.ObservationMesh domain.cuts rightBox}
+  {leftBox rightBox : Rational.Box} {left : RectangularObservationMesh.ObservationMesh
+    domain.cuts leftBox} {right : RectangularObservationMesh.ObservationMesh domain.cuts rightBox}
   {depth stage : Nat} {localTarget target : Fraction.Rational}
 
 /-- The fixed trace-magnitude ceiling from the original slope and retained boundary-segment count. -/

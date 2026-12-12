@@ -7,8 +7,8 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid.Cell
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-public import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.GridLiftedEdgeUniqueness
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedEdgeUniqueness
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
@@ -26,7 +26,7 @@ open Purelib.Polynomial.Geometry.Grid.CellBoundary
 open Purelib.Polynomial.Geometry.Grid.ClearGrid
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
 @[expose] public section
 
@@ -39,7 +39,7 @@ open Purelib.Geometry.Rational (Box)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open _root_.Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell Interval)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace PuncturedFaces)
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
@@ -61,7 +61,7 @@ private theorem not_self_separated (face : PuncturedGridFaces.RegularFace bank) 
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularNeighborUniqueness.BranchCellBank
 
-namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
+namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces
 
 /-- Equal retained regular-face cells have equal positions in the original pairwise-separated classification list. -/
 theorem position_eq_of_cell (faces :
@@ -79,7 +79,7 @@ theorem position_eq_of_cell (faces :
     exact (RegularNeighborUniqueness.BranchCellBank.not_self_separated _
       separated).elim
 
-end Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
+end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces
 
 section
 variable (faces : PuncturedFaces bank)

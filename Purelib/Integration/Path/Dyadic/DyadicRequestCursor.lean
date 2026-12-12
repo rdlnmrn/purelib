@@ -3,13 +3,16 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Append
 import Purelib.Data.List.Membership
 import Purelib.Data.Nat.Multiplication
-import Purelib.Riemann.Branches.ClearSheetContinuation
+import Purelib.Geometry.Rational.Affine.ParameterSubdivision
 
-public import Purelib.Riemann.Branches.PreparedSheetContinuation
+public import Purelib.Roots.PreparedSheetContinuation
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
+import Purelib.Roots.PreparedSheetContinuationCore
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Polynomial
+open Purelib.Roots
 
 section
 public section
@@ -24,8 +27,7 @@ namespace Purelib.Integration.Path.Dyadic.DyadicRequestCursor
 
 open Purelib
 
-open Purelib.Riemann
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic
 
 open PreparedSheetContinuation (Coordinate Endpoint StepRequest)
 open ClearSheetContinuation (midpoint midpoint_inside)
@@ -183,15 +185,14 @@ identify the exact head and take of the same canonical target list.
 
 namespace Purelib.Integration.Path.Dyadic.DyadicRequestCursor
 
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Branches.PreparedSheetContinuation (Endpoint StepRequest)
+open Purelib.Roots.PreparedSheetContinuation (Endpoint StepRequest)
 
 /-- Descend the original leftmost subdivision branch to its first target endpoint. -/
 @[expose] def firstDyadicEndpoint : Nat → Endpoint → Endpoint → Endpoint
   | 0, _, right => right
   | depth + 1, left, right => DyadicRequestCursor.firstDyadicEndpoint depth left
-      ⟨Riemann.Branches.ClearSheetContinuation.midpoint left.parameter right.parameter,
-        Riemann.Branches.ClearSheetContinuation.midpoint_inside left.inside right.inside⟩
+      ⟨ClearSheetContinuation.midpoint left.parameter right.parameter,
+        ClearSheetContinuation.midpoint_inside left.inside right.inside⟩
 
 /-- The first target of the original dyadic endpoint list is the directly selected endpoint. -/
 theorem firstDyadicEndpoint_eq (depth : Nat) (left right : Endpoint) :
@@ -212,8 +213,8 @@ the left-subtree size, stopping the size computation once it covers the request.
   | 0, _ + 1, _, right => [right]
   | depth + 1, count + 1, left, right =>
       let middle : Endpoint :=
-        ⟨Riemann.Branches.ClearSheetContinuation.midpoint left.parameter right.parameter,
-          Riemann.Branches.ClearSheetContinuation.midpoint_inside left.inside right.inside⟩
+        ⟨ClearSheetContinuation.midpoint left.parameter right.parameter,
+          ClearSheetContinuation.midpoint_inside left.inside right.inside⟩
       DyadicRequestCursor.firstDyadicEndpoints depth (count + 1) left middle ++
         DyadicRequestCursor.firstDyadicEndpoints depth
           (Data.Nat.Multiplication.subTwoPow (count + 1) depth) middle right

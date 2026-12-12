@@ -3,10 +3,10 @@ module
 public import Purelib.Approximation.Matrix.Operational.Bilinear
 public import Purelib.Curves.Superelliptic.Basic
 public import Purelib.Curves.Superelliptic.Differentials.Basic
-public import Purelib.Riemann.Integration.RawEnergyTail
-public import Purelib.Riemann.Periods.PeriodMatrix
-public import Purelib.Riemann.Periods.PeriodMatrix.SynchronizedQuotient
-public import Purelib.Riemann.Readings.NamedMatrixActionBound
+public import Purelib.Integration.Rectangular.RawEnergyTail
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix.SynchronizedQuotient
+public import Purelib.Integration.Periods.NamedMatrixActionBound
 import Purelib.Curves.Superelliptic.Periods.HigherDegree.AssemblyAfterCut
 import Purelib.Curves.Superelliptic.Periods.HigherDegree.SurfaceBase
 import Purelib.LinearAlgebra.Matrix.Basic
@@ -18,12 +18,12 @@ namespace Purelib.Curves.Superelliptic
 open Purelib
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Matrix (matrixOfFn)
-open Purelib.Riemann.Integration (RawEnergyTail)
-open Purelib.Riemann.Integration.ScalarTailLower (ScalarTailLowerCertificate)
-open Purelib.Riemann.Periods.PeriodMatrix
+open Purelib.Curves.Hyperelliptic.Integration (RawEnergyTail)
+open Purelib.Curves.Hyperelliptic.Integration.ScalarTailLower (ScalarTailLowerCertificate)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
   (MatrixEquivalent NamedMatrix ScaledInverseCertificate TailSynchronizedPreparation matrixMul normalize
     prepareTailSynchronizedQuotient transpose)
-open Purelib.Riemann.Readings.NamedMatrixActionBound (UniformActionBound)
+open Purelib.Curves.Hyperelliptic.Readings.NamedMatrixActionBound (UniformActionBound)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid (LiftedMeshes)
 open BranchGrid.Framed (FixedSlopeFrame)
@@ -129,10 +129,10 @@ private def HigherDegreePeriods.ofPure {sheets : Nat} (curve : Curve sheets)
 private def rawEnergyZero {n : Nat} (hZero : n = 0) (a b : NamedMatrix n) : RawEnergyTail a b := by
   cases hZero
   refine ⟨0, 1, by decide, fun stage _ c => ?_⟩
-  have hL : Riemann.Readings.PreparedObservationCoercivity.coefficientNormSq c = 0 := rfl
+  have hL : Curves.Hyperelliptic.Readings.PreparedObservationCoercivity.coefficientNormSq c = 0 := rfl
   have hR : LinearAlgebra.Gaussian.Energy.unnormalizedEnergyForm c
-      (Riemann.Periods.PeriodMatrix.sampledMatrix a stage)
-      (Riemann.Periods.PeriodMatrix.sampledMatrix b stage) = 0 :=
+      (Curves.Hyperelliptic.Periods.PeriodMatrix.sampledMatrix a stage)
+      (Curves.Hyperelliptic.Periods.PeriodMatrix.sampledMatrix b stage) = 0 :=
     LinearAlgebra.Gaussian.Energy.unnormalizedEnergyForm_eq_zero_of_aPeriods_zero _ _ _ fun i => Fin.elim0 i
   rw [hL, hR]
   decide +kernel

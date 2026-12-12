@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary
-public import Purelib.RootIsolation.Power.Mesh.Sewing.Queries.InverseModel
-public import Purelib.RootIsolation.Power.MeshCoords.InverseModel.Payment
+public import Purelib.Roots.Power.Mesh.Sewing.Queries.InverseModel
+public import Purelib.Roots.Power.MeshCoords.InverseModel.Payment
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Rat.Fraction.Order.Field
 
@@ -29,7 +29,7 @@ open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
 open Region.Budget.Mesh.Coordinates
@@ -39,7 +39,6 @@ open EdgeBank.Seam.QueriesAt.BoundaryPreparation (CommonDomain CommonSegment)
 open QueryAt.BoundaryPreparation (RefinementBudget)
 open Geometry.Grid (ClearGrid)
 open Clearance.Box.Region (RegionClearance)
-open Purelib.Riemann.Normalization
 open Purelib.Approximation.Gaussian.Equivalence (Comparison)
 
 attribute [local irreducible] Seam Seam.first Seam.last Seam.lastSheet EdgeBank.signedKey

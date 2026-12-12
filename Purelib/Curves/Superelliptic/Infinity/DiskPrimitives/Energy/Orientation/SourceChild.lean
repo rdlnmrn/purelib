@@ -22,10 +22,10 @@ open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Integration.Energy.AffineTriangle
 open Purelib.Geometry.Rational
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Geometry.Rational.Affine.Segment.ForwardDirection (coordinateLength)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (Disk)
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)

@@ -1,0 +1,234 @@
+module
+meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Data.CCL.Encoding.Parser.Next
+import Purelib.Data.CCL.Encoding.Parser.State
+import Purelib.Geometry.CCL.Parser.Formula.Advance
+import Purelib.Geometry.CCL.Parser.Formula.Input
+import Purelib.Geometry.Projective.Hermitian.Atom
+import Purelib.Geometry.Projective.Hermitian.Box.Sign
+public import Purelib.Geometry.Projective.Hermitian.Formula.Box.Check
+public import Purelib.Geometry.Projective.Hermitian.Formula.Box.Inspection
+import Purelib.Geometry.Projective.Hermitian.Formula.Box.Stability
+import Purelib.Geometry.Rational.Box.Basic
+import Purelib.Geometry.Rational.Box.Refinement
+import Purelib.Polynomial.Dense.Gaussian.Basic
+public import Purelib.Roots.CCL.Persistent.Controller.Basic
+public import Purelib.Roots.CCL.Persistent.Sample.Extension
+import Purelib.Roots.CCL.Persistent.State
+
+import Purelib.Data.CCL.Encoding.Parser.Semantics.Prefix
+import Purelib.Data.List.BinaryPrefix.Basic
+import Purelib.Geometry.Projective.Hermitian.Formula.Basic
+import Purelib.Roots.CCL.Persistent.Sample.Basic
+import Purelib.Roots.State.WindingOne.Basic
+
+open Purelib.Geometry.CCL.Parser
+
+open Purelib.Data.CCL.Encoding.Parser
+
+open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
+
+public section
+
+open Purelib
+
+open Purelib.Geometry.Rational
+
+open Purelib.Polynomial
+
+open Purelib.Roots
+
+/-!
+# Strict-sign steps for the persistent CCL controller
+
+This module implements the part of the one-bit controller where every atom
+of the selected child formula is separated from its Hermitian boundary on the
+current box.  The same displayed input remains a compatible sample after the
+bit is appended, and formula stability proves this uniformly for every later
+supplied winding-one refinement.
+
+Boundary equality is intentionally not guessed here.  `stableNext?` returns
+`none` when an atom margin is unresolved; the curve-count/equality-owner layer
+must handle precisely those cases.
+-/
+
+namespace Purelib.Roots.CCL.Persistent.Next.Strict
+
+/-- All finite evidence needed for a strict-sign one-bit persistent step. -/
+structure StableNext
+    {p : CoefficientPolynomial} {ambient : Box}
+    (current : State p ambient) where
+  /-- The actual next raw bit selected for the original persistent prefix. -/ bit : Bool
+  /-- The next-bit formula has a stable truth value throughout the original numerical box. -/ stable :
+    Geometry.Projective.Hermitian.Formula.Box.Stable
+    ambient current.numerical.box
+    (Formula.inputIncrementalAdvanceFormula
+      (State.parse current.word) bit)
+  /-- The original current sample satisfies this exact next-bit formula. -/ currentHolds :
+    (Formula.inputIncrementalAdvanceFormula
+    (State.parse current.word) bit).Holds current.currentSample.point
+
+constructive_injectivity StableNext
+
+/-- Inspect the local sample's finite next-bit decision, then execute every
+strict atom-margin comparison for that child formula. -/
+@[expose] def stableNext?
+    {p : CoefficientPolynomial} {ambient : Box}
+    (current : State p ambient) : Option (StableNext current) :=
+  let sample := current.currentSample
+  let next := sample.nextDecision
+  match next.decision with
+  | .terminal _ => none
+  | .next bit tailHolds _ =>
+      let formula := Formula.inputIncrementalAdvanceFormula
+        (State.parse current.word) bit
+      match Geometry.Projective.Hermitian.Formula.Box.stable? formula ambient
+          current.numerical.box current.numerical.refinesAmbient
+          sample.point sample.inside with
+      | none => none
+      | some stable =>
+          some
+            { bit := bit
+              stable := stable
+              currentHolds :=
+                Sample.Extension.CompatibleSample.inputIncrementalAdvanceFormula_holds_of_advance
+                  sample bit tailHolds }
+
+/-- The displayed current sample is locally terminal. -/
+structure LocalTerminal
+    {p : CoefficientPolynomial} {ambient : Box}
+    (current : State p ambient) where
+  /-- Neither raw bit can extend the original prefix at its displayed current sample. -/ none : ∀ bit,
+    ¬Semantics.Prefix.CanStep
+    (State.parse current.word) current.currentSample.point bit
+
+/-- A nonterminal child whose structural box inspection stopped at one
+concrete unresolved Hermitian atom. -/
+structure BoundaryNext
+    {p : CoefficientPolynomial} {ambient : Box}
+    (current : State p ambient) where
+  /-- The actual next bit selected at the original current sample. -/ bit : Bool
+  /-- The concrete Hermitian atom left unresolved by the box inspection. -/ atom : Geometry.Projective.Hermitian.Atom
+  /-- The unresolved atom belongs to the exact selected next-bit formula. -/ member : atom ∈
+    (Formula.inputIncrementalAdvanceFormula
+      (State.parse current.word) bit).atoms
+  /-- The original atom-margin checker returned no certificate on this exact box and sample. -/ failure :
+    Geometry.Projective.Hermitian.Box.certificate?
+    atom.form ambient current.numerical.box current.numerical.refinesAmbient
+      current.currentSample.point current.currentSample.inside = none
+  /-- The original displayed sample satisfies the selected next-bit formula. -/ currentHolds :
+    (Formula.inputIncrementalAdvanceFormula
+    (State.parse current.word) bit).Holds current.currentSample.point
+
+constructive_injectivity BoundaryNext
+
+/-- Total structural decomposition of one displayed next-bit decision. -/
+inductive NextInspection
+    {p : CoefficientPolynomial} {ambient : Box}
+    (current : State p ambient) where
+  /-- The original current sample has no possible next bit. -/ | terminal (result :
+    LocalTerminal current)
+  /-- The exact selected child formula is stable on the original box. -/ | stable (result :
+    StableNext current)
+  /-- The selected child formula retains a concrete unresolved box atom. -/ | boundary (result :
+    BoundaryNext current)
+
+constructive_injectivity NextInspection
+
+/-- Decide the current sample's next bit and retain the first unresolved atom
+when the full child formula is not yet box-stable. -/
+@[expose] def inspectNext
+    {p : CoefficientPolynomial} {ambient : Box}
+    (current : State p ambient) : NextInspection current := by
+  let sample := current.currentSample
+  let next := sample.nextDecision
+  match next.decision with
+  | .terminal terminalNone =>
+      exact .terminal
+        { none := by
+            intro bit possible
+            apply terminalNone bit
+            apply (Formula.advanceFormula_iff
+              (State.parse current.word) bit next.tail).2
+            exact (Next.canStep_iff_canAdvanceAt
+              (State.parse current.word) sample.point next.tail
+              (State.parse_det_ne current.word)
+              next.represents bit).1 possible }
+  | .next bit tailHolds _unique =>
+      let formula := Formula.inputIncrementalAdvanceFormula
+        (State.parse current.word) bit
+      have currentHolds : formula.Holds sample.point := by
+        exact Sample.Extension.CompatibleSample.inputIncrementalAdvanceFormula_holds_of_advance
+          sample bit tailHolds
+      match Geometry.Projective.Hermitian.Formula.Box.inspect formula ambient
+          current.numerical.box current.numerical.refinesAmbient sample.point
+          sample.inside with
+      | .stable stable =>
+          exact .stable
+            { bit := bit
+              stable := stable
+              currentHolds := currentHolds }
+      | .unresolved atom member failure =>
+          exact .boundary
+            { bit := bit
+              atom := atom
+              member := by simpa only [formula, -eq_self, -iff_self] using member
+              failure := by simpa only [sample, formula, -eq_self, -iff_self] using failure
+              currentHolds := by simpa only [sample, formula, -eq_self, -iff_self] using currentHolds }
+
+namespace StableNext
+
+/-- A box-stable child formula extends the persistent sample provider over
+all later supplied subboxes. -/
+@[expose] def state
+    {p : CoefficientPolynomial} {ambient : Box}
+    {current : State p ambient} (next : StableNext current) :
+    State p ambient where
+  numerical := current.numerical
+  word := current.word ++ [next.bit]
+  samples :=
+    { sample := fun later laterRefines =>
+        let prior := current.samples.sample later laterRefines
+        have priorInsideCurrent : current.numerical.box.Contains prior.point :=
+          laterRefines.contains prior.inside
+        have priorHolds :
+            (Formula.inputIncrementalAdvanceFormula
+              (State.parse current.word) next.bit).Holds prior.point :=
+          (next.stable.holds_iff current.currentSample.inside
+            priorInsideCurrent).1 next.currentHolds
+        Sample.Extension.CompatibleSample.extendIncremental prior next.bit priorHolds }
+
+/-- The stable next state appends exactly its retained bit to the original raw prefix. -/
+@[simp] theorem state_word
+    {p : CoefficientPolynomial} {ambient : Box}
+    {current : State p ambient} (next : StableNext current) :
+    next.state.word = current.word ++ [next.bit] := rfl
+
+/-- The stable next state retains the original numerical box. -/
+@[simp] theorem state_box
+    {p : CoefficientPolynomial} {ambient : Box}
+    {current : State p ambient} (next : StableNext current) :
+    next.state.numerical.box = current.numerical.box := rfl
+
+/-- Package the implemented strict-sign case in the abstract controller's
+one-step output contract. -/
+@[expose] def stepResult
+    {p : CoefficientPolynomial} {ambient : Box}
+    {current : State p ambient} (next : StableNext current) :
+    Controller.Basic.StepResult current :=
+  .next next.bit next.state
+    (Box.refines_refl current.numerical.box) rfl
+
+end StableNext
+
+end Purelib.Roots.CCL.Persistent.Next.Strict
+
+namespace Purelib.Roots.CCL.Persistent.Next.Strict
+/-- The original unresolved next-bit certificate for the finite dispatcher's state. -/
+abbrev SourcePersistentDispatchBoundaryNextAlias
+    {p : CoefficientPolynomial} {ambient : Box} (current :
+      State p ambient) :=
+  BoundaryNext current
+end Purelib.Roots.CCL.Persistent.Next.Strict
+
+end

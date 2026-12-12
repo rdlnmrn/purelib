@@ -132,8 +132,8 @@ namespace Purelib.CCL.Adapters.Rational
 
 end Purelib.CCL.Adapters.Rational
 
-namespace Purelib.RootIsolation.Sturm.CoordinateTaylor
-end Purelib.RootIsolation.Sturm.CoordinateTaylor
+namespace Purelib.Roots.Sturm.CoordinateTaylor
+end Purelib.Roots.Sturm.CoordinateTaylor
 
 namespace Purelib.Polynomial.DerivativeSeparation
 end Purelib.Polynomial.DerivativeSeparation
@@ -148,16 +148,16 @@ end Purelib.Polynomial.Irreducible
 namespace Purelib.CCL.Progressive.Monodromy
 end Purelib.CCL.Progressive.Monodromy
 
-namespace Purelib.Riemann.Curves.AlgebraicDifferentials
+namespace Purelib.Curves.Hyperelliptic.Curves.AlgebraicDifferentials
 
-end Purelib.Riemann.Curves.AlgebraicDifferentials
+end Purelib.Curves.Hyperelliptic.Curves.AlgebraicDifferentials
 
-namespace Purelib.Riemann.Periods.LegendrePeriodJets
+namespace Purelib.Curves.Hyperelliptic.Periods.LegendrePeriodJets
 
-end Purelib.Riemann.Periods.LegendrePeriodJets
+end Purelib.Curves.Hyperelliptic.Periods.LegendrePeriodJets
 
-namespace Purelib.Riemann.Integration.LegendrePicardFuchs
-end Purelib.Riemann.Integration.LegendrePicardFuchs
+namespace Purelib.Curves.Hyperelliptic.Integration.LegendrePicardFuchs
+end Purelib.Curves.Hyperelliptic.Integration.LegendrePicardFuchs
 
 namespace Purelib.CCL.Progressive.PolynomialRootRelation
 
@@ -178,8 +178,8 @@ end Purelib.Polynomial.Elimination.SylvesterBezout
 namespace Purelib.CCL.Transcendental.RootPowers
 end Purelib.CCL.Transcendental.RootPowers
 
-namespace Purelib.RootIsolation.Winding.Polygon
-end Purelib.RootIsolation.Winding.Polygon
+namespace Purelib.Roots.Winding.Polygon
+end Purelib.Roots.Winding.Polygon
 
 namespace Purelib.Polynomial.Dense.Gaussian.Basic
 

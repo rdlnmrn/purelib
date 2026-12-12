@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Superelliptic.Differentials.BranchCharts.Pullback
 public import Purelib.Curves.Superelliptic.Charts.Branch.Inverse
-import Purelib.RootIsolation.Track.Inverse.Target
+import Purelib.Roots.Track.Inverse.Target
 import Purelib.Polynomial.Power.Gaussian.Jet
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Integration.Polynomial.Gaussian.Pullback.Signed.Bounds
@@ -26,7 +26,7 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Integration.Polynomial.Gaussian.Cell.Primitive (reverse_target_chord_le_of_near_endpoints)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
-open Purelib.RootIsolation.Track.Inverse.Neighborhood (CoordinateSamples Sample)
+open Purelib.Roots.Track.Inverse.Neighborhood (CoordinateSamples Sample)
 open Purelib.Polynomial.Power.Gaussian (quadraticJet quadraticJet_slope rootPolynomial rootPolynomial_eval)
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)

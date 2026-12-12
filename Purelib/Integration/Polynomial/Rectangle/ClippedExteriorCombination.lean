@@ -1,27 +1,29 @@
 module
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Periods.BilinearCombination
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Topology.Surface.Sewing.BilinearCombination
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Vector.Basic
-import Purelib.Riemann.Periods.BilinearGridBoundary
-import Purelib.Riemann.Readings.RectangularObservationAssembly
+import Purelib.Integration.Periods.BilinearGridBoundary
+import Purelib.Integration.Readings.RectangularObservationAssembly
 
 import Purelib.Integration.Polynomial.Rectangle.Boundary.Assembly
 public import Purelib.Integration.Polynomial.Rectangle.ClippedCornerCombination
 import Purelib.Integration.Polynomial.Rectangle.ClippedBoundaryCombination
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Readings.RectangularObservationOwners
+import Purelib.Integration.Readings.RectangularObservationOwners
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rational.Box.Basic
+
+open Purelib.Integration.Periods
 
 public section
 
@@ -29,12 +31,12 @@ public section
 joining edges between the retained primitive owners. -/
 section
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Box Gaussian)
-open Purelib.Riemann.Periods.BilinearCombination (edgeArea_combination sumFin_combination)
-open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry)
-open Purelib.Riemann.Paths.RectangularSegmentSplitting (GridCuts)
-open Purelib.Riemann.Meshes.RectangularObservationMesh (ObservationMesh)
-open Purelib.Riemann.Readings.RectangularObservationAssembly.ObservationMesh (ClippedAssembly)
+open Purelib.Approximation.InverseRootPolynomial (Box Gaussian)
+open Purelib.Topology.Surface.Sewing.BilinearCombination (edgeArea_combination sumFin_combination)
+open Purelib.Integration.InverseModel.RectangularInverseModels (Geometry)
+open Purelib.Integration.Rectangular.RectangularSegmentSplitting (GridCuts)
+open Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh (ObservationMesh)
+open Purelib.Integration.Readings.RectangularObservationAssembly.ObservationMesh (ClippedAssembly)
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_add sumFin_sub)
@@ -44,12 +46,12 @@ attribute [local congr] Purelib.Algebra.FiniteSum.Fin.sumFin_congr
 variable {columns rows leftCount rightCount : Nat} {geometry : Geometry columns rows}
   {cuts : GridCuts geometry} {box : Box}
 
-namespace Purelib.Riemann.Meshes.RectangularObservationMesh.ObservationMesh
+namespace Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh.ObservationMesh
 
 open Purelib.Algebra in
 open Purelib.Geometry.Rectangle.Partition in
 open Purelib.Integration.Polynomial.Rectangle in
-open Purelib.Riemann.Meshes in
+open Purelib.Geometry.Rectangle.Partition in
 /-- The exact mesh's exterior side sum distributes over the original left and right coefficient families.
 
 Each retained side sum keeps its model-owner indices and subdivision depth. Finite sum interchange retains every ordered
@@ -74,8 +76,8 @@ theorem exteriorSides_combination (mesh :
 
 open Purelib.Algebra in
 open Purelib.Data in
-open Purelib.Riemann.Meshes in
-open Purelib.Riemann.Periods in
+open Purelib.Geometry.Rectangle.Partition in
+open Purelib.Curves.Hyperelliptic.Periods in
 /-- The exact mesh's exterior corner-joining areas distribute over the original coefficient pairs.
 
 The corner readbacks retain both endpoint owners of each joining chord. Bilinearity expands that same ordered endpoint
@@ -97,18 +99,18 @@ theorem exteriorJoins_combination (mesh :
   simp only [sumFin_combination, -eq_self, -iff_self]
   rfl
 
-end Purelib.Riemann.Meshes.RectangularObservationMesh.ObservationMesh
+end Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh.ObservationMesh
 
 section ClippedAssembly
 
 variable {mesh : ObservationMesh cuts box}
 
-namespace Purelib.Riemann.Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly
+namespace Purelib.Integration.Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly
 
 open Purelib.Data in
 open Purelib.Integration.Polynomial.Rectangle in
-open Purelib.Riemann.Meshes in
-open Purelib.Riemann.Periods in
+open Purelib.Geometry.Rectangle.Partition in
+open Purelib.Curves.Hyperelliptic.Periods in
 /-- The retained assembly exterior equals the original mesh's exterior sides plus exterior corner joins.
 
 The side and corner cache equations specialize at each original finite position. Their scalar contributions recover the
@@ -149,7 +151,7 @@ theorem
   conv_rhs => simp only [(pairs _ _).localTotal_eq, (pairs _ _).exterior_eq_values, mul_sub, mul_add,
     FiniteSum.Fin.sumFin_sub, FiniteSum.Fin.sumFin_add, -eq_self, -iff_self]
 
-end Purelib.Riemann.Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly
+end Purelib.Integration.Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly
 
 end ClippedAssembly
 end

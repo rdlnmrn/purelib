@@ -304,7 +304,6 @@ public def checkCoordinateCovers : IO Unit := do
       marginCoordinateCover.crossings = 1 do
     throw (IO.userError "adaptive covers changed the original paths' geometric crossing readings")
 
-
 /-- The original antipodal segment has an actual zero at its interior midpoint. -/
 private def throughZero : PolynomialEdge := Gaussian.Path.Segment.segment polynomial ⟨-1, 0⟩ ⟨1, 0⟩
 

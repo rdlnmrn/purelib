@@ -1,13 +1,13 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Budget
-public import Purelib.RootIsolation.FTA.Squarefree.Prepare
-public import Purelib.RootIsolation.Newton.Restart.Separated.Overlap
-public import Purelib.RootIsolation.Owner.Bridge.Specialization
-public import Purelib.RootIsolation.Track.Basic
-import Purelib.RootIsolation.Owner.Local.Track
-import Purelib.RootIsolation.Track.Newton.Build
-import Purelib.RootIsolation.Subdivision.WindingOne
+public import Purelib.Roots.FTA.Squarefree.Prepare
+public import Purelib.Roots.Newton.Restart.Separated.Overlap
+public import Purelib.Roots.Owner.Bridge.Specialization
+public import Purelib.Roots.Track.Basic
+import Purelib.Roots.Owner.Local.Track
+import Purelib.Roots.Track.Newton.Build
+import Purelib.Roots.Subdivision.WindingOne
 import Purelib.Polynomial.Dense.Bivariate.Resultant.Squarefree
 import Purelib.Polynomial.Dense.Gaussian.Path.Bounds.Basic
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
@@ -32,7 +32,7 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial.Dense.Bivariate
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic (SquarefreeCertificate)
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Owner.Bridge.Basic (OwnerBridge)
 open Owner.Local.Basic (LocalOwner)
 open State.WindingOne.Basic (WindingOneState)

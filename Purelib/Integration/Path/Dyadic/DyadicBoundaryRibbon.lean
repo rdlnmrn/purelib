@@ -1,4 +1,5 @@
 module
+public import Purelib.Integration.Energy.Polygon
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Basic
@@ -11,7 +12,7 @@ import Purelib.Integration.Energy.Polygon
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
-public import Purelib.Integration.Path.BoundaryRibbon
+public import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic

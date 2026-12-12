@@ -2,22 +2,24 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Realization.Preparation
 
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Owner.Transport
 
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Input
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Circuit.Seam.Receipt
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Circuit.Seam.Reading
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial.Acquisition
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.OwnerTracePath.Primitive
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Riemann.Paths.ClearBoxPathWinding
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Roots.OwnerTracePath
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.OwnerTracePath.Primitive
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+import Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
 import Purelib.Polynomial.Winding.Polygon.Basic
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Roots.Continuation.RootOwnerFrames
 import Purelib.Data.Int.Arithmetic
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Clearance
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Readback and seam comparisons for retained signed-quarter detour spines -/
 
@@ -41,15 +43,15 @@ open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refi
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial
   renaming Acquisition → LayerAcquisition
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint finalTarget)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
-open Purelib.Riemann.Paths.ClearBoxPathWinding.ClearBoxPaths (windingPotential)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint finalTarget)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding.ClearBoxPaths (windingPotential)
 open Purelib.Polynomial.Winding.Polygon.Basic (chainRaw)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.RootIsolation.SquareRoot
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.RootContinuation.RootOwnerFrames (OwnerFrame OwnerSelection NameSelection)
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Roots.SquareRoot
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Roots.Continuation.RootOwnerFrames (OwnerFrame OwnerSelection NameSelection)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
 open Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider (AxisClearances)
 open Purelib.Polynomial.Dense.Gaussian.Bounds
@@ -595,7 +597,7 @@ comparison or an externally supplied nonemptiness certificate.
     (supplied : Option (Block.Start sourceOwner)) →
     (prepared : DetourSpine elimination clearances grid reference input sourceOwner agreement
       retained lines onGrid cached supplied) →
-    Riemann.Topology.SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval
+    SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval
       (Geometry.move elimination leg.regular
         (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint.parameter))) :=
   fun input =>
@@ -611,7 +613,7 @@ comparison or an externally supplied nonemptiness certificate.
       (supplied : Option (Block.Start sourceOwner)) →
       (prepared : DetourSpine elimination clearances grid reference input sourceOwner agreement
         retained lines onGrid cached supplied) →
-      Riemann.Topology.SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval
+      SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval
         (Geometry.move elimination leg.regular
           (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint.parameter)))) input
       (fun _original _sourceOwner _agreement retained lines onGrid cached supplied prepared =>
@@ -624,7 +626,7 @@ comparison or an externally supplied nonemptiness certificate.
           retained.paid lines onGrid
           (cached.numerical elimination clearances grid retained lines onGrid)
           (Numerical.Realization.detourStart fine.numerical _sourceOwner supplied) prepared
-        RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter
+        Roots.SquareRoot.Owner.Transport.castOwnerParameter
           (congrArg (fun time : Fraction.Rational => (Paths.polynomial parameter).eval
             (Geometry.move elimination leg.regular
               (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) time)))

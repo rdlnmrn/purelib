@@ -6,7 +6,7 @@ public import Purelib.Curves.Superelliptic.Differentials.FacePrimitives.Canonica
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Coefficients.Envelope.Majorant
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Coefficients.Envelope.Antiderivative
 public import Purelib.Polynomial.Dense.Gaussian.PowerSum
-public import Purelib.RootIsolation.Power.Mesh.EnergyLoss
+public import Purelib.Roots.Power.Mesh.EnergyLoss
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Approximation.Rational.Geometric.Search.FirstAccepted
 import Purelib.Data.Gaussian.Power.Bounds
@@ -38,7 +38,7 @@ open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Dense.Gaussian.Bounds.Coefficients (Envelope)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Curve.RowPolynomials (BoundaryPrimitive)
 open Curve.RowPolynomials.FaceEvaluation.AlignedInversePreparation.CanonicalPrimitive
   (leafTolerance leafTolerance_positive)

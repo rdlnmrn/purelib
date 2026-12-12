@@ -1,5 +1,6 @@
 module
 
+import Purelib.Approximation.Matrix.Operational.Named
 public import Purelib.RationalFunctions.Curve.Logarithm.Radius
 public import Purelib.RationalFunctions.Curve.Logarithm.Radius.Potentials.Stationary
 public import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm.Source
@@ -9,6 +10,8 @@ import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Scale
 import Purelib.Approximation.Gaussian.Arithmetic.Distributive
 import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Original logarithm source readings on heterogeneous paths
@@ -44,7 +47,6 @@ open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.Periods
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Algebra.FiniteSum.Rational
 open Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Dyadic.Name (Calibration)
@@ -450,7 +452,7 @@ def SourceReading.positive_interval_ofObservations
     (sourceComparison : NamedEquivalent sourceHead.name sourceGeometric.toApproximation.toNamed)
     (sourceComparisonOriginal : sourceComparison = Comparison.output_equivalent_geometric_ofObservations
       sourceProgram sourceHead sourceGeometric sourceHeadOriginal sourceGeometricOriginal)
-    (primitiveCompared : NamedEquivalent sourceHead.name (PeriodMatrix.geometricNamed argumentSource).name)
+    (primitiveCompared : NamedEquivalent sourceHead.name (geometricNamed argumentSource).name)
     (primitiveComparedOriginal : primitiveCompared = Local.Primitive.output_equivalent_source_ofObservations
       argumentStages argumentBound sourceProgram sourceProgramOriginal argumentSource argumentSourceOriginal
       sourceHead sourceGeometric sourceHeadOriginal sourceGeometricOriginal sourceComparison sourceComparisonOriginal)
@@ -463,11 +465,11 @@ def SourceReading.positive_interval_ofObservations
     (factorOriginal : (1 : Rational) = Data.Rat.Dyadic.Basic.factor chart.direction chart.exponent)
     (correction : CoherentNamed)
     (correctionOriginal : correction.name = Dyadic.Name.correction chart.direction chart.exponent)
-    (positiveCompared : NamedEquivalent (CoherentNamed.add (PeriodMatrix.geometricNamed argumentSource) correction).name
+    (positiveCompared : NamedEquivalent (CoherentNamed.add (geometricNamed argumentSource) correction).name
       name.name)
     (positiveComparedOriginal : positiveCompared = Eq.ndrec
       (motive := fun target => NamedEquivalent
-        (CoherentNamed.add (PeriodMatrix.geometricNamed argumentSource) correction).name target)
+        (CoherentNamed.add (geometricNamed argumentSource) correction).name target)
       (Positive.Coherent.source_equivalent_ofExact (Named.exact (coordinate value)) (PositiveReal.exact value positive)
         chart chartOriginal scaledInput scaledInputOriginal value (fun _ possible => possible) 1 factorOriginal
         argument argumentOriginal argumentBound argumentSource argumentSourceOriginal correction correctionOriginal)
@@ -504,15 +506,15 @@ def SourceReading.positive_interval_ofObservations
     (endpointFoldOriginal : endpoint.fold = fold)
     (quarterHeads : VectorData CoherentNamed 4)
     (quartersOriginal : ∀ entry, quarterHeads entry = (canonical.programs entry).output)
-    (rawCompared : NamedEquivalent raw.1.name (PeriodMatrix.geometricNamed raw.2).name)
+    (rawCompared : NamedEquivalent raw.1.name (geometricNamed raw.2).name)
     (rawComparedOriginal : rawCompared = Endpoint.folds_equivalent canonical initialPrefix.quadrant
       initialPrefix.program quarterHeads head quartersOriginal headOriginal
       raw rawOutput rawGeometric)
-    (periodCompared : NamedEquivalent periodFold.1.name (PeriodMatrix.geometricNamed periodFold.2).name)
+    (periodCompared : NamedEquivalent periodFold.1.name (geometricNamed periodFold.2).name)
     (periodComparedOriginal : periodCompared = RefinementProgram.outputSum_equivalent_geometricSum_ofObservations
       (fun entry : Fin 4 => canonical.programs entry) quarterHeads quartersOriginal [0, 1, 2, 3]
       periodFold.1 periodFold.2 periodOutput periodGeometric)
-    (prefixCompared : NamedEquivalent fold.1.name (PeriodMatrix.geometricNamed fold.2).name)
+    (prefixCompared : NamedEquivalent fold.1.name (geometricNamed fold.2).name)
     (prefixComparedOriginal : prefixCompared = Endpoint.equivalent initialPrefix.quadrant initialPrefix.time
       raw periodFold fold foldOriginal rawCompared periodCompared)
     (prefixZero : NamedEquivalent fold.1.name (CoherentNamed.Coherence.exact 0).name)
@@ -522,7 +524,7 @@ def SourceReading.positive_interval_ofObservations
       (Endpoint.Observation.zero_ofComparison canonical period periodOriginalProgram periodFold periodGeometric phase
         unitPhase endpoint (Eq.ndrec
           (motive := fun saved : CoherentNamed × GeometricApproximation => NamedEquivalent saved.1.name
-            (PeriodMatrix.geometricNamed saved.2).name) prefixCompared endpointFoldOriginal.symm))
+            (geometricNamed saved.2).name) prefixCompared endpointFoldOriginal.symm))
       endpointFoldOriginal)
     (firstPotential lastPotential complexPeriod : CoherentNamed)
     (firstPotentialOriginal : firstPotential = CoherentNamed.add
@@ -546,9 +548,9 @@ def SourceReading.positive_interval_ofObservations
   let retainedNorm := Eq.ndrec (motive := fun _ => NamedEquivalent squaredName.name
     (CoherentNamed.add name name).name) normCompared normComparedOriginal
   let retainedPrimitive := Eq.ndrec (motive := fun _ => NamedEquivalent sourceHead.name
-    (PeriodMatrix.geometricNamed argumentSource).name) primitiveCompared primitiveComparedOriginal
+    (geometricNamed argumentSource).name) primitiveCompared primitiveComparedOriginal
   let retainedPositive := Eq.ndrec (motive := fun _ => NamedEquivalent
-    (CoherentNamed.add (PeriodMatrix.geometricNamed argumentSource) correction).name name.name)
+    (CoherentNamed.add (geometricNamed argumentSource) correction).name name.name)
     positiveCompared positiveComparedOriginal
   have coefficient : Dyadic.Name.correctionCoefficient chart.direction chart.exponent = 0 := by
     rewrite [chartExponent]
@@ -559,7 +561,7 @@ def SourceReading.positive_interval_ofObservations
       Dyadic.Name.logTwo) (Named.exact 0)
     rewrite [coefficient]
     exact Mul.coherentMul_zero_left ⟨Dyadic.Name.logTwo, Dyadic.Coherent.logTwoCoherent⟩
-  let source := PeriodMatrix.geometricNamed argumentSource
+  let source := geometricNamed argumentSource
   let drop := (Congruence.coherentAdd_respects source source correction (CoherentNamed.Coherence.exact 0)
     (NamedEquivalent.refl _) correctionZero).trans (Add.coherentAdd_zero_right source)
   let headNamed := retainedPrimitive.trans (drop.symm.trans retainedPositive)
@@ -723,7 +725,7 @@ private structure StationaryEntryWitness (wordData : StationaryWordWitness) (sca
   /-- Retained witness component `first`. -/
   obs : Source.Endpoint.Observation scanData.canonical scanData.periodFold scanData.scan.traversal.initial.direction
   /-- Retained witness component `firstCompared`. -/
-  compared : NamedEquivalent obs.fold.1.name (PeriodMatrix.geometricNamed obs.fold.2).name
+  compared : NamedEquivalent obs.fold.1.name (geometricNamed obs.fold.2).name
   /-- Retained witness component `firstPositive`. -/
   positive : 0 < Gaussian.Norm.Basic.normSq (wordData.curve.point wordData.source.time)
   /-- Retained witness component `firstPotential`. -/
@@ -741,7 +743,7 @@ private structure StationaryExitWitness (wordData : StationaryWordWitness) (scan
   obs : Source.Endpoint.Observation scanData.canonical scanData.periodFold
     scanData.scan.traversal.terminal.direction
   /-- Retained witness component `lastCompared`. -/
-  compared : NamedEquivalent obs.fold.1.name (PeriodMatrix.geometricNamed obs.fold.2).name
+  compared : NamedEquivalent obs.fold.1.name (geometricNamed obs.fold.2).name
   /-- Retained witness component `lastPositive`. -/
   positive : 0 < Gaussian.Norm.Basic.normSq (wordData.curve.point (terminal wordData.word).time)
   /-- Retained witness component `lastPotential`. -/
@@ -1203,7 +1205,7 @@ private structure PositivePrimitiveData (intervalGroup : PositiveIntervalGroup) 
     localData.sourceProgram localData.sourceHead localData.sourceGeometric localData.sourceHead_eq
     localData.sourceGeometric_eq
   /-- Retained witness component `primitiveCompared`. -/
-  primitiveCompared : NamedEquivalent localData.sourceHead.name (PeriodMatrix.geometricNamed
+  primitiveCompared : NamedEquivalent localData.sourceHead.name (geometricNamed
     localData.argumentSource).name
   /-- Retained witness component `primitiveComparedOriginal`. -/
   primitiveCompared_eq : primitiveCompared = Local.Primitive.output_equivalent_source_ofObservations
@@ -1239,11 +1241,11 @@ private structure PositiveChartData (intervalGroup : PositiveIntervalGroup) (log
   correction_eq : correction.name = Dyadic.Name.correction primitiveData.chart.direction
     primitiveData.chart.exponent
   /-- Retained witness component `positiveCompared`. -/
-  positiveCompared : NamedEquivalent (CoherentNamed.add (PeriodMatrix.geometricNamed localData.argumentSource)
+  positiveCompared : NamedEquivalent (CoherentNamed.add (geometricNamed localData.argumentSource)
     correction).name intervalGroup.outerData.name.name
   /-- Retained witness component `positiveComparedOriginal`. -/
   positiveCompared_eq : positiveCompared = Eq.ndrec (motive := fun target => NamedEquivalent (CoherentNamed.add
-    (PeriodMatrix.geometricNamed localData.argumentSource) correction).name target)
+    (geometricNamed localData.argumentSource) correction).name target)
     (Positive.Coherent.source_equivalent_ofExact (Named.exact (coordinate intervalGroup.intervalData.value))
     (PositiveReal.exact intervalGroup.intervalData.value intervalGroup.intervalData.positive) primitiveData.chart
     primitiveData.chart_eq scaledInput scaledInput_eq intervalGroup.intervalData.value (fun _ possible => possible)
@@ -1378,11 +1380,11 @@ private structure PositivePrefixComparedDataLaws (intervalGroup : PositiveInterv
     (lineGroup : PositiveLineGroup intervalGroup normGroup)
     (quarterHeads : VectorData CoherentNamed 4)
     (rawCompared : NamedEquivalent lineGroup.prefixData.raw.1.name
-      (PeriodMatrix.geometricNamed lineGroup.prefixData.raw.2).name)
+      (geometricNamed lineGroup.prefixData.raw.2).name)
     (periodCompared : NamedEquivalent lineGroup.canonData.periodFold.1.name
-      (PeriodMatrix.geometricNamed lineGroup.canonData.periodFold.2).name)
+      (geometricNamed lineGroup.canonData.periodFold.2).name)
     (prefixCompared : NamedEquivalent lineGroup.prefixData.fold.1.name
-      (PeriodMatrix.geometricNamed lineGroup.prefixData.fold.2).name)
+      (geometricNamed lineGroup.prefixData.fold.2).name)
     (prefixZero : NamedEquivalent lineGroup.prefixData.fold.1.name
       (CoherentNamed.Coherence.exact 0).name) : Prop where
   /-- Retained witness component `quartersOriginal`. -/
@@ -1407,7 +1409,7 @@ private structure PositivePrefixComparedDataLaws (intervalGroup : PositiveInterv
     lineGroup.scanData.canonical lineGroup.scanData.period lineGroup.scanData.periodProgram_eq
     lineGroup.canonData.periodFold lineGroup.canonData.periodGeometric lineGroup.canonData.phase
     lineGroup.canonData.unitPhase lineGroup.prefixData.endpoint (Eq.ndrec (motive := fun saved : CoherentNamed ×
-    GeometricApproximation => NamedEquivalent saved.1.name (PeriodMatrix.geometricNamed saved.2).name)
+    GeometricApproximation => NamedEquivalent saved.1.name (geometricNamed saved.2).name)
     prefixCompared lineGroup.prefixData.endpointFold_eq.symm)) lineGroup.prefixData.endpointFold_eq
 
 /-- Retained positive-source witness bundle `PositivePrefixComparedData`. -/
@@ -1416,13 +1418,13 @@ private structure PositivePrefixComparedData (intervalGroup : PositiveIntervalGr
   /-- Retained witness component `quarterHeads`. -/
   quarterHeads : VectorData CoherentNamed 4
   /-- Retained witness component `rawCompared`. -/
-  rawCompared : NamedEquivalent lineGroup.prefixData.raw.1.name (PeriodMatrix.geometricNamed
+  rawCompared : NamedEquivalent lineGroup.prefixData.raw.1.name (geometricNamed
     lineGroup.prefixData.raw.2).name
   /-- Retained witness component `periodCompared`. -/
-  periodCompared : NamedEquivalent lineGroup.canonData.periodFold.1.name (PeriodMatrix.geometricNamed
+  periodCompared : NamedEquivalent lineGroup.canonData.periodFold.1.name (geometricNamed
     lineGroup.canonData.periodFold.2).name
   /-- Retained witness component `prefixCompared`. -/
-  prefixCompared : NamedEquivalent lineGroup.prefixData.fold.1.name (PeriodMatrix.geometricNamed
+  prefixCompared : NamedEquivalent lineGroup.prefixData.fold.1.name (geometricNamed
     lineGroup.prefixData.fold.2).name
   /-- Retained witness component `prefixZero`. -/
   prefixZero : NamedEquivalent lineGroup.prefixData.fold.1.name (CoherentNamed.Coherence.exact 0).name
@@ -1477,7 +1479,7 @@ private theorem prefixZero_eq {intervalGroup : PositiveIntervalGroup} {normGroup
       lineGroup.scanData.canonical lineGroup.scanData.period lineGroup.scanData.periodProgram_eq
       lineGroup.canonData.periodFold lineGroup.canonData.periodGeometric lineGroup.canonData.phase
       lineGroup.canonData.unitPhase lineGroup.prefixData.endpoint (Eq.ndrec (motive := fun saved : CoherentNamed ×
-      GeometricApproximation => NamedEquivalent saved.1.name (PeriodMatrix.geometricNamed saved.2).name)
+      GeometricApproximation => NamedEquivalent saved.1.name (geometricNamed saved.2).name)
       data.prefixCompared lineGroup.prefixData.endpointFold_eq.symm)) lineGroup.prefixData.endpointFold_eq :=
   data.laws.prefixZero_eq
 
@@ -2051,7 +2053,7 @@ theorem SourceReading.Original.ofPositiveInterval
     (sourceComparison : NamedEquivalent sourceHead.name sourceGeometric.toApproximation.toNamed)
     (sourceComparisonOriginal : sourceComparison = Comparison.output_equivalent_geometric_ofObservations
       sourceProgram sourceHead sourceGeometric sourceHeadOriginal sourceGeometricOriginal)
-    (primitiveCompared : NamedEquivalent sourceHead.name (PeriodMatrix.geometricNamed argumentSource).name)
+    (primitiveCompared : NamedEquivalent sourceHead.name (geometricNamed argumentSource).name)
     (primitiveComparedOriginal : primitiveCompared = Local.Primitive.output_equivalent_source_ofObservations
       argumentStages argumentBound sourceProgram sourceProgramOriginal argumentSource argumentSourceOriginal
       sourceHead sourceGeometric sourceHeadOriginal sourceGeometricOriginal sourceComparison sourceComparisonOriginal)
@@ -2064,11 +2066,11 @@ theorem SourceReading.Original.ofPositiveInterval
     (factorOriginal : (1 : Rational) = Data.Rat.Dyadic.Basic.factor chart.direction chart.exponent)
     (correction : CoherentNamed)
     (correctionOriginal : correction.name = Dyadic.Name.correction chart.direction chart.exponent)
-    (positiveCompared : NamedEquivalent (CoherentNamed.add (PeriodMatrix.geometricNamed argumentSource) correction).name
+    (positiveCompared : NamedEquivalent (CoherentNamed.add (geometricNamed argumentSource) correction).name
       name.name)
     (positiveComparedOriginal : positiveCompared = Eq.ndrec
       (motive := fun target => NamedEquivalent
-        (CoherentNamed.add (PeriodMatrix.geometricNamed argumentSource) correction).name target)
+        (CoherentNamed.add (geometricNamed argumentSource) correction).name target)
       (Positive.Coherent.source_equivalent_ofExact (Named.exact (coordinate value)) (PositiveReal.exact value positive)
         chart chartOriginal scaledInput scaledInputOriginal value (fun _ possible => possible) 1 factorOriginal
         argument argumentOriginal argumentBound argumentSource argumentSourceOriginal correction correctionOriginal)
@@ -2105,15 +2107,15 @@ theorem SourceReading.Original.ofPositiveInterval
     (endpointFoldOriginal : endpoint.fold = fold)
     (quarterHeads : VectorData CoherentNamed 4)
     (quartersOriginal : ∀ entry, quarterHeads entry = (canonical.programs entry).output)
-    (rawCompared : NamedEquivalent raw.1.name (PeriodMatrix.geometricNamed raw.2).name)
+    (rawCompared : NamedEquivalent raw.1.name (geometricNamed raw.2).name)
     (rawComparedOriginal : rawCompared = Endpoint.folds_equivalent canonical initialPrefix.quadrant
       initialPrefix.program quarterHeads head quartersOriginal headOriginal
       raw rawOutput rawGeometric)
-    (periodCompared : NamedEquivalent periodFold.1.name (PeriodMatrix.geometricNamed periodFold.2).name)
+    (periodCompared : NamedEquivalent periodFold.1.name (geometricNamed periodFold.2).name)
     (periodComparedOriginal : periodCompared = RefinementProgram.outputSum_equivalent_geometricSum_ofObservations
       (fun entry : Fin 4 => canonical.programs entry) quarterHeads quartersOriginal [0, 1, 2, 3]
       periodFold.1 periodFold.2 periodOutput periodGeometric)
-    (prefixCompared : NamedEquivalent fold.1.name (PeriodMatrix.geometricNamed fold.2).name)
+    (prefixCompared : NamedEquivalent fold.1.name (geometricNamed fold.2).name)
     (prefixComparedOriginal : prefixCompared = Endpoint.equivalent initialPrefix.quadrant initialPrefix.time
       raw periodFold fold foldOriginal rawCompared periodCompared)
     (prefixZero : NamedEquivalent fold.1.name (CoherentNamed.Coherence.exact 0).name)
@@ -2123,7 +2125,7 @@ theorem SourceReading.Original.ofPositiveInterval
       (Endpoint.Observation.zero_ofComparison canonical period periodOriginalProgram periodFold periodGeometric phase
         unitPhase endpoint (Eq.ndrec
           (motive := fun saved : CoherentNamed × GeometricApproximation => NamedEquivalent saved.1.name
-            (PeriodMatrix.geometricNamed saved.2).name) prefixCompared endpointFoldOriginal.symm))
+            (geometricNamed saved.2).name) prefixCompared endpointFoldOriginal.symm))
       endpointFoldOriginal)
     (firstPotential lastPotential complexPeriod : CoherentNamed)
     (firstPotentialOriginal : firstPotential = CoherentNamed.add
@@ -2233,8 +2235,8 @@ theorem SourceReading.Original.ofStationary {curve : RationalCurve} {differentia
     (periodGeometricOriginal : periodFold.2 = RefinementProgram.geometricSum canonical.word)
     (first : Source.Endpoint.Observation canonical periodFold scan.traversal.initial.direction)
     (last : Source.Endpoint.Observation canonical periodFold scan.traversal.terminal.direction)
-    (firstCompared : NamedEquivalent first.fold.1.name (PeriodMatrix.geometricNamed first.fold.2).name)
-    (lastCompared : NamedEquivalent last.fold.1.name (PeriodMatrix.geometricNamed last.fold.2).name)
+    (firstCompared : NamedEquivalent first.fold.1.name (geometricNamed first.fold.2).name)
+    (lastCompared : NamedEquivalent last.fold.1.name (geometricNamed last.fold.2).name)
     (firstPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point source.time))
     (lastPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point (terminal word).time))
     (firstPotential lastPotential : CoherentNamed)
@@ -2395,7 +2397,7 @@ theorem SourceReading.Original.ofWord
     sourceGeometric = RefinementProgram.geometricSum path.programs}
   {sourceComparison :
     Equivalence.NamedEquivalent integral.output.name
-    (PeriodMatrix.geometricNamed sourceGeometric).name}
+    (geometricNamed sourceGeometric).name}
   {comparisonOriginal :
     sourceComparison = integral.geometricComparison sourceGeometric sourceOriginal}
   {projectionOriginal :
@@ -2421,8 +2423,8 @@ theorem SourceReading.Original.ofWord
   {referenceGeometricOriginal :
     referenceGeometric = bank.whole.program.geometric}
   {sourceMeaning :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name bank.output.name}
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+    Equivalence.NamedEquivalent (geometricNamed projected).name bank.output.name}
   {sourceMeaningOriginal :
     sourceMeaning = imaginary_whole_outputs_ofObservations prepared word
     positions positionsOriginal partials partialsOriginal raw rawOriginal
@@ -3106,14 +3108,14 @@ theorem SourceReading.Original.ofWord
           canonicalPeriodOutputOriginal⟩,
         canonicalController, canonicalControllerOriginal⟩)}
   {coveredPair :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name leafOutput.name}
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+    Equivalence.NamedEquivalent (geometricNamed projected).name leafOutput.name}
   {coveredPairOriginal :
     coveredPair =
     imaginary_cover_outputs_ofObservations sourceMeaningOriginal coverComparisonOriginal}
   {wholeProjected :
     Equivalence.NamedEquivalent
-    (PeriodMatrix.geometricNamed projected).name stageRadialOutput.name}
+    (geometricNamed projected).name stageRadialOutput.name}
   {wholeProjectedOriginal :
     wholeProjected =
     (coveredPair.2.trans stageSourceController).trans stageRadialController}
@@ -3249,7 +3251,7 @@ theorem SourceReading.Original.ofWord
     radiusEndpointOutput = radiusEndpointSource.program.output}
   {radiusEndpointComparison :
     Equivalence.NamedEquivalent radiusEndpointOutput.name
-    (PeriodMatrix.geometricNamed radiusEndpointGeometric).name}
+    (geometricNamed radiusEndpointGeometric).name}
   {radiusEndpointComparisonOriginal :
     radiusEndpointComparison =
     Comparison.output_equivalent_geometric_ofObservations
@@ -3264,8 +3266,8 @@ theorem SourceReading.Original.ofWord
     (word.positions.map (fun index => 4 * (radiusTangentBound index * radiusReference.errorScale +
     4 * (Cell.Oriented.primitive (word.step index)).program.errorScale)))}
   {radiusRadiusCompared :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed radiusTrace).name radiusEndpointOutput.name}
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
+    Equivalence.NamedEquivalent (geometricNamed radiusTrace).name radiusEndpointOutput.name}
   {radiusRadiusComparedOriginal :
     radiusRadiusCompared =
     radius_interval_outputs_ofObservations word radiusConjugated radiusRadius radiusNumerator radiusDenominator
@@ -3312,7 +3314,7 @@ theorem SourceReading.Original.ofWord
   {radiusDifference :
     CoherentNamed}
   {radiusTraceOutputOriginal :
-    radiusTraceOutput = PeriodMatrix.geometricNamed radiusTrace}
+    radiusTraceOutput = geometricNamed radiusTrace}
   {radiusDifferenceOriginal :
     radiusDifference = CoherentNamed.add
     (Positive.Coherent.positiveLog (Named.exact (coordinate radiusLastNorm)) (PositiveReal.exact radiusLastNorm
@@ -3349,7 +3351,7 @@ theorem SourceReading.Original.ofWord
     radiusPhysical radiusDifference radiusDifferenceOriginal radiusPhysicalCompared
     radiusPhysicalComparedOriginal)}
   {radiusPair :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
+    Equivalence.NamedEquivalent integral.output.name (geometricNamed sourceGeometric).name ×
     Equivalence.NamedEquivalent radiusTraceOutput.name radiusDifference.name}
   {radiusPairOriginal :
     radiusPair = radius_trace_outputs_ofObservations
@@ -3384,7 +3386,7 @@ theorem SourceReading.Original.ofWord
     radiusEndpointCompared radiusEndpointComparedOriginal}
   {angularCompared :
     Equivalence.NamedEquivalent
-    (PeriodMatrix.geometricNamed projected).name canonicalReading.name}
+    (geometricNamed projected).name canonicalReading.name}
   {angularComparedOriginal :
     angularCompared = imaginary_canonical_output_ofObservations
     (sourceMeaning := sourceMeaning) (coverComparison := coverComparison) (coveredPair := coveredPair)
@@ -3447,7 +3449,7 @@ theorem SourceReading.Original.ofWord
     (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit) canonicalReading)}
   {traceCompared :
     Equivalence.NamedEquivalent
-    (PeriodMatrix.geometricNamed radiusTrace).name radiusDifference.name}
+    (geometricNamed radiusTrace).name radiusDifference.name}
   {traceComparedOriginal :
     traceCompared = Eq.ndrec
     (motive := fun value : CoherentNamed => Equivalence.NamedEquivalent value.name radiusDifference.name)

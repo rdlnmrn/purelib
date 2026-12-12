@@ -14,13 +14,12 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.HomogeneousCutRequest
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.HomogeneousPhysicalComparison
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.NewtonCombinedPeriodArea
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.NewtonCombinedPeriodArea
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Integration.Surface.PreparedSurfaceCoercivity
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.Excision
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours
@@ -44,14 +43,16 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Surface
 
 open Purelib.Topology.Surface.Sewing
 
@@ -63,7 +64,7 @@ open Purelib.Data.Rat
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
@@ -181,7 +182,7 @@ theorem Samples.raw_lower (samples : HomogeneousPhysicalComparison.Request.Sampl
       2 * (genus : Fraction.Rational)^2 *
         Readings.PreparedObservationCoercivity.coefficientNormSq coefficients^2 * (target / 4 + target / 4) at close
     exact close.trans paid
-  have comparison := Topology.PreparedSurfaceCoercivity.boundaryEnergy_sub_budget_le
+  have comparison := PreparedSurfaceCoercivity.boundaryEnergy_sub_budget_le
     (SewnEnergyCombination.energyBoundary surfaces coefficients + holes.area coefficients - 2 *
       samples.exterior coefficients)
     period (allowance * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients)

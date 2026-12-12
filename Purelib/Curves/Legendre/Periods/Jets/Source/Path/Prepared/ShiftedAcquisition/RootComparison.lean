@@ -1,12 +1,16 @@
 module
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.ShiftedAcquisition
 public import Purelib.Curves.Legendre.Periods.Jets.Variation.Point.Range.Strip
-public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.RootPath
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.Acquisition.RootPath
 import Purelib.Curves.Legendre.Periods.Fibre
-import Purelib.Riemann.Branches.PreparedPrimitiveSheets
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Gaussian.Norm.Basic
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Signed finish comparison on the same actual shifted physical parent
@@ -22,6 +26,8 @@ shifted patch or desired finishing comparison is assumed.
 
 public section
 
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (rootEquivalent_of_initial_refines)
+
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParent.ShiftedAcquisition
 
 open Purelib
@@ -31,16 +37,15 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.FixedRootBoxPath (Inside)
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Roots.Continuation.FixedRootBoxPath (Inside)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 attribute [local irreducible] CertifiedSquareRoot.rawRoot
 
@@ -78,12 +83,11 @@ variable (actual : OwnerPath (Fibre.frameCurve target).polynomial (startPoint pa
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation
 open Purelib.Data.Rat
 
 attribute [local irreducible]
   Paths.polynomial
-  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
   Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
   Fraction.square
   CoherentRoot.StateCache.Entry.next CoherentRoot.StateCache.first
@@ -210,7 +214,7 @@ def finishEquivalent
   have refines : lastStep.owner.track.initial.box.Refines comparison.finishReference.track.initial.box := by
     rewrite [comparison.finishReference_box]
     exact lastStep.refines.trans lastSample.refines
-  have compared := PreparedPrimitiveSheets.rootEquivalent_of_initial_refines lastStep.owner.parameterNonzero
+  have compared := rootEquivalent_of_initial_refines lastStep.owner.parameterNonzero
     comparison.finishReference.track lastStep.owner.track refines
   have lastName : ownerRootName lastStep.owner.parameterNonzero lastStep.owner = lastStep.root.value.name := by
     rewrite [lastStep.root_eq]

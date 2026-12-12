@@ -30,7 +30,7 @@ open Purelib.LinearAlgebra.Symplectic (ScalarShear LagrangianFrame)
 open Purelib.LinearAlgebra.SpectralFlow.Algebra
 open Purelib.LinearAlgebra.SpectralFlow.Maslov
 open Purelib.LinearAlgebra.SpectralFlow.Branches
-open Purelib.RootIsolation.Sturm.Cut
+open Purelib.Roots.Sturm.Cut
 
 /-! ## 1. Arbitrary separated symplectic boundary conditions `(u0, u1)` -/
 

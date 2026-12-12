@@ -1,7 +1,9 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Variation.Sampling
-public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Transport
+public import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Transport
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Exact spatial-index transport of the original sampled parameter jet
 
@@ -20,7 +22,6 @@ open Purelib.Approximation.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Curves.Legendre.PicardFuchs
-open Purelib.Riemann.RootContinuation
 
 variable {parameter increment first last : Canonical}
 variable {source : CertifiedSquareRoot.Certificate (Polynomials.curveValue parameter first)}

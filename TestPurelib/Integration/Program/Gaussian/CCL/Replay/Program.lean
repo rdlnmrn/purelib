@@ -3,14 +3,14 @@ import Purelib.Examples.Integration.Program.Gaussian.CCL.Replay.Cache.WorkedExam
 import Purelib.Integration.CertifiedProgram
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Record
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Replay
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Examples.Integration.Program.Gaussian.Cached.Policy.WorkedExamples
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Basic
 import Purelib.Integration.Program.Gaussian.Cached.Policy
 import Purelib.Examples.Integration.Program.Gaussian.CCL.Replay.WorkedExamples
-import Purelib.CCL.Progressive.IntegrationPrograms
+import Purelib.Integration.CCL.Programs
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Process.Recipe.Request
@@ -49,9 +49,9 @@ open Purelib.Examples
 open Purelib.Integration
 open Purelib.Polynomial
 open Purelib.Integration.CertifiedProgram (Request InvalidRequest)
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
   (CachedProgram CachedModel Control control selectedIndex refinedName)
-open Purelib.CCL.Progressive.IntegrationPrograms (polynomialProgram polynomialProgram_sample)
+open Purelib.Integration.CCL.Programs (polynomialProgram polynomialProgram_sample)
 
 /-- The one-bit trace retains both zero-index queries in their original order. -/
 theorem polynomial_query_indices :

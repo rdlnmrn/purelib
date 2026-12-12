@@ -30,14 +30,12 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalRootChannels
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-public import Purelib.Riemann.RootContinuation.RootRadialBoundary
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+public import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialBoundary
+import Purelib.Integration.Rectangular.RootRadialGeometry
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisRadialRibbon
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
@@ -53,13 +51,18 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Approximation
 
@@ -73,7 +76,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -84,7 +87,7 @@ open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Data.Gaussian.Basic.Canonical
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
   Differentials.Basic.Differential genus}
@@ -96,12 +99,12 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
   {lastCount : Nat} {lastParent : Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {lastPatch : Branches.UniformPrimitiveSheetCompatibility.PreparedPatch lastParent} {lastSource :
     UniformReciprocalModels.Data lastPatch lastCount}
-  {firstEdge lastEdge : Branches.ClearSheetContinuation.Subdivision.ParameterEdge}
+  {firstEdge lastEdge : ClearSheetContinuation.Subdivision.ParameterEdge}
   {firstCell : UniformReciprocalCover.Cell source firstEdge} {lastCell :
     UniformReciprocalCover.Cell lastSource lastEdge}
   {firstModel : UniformReciprocalRootChannels.RootModel firstCell} {lastModel :
     UniformReciprocalRootChannels.RootModel lastCell}
-  {firstParameter lastParameter : Normalization.InverseRootPolynomial.Coordinate} {first :
+  {firstParameter lastParameter : InverseRootPolynomial.Coordinate} {first :
     ArcOwners.Point cap firstModel firstParameter} {last :
     ArcOwners.Point cap lastModel lastParameter}
   {regular : RegularBounds.Data cap}
@@ -114,12 +117,12 @@ variable {bounds : ReciprocalPaddedInverse.UniformBounds regular.padded}
 It reuses the original root owners and the shared uniform basis cache. -/
 structure BasisRequest (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds) (joined
   : ArcOwners.Join first last)
-    (target : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) where
+    (target : InverseRootPolynomial.Coordinate) (floor : Nat) where
   /-- The coefficient-independent radial and primitive comparison scale. -/ scale :
-    Normalization.InverseRootPolynomial.Coordinate
+    InverseRootPolynomial.Coordinate
   /-- The retained scale equals the original basis coefficient expression. -/ scale_eq : scale = 512 *
     basis.coefficient^2 + 2 * basis.coefficient
-  /-- The retained root-coordinate comparison allowance. -/ budget : Normalization.InverseRootPolynomial.Coordinate
+  /-- The retained root-coordinate comparison allowance. -/ budget : InverseRootPolynomial.Coordinate
   /-- The retained coordinate allowance is positive. -/ budget_positive : 0 < budget
   /-- The complete fixed comparison scale times its allowance fits the target. -/ paid : scale * budget ≤ target
   /-- The comparison of the original joined root-coordinate owners. -/ comparison : Gaussian.Equivalence.Comparison
@@ -137,7 +140,7 @@ namespace BasisRequest
 -/
 @[expose] def build (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds) (joined :
   ArcOwners.Join first last)
-    (target : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < target) (floor : Nat) :
+    (target : InverseRootPolynomial.Coordinate) (positive : 0 < target) (floor : Nat) :
       BasisRequest basis joined target floor := open
       Purelib.Data.Rat in by
   let scale := 512 * basis.coefficient^2 + 2 * basis.coefficient
@@ -152,7 +155,7 @@ namespace BasisRequest
 
 variable {basis : ReciprocalPaddedBasisBounds.BasisBounds bounds} {joined :
   ArcOwners.Join first last} {target :
-  Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+  InverseRootPolynomial.Coordinate} {floor : Nat}
 
 /-- The retained sufficient index is at least the original reading floor. -/
 theorem floor_le (request : BasisRequest basis joined target
@@ -217,7 +220,7 @@ theorem radial_accurate (request : BasisRequest basis joined
   exact estimate.trans (Arithmetic.mul_le_mul_of_nonneg_right_direct
     ((Arithmetic.mul_le_mul_of_nonneg_left_direct close.le
       (Arithmetic.mul_nonneg_direct (by decide +kernel : (0 :
-        Normalization.InverseRootPolynomial.Coordinate) ≤ 512) (Arithmetic.sq_nonneg_direct _))).trans
+        InverseRootPolynomial.Coordinate) ≤ 512) (Arithmetic.sq_nonneg_direct _))).trans
         paid)
     (Arithmetic.sq_nonneg_direct _))
 
@@ -261,11 +264,11 @@ theorem increment_accurate (request : BasisRequest basis
     request.budget_positive.le).trans request.paid
   have scalar := (Arithmetic.mul_le_mul_of_nonneg_left_direct close.le
     (Arithmetic.mul_nonneg_direct (by decide +kernel : (0 :
-      Normalization.InverseRootPolynomial.Coordinate) ≤ 2) basis.coefficient_nonnegative)).trans paid
+      InverseRootPolynomial.Coordinate) ≤ 2) basis.coefficient_nonnegative)).trans paid
   have nonnegative : 0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
     FiniteSum.Fin.sumFin_zero.symm.trans_le
     (FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ : Fin genus => (0 :
-      Normalization.InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg
+      InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg
       (coefficients row)))
   exact (estimate.trans_eq (by ring1)).trans
     (Arithmetic.mul_le_mul_of_nonneg_right_direct scalar nonnegative)

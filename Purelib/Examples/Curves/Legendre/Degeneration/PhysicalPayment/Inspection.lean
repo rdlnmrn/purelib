@@ -1,28 +1,33 @@
 module
-import Purelib.Riemann.Branches.PreparedSheetContinuation.Congruence
+import Purelib.Roots.PreparedSheetContinuation.Congruence
 
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
-public import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-public import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.Riemann.RootContinuation.RootPathTransport
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Paths.PreparedTraceBudget
-import Purelib.Riemann.Paths.PreparedClearPathModels
-import Purelib.Riemann.Branches.PreparedSheetContinuation
-import Purelib.Riemann.Branches.ClearSheetContinuation
+public import Purelib.Roots.SquareRoot.Grid.RootFrames
+public import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.Continuation.RootPathTransport
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Roots.Continuation.PreparedTraceBudget
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+import Purelib.Roots.PreparedSheetContinuation
+import Purelib.Polynomial.ClearSheetContinuation
 import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.RootContinuation.UniformSquareRootPreparation
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.Continuation.UniformSquareRootPreparation
 import Purelib.Approximation.Rational.SquareRoot.Radius.Dyadic
 public import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 
 import Purelib.Examples.Curves.Legendre.Degeneration.PhysicalPayment.Fixture
 import Purelib.Examples.Curves.Legendre.Degeneration.PhysicalPayment.LineFrames
 import Purelib.Examples.Curves.Legendre.Degeneration.PhysicalPayment.Adaptive
+
+open Purelib.Polynomial
+open Purelib.Roots
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Observed edge rows and diagnostic inspection entrypoints for PhysicalPayment -/
@@ -42,16 +47,17 @@ open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
 open Steps.Acquisition.Quarter.Circuit
 open Steps.Acquisition.Quarter
 open Radial.Clearance.Envelope
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
 open Purelib.Polynomial in
 open Purelib.Geometry.Rational in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Paths.PreparedPathTrace in
-open Purelib.Riemann.Branches in
-open Purelib.RootIsolation in
-open Purelib.RootIsolation.SquareRoot.Preparation.Terminal in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths (PreparedTraceBudget) in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace in
+open Purelib.Curves.Hyperelliptic.Branches in
+open Purelib.Roots in
+open Purelib.Roots.SquareRoot.Preparation.Terminal in
 open Purelib.Approximation.Rational in
 /-- Prepare one original traced segment while retaining its selected acquisition. -/
 private def observedSegment {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Geometry.Rational.Box}
@@ -78,26 +84,27 @@ private def observedSegment {polynomial : Geometry.ClearPath.GaussianPolynomial}
     ⟨retained.subdivision, by rw [retained.endpointEq]; exact retained.endpointOne⟩
   have finishEq : segment.pointAt retained.endpoint.parameter = finish := by
     rw [retained.endpointOne, Geometry.ClearPath.ClearSegment.pointAt_one]
-  let terminal := RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter
+  let terminal := Roots.SquareRoot.Owner.Transport.castOwnerParameter
     (congrArg polynomial.eval finishEq) retained.terminalOwner
   have terminalEq : terminal = prepared.finishOwner := by
     apply eq_of_heq
-    exact (RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter_heq _ _).trans
+    exact (Roots.SquareRoot.Owner.Transport.castOwnerParameter_heq _ _).trans
       (retained.terminalOwnerHeq.trans prepared.finishOwner_heq_terminalOwner.symm)
   progress s!"adaptive trace accepted {label}"
   return TracedSegment.ofPrepared budget prepared retained.fits retained.subdivision.requests rfl terminal terminalEq
 
 open Purelib.Polynomial in
 open Purelib.Geometry.Rational in
-open Purelib.Riemann.RootContinuation in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Paths.PreparedPathTrace in
+open Purelib.Curves.Hyperelliptic.RootContinuation in
+open Purelib.Curves.Hyperelliptic.Paths (PreparedTraceBudget) in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace in
 /-- Trace and classify one original edge-transport row, retaining both results. -/
 private def observedTransportRow {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Geometry.Rational.Box}
     {start finish : Canonical} (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish)
     (within : segment.WithinAmbient) (first : RootOwnerFrames.OwnerFrame (polynomial.eval start))
     (last : RootOwnerFrames.OwnerFrame (polynomial.eval finish)) (sheet : Fin 2)
-    (budget : Riemann.Paths.PreparedTraceBudget segment zeroEndpoint oneEndpoint) (label : String) :
+    (budget : PreparedTraceBudget segment zeroEndpoint oneEndpoint) (label : String) :
     IO (RootPathTransport.TransportRow (.cons segment (.nil finish)) first last sheet) := do
   progress s!"tracing {label}"
   let part ← observedSegment segment within (first.owners sheet) budget label
@@ -111,9 +118,10 @@ private def observedTransportRow {polynomial : Geometry.ClearPath.GaussianPolyno
 
 open Purelib.Polynomial in
 open Purelib.Geometry.Rational in
-open Purelib.RootIsolation.SquareRoot.Grid in
-open Purelib.Riemann.RootContinuation in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
+open Purelib.Roots.SquareRoot.Grid in
+open Purelib.Curves.Hyperelliptic.RootContinuation in
+open Purelib.Curves.Hyperelliptic.Paths (PreparedTraceBudget) in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
 /-- Construct one actual reversible edge from its four retained transport rows. -/
 private def observedEdge {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Geometry.Rational.Box}
     {grid : Geometry.Grid.ClearGrid polynomial ambient} (frames : RootFrames grid)
@@ -123,8 +131,8 @@ private def observedEdge {polynomial : Geometry.ClearPath.GaussianPolynomial} {a
   let reverse := BranchCutLifts.ClearSegment.reverse segment
   let first := frames.frameAt start edge.vertices.1
   let last := frames.frameAt finish edge.vertices.2
-  let forwardBudget := Riemann.Paths.PreparedTraceBudget.build segment zeroEndpoint oneEndpoint
-  let reverseBudget := Riemann.Paths.PreparedTraceBudget.build reverse zeroEndpoint oneEndpoint
+  let forwardBudget := PreparedTraceBudget.build segment zeroEndpoint oneEndpoint
+  let reverseBudget := PreparedTraceBudget.build reverse zeroEndpoint oneEndpoint
   let f0 ← observedTransportRow segment edge.withinAmbient first last 0 forwardBudget s!"edge {index} forward 0"
   let f1 ← observedTransportRow segment edge.withinAmbient first last 1 forwardBudget s!"edge {index} forward 1"
   let reverseWithin := BranchCutLifts.ClearSegment.reverse_withinAmbient segment edge.withinAmbient
@@ -135,7 +143,7 @@ private def observedEdge {polynomial : Geometry.ClearPath.GaussianPolynomial} {a
 
 open Purelib.Polynomial in
 open Purelib.Geometry.Rational in
-open Purelib.RootIsolation.SquareRoot.Grid in
+open Purelib.Roots.SquareRoot.Grid in
 /-- Retain an ordered row of actual edge transports and inspect both directions. -/
 private def edgeRow {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Box}
     {grid : Geometry.Grid.ClearGrid polynomial ambient} {frames : RootFrames grid}
@@ -160,7 +168,7 @@ private def edgeRow {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambien
 
 open Purelib.Polynomial in
 open Purelib.Geometry.Rational in
-open Purelib.RootIsolation.SquareRoot.Grid in
+open Purelib.Roots.SquareRoot.Grid in
 /-- Retain edge rows in the original interval and line order. -/
 private def edgeRows {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Box}
     {grid : Geometry.Grid.ClearGrid polynomial ambient} {frames : RootFrames grid}
@@ -183,7 +191,7 @@ open Purelib.Data.Gaussian in
 open Purelib.Data.List in
 open Purelib.Polynomial in
 open Purelib.Geometry.Rational in
-open Purelib.RootIsolation.SquareRoot.Grid in
+open Purelib.Roots.SquareRoot.Grid in
 /-- Materialize the original positive edge bank on the given retained frame bank.
 
 Read the coordinate keys from the original intervals and lines. Construct
@@ -248,9 +256,9 @@ public def inspectThirdRow : IO Unit := do
     progress s!"retained third frame row: {row.val.length}, owner checksum {checksum}"
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
+open Purelib.Curves.Hyperelliptic.Branches in
 open Purelib.Approximation.Rational in
 /-- Compute the first endpoint of an ordered dyadic subdivision without constructing its remaining targets. -/
 private def firstDyadicTarget : Nat → Endpoint → Endpoint → Endpoint
@@ -261,9 +269,9 @@ private def firstDyadicTarget : Nat → Endpoint → Endpoint → Endpoint
     firstDyadicTarget depth left middle
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
+open Purelib.Curves.Hyperelliptic.Branches in
 open Purelib.Approximation.Rational in
 /-- The first directly computed dyadic endpoint is the head of the original ordered target list. -/
 private theorem firstDyadicTarget_head (depth : Nat) (left right : Endpoint) :
@@ -282,8 +290,8 @@ private theorem firstDyadicTarget_head (depth : Nat) (left right : Endpoint) :
     rw [equality]
     rfl
 
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
+open Purelib.Curves.Hyperelliptic.Branches in
 /-- The first two dyadic targets can be obtained without constructing the remaining mesh.
 
 For a positive subdivision depth, both targets are the first two occurrences
@@ -305,11 +313,11 @@ private theorem firstTwoDyadicTargets (depth : Nat) (left right : Endpoint) :
     rfl
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
 open Purelib.Approximation.Rational in
-open Purelib.Riemann.Branches in
-open Purelib.Riemann.RootContinuation in
+open Purelib.Curves.Hyperelliptic.Branches in
+open Purelib.Curves.Hyperelliptic.RootContinuation in
 /-- Check the coarser dyadic movement condition on the first original grid edge.
 
 The budget is constructed from the same positive horizontal edge used by
@@ -357,11 +365,11 @@ public def inspectFirstEdgeFit : IO Unit := do
   | _, _ => throw (IO.userError "the original grid has no first horizontal edge")
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
+open Purelib.Curves.Hyperelliptic.Branches in
 open Purelib.Approximation.Rational in
-open Purelib.Riemann.RootContinuation in
+open Purelib.Curves.Hyperelliptic.RootContinuation in
 /-- Advance the first dyadic child using the given segment's retained full trace budget. -/
 private def observeSafeFirstChild {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Geometry.Rational.Box}
     {start finish : Canonical} (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish)
@@ -389,7 +397,7 @@ private def observeSafeFirstChild {polynomial : Geometry.ClearPath.GaussianPolyn
   progress s!"prepared first child source, numerator remainder {digit}"
   let cachedSmall : ClearSheetContinuation.variationBound segment zeroEndpoint.parameter
       target.parameter < cached.preparedOwner.track.initial.clearance.bound := small
-  let transported := RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance.reservedTransport
+  let transported := Roots.SquareRoot.Clearance.ExactQuadraticOwnerClearance.reservedTransport
     cached.preparedOwner
     (segment.pointAt_eval_ne_zero target.parameter target.inside)
     ((ClearSheetContinuation.evaluation_variation_le segment within zeroEndpoint.parameter target.parameter
@@ -406,9 +414,9 @@ private def observeSafeFirstChild {polynomial : Geometry.ClearPath.GaussianPolyn
   return ⟨target, transported, advanced, targetComparison⟩
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
+open Purelib.Curves.Hyperelliptic.Branches in
 open Purelib.Approximation.Rational in
 /-- Retain the first two original dyadic steps and their trace-budget fit.
 
@@ -493,9 +501,9 @@ private def observeSafeFirstTwo {polynomial : Geometry.ClearPath.GaussianPolynom
   return ⟨steps, fits⟩
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
+open Purelib.Curves.Hyperelliptic.Branches in
 open Purelib.Approximation.Rational in
 /-- Advance the first child of the original edge at the retained full safety depth.
 
@@ -517,8 +525,8 @@ public def inspectFirstSafeChild : IO Unit := do
   | _, _ => throw (IO.userError "the original grid has no first horizontal edge")
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
 open Purelib.Approximation.Rational in
 /-- Retain two consecutive certified steps on the original first horizontal edge.
 
@@ -549,9 +557,9 @@ public def inspectFirstTwoSafeChildren : IO Unit := do
   | _, _ => throw (IO.userError "the original grid has no first horizontal edge")
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
+open Purelib.Curves.Hyperelliptic.Branches in
 open Purelib.Approximation.Rational in
 /-- Check a movement-budgeted coarse request from the two-step original-edge continuation.
 
@@ -614,8 +622,8 @@ public def inspectFirstCoarseAfterTwo : IO Unit := do
   | _, _ => throw (IO.userError "the original grid has no first horizontal edge")
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
 open Purelib.Approximation.Rational in
 /-- Attempt the first original edge using its retained whole-line clearance.
 
@@ -641,6 +649,5 @@ public def inspectFirstEdgeRow : IO Unit := do
     else
       progress "first edge exceeds the bounded request schedule"
   | _, _ => throw (IO.userError "the original grid has no first horizontal edge")
-
 
 end Purelib.Examples.Curves.Legendre.Degeneration.PhysicalPayment

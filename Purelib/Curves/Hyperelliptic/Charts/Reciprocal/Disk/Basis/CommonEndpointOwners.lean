@@ -23,12 +23,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.UniformPrimitiveMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.RootContinuation.RootRadialBoundary
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Roots.SquareRoot.UniformPrimitiveMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.RootContinuation.RootRadialBoundary
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcOwners
@@ -48,13 +47,21 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisReques
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Integration.Rectangular.RootRadialGeometry
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+
+open Purelib.Integration.Rectangular
+open Purelib.Roots.SquareRoot
+
+open Purelib.Approximation
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartEndpointReadings.Point
 
@@ -68,7 +75,7 @@ open Purelib.Geometry
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -87,19 +94,19 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
     SourceLocations.BasisSourceCovers parent}
   {regular : RegularBounds.Data cap} {bounds :
     ReciprocalPaddedInverse.UniformBounds regular.padded}
-  {depth floor sourceFloor : Nat} {target sourceTarget : Normalization.InverseRootPolynomial.Coordinate}
+  {depth floor sourceFloor : Nat} {target sourceTarget : InverseRootPolynomial.Coordinate}
   {index minimum stage : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
   {polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
   {anchorBank : UniformReciprocalPrimitives.PrimitiveCells data index cover.mesh.edges}
   {bank : SourceLocations.BasisSourceLocations.SampleBank covers index}
   {basis : ReciprocalPaddedBasisBounds.BasisBounds bounds}
-  {joinTarget : Normalization.InverseRootPolynomial.Coordinate} {joinFloor : Nat}
+  {joinTarget : InverseRootPolynomial.Coordinate} {joinFloor : Nat}
 
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Basic.Canonical
 
-variable {energyTarget : Normalization.InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
+variable {energyTarget : InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
 
 variable {originals :
   CommonPrimitiveSamples.BasisSourceLocations.PrimitiveBank covers index}
@@ -108,8 +115,8 @@ variable {originals :
 namespace BasisCommonChartRequests
 
 /-- The retained endpoint chain relation composes across the original concatenated parameter-edge lists. -/
-private theorem from_append {first middle last : Normalization.InverseRootPolynomial.Coordinate}
-    {left right : List Branches.ClearSheetContinuation.Subdivision.ParameterEdge}
+private theorem from_append {first middle last : InverseRootPolynomial.Coordinate}
+    {left right : List ClearSheetContinuation.Subdivision.ParameterEdge}
     (before : Owners.From first left middle) (after :
       Owners.From middle right last) :
     Owners.From first (left ++ right) last := by
@@ -119,9 +126,9 @@ private theorem from_append {first middle last : Normalization.InverseRootPolyno
 
 /-- The original dyadic subdivision connects exactly its supplied first and last parameters. -/
 private theorem dyadic_from (depth : Nat)
-    (first last : Branches.ClearSheetContinuation.Subdivision.Endpoint) :
+    (first last : ClearSheetContinuation.Subdivision.Endpoint) :
     Owners.From first.parameter
-      (Branches.ClearSheetContinuation.Subdivision.dyadicEdges depth first last)
+      (ClearSheetContinuation.Subdivision.dyadicEdges depth first last)
       last.parameter := by
   induction depth generalizing first last with
   | zero => exact ⟨rfl, rfl⟩
@@ -136,15 +143,15 @@ theorem common_from {coverFloor : Nat} (common : CommonCover.BasisCommonCover
       CommonCover.BasisCommonInterval.edge) 1 := by
   rw [common.edges_eq]
   exact dyadic_from
-    common.depth Meshes.UniformPrimitiveMesh.firstEndpoint
-    Meshes.UniformPrimitiveMesh.lastEndpoint
+    common.depth UniformPrimitiveMesh.firstEndpoint
+    UniformPrimitiveMesh.lastEndpoint
 
 /-- Select the first original endpoint owner of a nonempty common request chain. -/
 @[expose] def firstView : {intervals : List (CommonCover.BasisCommonInterval
   cover covers)} →
     (requests : CommonChartSchedule.BasisCommonChartRequests regular depth
       target sourceTarget floor sourceFloor intervals) →
-    {start finish : Normalization.InverseRootPolynomial.Coordinate} →
+    {start finish : InverseRootPolynomial.Coordinate} →
       Owners.From start (intervals.map
       CommonCover.BasisCommonInterval.edge) finish → intervals ≠ [] →
     Owners.EndpointView regular data start
@@ -158,7 +165,7 @@ theorem common_from {coverFloor : Nat} (common : CommonCover.BasisCommonCover
   cover covers)} →
     (requests : CommonChartSchedule.BasisCommonChartRequests regular depth
       target sourceTarget floor sourceFloor intervals) →
-    {start finish : Normalization.InverseRootPolynomial.Coordinate} →
+    {start finish : InverseRootPolynomial.Coordinate} →
       Owners.From start (intervals.map
       CommonCover.BasisCommonInterval.edge) finish → intervals ≠ [] →
     Owners.EndpointView regular data finish
@@ -181,7 +188,7 @@ namespace Plans
       polynomials minimum requests} → (readings :
       Plans.Readings anchorBank
       bank stage requests plans) →
-    {start finish : Normalization.InverseRootPolynomial.Coordinate} → (chain :
+    {start finish : InverseRootPolynomial.Coordinate} → (chain :
       Owners.From start (intervals.map
       CommonCover.BasisCommonInterval.edge) finish) → (nonempty : intervals ≠
       []) →
@@ -204,7 +211,7 @@ namespace Plans
       polynomials minimum requests} → (readings :
       Plans.Readings anchorBank
       bank stage requests plans) →
-    {start finish : Normalization.InverseRootPolynomial.Coordinate} → (chain :
+    {start finish : InverseRootPolynomial.Coordinate} → (chain :
       Owners.From start (intervals.map
       CommonCover.BasisCommonInterval.edge) finish) → (nonempty : intervals ≠
       []) →
@@ -230,7 +237,7 @@ theorem firstReading_chart : {intervals : List
       polynomials minimum requests} → (readings :
       Plans.Readings anchorBank
       bank stage requests plans) →
-    {start finish : Normalization.InverseRootPolynomial.Coordinate} → (chain :
+    {start finish : InverseRootPolynomial.Coordinate} → (chain :
       Owners.From start (intervals.map
       CommonCover.BasisCommonInterval.edge) finish) → (nonempty : intervals ≠
       []) →
@@ -257,7 +264,7 @@ theorem lastReading_chart : {intervals : List
       polynomials minimum requests} → (readings :
       Plans.Readings anchorBank
       bank stage requests plans) →
-    {start finish : Normalization.InverseRootPolynomial.Coordinate} → (chain :
+    {start finish : InverseRootPolynomial.Coordinate} → (chain :
       Owners.From start (intervals.map
       CommonCover.BasisCommonInterval.edge) finish) → (nonempty : intervals ≠
       []) →
@@ -290,12 +297,12 @@ theorem firstReading_radial : {intervals : List
       energyDepth requests plans readings) →
     (samples : CommonEnergySamples.EnergySamples coefficients requests plans
       readings energies) →
-    {start finish : Normalization.InverseRootPolynomial.Coordinate} → (chain :
+    {start finish : InverseRootPolynomial.Coordinate} → (chain :
       Owners.From start (intervals.map
       CommonCover.BasisCommonInterval.edge) finish) → (nonempty : intervals ≠
       []) →
     CommonTraceReadback.EnergySamples.firstPotential requests samples =
-      RootContinuation.RootRadialGeometry.radialArea (polynomials.value coefficients) energyDepth
+      RootRadialGeometry.radialArea (polynomials.value coefficients) energyDepth
       (firstReading
         requests readings chain nonempty).reading.coordinate
   | _, .nil, _, _, _, _, _, _, _, nonempty => False.elim (nonempty rfl)
@@ -316,7 +323,7 @@ theorem firstReading_inside : {intervals : List
       Plans.Readings anchorBank
       bank stage requests plans) →
     CommonConnectorBank.Inside requests plans readings →
-    {start finish : Normalization.InverseRootPolynomial.Coordinate} → (chain :
+    {start finish : InverseRootPolynomial.Coordinate} → (chain :
       Owners.From start (intervals.map
       CommonCover.BasisCommonInterval.edge) finish) → (nonempty : intervals ≠
       []) →
@@ -345,12 +352,12 @@ theorem lastReading_radial : {intervals : List
       energyDepth requests plans readings) →
     (samples : CommonEnergySamples.EnergySamples coefficients requests plans
       readings energies) →
-    {start finish : Normalization.InverseRootPolynomial.Coordinate} → (chain :
+    {start finish : InverseRootPolynomial.Coordinate} → (chain :
       Owners.From start (intervals.map
       CommonCover.BasisCommonInterval.edge) finish) → (nonempty : intervals ≠
       []) →
     CommonTraceReadback.EnergySamples.lastPotential requests samples =
-      RootContinuation.RootRadialGeometry.radialArea (polynomials.value coefficients) energyDepth
+      RootRadialGeometry.radialArea (polynomials.value coefficients) energyDepth
       (lastReading
         requests readings chain nonempty).reading.coordinate
   | _, .nil, _, _, _, _, _, _, _, nonempty => False.elim (nonempty rfl)
@@ -376,7 +383,7 @@ theorem lastReading_inside : {intervals : List
       Plans.Readings anchorBank
       bank stage requests plans) →
     CommonConnectorBank.Inside requests plans readings →
-    {start finish : Normalization.InverseRootPolynomial.Coordinate} → (chain :
+    {start finish : InverseRootPolynomial.Coordinate} → (chain :
       Owners.From start (intervals.map
       CommonCover.BasisCommonInterval.edge) finish) → (nonempty : intervals ≠
       []) →

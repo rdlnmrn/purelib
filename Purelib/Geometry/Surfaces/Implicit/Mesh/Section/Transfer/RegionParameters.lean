@@ -55,7 +55,6 @@ public theorem regionCornerParameter_read (patch : FacePartition.Patch stage.inc
   unfold regionCornerParameter
   exact Canonical.ext (weights 1) (weights 2)
 
-
 /-- The original incident corner and its exact cached projected parameter for every compact vertex. -/
 public abbrev RegionParameters (patch : FacePartition.Patch stage.incidence bank.assignment label)
     (ready : ∀ child, bank.Located child) :=

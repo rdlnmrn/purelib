@@ -12,7 +12,7 @@ import Purelib.RationalFunctions.Curve.Turning
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -39,6 +39,8 @@ public section
 
 namespace Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
 
+open Purelib.Approximation.Matrix.Operational
+
 open Purelib.Data renaming Vector → VectorData
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Data.Rat.Fraction (Rational)
@@ -54,7 +56,6 @@ open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Polynomial.Ascending.Gaussian
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.Periods
 
 /-- Four original certified program views retain the actual source producers and stage caches. -/
 abbrev Views := VectorData (CertifiedProgram.View RefinementProgram Cached.Basic.modelOperations
@@ -204,7 +205,7 @@ def periodChannel_equivalent {parameter : Rational} (source : Source parameter)
     (Sequence.Equivalence.approximationEquivalentOfSamplesEq program.approximation
       (RefinementProgram.geometricSum source.word).toApproximation samples)
   have actual : Equivalence.NamedEquivalent (program.channel state).name
-      (PeriodMatrix.geometricNamed (RefinementProgram.geometricSum source.word)).name :=
+      (Named.geometricNamed (RefinementProgram.geometricSum source.word)).name :=
     (program.channel_equivalent state).trans equivalent
   exact (RefinementProgram.outputSum_equivalent_geometricSum source.word).trans actual.symm
 

@@ -21,7 +21,7 @@ open Fraction (Rational)
 open Purelib.Geometry.Rational
 open Purelib.Integration
 open Purelib.Polynomial.Dense.Bivariate
-open Purelib.RootIsolation.Track
+open Purelib.Roots.Track
 
 variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical}
   {interval : Interval.Bounds} {data : Prepared family origin direction interval} {bounds : data.RootBounds}

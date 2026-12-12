@@ -1,7 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Specialization
-public import Purelib.RootIsolation.FTA.Multiplicity.Build
+public import Purelib.Roots.FTA.Multiplicity.Build
 
 /-! Original characteristic specializations and their multiplicity-box owners. -/
 
@@ -13,7 +13,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-- The normalized actual characteristic polynomial at the original parameter. -/
 @[expose] def atParameter {n : Nat} (entries : Basic.Matrix Canonical n) (t : Canonical) :

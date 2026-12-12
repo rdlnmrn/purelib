@@ -2,8 +2,8 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Preparation
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Endpoint.Vertex
-public import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-public import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
+public import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
 public import Purelib.Integration.Path.Primitive.Cells.Targets
 public import Purelib.Curves.Legendre.Periods.Fibre
 import Purelib.Data.Rat.Bounds.Quarter
@@ -29,10 +29,10 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedCell LiftedPath)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood (UniformBounds)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood (UniformBounds)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 

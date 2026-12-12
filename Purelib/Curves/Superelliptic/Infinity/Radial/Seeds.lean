@@ -8,16 +8,16 @@ public import Purelib.Curves.Superelliptic.Branches.MeshBoundary.FibreGrid.Moves
 import Purelib.Curves.Superelliptic.Infinity.PaidVertices
 import Purelib.Curves.Superelliptic.Infinity.BoundaryComponents.ParameterBank
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.FibreGrid
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Linear
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace.Interpolation
+import Purelib.Roots.Power.Frame.Preparation.Budget.Linear
+import Purelib.Roots.Power.Frame.Preparation.Budget.Trace.Interpolation
 import Purelib.Curves.Superelliptic.Branches.MeshCoords
 import Purelib.Curves.Superelliptic.Charts.Infinity.Components
 import Purelib.Curves.Superelliptic.Infinity.Coordinates
 import Purelib.Curves.Superelliptic.Infinity.Parameters
 import Purelib.Curves.Superelliptic.Infinity.Parameters.Radius
 import Purelib.Curves.Superelliptic.Basic
-import Purelib.RootIsolation.Power.Frame
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
+import Purelib.Roots.Power.Frame
+import Purelib.Roots.Power.Frame.Preparation.Budget
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
@@ -47,9 +47,9 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 open BoundaryPreparation.FrameSources
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.RootIsolation.Power (Frame)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Roots.Power (Frame)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open SourceComponentSampling (BranchPayments)
 

@@ -4,8 +4,8 @@ public import Purelib.Curves.Superelliptic.Branches.Holes.RightSource
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Sides.Words
 public import Purelib.Topology.Chain.PathBoundary
 import Purelib.Curves.Superelliptic.Branches.Punctures.Neighbors
-import Purelib.RootIsolation.Power.Grid.EdgeBank.Cell
-import Purelib.RootIsolation.Power.Mesh.Exterior.Words.Prefix
+import Purelib.Roots.Power.Grid.EdgeBank.Cell
+import Purelib.Roots.Power.Mesh.Exterior.Words.Prefix
 import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.List.OfFn.Basic
@@ -20,9 +20,9 @@ open Purelib.Data.List
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
-open Purelib.RootIsolation.Power.Grid (EdgeBank FrameBank)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Roots.Power.Grid (EdgeBank FrameBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 

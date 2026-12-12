@@ -6,7 +6,7 @@ public import Purelib.Integration.Energy.Polygon
 
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Word.Pairing
-public import Purelib.Integration.Path.BoundaryRibbon
+public import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 public import Purelib.Topology.Surface.Boundary.BoundaryCoordinates
 import Purelib.Tactic.Ring
 import Purelib.Data.Gaussian.Cast

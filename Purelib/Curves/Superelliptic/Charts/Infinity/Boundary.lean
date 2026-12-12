@@ -10,7 +10,7 @@ import Purelib.Polynomial.Clearance.Box.Boundary.Constant
 import Purelib.Polynomial.Winding.Box.Coordinate.Power
 import Purelib.Polynomial.Winding.Box.Constant
 import Purelib.Geometry.Rational.Box.Subdivision
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
@@ -34,11 +34,11 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Name.Coherent
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 
 variable {sheets : Nat}
 
@@ -49,7 +49,7 @@ is exactly their original preparation, retained as data so boundary
 requests reuse its sources and inverse coordinates.
 -/
 @[expose] def Boundary (curve : Curve sheets) (sheet : Fin sheets) : Type :=
-  (bank : { bank : RootIsolation.Power.Track.Neighborhood.Coordinates (curve.infinityNeighborhoods sheet).2.2 //
+  (bank : { bank : Roots.Power.Track.Neighborhood.Coordinates (curve.infinityNeighborhoods sheet).2.2 //
     bank = curve.infinityInverseCoordinates sheet }) ×
   (radius : Fraction.Rational) × PSigma fun (_positive : 0 < radius) => radius ≤ bank.val.radius
 
@@ -64,7 +64,7 @@ def ofCurve (curve : Curve sheets) (sheet : Fin sheets) : Boundary curve sheet :
 
 /-- The actual original inverse bank shared by every boundary request. -/
 @[expose] def bank (boundary : Boundary curve sheet) :
-    RootIsolation.Power.Track.Neighborhood.Coordinates (curve.infinityNeighborhoods sheet).2.2 := boundary.1.val
+    Roots.Power.Track.Neighborhood.Coordinates (curve.infinityNeighborhoods sheet).2.2 := boundary.1.val
 
 /-- The retained boundary bank equals the same original curve-sheet preparation. -/
 theorem bank_eq (boundary : Boundary curve sheet) : boundary.bank = curve.infinityInverseCoordinates sheet :=
@@ -80,7 +80,7 @@ theorem radius_positive (boundary : Boundary curve sheet) : 0 < boundary.radius 
 theorem radius_bound (boundary : Boundary curve sheet) : boundary.radius ≤ boundary.bank.radius := boundary.2.2.2
 
 /-- Construct a boundary square at a supplied positive radius inside the same retained original inverse bank. -/
-@[expose] def ofBank (bank : RootIsolation.Power.Track.Neighborhood.Coordinates (curve.infinityNeighborhoods sheet).2.2)
+@[expose] def ofBank (bank : Roots.Power.Track.Neighborhood.Coordinates (curve.infinityNeighborhoods sheet).2.2)
     (same : bank = curve.infinityInverseCoordinates sheet) (radius : Fraction.Rational) (positive : 0 < radius)
     (bound : radius ≤ bank.radius) : Boundary curve sheet := ⟨⟨bank, same⟩, radius, positive, bound⟩
 

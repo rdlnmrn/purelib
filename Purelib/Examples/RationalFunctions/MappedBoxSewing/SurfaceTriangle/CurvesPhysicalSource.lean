@@ -186,7 +186,6 @@ private theorem head_original (index : Fin 2) : zeroHeads.get (index.castLE (by 
     (zeroPrograms.get (index.castLE (by decide))).output := by
   refine Fin.cases ?_ (fun next => Fin.cases ?_ (fun empty => Fin.elim0 empty) next) index <;> rfl
 
-
 end Jacobian.Boundary.SurfaceReference.Triangle.Curves.PhysicalSource
 
 end Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain

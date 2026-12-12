@@ -28,15 +28,14 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Integration.Path.ConjugateIncrementComparison
 public import Purelib.Integration.Path.NoisyPathArea
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.FragmentArea
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.OwnerRequest
@@ -59,18 +58,27 @@ import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.WeightedResampling
 import Purelib.Integration.Path.DyadicConjugateIncrementComparison
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 public import Purelib.Integration.Path.CenteredPathIncrements
+
+open Purelib.Integration.Periods
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Geometry.Rectangle.Partition
+open Purelib.Polynomial.Dense.Gaussian
 
 section
 
@@ -88,7 +96,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
@@ -97,7 +105,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Owned
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
 open Charts.Reciprocal.Disk.Basis.CommonPrimitiveReadback.BasisSourceLocations.PrimitiveBank
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.FragmentQueries (RowData gridValue)
 
@@ -137,7 +145,7 @@ open Purelib.Data.Rat.Fraction.Compatibility
 variable (acquired :
   PreparedCommonRequest.BasisPreparedCommonRequest.Acquisition request
   polynomials originals cells coefficients depth)
-  (piece : Paths.RectangularSegmentSplitting.SegmentPiece occurrence.compared.entered.domain.geometry
+  (piece : RectangularSegmentSplitting.SegmentPiece occurrence.compared.entered.domain.geometry
     (parent.edge.point 0) (parent.edge.point 1))
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.OwnerRequest in
@@ -157,10 +165,10 @@ theorem owned_conjugate_area_bound (member : parent ∈ occurrence.compared.ente
       (later : owners.index ≤ faceIndex)
     (readings : OwnedReadings data (fun vertex =>
       parent.edge.point (parameters vertex)))
-    (owned : Periods.CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
+    (owned : CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
       (⟨ownedValue readings coefficients vertex, ownedValue readings coefficients vertex⟩ :
         Topology.Polygon.Stokes.PrimitivePoint)))
-    (source : Periods.CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
+    (source : CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
       (⟨value
         originals coefficients (parameters vertex),
         value
@@ -176,7 +184,7 @@ theorem owned_conjugate_area_bound (member : parent ∈ occurrence.compared.ente
           (PairedFragmentArea.parameterStep forward (parameters 0)
             (parameters (Fin.last vertices)))^2) *
         (Readings.PreparedObservationCoercivity.coefficientNormSq coefficients)^2 := open Algebra in by
-  let fixed := Periods.CenteredBilinearPath.Sample.build (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
+  let fixed := CenteredBilinearPath.Sample.build (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
     (⟨gridValue (coefficients := coefficients) piece data (parameters vertex),
       FragmentQueries.gridValue (coefficients := coefficients) piece
         data (parameters vertex)⟩ : Topology.Polygon.Stokes.PrimitivePoint))
@@ -266,14 +274,14 @@ open Purelib.Geometry
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
 /-! Endpoint discrepancies for composing the actual owned source fragments. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.FragmentEndpoints
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -308,7 +316,7 @@ open Purelib.Data.Rat.Fraction.Compatibility
 variable (acquired :
   Disk.Basis.PreparedCommonRequest.BasisPreparedCommonRequest.Acquisition request
   polynomials originals cells coefficients depth)
-  (piece : Paths.RectangularSegmentSplitting.SegmentPiece occurrence.compared.entered.domain.geometry
+  (piece : RectangularSegmentSplitting.SegmentPiece occurrence.compared.entered.domain.geometry
     (parent.edge.point 0) (parent.edge.point 1))
 
 /-- Bound one original coefficient-weighted point-owner reading against its containing cell's aligned value.
@@ -414,8 +422,9 @@ end
 
 section
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
+open Purelib.Topology.Surface.Boundary
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Integration.Path.CenteredPathIncrements
@@ -434,16 +443,16 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
 /-! Retain actual common-source fragment paths and their derived errors. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.OwnedFragments
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.OwnerRequest (OwnedReadings
   ownedValue)
@@ -492,7 +501,7 @@ structure OwnedFragmentGeometry (occurrence :
   /-- The selected original parent belongs to the occurrence's retained cache. -/
   member : parent ∈ occurrence.compared.entered.cache.parents
   /-- The original common geometric fragment of that retained parent. -/
-  piece : Paths.RectangularSegmentSplitting.SegmentPiece occurrence.compared.entered.domain.geometry
+  piece : RectangularSegmentSplitting.SegmentPiece occurrence.compared.entered.domain.geometry
     (parent.edge.point 0) (parent.edge.point 1)
   /-- The actual retained number of sampled increments. -/
   vertices : Nat
@@ -531,11 +540,11 @@ structure OwnedFragment {faceIndex : Nat} (data :
   /-- The actual original point-owner readings for every basis row and retained vertex. -/
   readings : OwnedReadings data (fun vertex => parent.edge.point (geometry.parameters vertex))
   /-- The retained conjugate sample of the coefficient-weighted owned values. -/
-  owned : Periods.CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
+  owned : CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
     (⟨ownedValue readings coefficients vertex, ownedValue readings coefficients vertex⟩ :
       PrimitivePoint))
   /-- The retained conjugate sample of the same coefficient-weighted source primitives. -/
-  source : Periods.CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
+  source : CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
     (⟨CommonPrimitiveReadback.BasisSourceLocations.PrimitiveBank.value
       originals coefficients (geometry.parameters vertex),
       CommonPrimitiveReadback.BasisSourceLocations.PrimitiveBank.value
@@ -554,7 +563,7 @@ theorem member (fragment : OwnedFragment (originals := originals) (coefficients 
 
 /-- The original common geometric fragment of that retained parent. -/
 abbrev piece (fragment : OwnedFragment (originals := originals) (coefficients := coefficients) data) :
-    Paths.RectangularSegmentSplitting.SegmentPiece occurrence.compared.entered.domain.geometry
+    RectangularSegmentSplitting.SegmentPiece occurrence.compared.entered.domain.geometry
       (parent.edge.point 0) (parent.edge.point 1) :=
   fragment.geometry.piece
 

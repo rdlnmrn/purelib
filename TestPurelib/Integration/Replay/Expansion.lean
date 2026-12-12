@@ -14,7 +14,7 @@ namespace TestPurelib.Integration.Replay.Expansion
 
 open Purelib
 open Purelib.Computation.Query
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 open Purelib.Integration.Program.Gaussian
 open Purelib.Integration.Program.Gaussian.Basic
 open Purelib.Integration.Program.Gaussian.CCL.Replay

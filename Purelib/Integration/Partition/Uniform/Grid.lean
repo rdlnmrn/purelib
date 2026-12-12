@@ -9,7 +9,7 @@ public import Purelib.Integration.Partition.Length
 import Purelib.Integration.Partition.Unit.Normalize
 import Purelib.Data.Rat.Interval.Partition
 
-public import Purelib.CCL.Progressive.IntegrationPrograms
+public import Purelib.Integration.CCL.Programs
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
@@ -29,7 +29,7 @@ covered; all arithmetic is on the finite rational grid.
 
 namespace Purelib.Integration.Partition.Uniform.Grid
 
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 
 open Purelib.Data.Rat.Grid.Uniform
 
@@ -38,9 +38,9 @@ open Purelib.Data.List in
 open Purelib.Integration.Partition in
 /-- The original uniform cut request is the consecutive interior node list with denominator one more than its length. -/
 theorem uniformCuts_eq_nodes (extra : Nat) :
-    IntegrationPrograms.uniformCuts extra = nodes (extra + 1) 0 extra := by
+    Programs.uniformCuts extra = nodes (extra + 1) 0 extra := by
   rw [nodes_eq_map]
-  unfold IntegrationPrograms.uniformCuts
+  unfold Programs.uniformCuts
   apply Map.map_congr_left
   intro index _
   unfold point
@@ -50,8 +50,8 @@ open Purelib in
 open Purelib.Integration.Partition in
 /-- Normalizing the original uniform cut request leaves it unchanged. -/
 theorem uniform_normalized (extra : Nat) :
-    Unit.Normalize.normalize (IntegrationPrograms.uniformCuts extra) =
-      IntegrationPrograms.uniformCuts extra := by
+    Unit.Normalize.normalize (Programs.uniformCuts extra) =
+      Programs.uniformCuts extra := by
   rw [uniformCuts_eq_nodes]
   exact Unit.Normalize.normalize_eq_of_sorted (nodes_sorted (Nat.succ_pos extra) 0 extra) (uniform_nodes_inside extra)
 
@@ -98,30 +98,30 @@ theorem intervals_length (denominator : Nat) : ∀ (start count : Nat) (interval
 
 /-- The normalized original uniform request retains its exact consecutive grid intervals. -/
 theorem uniform_intervals (extra : Nat) :
-    (Unit.Normalized.ofRequest (IntegrationPrograms.uniformCuts extra)).intervals =
+    (Unit.Normalized.ofRequest (Programs.uniformCuts extra)).intervals =
       Interval.intervalsBetween (point (extra + 1) 0) (point (extra + 1) (0 + extra + 1))
         (nodes (extra + 1) 0 extra) := by
-  change Interval.intervalsBetween 0 1 (Unit.Normalize.normalize (IntegrationPrograms.uniformCuts
+  change Interval.intervalsBetween 0 1 (Unit.Normalize.normalize (Programs.uniformCuts
     extra)) = _
   rw [uniform_normalized, uniformCuts_eq_nodes, point_zero, Nat.zero_add, point_self (Nat.succ_pos extra)]
 
 /-- Every retained interval in the original normalized uniform request has the same exact length. -/
 theorem uniform_interval_length (extra : Nat) (interval : Interval)
     (member : interval ∈ (Unit.Normalized.ofRequest
-      (IntegrationPrograms.uniformCuts extra)).intervals) :
+      (Programs.uniformCuts extra)).intervals) :
     interval.signedLength = 1 / ((extra + 1 : Nat) : Fraction.Rational) := by
   rw [uniform_intervals] at member
   exact intervals_length (extra + 1) 0 extra interval member
 
 /-- Compute a normalized uniform partition from the reciprocal ceiling of the requested width. -/
 @[expose] def forWidth (width : Fraction.Rational) : Unit.Normalized :=
-  Unit.Normalized.ofRequest (IntegrationPrograms.uniformCuts (Rounding.Floor.ceilNat (1 / width)))
+  Unit.Normalized.ofRequest (Programs.uniformCuts (Rounding.Floor.ceilNat (1 / width)))
 
 /-- Every interval of the computed uniform partition is narrower than the supplied positive width. -/
 theorem forWidth_interval_lt {width : Fraction.Rational} (positive : 0 < width) (interval : Interval)
     (member : interval ∈ (forWidth width).intervals) : interval.signedLength < width := by
   change interval ∈ (Unit.Normalized.ofRequest
-    (IntegrationPrograms.uniformCuts (Rounding.Floor.ceilNat (1 / width)))).intervals at member
+    (Programs.uniformCuts (Rounding.Floor.ceilNat (1 / width)))).intervals at member
   rw [uniform_interval_length _ interval member]
   exact Rounding.Floor.Bounds.reciprocal_ceilNat_lt width positive
 

@@ -1,9 +1,9 @@
 module
 
 public import Purelib.Curves.Superelliptic.Differentials.FaceProbes.Interpolation
-public import Purelib.RootIsolation.Power.MeshCoords.Evaluation.Probes.Footprints
-import Purelib.RootIsolation.Power.MeshCoords.Evaluation.Probes.Bounds
-public import Purelib.RootIsolation.Power.MeshCoords.Value
+public import Purelib.Roots.Power.MeshCoords.Evaluation.Probes.Footprints
+import Purelib.Roots.Power.MeshCoords.Evaluation.Probes.Bounds
+public import Purelib.Roots.Power.MeshCoords.Value
 import Purelib.Curves.Superelliptic.Differentials.Polynomial.Variation
 import Purelib.LinearAlgebra.Matrix.Inverse.ActionPivot
 import Purelib.Algebra.FiniteSum.Fin
@@ -31,7 +31,7 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector NonzeroGaussianVector
 open Purelib.LinearAlgebra.Matrix.Inverse.ActionPivot (exists_entry_ge_mean)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
 open Region.Budget.Mesh.Coordinates (ProbeQueries QueryAt)

@@ -10,8 +10,8 @@ public import Purelib.Curves.Superelliptic.Topology.RiemannHurwitz
 public import Purelib.Data.Rat.Fraction
 public import Purelib.LinearAlgebra.Gaussian.QuadraticForm
 public import Purelib.LinearAlgebra.Matrix.Basic
-public import Purelib.Riemann.Periods.PeriodMatrix
-public import Purelib.Riemann.Periods.PeriodTheorem
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodTheorem
 
 /-!
 # Recovery of the hyperelliptic (`m = 2`) Riemann period theorem
@@ -22,7 +22,7 @@ degree), certifying exact agreement of differential dimension, differential-basi
 transport, genus, Riemann–Hurwitz Euler characteristic, and `Fin genus` Siegel
 period-matrix contracts (symmetry, `A Ω = B`, `A Bᵀ = B Aᵀ`, positive-definite
 imaginary quadratic form readings, and exact genus-zero matrix equivalence)
-alongside the untouched `Purelib.Riemann.Periods.PeriodTheorem.riemann_period_theorem`.
+alongside the untouched `Purelib.Curves.Hyperelliptic.Periods.PeriodTheorem.riemann_period_theorem`.
 -/
 
 namespace Purelib.Curves.Superelliptic
@@ -35,8 +35,8 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm
   (NonzeroVector RationalVector imaginaryQuadraticForm)
 open Purelib.LinearAlgebra.Matrix (matrixOfFn)
-open Purelib.Riemann.Periods
-open Purelib.Riemann.Periods.PeriodMatrix
+open Purelib.Curves.Hyperelliptic.Periods
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
   (MatrixEquivalent NamedMatrix ScaledInverseCertificate TailSynchronizedReading matrixMul transpose)
 
 /-- A hyperelliptic curve of genus `g` viewed as a 2-sheet superelliptic curve has genus `g`. -/

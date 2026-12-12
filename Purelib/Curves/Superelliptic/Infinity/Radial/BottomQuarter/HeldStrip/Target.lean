@@ -16,8 +16,8 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib.Data.Fin.Cyclic.Successor (cyclicSuccessor)
 open Purelib.Geometry.Gaussian.UnitCircle
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Roots.Progressive.Power.Unit.Circuit
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 open BoundaryPreparation.FrameSources
 

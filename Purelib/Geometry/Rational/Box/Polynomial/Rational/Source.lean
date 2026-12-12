@@ -14,6 +14,7 @@ import Purelib.Tactic.Ring
 
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum.Observation
 import Purelib.Data.Rat.Fraction.Order.Field
+public import Purelib.Approximation.Matrix.Operational.Named
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 
@@ -38,6 +39,7 @@ open Purelib.Data.Gaussian
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Polynomial.Ascending.Gaussian
 open Purelib.RationalFunctions.Multivariate (RationalFunction)
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed ScaledInverseCertificate)
 open Purelib.RationalFunctions.Multivariate.RationalFunction
 open Purelib.Data renaming Vector → VectorData
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
@@ -48,7 +50,6 @@ open Purelib.Integration.Program
 open Purelib.Integration
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.Periods
 
 namespace PolynomialBoundary.Family
 
@@ -390,9 +391,9 @@ def reciprocal_source_comparison (family : Family (box := box) horizontal vertic
         change Norm.Basic.normSq (program.approximation.sample stage - _) ≤ _
         rewrite [integrates.sample stage]
         exact reciprocal_side_sample_error_le family bounds models programs bottom right top left stage)
-  have area_name : area.name = (PeriodMatrix.geometricNamed program.geometric).name :=
+  have area_name : area.name = (geometricNamed program.geometric).name :=
     congrArg (fun output : CoherentNamed => output.name) area_eq
-  let area_link : Equivalence.NamedEquivalent area.name (PeriodMatrix.geometricNamed program.geometric).name :=
+  let area_link : Equivalence.NamedEquivalent area.name (geometricNamed program.geometric).name :=
     Eq.ndrec (motive := fun endpoint => Equivalence.NamedEquivalent area.name endpoint)
       (Equivalence.NamedEquivalent.refl area.name) area_name
   let side_link := RefinementProgram.outputSum_equivalent_geometricSum_ofOutputs
@@ -432,10 +433,10 @@ def reciprocal_source_comparison_ofObservations (family : Family (box := box) ho
         change Norm.Basic.normSq (program.approximation.sample stage - _) ≤ _
         rewrite [integrates.sample stage]
         exact reciprocal_side_sample_error_le family bounds models programs bottom right top left stage)
-  have area_name : area.name = (PeriodMatrix.geometricNamed areaGeometric).name := by
+  have area_name : area.name = (geometricNamed areaGeometric).name := by
     rewrite [area_eq, areaGeometric_eq]
     rfl
-  let area_link : Equivalence.NamedEquivalent area.name (PeriodMatrix.geometricNamed areaGeometric).name :=
+  let area_link : Equivalence.NamedEquivalent area.name (geometricNamed areaGeometric).name :=
     Eq.ndrec (motive := fun endpoint => Equivalence.NamedEquivalent area.name endpoint)
       (Equivalence.NamedEquivalent.refl area.name) area_name
   let side_link := RefinementProgram.outputSum_equivalent_geometricSum_ofObservations programs.get heads.get
@@ -539,6 +540,7 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Coherent.Additive
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed ScaledInverseCertificate)
 
 /-- Pay a requested comparison with four independently supplied target sources on the same retained filling.
 
@@ -668,6 +670,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.RationalFunctions.Multivariate (RationalFunction)
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed ScaledInverseCertificate)
 open Purelib.RationalFunctions.Multivariate.RationalFunction
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Integration.Program.Gaussian.Cached.Basic (CachedProgram)
@@ -676,7 +679,6 @@ open Purelib.Integration.Program
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Riemann.Periods
 
 variable {box : Box} {horizontal vertical : Nat → Sparse Rational 2}
 
@@ -721,10 +723,10 @@ def source_comparison_ofObservations (family : Family (box := box) horizontal ve
       rewrite [integrates.sample stage]
       exact side_sample_error_le family forms horizontalScale verticalScale horizontalError verticalError
         programs bottom right top left stage)
-  have area_name : area.name = (PeriodMatrix.geometricNamed areaGeometric).name := by
+  have area_name : area.name = (geometricNamed areaGeometric).name := by
     rewrite [area_eq, areaGeometric_eq]
     rfl
-  let area_link : Equivalence.NamedEquivalent area.name (PeriodMatrix.geometricNamed areaGeometric).name :=
+  let area_link : Equivalence.NamedEquivalent area.name (geometricNamed areaGeometric).name :=
     Eq.ndrec (motive := fun endpoint => Equivalence.NamedEquivalent area.name endpoint)
       (Equivalence.NamedEquivalent.refl area.name) area_name
   let side_link := RefinementProgram.outputSum_equivalent_geometricSum_ofObservations programs.get heads.get
@@ -786,6 +788,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.RationalFunctions.Multivariate (RationalFunction)
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed ScaledInverseCertificate)
 open Purelib.RationalFunctions.Multivariate.RationalFunction
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Integration.Program.Gaussian.Cached.Basic (CachedProgram)
@@ -794,7 +797,6 @@ open Purelib.Integration.Program
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Riemann.Periods
 
 variable {box : Box} {horizontal vertical : Nat → Sparse Rational 2}
 
@@ -829,8 +831,8 @@ def source_comparison_ofComparisons (family : Family (box := box) horizontal ver
     (areaGeometric sideGeometric : GeometricApproximation)
     (areaGeometric_eq : areaGeometric = program.geometric)
     (sideGeometric_eq : sideGeometric = RefinementProgram.geometricSum (sidePrograms programs))
-    (areaComparison : Equivalence.NamedEquivalent area.name (PeriodMatrix.geometricNamed areaGeometric).name)
-    (sideComparison : Equivalence.NamedEquivalent sides.name (PeriodMatrix.geometricNamed sideGeometric).name) :
+    (areaComparison : Equivalence.NamedEquivalent area.name (geometricNamed areaGeometric).name)
+    (sideComparison : Equivalence.NamedEquivalent sides.name (geometricNamed sideGeometric).name) :
     SourceComparison program programs := by
   let comparison := Comparison.geometricNamed_equivalent_of_samples_close areaGeometric sideGeometric
     (sideComparisonScale box horizontalScale verticalScale programs)
@@ -868,8 +870,8 @@ theorem source_comparison_ofComparisons_factory (family : Family (box := box) ho
     (areaGeometric sideGeometric : GeometricApproximation)
     (areaGeometric_eq : areaGeometric = program.geometric)
     (sideGeometric_eq : sideGeometric = RefinementProgram.geometricSum (sidePrograms programs))
-    (areaComparison : Equivalence.NamedEquivalent area.name (PeriodMatrix.geometricNamed areaGeometric).name)
-    (sideComparison : Equivalence.NamedEquivalent sides.name (PeriodMatrix.geometricNamed sideGeometric).name) :
+    (areaComparison : Equivalence.NamedEquivalent area.name (geometricNamed areaGeometric).name)
+    (sideComparison : Equivalence.NamedEquivalent sides.name (geometricNamed sideGeometric).name) :
     source_comparison_ofComparisons family forms horizontalScale verticalScale
       horizontalNonnegative verticalNonnegative horizontalError verticalError integrates programs
       bottom right top left heads _head_original area sides area_eq sides_eq areaGeometric sideGeometric
@@ -910,8 +912,8 @@ theorem source_comparison_ofComparisons_outputs (family : Family (box := box) ho
     (areaGeometric sideGeometric : GeometricApproximation)
     (areaGeometric_eq : areaGeometric = program.geometric)
     (sideGeometric_eq : sideGeometric = RefinementProgram.geometricSum (sidePrograms programs))
-    (areaComparison : Equivalence.NamedEquivalent area.name (PeriodMatrix.geometricNamed areaGeometric).name)
-    (sideComparison : Equivalence.NamedEquivalent sides.name (PeriodMatrix.geometricNamed sideGeometric).name) :
+    (areaComparison : Equivalence.NamedEquivalent area.name (geometricNamed areaGeometric).name)
+    (sideComparison : Equivalence.NamedEquivalent sides.name (geometricNamed sideGeometric).name) :
     (source_comparison_ofComparisons family forms horizontalScale verticalScale
       horizontalNonnegative verticalNonnegative horizontalError verticalError integrates programs
       bottom right top left heads _head_original area sides area_eq sides_eq areaGeometric sideGeometric
@@ -987,7 +989,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Coherent.Additive
-open Purelib.Riemann.Periods
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed ScaledInverseCertificate)
 
 /-- One scalar image retains the new comparison and both derived payment factors over the original heads. -/
 abbrev ScalarImage {program : CachedProgram} {programs : VectorData RefinementProgram 4}
@@ -1023,9 +1025,9 @@ def prepareScalarImage {box : Box} {horizontal vertical : Nat → Sparse Rationa
       (fun side => (targetObservations side).geometric) [0, 1, 2, 3])
     (view targetView : GeometricApproximation)
     (viewOriginal : view = program.geometric) (targetViewOriginal : targetView = targetProgram.geometric)
-    (compared : NamedEquivalent original.area.name (PeriodMatrix.geometricNamed view).name)
+    (compared : NamedEquivalent original.area.name (geometricNamed view).name)
     (targetArea : CoherentNamed) (targetAreaOriginal : targetArea = targetProgram.output)
-    (targetCompared : NamedEquivalent targetArea.name (PeriodMatrix.geometricNamed targetView).name)
+    (targetCompared : NamedEquivalent targetArea.name (geometricNamed targetView).name)
     (cached : Option (ScalarImage original coefficient targetProgram targetPrograms)) :
     ScalarImage original coefficient targetProgram targetPrograms :=
   match cached with
@@ -1046,9 +1048,9 @@ def prepareScalarImage {box : Box} {horizontal vertical : Nat → Sparse Rationa
         rewrite [targetViewOriginal]
         rfl)
     let coefficientCompared := Eq.ndrec
-      (motive := fun actual : CoherentNamed => NamedEquivalent actual.name (PeriodMatrix.geometricNamed exact).name)
+      (motive := fun actual : CoherentNamed => NamedEquivalent actual.name (geometricNamed exact).name)
       (Geometric.Coherent.Comparison.geometricExact_equivalent_exact factor).symm coefficientOriginal.symm
-    let multiplied := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+    let multiplied := ScaledInverseCertificate.coherentMul_equivalent_geometricMul
       coefficient original.area exact view coefficientCompared compared
     let areaMeaning := targetCompared.trans (middle.symm.trans multiplied.symm)
     let sides := fun side =>
@@ -1097,9 +1099,9 @@ theorem prepareScalarImage_saved {box : Box} {horizontal vertical : Nat → Spar
       (fun side => (targetObservations side).geometric) [0, 1, 2, 3])
     (view targetView : GeometricApproximation)
     (viewOriginal : view = program.geometric) (targetViewOriginal : targetView = targetProgram.geometric)
-    (compared : NamedEquivalent original.area.name (PeriodMatrix.geometricNamed view).name)
+    (compared : NamedEquivalent original.area.name (geometricNamed view).name)
     (targetArea : CoherentNamed) (targetAreaOriginal : targetArea = targetProgram.output)
-    (targetCompared : NamedEquivalent targetArea.name (PeriodMatrix.geometricNamed targetView).name)
+    (targetCompared : NamedEquivalent targetArea.name (geometricNamed targetView).name)
     (retained : ScalarImage original coefficient targetProgram targetPrograms) :
     prepareScalarImage meaning original multiplier nonzero factor factorOriginal coefficient coefficientOriginal
       targetProgram targetOriginal targetPrograms targetsOriginal observations targetObservations whole targetWhole

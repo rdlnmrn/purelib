@@ -23,6 +23,11 @@ import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Tactic.Ring
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Pure `RefinedEntry` cross-chart dyadic wedge bound for outer-fan contacts -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -46,10 +51,10 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseLipschitzBound)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate.DensePrimitive (dyadicEdgeWedge)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
@@ -128,7 +133,6 @@ variable {sheets : Nat}
   {sources : CellMeshes.InverseSources cells savedPolynomial constants ceiling}
   {current modelStart : Nat}
   {models : LeafModels coordinates sources current modelStart}
-
 
 /-- Stage-dependent dyadic depth paying one `RefinedEntry` outer-fan contact wedge. -/
 public def refinedEntryWedgeDepth

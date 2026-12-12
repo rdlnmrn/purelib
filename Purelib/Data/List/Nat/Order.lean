@@ -103,7 +103,6 @@ theorem listNatLt_trichotomy :
             rw [listNatLt.eq_4, ite_eq_right (Nat.lt_irrefl a), ite_eq_left rfl]
             exact hGt
 
-
 end
 
 end Purelib.Data.List.Nat.Order

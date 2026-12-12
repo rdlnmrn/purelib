@@ -1,10 +1,10 @@
 module
 
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Coordinates
+import Purelib.Roots.Power.Frame.Preparation.Budget
+import Purelib.Roots.Power.Frame.Preparation.Budget.Coordinates
 public import Purelib.Curves.Superelliptic.Differentials.Polynomial.Face.Neighborhood
 public import Purelib.Curves.Superelliptic.Differentials.Polynomial.Variation
-public import Purelib.RootIsolation.Power.MeshCoords.Variation
+public import Purelib.Roots.Power.MeshCoords.Variation
 import Purelib.Approximation.Gaussian.Geometric.Apart
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Geometric
 import Purelib.Data.Gaussian.Norm.Separation
@@ -31,7 +31,7 @@ public section
 namespace Purelib.Curves.Superelliptic.Curve.RowPolynomials.FaceEvaluation
 
 open Purelib
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ScalarBudget
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ScalarBudget
 open Purelib.Data
 open Purelib.Data.Rat
 open Fraction.Order
@@ -42,7 +42,7 @@ open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
 open Purelib.Algebra.FiniteSum.Fin

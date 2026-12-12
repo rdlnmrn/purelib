@@ -1,7 +1,9 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Vertices.Bank
-public import Purelib.Riemann.RootContinuation.RootOwnerCommonRefinement.Check
+public import Purelib.Roots.Continuation.RootOwnerCommonRefinement.Check
+
+open Purelib.Roots.Continuation
 
 /-! # Actual bank lookups with checked original-owner refinements
 
@@ -19,8 +21,7 @@ open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 
 variable {parameter : Canonical} {count : Nat} {point : LiftedPoint 2}
 variable {patch : ContinuedNeighborhood (Paths.polynomial parameter) count} {allocation : Rational}

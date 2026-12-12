@@ -30,12 +30,12 @@ import Purelib.Polynomial.Dense.Gaussian.Roots.Certificate
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Basic
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Compute
 import Purelib.Polynomial.Multivariate.Sparse
-import Purelib.RootIsolation.Exact.Basic
-import Purelib.RootIsolation.FTA.Positive.Basic
-import Purelib.RootIsolation.FTA.Positive.Build
-import Purelib.RootIsolation.FTA.Squarefree.Basic
-import Purelib.RootIsolation.Track.Basic
-import Purelib.RootIsolation.Track.Residual
+import Purelib.Roots.Exact.Basic
+import Purelib.Roots.FTA.Positive.Basic
+import Purelib.Roots.FTA.Positive.Build
+import Purelib.Roots.FTA.Squarefree.Basic
+import Purelib.Roots.Track.Basic
+import Purelib.Roots.Track.Residual
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
@@ -71,7 +71,7 @@ open Purelib.Polynomial.Symmetric.Basic
 open Purelib.Polynomial.Symmetric.OrbitPolynomial
 open Purelib.Polynomial.Symmetric.Reduction
 open Purelib.Polynomial.Symmetric.Vieta
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-! ## Elementary axiom-free scalar and norm helpers -/
 

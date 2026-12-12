@@ -19,16 +19,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Integration.Path.NoisyPathArea
 import Purelib.Integration.Polynomial.Rectangle.JoinedSampleBlocks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
-import Purelib.Riemann.Paths.RectangularSegmentRefinement
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Readings.RectangularMatchedObservationSides
-import Purelib.Riemann.Readings.RectangularPointReadings
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace
+import Purelib.Geometry.Rectangle.Partition.RectangularSegmentRefinement
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Integration.Readings.RectangularMatchedObservationSides
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.JoinedFragmentComparison
 import Mathlib.Algebra.Ring.Defs
@@ -59,24 +59,33 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedParentSplitSelection
-import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.RectangularAxisParameterRange
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitSelection
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Integration.Rectangular.RectangularAxisParameterRange
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Integration.Readings.RectangularObservationAssembly
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+
+open Purelib.Integration.InverseModel
+open Purelib.Integration.Readings
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Integration.Polynomial.Rectangle
 
@@ -85,14 +94,15 @@ public section
 open Purelib.Curves
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib
 
 /-! Matched side constructors produce the value-certified cached samples
 consumed by the joined comparison. Certification never rebuilds a sample. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CertifiedSideFragments
+open Purelib.Geometry.Rectangle.Partition
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -117,16 +127,16 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     PairedFragmentValues.SecondData occurrence other index}
   {lc lr rc rr depth : Nat} {lg : RectangularInverseModels.Geometry lc lr} {rg :
     RectangularInverseModels.Geometry rc rr}
-  {leftCuts : Paths.RectangularSegmentSplitting.GridCuts lg} {rightCuts : Paths.RectangularSegmentSplitting.GridCuts rg}
+  {leftCuts : RectangularSegmentSplitting.GridCuts lg} {rightCuts : RectangularSegmentSplitting.GridCuts rg}
     {leftBox rightBox : Rational.Box}
-  {left : Meshes.RectangularObservationMesh.ObservationMesh leftCuts leftBox} {right :
-    Meshes.RectangularObservationMesh.ObservationMesh rightCuts rightBox} {forward : Bool}
+  {left : RectangularObservationMesh.ObservationMesh leftCuts leftBox} {right :
+    RectangularObservationMesh.ObservationMesh rightCuts rightBox} {forward : Bool}
 
 namespace SourceBlockParameters
 section Horizontal
 variable {leftRow : Fin left.partition.y.intervals.length} {rightRow : Fin right.partition.y.intervals.length}
   {height : InverseRootPolynomial.Coordinate} {side :
-    Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide left right leftRow rightRow
+    RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide left right leftRow rightRow
     height}
 
 /-- Certify the original horizontal piece sample against its supplied matched-side vertex values.
@@ -137,7 +147,7 @@ The retained source location, owner readings and cached sample pass through exac
       forward
       (left.partition.x.intervals[(Fin.cast left.boundaryColumns_eq column).val]'(Fin.cast left.boundaryColumns_eq
         column).isLt))
-    (located : Paths.RectangularSegmentRefinement.Subinterval
+    (located : RectangularSegmentRefinement.Subinterval
       (IndexedSourceSplits.sourceSplit evaluated block.index).split
       block.parameters.range)
     (sourceFirst : occurrence.start.im = height) (sourceLast : occurrence.finish.im = height)
@@ -176,7 +186,7 @@ The original cached junction sample is retained through exact readback. -/
       forward
       (left.partition.x.intervals[(Fin.cast
         left.boundaryColumns_eq column.castSucc).val]'(Fin.cast left.boundaryColumns_eq column.castSucc).isLt))
-    (located : Paths.RectangularSegmentRefinement.Subinterval
+    (located : RectangularSegmentRefinement.Subinterval
       (IndexedSourceSplits.sourceSplit evaluated block.index).split
       block.parameters.range)
     (sourceFirst : occurrence.start.im = height) (sourceLast : occurrence.finish.im = height)
@@ -218,7 +228,7 @@ end Horizontal
 section Vertical
 variable {leftColumn : Fin left.partition.x.intervals.length} {rightColumn : Fin right.partition.x.intervals.length}
   {horizontal : InverseRootPolynomial.Coordinate} {side :
-    Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide left right leftColumn rightColumn
+    RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide left right leftColumn rightColumn
     horizontal}
 
 /-- Certify the original vertical piece sample against its supplied matched-side vertex values.
@@ -228,7 +238,7 @@ The retained source location, owner readings and cached sample pass through exac
     (block : SourceBlockParameters evaluated true
       forward
       (left.partition.y.intervals[(Fin.cast left.boundaryRows_eq row).val]'(Fin.cast left.boundaryRows_eq row).isLt))
-    (located : Paths.RectangularSegmentRefinement.Subinterval
+    (located : RectangularSegmentRefinement.Subinterval
       (IndexedSourceSplits.sourceSplit evaluated block.index).split
       block.parameters.range)
     (sourceFirst : occurrence.start.re = horizontal) (sourceLast : occurrence.finish.re = horizontal)
@@ -266,7 +276,7 @@ The original cached junction sample is retained through exact readback. -/
       forward
       (left.partition.y.intervals[(Fin.cast
         left.boundaryRows_eq row.castSucc).val]'(Fin.cast left.boundaryRows_eq row.castSucc).isLt))
-    (located : Paths.RectangularSegmentRefinement.Subinterval
+    (located : RectangularSegmentRefinement.Subinterval
       (IndexedSourceSplits.sourceSplit evaluated block.index).split
       block.parameters.range)
     (sourceFirst : occurrence.start.re = horizontal) (sourceLast : occurrence.finish.re = horizontal)

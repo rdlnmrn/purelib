@@ -2,9 +2,9 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Crop.Models
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Crop.Endpoints
-public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Joins
-public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Payment.Retained
-public import Purelib.Riemann.Paths.PreparedSubdivisionTrace.Trace.Crop
+public import Purelib.Roots.OwnerTracePath.Primitive.Joins
+public import Purelib.Roots.OwnerTracePath.Primitive.Payment.Retained
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedSubdivisionTrace.Trace.Crop
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Trace.Request
 import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Approximation.Gaussian.Equivalence
@@ -20,13 +20,15 @@ import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Integration.Path.Primitive.Cells.Targets
 import Purelib.Integration.Polynomial.Gaussian.Cell.Restriction
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility.Query
-import Purelib.Riemann.Integration.PreparedConstantModels.Query
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility.Query
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels.Query
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Roots.OwnerTracePath
+import Purelib.Roots.OwnerTraceReadings
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Coherent
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Actual source crops on an unchanged prepared parent
@@ -52,13 +54,13 @@ open Purelib.Data.Rat.Fraction
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Integration.Polynomial.Gaussian
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
-open Purelib.Riemann.Paths.OwnerTraceReadings (OwnerJoin ownerName)
-open Purelib.Riemann.Paths.PreparedSubdivisionTrace
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Roots.OwnerTracePath.OwnerPath
+open Purelib.Roots.OwnerTraceReadings (OwnerJoin ownerName)
+open Purelib.Roots.Continuation.PreparedSubdivisionTrace
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
 
@@ -75,12 +77,12 @@ variable (operation : PreparedTraceBudget.Trace.CropComparisons parent lower upp
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 open Purelib.Data.Rat
 
 attribute [local irreducible]
   Paths.polynomial
-  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
   Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
   Fraction.square
   CoherentRoot.StateCache.Entry.next CoherentRoot.StateCache.first
@@ -265,12 +267,12 @@ theorem integral_le : Norm.Basic.normSq
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 open Purelib.Data.Rat
 
 attribute [local irreducible]
   Paths.polynomial
-  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
   Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
   Fraction.square
   CoherentRoot.StateCache.Entry.next CoherentRoot.StateCache.first
@@ -406,12 +408,12 @@ variable (prepared lower upper lowerInside upperInside operation)
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 open Purelib.Data.Rat
 
 attribute [local irreducible]
   Paths.polynomial
-  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
   Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
   Fraction.square
   CoherentRoot.StateCache.Entry.next CoherentRoot.StateCache.first

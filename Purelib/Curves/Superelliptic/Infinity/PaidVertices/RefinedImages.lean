@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Infinity.PaidVertices.Refinement
 public import Purelib.Curves.Superelliptic.Infinity.PaidVertices.Points
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Refinement.Images
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
+import Purelib.Roots.Power.Mesh.Edges.Coordinates
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Tactic.Ring
 
@@ -17,9 +17,9 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes (Refinement)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement (Exteriors Retains)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 

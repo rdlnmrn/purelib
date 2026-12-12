@@ -29,7 +29,7 @@ import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Polynomial.Ascending.Rational.Evaluation
 import Purelib.Polynomial.Dense.Basic
 import Purelib.RationalFunctions.Ascending.Rational.Bounds.Coordinates
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Data.Rat.Interval.ConvexCombination
 import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Gaussian.Cast.Real
@@ -62,6 +62,8 @@ public section
 
 namespace Purelib.RationalFunctions.Curve.Canonical.Line.Logarithm
 
+open Purelib.Approximation.Matrix.Operational
+
 open Purelib
 open Purelib.Data
 open Purelib.Geometry.Rational
@@ -74,7 +76,7 @@ open Purelib.Polynomial.Ascending.Rational
 open Purelib.Polynomial.Ascending.Rational.Evaluation (scalarEval)
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial.Dense.Rational.Bounds
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
 open Purelib.RationalFunctions.Curve.RationalCurve
 open Purelib.Data.Rat.Fraction.Order
@@ -1551,10 +1553,10 @@ def positive_pullback_output_equivalent_ofObservations
     (targetOutputOriginal : targetOutput = program.output)
     (sourceGeometricOriginal : sourceGeometric = endpoint.program.geometric)
     (targetGeometricOriginal : targetGeometric = program.geometric)
-    (sourceComparison : NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name)
+    (sourceComparison : NamedEquivalent sourceOutput.name (Named.geometricNamed sourceGeometric).name)
     (_sourceComparisonOriginal : sourceComparison = Comparison.output_equivalent_geometric_ofObservations
       endpoint.program sourceOutput sourceGeometric sourceOutputOriginal sourceGeometricOriginal)
-    (targetComparison : NamedEquivalent targetOutput.name (PeriodMatrix.geometricNamed targetGeometric).name)
+    (targetComparison : NamedEquivalent targetOutput.name (Named.geometricNamed targetGeometric).name)
     (_targetComparisonOriginal : targetComparison = Comparison.output_equivalent_geometric_ofObservations
       program targetOutput targetGeometric targetOutputOriginal targetGeometricOriginal) :
     NamedEquivalent sourceOutput.name targetOutput.name := by
@@ -1736,10 +1738,10 @@ def reduced_output_equivalent_ofObservations
     (targetOutputOriginal : targetOutput = program.output)
     (sourceGeometricOriginal : sourceGeometric = endpoint.program.geometric)
     (targetGeometricOriginal : targetGeometric = program.geometric)
-    (sourceComparison : NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name)
+    (sourceComparison : NamedEquivalent sourceOutput.name (Named.geometricNamed sourceGeometric).name)
     (sourceComparisonOriginal : sourceComparison = Comparison.output_equivalent_geometric_ofObservations
       endpoint.program sourceOutput sourceGeometric sourceOutputOriginal sourceGeometricOriginal)
-    (targetComparison : NamedEquivalent targetOutput.name (PeriodMatrix.geometricNamed targetGeometric).name)
+    (targetComparison : NamedEquivalent targetOutput.name (Named.geometricNamed targetGeometric).name)
     (targetComparisonOriginal : targetComparison = Comparison.output_equivalent_geometric_ofObservations
       program targetOutput targetGeometric targetOutputOriginal targetGeometricOriginal) :
     NamedEquivalent sourceOutput.name targetOutput.name := by
@@ -3323,7 +3325,7 @@ def positive_output_equivalent_ofObservations (value : Rational) (positive : 0 <
     scaled scaledOriginal value (fun _candidate possible => possible) factor factorOriginal
     (coordinate stop) reducedOriginal reducedBound reducedSource reducedSourceOriginal correction correctionOriginal
   exact sewn.trans ((Congruence.coherentAdd_respects (IntervalSource.Observed.output left)
-    (PeriodMatrix.geometricNamed reducedSource) (IntervalSource.Observed.output right) correction
+    (Named.geometricNamed reducedSource) (IntervalSource.Observed.output right) correction
     (leftReading.trans localReading) secondReading).trans named)
 
 /-- The automatic reading retains the complete original reduced, signed, telescope and naming comparison.
@@ -3451,7 +3453,7 @@ theorem positive_output_equivalent_ofObservations_original (value : Rational) (p
       scaled scaledOriginal value (fun _candidate possible => possible) factor factorOriginal
       (coordinate stop) reducedOriginal reducedBound reducedSource reducedSourceOriginal correction correctionOriginal
     exact sewn.trans ((Congruence.coherentAdd_respects (IntervalSource.Observed.output left)
-      (PeriodMatrix.geometricNamed reducedSource) (IntervalSource.Observed.output right) correction
+      (Named.geometricNamed reducedSource) (IntervalSource.Observed.output right) correction
       (leftReading.trans localReading) secondReading).trans named)
     ) := by
   exact Eq.trans rfl rfl

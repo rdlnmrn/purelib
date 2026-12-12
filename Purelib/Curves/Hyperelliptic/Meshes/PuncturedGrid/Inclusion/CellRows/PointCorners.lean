@@ -6,8 +6,8 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.Com
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Polynomial.Geometry.Grid.FromPartition
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.SquareRoot.Grid.Walk
 
 /-! # The SAME retained Point at any actual local-cell corner
 
@@ -31,11 +31,11 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rectangle (CutPartition)
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.ClearPath (InBox)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.RootIsolation.SquareRoot.Grid
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices (VertexBank)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Roots.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices (VertexBank)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches : BranchIsolation.Data curve}

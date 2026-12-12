@@ -22,10 +22,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisBounds
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisRequest
 import Purelib.Integration.Path.Dyadic.RadialTriangles
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Rectangular.RootRadialGeometry
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartGeometry
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisRequest
 import Mathlib.Algebra.Ring.Defs
@@ -52,13 +52,18 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves
 
@@ -66,7 +71,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -76,7 +81,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartE
 
 open Purelib.Data
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
   Differentials.Basic.Differential genus}
@@ -89,14 +94,14 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
     SourceLocations.BasisSourceCovers parent}
   {regular : RegularBounds.Data cap} {bounds :
     ReciprocalPaddedInverse.UniformBounds regular.padded}
-  {depth floor sourceFloor : Nat} {target sourceTarget : Normalization.InverseRootPolynomial.Coordinate}
+  {depth floor sourceFloor : Nat} {target sourceTarget : InverseRootPolynomial.Coordinate}
   {index minimum stage : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
   {polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
   {anchorBank : UniformReciprocalPrimitives.PrimitiveCells data index cover.mesh.edges}
   {bank : SourceLocations.BasisSourceLocations.SampleBank covers index}
   {basis : ReciprocalPaddedBasisBounds.BasisBounds bounds}
-  {joinTarget : Normalization.InverseRootPolynomial.Coordinate} {joinFloor : Nat}
+  {joinTarget : InverseRootPolynomial.Coordinate} {joinFloor : Nat}
 
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Basic.Canonical
@@ -109,7 +114,7 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisRequest.AreaR
 Every entry keeps the actual acquired interval segment count, common energy target and supplied energy floor. -/
 @[expose] def EnergyRequests (bounds : Meshes.PuncturedGrid.Exterior.CapBasisBounds.RegularBasisBounds
   polynomials RootRadialGeometry.domain)
-    (energyTarget : Normalization.InverseRootPolynomial.Coordinate) (energyFloor : Nat) :
+    (energyTarget : InverseRootPolynomial.Coordinate) (energyFloor : Nat) :
     {intervals : List (CommonCover.BasisCommonInterval cover covers)} →
     (requests : CommonChartSchedule.BasisCommonChartRequests regular depth
       target sourceTarget floor sourceFloor intervals) →
@@ -130,7 +135,7 @@ namespace EnergyRequests
 /-- Prepare every actual interval fan request with the shared original polynomial bounds, target and floor. -/
 @[expose] def build (bounds : Meshes.PuncturedGrid.Exterior.CapBasisBounds.RegularBasisBounds polynomials
   RootRadialGeometry.domain)
-    (energyTarget : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < energyTarget) (energyFloor : Nat) :
+    (energyTarget : InverseRootPolynomial.Coordinate) (positive : 0 < energyTarget) (energyFloor : Nat) :
     {intervals : List (CommonCover.BasisCommonInterval cover covers)} →
     (requests : CommonChartSchedule.BasisCommonChartRequests regular depth
       target sourceTarget floor sourceFloor intervals) →
@@ -149,7 +154,7 @@ namespace EnergyRequests
           energyTarget positive energyFloor tail plans.2 readings.2⟩
 
 variable {bounds : Meshes.PuncturedGrid.Exterior.CapBasisBounds.RegularBasisBounds polynomials
-  RootRadialGeometry.domain} {energyTarget : Normalization.InverseRootPolynomial.Coordinate}
+  RootRadialGeometry.domain} {energyTarget : InverseRootPolynomial.Coordinate}
   {energyFloor : Nat}
 
 /-- The maximum sufficient radial depth for the retained interval requests, including the empty-bank floor. -/
@@ -170,7 +175,7 @@ variable {bounds : Meshes.PuncturedGrid.Exterior.CapBasisBounds.RegularBasisBoun
 end EnergyRequests
 
 /-- The dependent bank of actual acquired interval fan energies at one common retained radial depth. -/
-@[expose] def Energies (energyTarget : Normalization.InverseRootPolynomial.Coordinate) (energyFloor energyDepth : Nat) :
+@[expose] def Energies (energyTarget : InverseRootPolynomial.Coordinate) (energyFloor energyDepth : Nat) :
     {intervals : List (CommonCover.BasisCommonInterval cover covers)} →
     (requests : CommonChartSchedule.BasisCommonChartRequests regular depth
       target sourceTarget floor sourceFloor intervals) →
@@ -191,7 +196,7 @@ namespace EnergyRequests
 
 variable {bounds : Meshes.PuncturedGrid.Exterior.CapBasisBounds.RegularBasisBounds polynomials
   RootRadialGeometry.domain}
-  {energyTarget : Normalization.InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
+  {energyTarget : InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
 
 /-- The same fan implementation serves whole cells and common intervals.
 No endpoint, polynomial or inverse sample is reacquired. -/

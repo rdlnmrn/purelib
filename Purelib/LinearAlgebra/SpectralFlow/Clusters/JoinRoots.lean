@@ -14,7 +14,7 @@ open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-- Transporting a polynomial transports its actual deterministic isolation result. -/
 theorem isolateByBoxes_transport {first second : DensePolynomial Canonical} (same : first = second) :

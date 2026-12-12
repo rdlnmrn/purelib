@@ -3,6 +3,7 @@ module
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.PathMesh
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Boundary.Coherent
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.RootLocation
+import Purelib.Approximation.Gaussian.Geometric.Comparison
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
@@ -21,9 +22,9 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
-open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial WindingOneTrack CertifiedName)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.FTA.Positive
+open Purelib.Roots.Coherent.CoherentRoot (GaussianPolynomial WindingOneTrack CertifiedName)
+open Purelib.Roots
+open Purelib.Roots.FTA.Positive
 
 /-- Find the first original cell containing the displayed real box interval. -/
 @[expose] def findBoxCell {n : Nat} {piece : RawPiece n} :

@@ -34,6 +34,10 @@ import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
+open Purelib.Approximation
+
+open Purelib.Roots.Continuation
+
 /-! # Subdivided face-interior and seam-defect bounds on ordinary faces and ordinary–ordinary contacts
 
 Uses the stage-independent `withDerivativeBounds` and `prepareOrdinarySeamRequest`
@@ -64,10 +68,10 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate.DensePrimitive
   (BoxTriangleDiameter dyadicEdgeWedge dyadicEdgeWedge_reverse dyadicTriangleBoundaryWedge)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank (signedKey)
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank (signedKey)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle PrimitivePoint)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces (corner)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (SourceContact SourceEdge)

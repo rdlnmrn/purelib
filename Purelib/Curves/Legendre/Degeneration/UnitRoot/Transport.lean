@@ -1,12 +1,11 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.UnitRoot
-public import Purelib.Riemann.RootContinuation.FixedRootBoxBudget
-import Purelib.Riemann.Branches.PreparedPrimitiveSheets
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Riemann.RootContinuation.SquareRootDegree
-import Purelib.RootIsolation.Owner.Local.Track
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
+public import Purelib.Roots.Continuation.FixedRootBoxBudget
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Continuation.SquareRootDegree
+import Purelib.Roots.Owner.Local.Track
+import Purelib.Roots.SquareRoot.Owner.Transport
 import Purelib.Data.Fin.Two
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Segment
@@ -15,6 +14,9 @@ import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Uniform cofactor-root budgets and retained continuation agreement
@@ -28,6 +30,8 @@ independently constructed original cofactor owner.
 
 public section
 
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (rootEquivalent_of_initial_refines)
+
 namespace Purelib.Curves.Legendre.Degeneration.UnitRoot.Transport
 
 open Purelib.Approximation.Gaussian
@@ -37,10 +41,8 @@ open Purelib.Data
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Geometry.Rational
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology
-open Purelib.RootIsolation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Roots
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
 
 /-- The original reference cofactor value has a nonzero retained square. -/
 private theorem source_nonzero (site : Fin 2) : seed site ^ 2 ≠ 0 := by
@@ -145,7 +147,8 @@ def advance_agrees (site : Fin 2) (first last : Canonical)
         ((owner site first firstInside).advance (unit_ne_zero site lastInside) small))
       (ownerRootName (owner site last lastInside).parameterNonzero (owner site last lastInside)) := by
   apply Equivalence.NamedEquivalent.symm
-  apply Riemann.Branches.PreparedPrimitiveSheets.rootEquivalent_of_initial_refines (unit_ne_zero site lastInside)
+  apply rootEquivalent_of_initial_refines (unit_ne_zero site
+    lastInside)
   have nested := (owner site first firstInside).advance_initial_box_refines (unit_ne_zero site lastInside) small
   rewrite [owner_initial_box site first firstInside, ← owner_initial_box site last lastInside] at nested
   exact nested
@@ -158,7 +161,8 @@ def retained_agrees (site : Fin 2) (point : Canonical) (inside : (spatialBox sit
       (ownerRootName retained.parameterNonzero retained)
       (ownerRootName (owner site point inside).parameterNonzero (owner site point inside)) := by
   apply Equivalence.NamedEquivalent.symm
-  apply Riemann.Branches.PreparedPrimitiveSheets.rootEquivalent_of_initial_refines retained.parameterNonzero
+  apply rootEquivalent_of_initial_refines
+    retained.parameterNonzero
   rewrite [owner_initial_box]
   exact within
 

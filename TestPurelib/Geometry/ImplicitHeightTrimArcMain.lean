@@ -251,7 +251,6 @@ private def chartLimited : Bool :=
     decide (0 < unresolved.length ∧ inspection.unresolved = unresolved)
   | _ => false
 
-
 /-- The original signed trim compares distinct area meshes, periods, side and corner clocks, and later endpoints. -/
 private def jointOriginalGrids : Bool :=
   let first := Slab.atDepth unit ⟨le_rfl, le_rfl⟩ 2

@@ -22,14 +22,13 @@ open Purelib.Geometry.Rational.Affine.Segment.ForwardDirection (coordinateLength
 open Purelib.Integration.Energy.AffineTriangle
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
   {charts : ComponentCoordinates products} {coefficients : GaussianVector curve.differentialDimension}
   {rows : curve.RowPolynomials coefficients} {start : Nat}
   {retained : ReciprocalPreparation charts rows start}
   {neighborhoods : Neighborhoods curve} {higher : 1 < curve.polynomial.natDegree} {movementStart : Nat}
-
 
 set_option cleanup.letToHave false in
 /-- A common angular depth and endpoint observation orient the actual joined source child.

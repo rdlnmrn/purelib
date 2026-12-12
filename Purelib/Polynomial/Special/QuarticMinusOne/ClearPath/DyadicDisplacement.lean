@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Components.Basic
-public import Purelib.Riemann.Periods.PeriodCurves
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodCurves
 import Purelib.Data.Fin.Cases
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -9,14 +9,13 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-public import Purelib.RootIsolation.SquareRoot.Subdivision.Dyadic.Eight
+public import Purelib.Roots.SquareRoot.Subdivision.Dyadic.Eight
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Tactic.Ring
 
-open Purelib.RootIsolation.SquareRoot.Subdivision.Dyadic
+open Purelib.Roots.SquareRoot.Subdivision.Dyadic
 open Purelib.Data.Fin.Cases
 
 open Purelib.Data
@@ -29,7 +28,7 @@ open Purelib.Polynomial
 
 open Purelib
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 section
 public section

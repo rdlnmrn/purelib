@@ -8,10 +8,10 @@ import Purelib.Approximation.Rational.Budget.Aggregate
 public import Purelib.Data.Rat.List.Minimum
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ScalarBudgets
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.ScalarBudgets
-public import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-public import Purelib.Riemann.Integration.PreparedRefinementMovement
+public import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementMovement
 public import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 import Purelib.Data.Rat.Fraction.Cast.Order
 
@@ -42,11 +42,11 @@ open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonne
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Integration.RectangularSharedPrimitives.SharedPrimitiveValues (atPoint)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
-open Purelib.Riemann.Readings.UniformPreparedRequests (RequestedParents)
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives.SharedPrimitiveValues (atPoint)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (RequestedParents)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {count floor : Nat} {sheet : Fin 2}
@@ -56,7 +56,7 @@ variable {sourceStage : Nat} {sourceTargets : CellEndpoints.Targets original sou
 variable {branches : BranchIsolation.Data (Fibre.frameCurve frame)}
 variable {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
 variable {bank : BranchCellBank (Fibre.frameCurve frame) branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)} {splits : PrimitiveSplits axes parents}
 variable {located : LocatedPrimitiveSplits axes splits}
 variable {classified : LocatedPrimitiveSplits.Classifications faces located}
@@ -73,9 +73,9 @@ variable (tolerance : Rational) (positive : 0 < tolerance)
 
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_add sumFin_congr)
 open Purelib.Approximation.Rational.Budget
-open Purelib.Riemann.Integration.PreparedDyadicRefinements (AllParentsProper)
-open Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests (ControlledParents)
-open Purelib.Riemann.Integration.PreparedRefinementMovement (movementSum movementSum_nonnegative)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDyadicRefinements (AllParentsProper)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests (ControlledParents)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementMovement (movementSum movementSum_nonnegative)
 
 namespace FaceBank
 
@@ -150,8 +150,8 @@ theorem valueZeroCharge_controlled_le (requested : Rational) (requestedPositive 
   let request := requests.get index
   let entry := source.entry index
   let primitive := Eq.mp (congrArg (fun patch =>
-    Riemann.Normalization.InverseRootPrimitive.PrimitiveModel (patch.neighborhood localCount)
-      request.request.index (Riemann.Readings.PreparedPrimitiveSamples.differentialNumerator basis))
+    Curves.Hyperelliptic.Normalization.InverseRootPrimitive.PrimitiveModel (patch.neighborhood localCount)
+      request.request.index (Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples.differentialNumerator basis))
     (same index)) request.patchPrimitive
   let comparison := entry.preparation.query.valueZero_primitiveComparison frame basis zero
     (entry.primitiveView primitive)

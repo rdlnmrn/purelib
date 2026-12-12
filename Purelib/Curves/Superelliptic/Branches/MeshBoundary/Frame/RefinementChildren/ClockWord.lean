@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary.Walk.Subdivision
-public import Purelib.Riemann.Branches.ClearSheetContinuation
+public import Purelib.Polynomial.ClearSheetContinuation
 public import Purelib.Geometry.Rational.Affine
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.List.Map
@@ -15,8 +15,8 @@ open Purelib.Data
 open Gaussian.Basic (Canonical)
 open Rat.Fraction (Rational)
 open List.Map (map_append map_congr_left)
-open Purelib.Riemann.Branches.ClearSheetContinuation (midpoint midpoint_inside)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint ParameterEdge dyadicEdges)
+open Purelib.Polynomial.ClearSheetContinuation (midpoint midpoint_inside)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint ParameterEdge dyadicEdges)
 open Purelib.Geometry.Rational.Affine (line)
 
 /-- The affine scalar reading at a parameter of the original edge. -/

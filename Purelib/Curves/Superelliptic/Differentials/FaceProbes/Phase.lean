@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Deck.Fibres
 public import Purelib.Curves.Superelliptic.Differentials.FaceProbes.Owners
-public import Purelib.RootIsolation.Power.MeshCoords.Evaluation.Probes.FibreCoefficients
+public import Purelib.Roots.Power.MeshCoords.Evaluation.Probes.FibreCoefficients
 public import Purelib.Approximation.Gaussian.Name.Coherent.Division.Power
 import Purelib.Approximation.Gaussian.Division.Cancellation
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
@@ -29,7 +29,7 @@ open Name.Coherent.CoherentNamed
 open Name.Coherent.Arithmetic.Product
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
 open Region.Budget.Mesh.Coordinates (ProbeQueries QueryAt)

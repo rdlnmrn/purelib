@@ -4,6 +4,11 @@ public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.SourceCor
 public import Purelib.Topology.Surface.DiskClosure
 public import Purelib.Topology.Surface.BoundaryCaps.AttachmentFamily.Primitive
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Ordinary source stages in the original capped and closed corner banks -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -16,9 +21,8 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle Triangulation)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (DiskClosure)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps.Attachment (FamilyPreparation)

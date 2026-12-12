@@ -19,19 +19,18 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFaceSegments
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SkeletonFaceAssignments
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WalkFaceAssignments
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Polynomial.Geometry.Grid.Boundary.Segments
 import Purelib.Polynomial.Geometry.Grid.Winding
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.Riemann.Paths.PreparedSegmentParentBanks
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Curves.Hyperelliptic.Paths.PreparedSegmentParentBanks
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.LiftedBoundary
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces
@@ -53,28 +52,32 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.RootContinuation.NewtonBandDifferentials
-import Purelib.Riemann.RootContinuation.PreparedNewtonBandFamilies
-import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.RootIsolation.State.Raw
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.State.WindingOne.Raw
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Roots.Newton.NewtonBandDifferentials
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandFamilies
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandSamples
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+import Purelib.Roots.State.Raw
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.State.WindingOne.Raw
 import Purelib.Topology.Surface.Cut.JumpPaths
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 
+open Purelib.Roots
+
+open Purelib.Roots.SquareRoot.Continuation
+
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks.LiftedMesh.AssignedSegments
 
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels.PreparedPath
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels.PreparedPath
 
 public section
 
@@ -90,7 +93,7 @@ open Purelib.Integration
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib
 
@@ -139,7 +142,7 @@ theorem doubleBoundary_winding (annulus : Faces.AnnularFaces grid index) :
 /-- Select the actual sheet-zero root owner from the shared frame at the original annular anchor. -/
 @[expose] def outerOwner (annulus : Faces.AnnularFaces grid index) (lifted :
   Meshes.LiftedPuncturedGrid grid.punctured) :
-    Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval (grid.bands.box index).anchor) :=
+    SquareRootContinuationChain.Owner (curve.polynomial.eval (grid.bands.box index).anchor) :=
   (lifted.frames.frameAt _ (LiftedBoundary.anchor_onGrid annulus)).owners 0
 
 namespace Lifted
@@ -213,8 +216,8 @@ variable {region : LiftedBoundary.Lifted annulus lifted}
 
 /-- The original two-lap continuation returns a root name equivalent to its retained initial owner. -/
 theorem returned (prepared : OuterPreparation region) :
-    Nonempty (NamedEquivalent (Paths.OwnerTraceReadings.ownerName
-      prepared.covered.traced.finishOwner) (Paths.OwnerTraceReadings.ownerName
+    Nonempty (NamedEquivalent (OwnerTraceReadings.ownerName
+      prepared.covered.traced.finishOwner) (OwnerTraceReadings.ownerName
       ((PrimitiveComparison.outerOwner annulus lifted)))) :=
   ⟨Paths.PreparedPathClosure.TracedPath.rootEquivalent_of_original_even
     (RootContinuation.NewtonPuncturedGrid.NewtonBandBounds.Sample.branchState (grid.bands.entries.get

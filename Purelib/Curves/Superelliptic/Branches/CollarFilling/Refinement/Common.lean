@@ -8,7 +8,6 @@ import Purelib.Topology.Polygon.Stokes.Family
 import Purelib.Topology.Polygon.Stokes.Append
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Surface.Sewing.SewingProjection
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Data.Vector.Basic
 import Purelib.Data.List.OfFn.Basic
 
@@ -27,13 +26,13 @@ open Purelib.Data
 open Purelib.Data.List
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Polygon
 open Purelib.Topology.Mesh
 open Purelib.Topology.Mesh.IndexedQuadrilaterals
 open Purelib.Topology.Surface.Sewing
 open Purelib.Topology.Surface.Boundary
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 open Framed (ChartDomains)
 
 variable {sheets : Nat}

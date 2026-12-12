@@ -35,7 +35,7 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.Fin.Bijection.CompleteDecomposition (Position)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 
 section PhysicalSheetAttachment
 

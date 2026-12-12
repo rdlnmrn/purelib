@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Superelliptic.Differentials.Charts
 public import Purelib.Curves.Superelliptic.Infinity.Coordinates
-public import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.Value
+public import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.Value
 import Purelib.Approximation.Gaussian.Name.Coherent.Apart.Scale
 
 /-!
@@ -22,8 +22,8 @@ open Purelib
 open Purelib.Data
 open Purelib.Polynomial
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+open Purelib.Roots
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)

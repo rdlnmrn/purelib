@@ -9,12 +9,12 @@ import Purelib.Curves.Hyperelliptic.Differentials.Value
 meta import Purelib.Elab.ConstructiveInjectivity
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
-public import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalCollarTransport
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -25,7 +25,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Paths.ClearBoxPaths
+import Purelib.Roots.Continuation.ClearBoxPaths
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib
 
@@ -41,11 +43,7 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
 open Purelib.Curves.Hyperelliptic.Differentials
 
-open Purelib.Riemann.Paths
-
-open Purelib.Riemann.RootContinuation
-
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Paths
 
 open Purelib.Approximation.Gaussian
 
@@ -70,7 +68,7 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames (Gaussia
   ScaledRoot factor)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed.Coherence (exact)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed (mul)
-open Purelib.Riemann.RootContinuation.SquareRootChannelOwnership (Attachment attach)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership (Attachment attach)
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Expression)
 
 /-- The winding owner is selected from the scaled original channel, with its operational identification, rather than

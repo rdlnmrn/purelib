@@ -5,8 +5,8 @@ public import Purelib.Approximation.Gaussian.Division.Obstruction.Zero
 import Purelib.Polynomial.Approximation.Gaussian.Localization.Selection
 
 public import Purelib.Approximation.Gaussian.Provenance.PolynomialRoot
-public import Purelib.Riemann.RootContinuation.CoherentRoot.SamplePrefix
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Reconditioning
+public import Purelib.Roots.Coherent.CoherentRoot.SamplePrefix
+public import Purelib.Roots.Coherent.CoherentRoot.Reconditioning
 public import Purelib.Polynomial.Approximation.Gaussian.Arithmetic
 public import Purelib.Polynomial.Approximation.Gaussian.Residual.Power
 public import Purelib.Approximation.Gaussian.Provenance.Rational.Division
@@ -22,6 +22,8 @@ public import Purelib.Polynomial.Approximation.Gaussian.Residual.SamplePrefix
 public import Purelib.Polynomial.Approximation.Gaussian.Residual.QuadraticSum
 public import Purelib.Approximation.Gaussian.Geometric.Preparation
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.Coherent
 
 /-!
 # Retained finite algebraic constructions on original channels
@@ -47,8 +49,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Provenance.Rational.Basic (RationalSidecar)
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
-open Purelib.Riemann.RootContinuation
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-- A finite construction retaining its actual scalar or root inputs and original numerical operations. -/
 inductive Origin : CoherentNamed → Type 1 where

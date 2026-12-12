@@ -28,19 +28,19 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 public import Purelib.Integration.Path.NoisyPathArea
 import Purelib.Integration.Path.PairedAreaBlocks
-import Purelib.Integration.Path.PairedIncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Integration.Path.WeightedPathArea
 import Purelib.Integration.Path.WeightedPathComparison
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Integration.RectangularPrimitiveGluing
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.Riemann.Readings.RectangularPointReadings
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
+import Purelib.Integration.Rectangular.RectangularPrimitiveGluing
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedOwnerRequest
 import Purelib.Integration.Path.HomogeneousOwnedPathComparison
@@ -78,29 +78,39 @@ import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
 
-open Purelib.Riemann.Readings
+open Purelib.Integration.Periods
 
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Geometry.Rectangle.Partition
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Curves.Hyperelliptic.Readings
+
+open Purelib.Topology.Surface.Boundary
 open Purelib.Integration.Path
 
 open Purelib.Integration.Path.CenteredPathIncrements
@@ -126,10 +136,10 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
 
 open
   Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation
@@ -137,7 +147,7 @@ open
 
 open
   SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation.ClosedBoundaryComparison
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 
@@ -171,7 +181,7 @@ namespace LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation.ClosedBoundaryC
 /-- A retained rectangular fragment of that original closed-boundary parent in the supplied occurrence geometry. -/
 @[expose] def
   Piece
-  := Paths.RectangularSegmentSplitting.SegmentPiece occurrence.compared.entered.domain.geometry
+  := RectangularSegmentSplitting.SegmentPiece occurrence.compared.entered.domain.geometry
 
     ((Parent
     comparison i).edge.point 0)
@@ -310,7 +320,7 @@ theorem
       Parent,
       left, CommonRibbonFamily.CommonRibbonRequest.sourceValues,
       PrimitivePoint.sub,
-      Integration.RectangularPrimitiveGluing.PrimitiveAnchors.alignedValue, Group.add_sub_add_left_eq_sub,
+      RectangularPrimitiveGluing.PrimitiveAnchors.alignedValue, Group.add_sub_add_left_eq_sub,
       Gaussian.Norm.Basic.normSq_eq_canonical] using bound
   · have bound := rightBound.trans (Arithmetic.mul_le_mul_of_nonneg_right_direct rightLe
       (Gaussian.Norm.Basic.normSq_nonneg _))
@@ -322,7 +332,7 @@ theorem
       Parent,
       right, CommonRibbonFamily.CommonRibbonRequest.sourceValues,
       PrimitivePoint.sub,
-      Integration.RectangularPrimitiveGluing.PrimitiveAnchors.alignedValue, Group.add_sub_add_left_eq_sub,
+      RectangularPrimitiveGluing.PrimitiveAnchors.alignedValue, Group.add_sub_add_left_eq_sub,
       Gaussian.Norm.Basic.normSq_eq_canonical] using bound
 
 /-- The common slope bound of both original source primitives at the retained parent index. -/
@@ -558,10 +568,10 @@ theorem
     (inside : ∀ vertex, piece.interval.lower ≤ parameters vertex ∧ parameters vertex ≤ piece.interval.upper)
     (forward : Bool) (ordered : ∀ edge : Fin count, if forward then parameters edge.castSucc ≤ parameters edge.succ
       else parameters edge.succ ≤ parameters edge.castSucc)
-    (grid : Periods.CenteredBilinearPath.Sample (fun vertex =>
+    (grid : CenteredBilinearPath.Sample (fun vertex =>
       faceValues
       comparison occurrence i piece first second (parameters vertex)))
-    (source : Periods.CenteredBilinearPath.Sample (fun vertex =>
+    (source : CenteredBilinearPath.Sample (fun vertex =>
       sourceValues
       comparison i (parameters vertex))) :
     Gaussian.Norm.Basic.normSq (grid.centeredArea - source.centeredArea) ≤ 40 *
@@ -649,7 +659,7 @@ theorem
     (inside : ∀ vertex, range.lower ≤ parameters vertex ∧ parameters vertex ≤ range.upper)
     (forward : Bool) (ordered : ∀ edge : Fin count, if forward then parameters edge.castSucc ≤ parameters edge.succ
       else parameters edge.succ ≤ parameters edge.castSucc)
-    (source : Periods.CenteredBilinearPath.Sample (fun vertex =>
+    (source : CenteredBilinearPath.Sample (fun vertex =>
       sourceValues
       comparison i (parameters vertex))) :
     Gaussian.Norm.Basic.normSq source.centeredArea ≤ 4 *
@@ -725,10 +735,10 @@ theorem
       else next edge.succ ≤ next edge.castSucc)
     (first_eq : parameters 0 = next 0)
     (last_eq : parameters (Fin.last count) = next (Fin.last nextCount))
-    (source : Periods.CenteredBilinearPath.Sample (fun vertex =>
+    (source : CenteredBilinearPath.Sample (fun vertex =>
       sourceValues
       comparison i (parameters vertex)))
-    (resampled : Periods.CenteredBilinearPath.Sample (fun vertex =>
+    (resampled : CenteredBilinearPath.Sample (fun vertex =>
       sourceValues
       comparison i (next vertex))) :
     Gaussian.Norm.Basic.normSq (source.centeredArea - resampled.centeredArea) ≤
@@ -882,10 +892,10 @@ theorem
       else next j edge.succ ≤ next j edge.castSucc)
     (first_eq : ∀ j, parameters j 0 = next j 0)
     (last_eq : ∀ j, parameters j (Fin.last (counts j)) = next j (Fin.last (nextCounts j)))
-    (source : (j : Fin n) → Periods.CenteredBilinearPath.Sample (fun vertex =>
+    (source : (j : Fin n) → CenteredBilinearPath.Sample (fun vertex =>
       sourceValues
       comparison i (parameters j vertex)))
-    (resampled : (j : Fin n) → Periods.CenteredBilinearPath.Sample (fun vertex =>
+    (resampled : (j : Fin n) → CenteredBilinearPath.Sample (fun vertex =>
       sourceValues
       comparison i (next j vertex))) :
     let meshWidths := List.ofFn (fun j => max (Dyadic.SourceSampleResampling.meshWidth (parameters j) forward)
@@ -1004,9 +1014,9 @@ theorem
     (right :
       SecondReadings
       comparison occurrence i second parameters)
-    (owned : Periods.CenteredBilinearPath.Sample (fun vertex => (⟨left.values vertex, right.values vertex⟩ :
+    (owned : CenteredBilinearPath.Sample (fun vertex => (⟨left.values vertex, right.values vertex⟩ :
       PrimitivePoint)))
-    (source : Periods.CenteredBilinearPath.Sample (fun vertex =>
+    (source : CenteredBilinearPath.Sample (fun vertex =>
       sourceValues
       comparison i (parameters vertex))) :
 
@@ -1018,7 +1028,7 @@ theorem
   dsimp only [-eq_self, -iff_self,
     OwnedAreaBound,
     ownedAreaError]
-  let fixed := Periods.CenteredBilinearPath.Sample.build (fun vertex =>
+  let fixed := CenteredBilinearPath.Sample.build (fun vertex =>
     faceValues
     comparison occurrence i piece first second (parameters vertex))
   have contained (vertex : Fin (count + 1)) :
@@ -1171,9 +1181,9 @@ theorem
     (right :
       SecondReadings
       comparison occurrence i second parameters)
-    (owned : Periods.CenteredBilinearPath.Sample (fun vertex => (⟨left.values vertex, right.values vertex⟩ :
+    (owned : CenteredBilinearPath.Sample (fun vertex => (⟨left.values vertex, right.values vertex⟩ :
       PrimitivePoint)))
-    (source : Periods.CenteredBilinearPath.Sample (fun vertex =>
+    (source : CenteredBilinearPath.Sample (fun vertex =>
       sourceValues
       comparison i (parameters vertex))) :
 

@@ -5,8 +5,8 @@ import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar.Annulus
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Meridian.Boundary.Roots
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar.Cofactor
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar.Coordinates
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling
-import Purelib.Riemann.RootContinuation.SquareRootProvenance.Comparison
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling
+import Purelib.Roots.SquareRoot.Continuation.SquareRootProvenance.Comparison
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Tail
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
@@ -18,6 +18,9 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Signed cubic re-lift of a named meridian image
 
@@ -47,8 +50,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 open Purelib.Curves.Legendre.Degeneration.CoordinateChannels (Profile)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 variable {site : Fin 2} {parameter : Canonical} {time : Rational}
 

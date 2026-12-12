@@ -10,12 +10,12 @@ import Purelib.Polynomial.Clearance.Box.Line.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Polynomial.ClearSheetContinuation
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Integration.Algebraic.SquareFactor.PathInput
-public import Purelib.Riemann.Branches.PreparedSheetContinuation
+public import Purelib.Roots.PreparedSheetContinuation
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
+import Purelib.Roots.PreparedSheetContinuationCore
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.SquareFactor.Basic
 import Purelib.Polynomial.Dense.Gaussian.Path.Bounds.Basic
@@ -25,6 +25,11 @@ import Mathlib.Data.Nat.Basic
 import Purelib.Data.Nat.Order
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Polynomial
+open Purelib.Roots
+
+open Purelib.Roots.SquareRoot.Continuation
 
 public section
 
@@ -47,8 +52,8 @@ open Purelib.Data.Nat
 
 open Purelib
 
-open Purelib.Riemann
-open Purelib.Riemann.Branches Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 open Purelib.Integration.Algebraic.SquareFactor.PathInput
@@ -76,7 +81,6 @@ section
 open Purelib
 open Purelib.Data.Gaussian
 open Purelib.Integration.Algebraic.SquareFactor
-open Purelib.Riemann.Branches
 /-- Use the exact retained positive radicand margin as horizontal parameter-line clearance. -/
 @[expose] def parameterClearance {data : Data prepared segment} (safe : data.Safe) :
     Polynomial.Clearance.Box.Line.Basic.HorizontalLineClearance data.radicand.parameterPolynomial
@@ -124,7 +128,6 @@ theorem radicand_eq {data : Data prepared segment} (safe : data.Safe) (parameter
   exact data.radicand.value_eq parameter
 
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.Topology in
 /-- Construct the original starting square-root owner for the supplied sheet using the retained nonzero radicand margin.
 -/
 @[expose] def initialOwner {data : Data prepared segment} (safe : data.Safe) (sheet : Fin 2) :
@@ -135,7 +138,6 @@ open Purelib.Riemann.Topology in
     exact safe.radicand_nonzero PathContinuation.first.inside) sheet
 
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.Branches in
 /-- The maximum of the certified sufficient dyadic depth and the requested minimum depth. -/
 @[expose] def maximumDepth {data : Data prepared segment} (safe : data.Safe)
     (rootDiameter : Coordinate) (minimumDepth : Nat) : Nat :=
@@ -143,7 +145,6 @@ open Purelib.Riemann.Branches in
     PathContinuation.first last rootDiameter) minimumDepth
 
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.Branches in
 /-- A retained accepted dyadic subdivision tied to the exact original starting owner and diameter request.
 
 Its actual depth lies between the requested minimum and the derived sufficient maximum, and its acceptance equation
@@ -166,7 +167,6 @@ structure SelectedMesh {data : Data prepared segment} (safe : data.Safe)
 constructive_injectivity SelectedMesh
 
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.Branches in
 /-- Search successive dyadic depths while retaining the exact original owner, diameter request and bounded remaining
 range.
 
@@ -269,7 +269,6 @@ variable {data : Data prepared segment} {safe : data.Safe}
 
 section
 open Purelib.Integration.Algebraic.SquareFactor
-open Purelib.Riemann.Branches
 /-- The accepted retained subdivision ends at the original parameter-one endpoint. -/
 theorem endpoint : mesh.run.endpoint = last :=
   PreparedSheetContinuation.Subdivision.tryDyadic_endpoint (clearSegment safe) (within

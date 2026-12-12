@@ -7,13 +7,15 @@ import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Spine
+import Purelib.Roots.OwnerTracePath.Primitive.Spine
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Payment
 import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.List.Append
 import Purelib.Data.List.Membership
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Original full-block source errors across the same actual paid quarter
@@ -42,9 +44,9 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Payment
   (widthRequest)
 
@@ -56,8 +58,8 @@ variable {baseStart baseFinish : LiftedPoint 2} {sourcePath : LiftedPath 2 baseS
 variable {sourceTargets : CellEndpoints.Targets sourcePath stage} {accuracy : AccuracyRequest}
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
-attribute [local irreducible] Purelib.Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] CertifiedSquareRoot.rawRoot
 
 namespace Steps.Acquisition.Observation.Blocks
 
@@ -356,8 +358,8 @@ variable (allocation : sourceTargets.endpoint = 4 * accuracy.tolerance)
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
 /-- The SAME old whole quarter views and shared source family retain every actual original per-Route comparison

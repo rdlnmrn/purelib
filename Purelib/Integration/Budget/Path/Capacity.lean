@@ -2,10 +2,14 @@ module
 import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Approximation.Rational.Budget.Weighted
 
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentBlocks
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 public section
 
@@ -18,7 +22,7 @@ open Purelib.Data.Rat.Fraction.Compatibility
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior in
 open Purelib.Data.Rat in
-open Purelib.Riemann.Normalization in
+open Purelib.Curves.Hyperelliptic.Normalization in
 /-- Increasing the retained count capacity decreases the fragment-local tolerance for nonnegative original bound and
 target.
 

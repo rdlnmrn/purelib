@@ -27,18 +27,18 @@ import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Winding.Box.Basic
-import Purelib.Riemann.Integration.PreparedRefinementProgramCore
-import Purelib.Riemann.Integration.PreparedRefinementPrograms
-import Purelib.Riemann.Integration.PreparedSwitchedRefinements
-import Purelib.Riemann.Paths.PreparedClearPathModels
-public import Purelib.Riemann.Paths.PreparedClearPathModels.Execution
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Periods.PreparedRootClosedPeriodBank
-import Purelib.Riemann.RootContinuation.SquareRootDegree
-import Purelib.Riemann.Topology.PreparedCycleModels
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
-import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticAxisElimination
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementProgramCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementPrograms
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSwitchedRefinements
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels.Execution
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PreparedRootClosedPeriodBank
+import Purelib.Roots.SquareRoot.Continuation.SquareRootDegree
+import Purelib.Curves.Hyperelliptic.Topology.PreparedCycleModels
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Clearance.ExactQuadraticOwnerClearance
+import Purelib.Roots.SquareRoot.Clearance.QuadraticAxisElimination
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -58,15 +58,17 @@ import Purelib.Integration.Program.Gaussian.Approximation
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Roots.State.WindingOne.Basic
 meta import Purelib.Elab.Deriving.Repr
 public import Purelib.Data.Rat.Fraction.Construction.Bezout
 
+open Purelib.Roots.SquareRoot.Continuation
+
 open Purelib.Curves.Hyperelliptic.Branches
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
-open Purelib.Riemann.Topology.PreparedCycleModels hiding DyadicBank
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements
+open Purelib.Curves.Hyperelliptic.Topology.PreparedCycleModels hiding DyadicBank
 
 section
 public section
@@ -86,7 +88,7 @@ namespace Purelib.Examples.Curves.Legendre.Prepared.LoopBase
 open Purelib.Data.Gaussian
 open Purelib.Data.Fin
 open Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period.Basis (CertifiedPeriodProgram)
-open Purelib.Riemann.Paths.PreparedClearPathModels.PreparedPath
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels.PreparedPath
 
 open Purelib
 
@@ -94,7 +96,7 @@ open Purelib.Data.Rat.Fraction.Construction
 
 open Purelib.Examples.Curves.Legendre
 
-open Purelib.Riemann.Periods.PreparedRootClosedPeriodBank.PreparedCycleModels (RootClosedPeriodBank)
+open Purelib.Curves.Hyperelliptic.Periods.PreparedRootClosedPeriodBank.PreparedCycleModels (RootClosedPeriodBank)
 
 open Purelib.Approximation
 
@@ -112,9 +114,9 @@ open Purelib.LinearAlgebra renaming Matrix -> SquareMatrix
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-- The reduced rational `17/8` with its explicit Bezout reduction witness. -/
 @[expose] def q17_8 : Fraction.Rational :=
@@ -218,7 +220,7 @@ theorem squareRootOwnerBox_proper (index : Fin 3) (sheet : Fin 2) :
 @[expose] def squareRootPolynomial (index : Fin 3) :
   Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial :=
   Power.Gaussian.rootPolynomial (squareRootParameter index)
-    RootContinuation.SquareRootDegree.degreeTwo
+    SquareRootDegree.degreeTwo
 
 /-- Every displayed anchor radicand is nonzero. -/
 theorem squareRootParameter_nonzero :
@@ -279,7 +281,7 @@ theorem squareRootOwner_windingFour :
 /-- A complete local owner for either square-root sheet at each displayed
 branch anchor, without invoking the generic all-root isolator. -/
 @[expose] def squareRootOwner (index : Fin 3) (sheet : Fin 2) :
-    Topology.SquareRootContinuationChain.Owner
+    SquareRootContinuationChain.Owner
       (squareRootParameter index) :=
   SquareRoot.Clearance.ExactQuadraticOwnerClearance.directOwnerOfBox
     (squareRootParameter index)
@@ -318,7 +320,7 @@ theorem branchState_anchor_eq_squareRootEndpointPoint (index : Fin 3) :
 
 /-- The retained square-root owner transported to the polynomial value at its original branch-state anchor. -/
 @[expose] def branchSquareRootOwner (index : Fin 3) (sheet : Fin 2) :
-    Topology.SquareRootContinuationChain.Owner
+    SquareRootContinuationChain.Owner
       (LoopBaseBranches.baseCurve.polynomial.eval
         (branchState index).box.anchor) := by
   rw [branchState_anchor_eq_squareRootEndpointPoint]
@@ -382,7 +384,7 @@ The bank retains the common positive root-diameter request and the path-indexed 
 abbrev WorkingBank (depth : Nat) {ambient : Rational.Box} {start finish : Basic.Canonical}
     (path : Geometry.ClearPath LoopBaseBranches.baseCurve.polynomial ambient
       start finish)
-    (owner : Topology.SquareRootContinuationChain.Owner
+    (owner : SquareRootContinuationChain.Owner
       (LoopBaseBranches.baseCurve.polynomial.eval start)) :=
   DyadicBank
     depth workingRootDiameter
@@ -396,7 +398,7 @@ unfinished attempt can be inspected or resumed without rebuilding that prefix. -
 abbrev WorkingAttempt (depth : Nat) {ambient : Rational.Box} {start finish : Basic.Canonical}
     (path : Geometry.ClearPath LoopBaseBranches.baseCurve.polynomial ambient start finish)
     (within : path.WithinAmbient)
-    (owner : Topology.SquareRootContinuationChain.Owner
+    (owner : SquareRootContinuationChain.Owner
       (LoopBaseBranches.baseCurve.polynomial.eval start)) :=
   DyadicBank.Execution .direct depth
     workingRootDiameter workingRootDiameter_positive path within owner

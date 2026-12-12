@@ -1,11 +1,11 @@
 module
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Vector.Dependent
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Riemann.Meshes.RectangularObservationMesh
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -18,7 +18,7 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularClippedRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularLocalBoundaryRequest
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Basic
@@ -32,8 +32,10 @@ import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Topology.PrimitiveSurfaceBudget
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Topology.PrimitiveSurfaceBudget
+
+open Purelib.Geometry.Rectangle.Partition
 
 open Purelib.Data.Vector (DependentVector)
 
@@ -47,9 +49,9 @@ open Purelib
 
 open Purelib.Geometry
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 public section
 
@@ -57,7 +59,7 @@ public section
 The updated requests retain their spatial certificates and numerical floors. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -69,7 +71,7 @@ variable {face : RegularFace bank} {models :
   {domain : Face.Periods.PeriodDomain models sheet} {box :
     Rational.Box}
   {preflight : DomainBasisBounds.EnergyPreflight domain} {coarse :
-    Meshes.RectangularObservationMesh.ObservationMesh domain.cuts box} {target : Fraction.Rational}
+    RectangularObservationMesh.ObservationMesh domain.cuts box} {target : Fraction.Rational}
 
 /-- Tighten the original primitive-reading tolerance to a positive cap while retaining its mesh, depth and prior
 numerical floor.
@@ -132,7 +134,7 @@ variable {face : RegularFace bank} {models :
   {domain : Face.Periods.PeriodDomain models sheet} {box :
     Rational.Box}
   {preflight : DomainBasisBounds.EnergyPreflight domain}
-  {first last : Meshes.RectangularObservationMesh.ObservationMesh domain.cuts box} {target : Fraction.Rational}
+  {first last : RectangularObservationMesh.ObservationMesh domain.cuts box} {target : Fraction.Rational}
 
 /-- Transport the retained ownership request along a certified mesh equality.
 

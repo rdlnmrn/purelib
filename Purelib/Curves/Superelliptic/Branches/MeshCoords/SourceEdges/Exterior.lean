@@ -1,11 +1,11 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.SourceEdges
-import Purelib.RootIsolation.Power.MeshCoords.Exterior
+import Purelib.Roots.Power.MeshCoords.Exterior
 import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence
 import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
-import Purelib.RootIsolation.Power.Mesh.Exterior
+import Purelib.Roots.Power.Mesh.Edges.Coordinates
+import Purelib.Roots.Power.Mesh.Exterior
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -20,7 +20,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (SourceEdge)
 open Purelib.Approximation.Gaussian.Geometric
@@ -34,8 +34,8 @@ variable {chosenDepth sheets : Nat}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchGrid neighborhoods higher}
   {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
 
 namespace PuncturedFaces.CellMeshes.Refinement.Coordinates
 

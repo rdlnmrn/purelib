@@ -19,8 +19,8 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry
 import Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Paths.PreparedBoundarySegments
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments
 import Purelib.Integration.Path.Dyadic.DyadicAreaRefinement
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBoundary
 import Mathlib.Algebra.Ring.Defs
@@ -31,8 +31,8 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Tactic.Ring
 import Purelib.Geometry.Rational.Affine.ReciprocalRadial
 
@@ -53,7 +53,7 @@ open Purelib.Integration
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
@@ -69,9 +69,9 @@ open Purelib.Geometry.Rational.Affine
 
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RefinementArea
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 open Purelib.Data.Gaussian.Basic.Canonical
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {collar :

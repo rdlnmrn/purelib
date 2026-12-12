@@ -10,8 +10,8 @@ import Purelib.Curves.Superelliptic.Infinity.SourcePerimeter
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Frame
 import Purelib.Curves.Superelliptic.Branches.MeshCoords
 import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
-import Purelib.RootIsolation.Power.Mesh.Exterior
+import Purelib.Roots.Power.Mesh.Edges.Coordinates
+import Purelib.Roots.Power.Mesh.Exterior
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Data.Fin.Bijection.Orbit
@@ -39,8 +39,8 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank (Entry)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank (Entry)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}

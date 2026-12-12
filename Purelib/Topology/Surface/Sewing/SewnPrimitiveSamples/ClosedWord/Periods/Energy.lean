@@ -3,7 +3,7 @@ module
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples.ClosedWord.Periods
 import Purelib.Topology.Surface.Cut.ClosedCycles.Primitive.Energy
 
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
+import Purelib.Integration.Surface.PreparedSurfaceCoercivity
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
@@ -18,7 +18,7 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq normSq_mul)
 open Purelib.Data.Gaussian.Norm.Bounds (normSq_sub_le_via normSq_sub_symm)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
-open Purelib.Riemann.Topology.PreparedSurfaceCoercivity (boundaryEnergy_sub_budget_le)
+open Purelib.Integration.Surface.PreparedSurfaceCoercivity (boundaryEnergy_sub_budget_le)
 open Purelib.Integration.Energy.Polygon (energyPrimitivePoint)
 open Purelib.LinearAlgebra.Gaussian.Energy (periodPairingEnergy)
 open Purelib.Topology.Polygon.Stokes (OrientedTriangle PrimitivePoint)

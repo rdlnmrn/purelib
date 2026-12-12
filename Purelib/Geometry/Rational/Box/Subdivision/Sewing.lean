@@ -148,7 +148,6 @@ public theorem incidence (cut : CoordinateCut box) :
 
 end Purelib.Geometry.Rational.Box.CoordinateCut
 
-
 namespace Purelib.Geometry.Rational.Box.Gaussian.Corners.SameSideSupport
 
 open Purelib.Data.Rat.Fraction (Rational)

@@ -15,7 +15,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 public import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Parity
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates
@@ -24,7 +24,7 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Parity
-import Purelib.Riemann.RootContinuation.SquareRootProvenance
+import Purelib.Roots.SquareRoot.Continuation.SquareRootProvenance
 import Init.ByCases
 import Init.Core
 import Init.Data.Nat.Basic
@@ -35,8 +35,10 @@ import Purelib.Approximation.Gaussian.Sequence.Name
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+
+open Purelib.Roots.SquareRoot.Continuation
 
 public section
 
@@ -74,9 +76,7 @@ open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 
 open Purelib.Polynomial.Dense.Gaussian.Primitive
 
-open Purelib.Riemann.RootContinuation
-
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames (Gaussian)
@@ -93,7 +93,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   ReciprocalExteriorCollar.Data curve}
   {cap : ReciprocalInnerInverse.Data curve collar} {point :
     Gaussian}
-  {owner : Riemann.Topology.SquareRootContinuationChain.Owner
+  {owner : SquareRootContinuationChain.Owner
     ((HyperellipticReciprocal.polynomial curve).eval point)}
   {differential : Differential genus} {index : Nat} {box :
     Geometry.Rational.Box}

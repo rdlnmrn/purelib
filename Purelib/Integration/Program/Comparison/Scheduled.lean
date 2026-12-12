@@ -53,7 +53,6 @@ open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration in
 open Purelib.Integration.Program in
-open Purelib.Riemann.Periods in
 /-- Compare two original integration outputs through retained common-schedule sample bounds.
 
 The certificate selects sufficiently late original schedule indices and combines both programs' own decay bounds with

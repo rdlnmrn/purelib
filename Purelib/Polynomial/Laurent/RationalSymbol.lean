@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Polynomial.Laurent.Matrix.Recurrence
-public import Purelib.RootIsolation.Multiplicity.Circle.Comparison
-public import Purelib.RootIsolation.Multiplicity.Circle.Recurrence
+public import Purelib.Roots.Multiplicity.Circle.Comparison
+public import Purelib.Roots.Multiplicity.Circle.Recurrence
 public import Purelib.RationalFunctions.Winding.Circle
 import Purelib.Polynomial.Winding.Circle.Comparison
 import Purelib.Polynomial.Dense.Arithmetic
@@ -50,8 +50,8 @@ open Purelib.Polynomial.Winding.Circle (raw_mul)
 open Purelib.Polynomial.Winding.Circle.Comparison (raw_eq_of_eval_eq)
 open Purelib.RationalFunctions.Curve.Canonical.Circle
 open Purelib.RationalFunctions.Winding.Circle (Paths Reading raw_eq_sub)
-open Purelib.RootIsolation.Multiplicity.Circle renaming Comparison → CircleComparison
-open Purelib.RootIsolation.Multiplicity.Circle renaming Recurrence → RootRecurrence
+open Purelib.Roots.Multiplicity.Circle renaming Comparison → CircleComparison
+open Purelib.Roots.Multiplicity.Circle renaming Recurrence → RootRecurrence
 
 /-! ## Boundary-guarded rational symbols `P / Q` -/
 

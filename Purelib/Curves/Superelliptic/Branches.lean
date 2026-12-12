@@ -1,13 +1,13 @@
 module
 
 public import Purelib.Curves.Superelliptic.Basic
-public import Purelib.RootIsolation.FTA.Positive.CCL.Build
-public import Purelib.RootIsolation.Progressive.Power.Frame.Basic
-import Purelib.RootIsolation.FTA.Positive.Input
+public import Purelib.Roots.FTA.Positive.CCL.Build
+public import Purelib.Roots.Progressive.Power.Frame.Basic
+import Purelib.Roots.FTA.Positive.Input
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Data.Gaussian.Basic
-import Purelib.RootIsolation.Progressive.Chamber.Frame
+import Purelib.Roots.Progressive.Chamber.Frame
 
 /-!
 # Branch isolation and power fibres of superelliptic curves
@@ -23,7 +23,7 @@ public section
 namespace Purelib.Curves.Superelliptic
 
 open Purelib.Data
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial
 
 /-- Construct the complete branch-root result for the original defining polynomial.

@@ -13,6 +13,9 @@ import Purelib.Approximation.Gaussian.Arithmetic.Neg
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Data.List.Permutation
 import Purelib.Data.List.OfFn.Basic
+import Purelib.Approximation.Matrix.Operational.Named
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Physical face sources on independent original coframe words
@@ -65,7 +68,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Coherent.Additive
 open Purelib.Approximation.Gaussian.Arithmetic
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
-open Purelib.Riemann.Periods
 open Purelib.RationalFunctions.Curve.RationalCurve.Turning.Prepared (CoverSources)
 open Purelib.RationalFunctions.Curve.RationalCurve.Turning.Prepared.CoverSources (Chords)
 
@@ -179,10 +181,10 @@ variable
   (initials : ∀ index, Endpoint.Observation canonical periodView (scans index).traversal.initial.direction)
   (terminals : ∀ index, Endpoint.Observation canonical periodView (scans index).traversal.terminal.direction)
   (initialCompared : ∀ index, NamedEquivalent (initials index).fold.1.name
-    (PeriodMatrix.geometricNamed (initials index).fold.2).name)
+    (geometricNamed (initials index).fold.2).name)
   (terminalCompared : ∀ index, NamedEquivalent (terminals index).fold.1.name
-    (PeriodMatrix.geometricNamed (terminals index).fold.2).name)
-  (periodCompared : NamedEquivalent periodView.1.name (PeriodMatrix.geometricNamed periodView.2).name)
+    (geometricNamed (terminals index).fold.2).name)
+  (periodCompared : NamedEquivalent periodView.1.name (geometricNamed periodView.2).name)
   (whole : Sum.ObservedFold (fun index => (observations index).output)
     (fun index => (observations index).geometric) JacobianTriangle.word)
 
@@ -1525,9 +1527,9 @@ programme observation or scan is reconstructed.
         (Lifted.positiveTurn canonical.positive
           (input.word.scans (exterior position)).traversal.initial.direction)
         (input.word.scans (exterior position)).traversal.turn) comparison outputs period denominator)
-    (firstCompared : NamedEquivalent first.endpoint.1.name (PeriodMatrix.geometricNamed first.endpoint.2).name)
+    (firstCompared : NamedEquivalent first.endpoint.1.name (geometricNamed first.endpoint.2).name)
     (productCompared : NamedEquivalent product.endpoint.1.name
-      (PeriodMatrix.geometricNamed product.endpoint.2).name) :
+      (geometricNamed product.endpoint.2).name) :
     Endpoint.Reading (input.word.observations (exterior position)).output first.endpoint.1 product.endpoint.1
       period.1 (input.word.scans (exterior position)).traversal.crossings := by
   cases canonicalOriginal
@@ -1541,13 +1543,13 @@ programme observation or scan is reconstructed.
   let terminal := product.endpointObservation
   have initialFold := (TurnObservation.endpointObservation_readback first).2.2.2
   have terminalFold := (TurnObservation.endpointObservation_readback product).2.2.2
-  have initialGeometry : NamedEquivalent initial.fold.1.name (PeriodMatrix.geometricNamed initial.fold.2).name :=
+  have initialGeometry : NamedEquivalent initial.fold.1.name (geometricNamed initial.fold.2).name :=
     Eq.mpr (congrArg (fun retained : CoherentNamed × GeometricApproximation =>
-      NamedEquivalent retained.1.name (PeriodMatrix.geometricNamed retained.2).name) initialFold) firstCompared
+      NamedEquivalent retained.1.name (geometricNamed retained.2).name) initialFold) firstCompared
   have terminalGeometry : NamedEquivalent terminal.fold.1.name
-      (PeriodMatrix.geometricNamed terminal.fold.2).name :=
+      (geometricNamed terminal.fold.2).name :=
     Eq.mpr (congrArg (fun retained : CoherentNamed × GeometricApproximation =>
-      NamedEquivalent retained.1.name (PeriodMatrix.geometricNamed retained.2).name) terminalFold) productCompared
+      NamedEquivalent retained.1.name (geometricNamed retained.2).name) terminalFold) productCompared
   have endpoint : (Lifted.compose
       (Lifted.positiveTurn w.canonical.positive extScan.traversal.initial.direction)
       extScan.traversal.turn).direction = extScan.traversal.terminal.direction := by

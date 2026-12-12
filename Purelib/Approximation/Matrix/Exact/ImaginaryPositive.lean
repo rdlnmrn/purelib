@@ -7,7 +7,7 @@ import Purelib.LinearAlgebra.Matrix.Basic
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 
 open Purelib
 

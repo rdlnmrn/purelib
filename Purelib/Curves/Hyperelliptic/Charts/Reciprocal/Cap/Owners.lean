@@ -18,16 +18,24 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Curves.Hyperelliptic.Basic
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalCollarTransport
-public import Purelib.Riemann.Normalization.InverseModelRootChannels
+public import Purelib.Integration.InverseModel.InverseModelRootChannels
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.InverseModel
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.SquareRoot.Continuation
 
 public section
 
@@ -46,15 +54,13 @@ open Purelib
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Normalization.InverseModelRootChannels
-
-open Purelib.Riemann.RootContinuation
+open Purelib.Integration.InverseModel.InverseModelRootChannels
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse (Data)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian)
 
 variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {collar :
   Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar.Data curve}
@@ -116,7 +122,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence (coh
 open Purelib.Approximation.Gaussian.Coherent.Additive (coherentNeg_respects)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.RootContinuation.CertifiedSquareRoot (Certificate)
+open Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot (Certificate)
 open Purelib.Polynomial.Ascending.Gaussian
 
 variable {cap : Data curve collar} {point : Gaussian}

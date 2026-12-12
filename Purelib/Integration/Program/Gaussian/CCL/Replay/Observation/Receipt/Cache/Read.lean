@@ -19,7 +19,7 @@ public section
 namespace Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Receipt.Cache
 
 open Purelib.Computation.Query
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 open Purelib.Integration.Program.Gaussian
 open Purelib.Data.List
 

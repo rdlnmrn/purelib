@@ -5,6 +5,9 @@ import Purelib.Curves.Legendre.Degeneration.Radial.SegmentReading.ComparisonRepe
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Fin
 
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Signed comparison of an actual retained Route source and an independently retained physical Reading
 
@@ -35,8 +38,8 @@ open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Polynomial.Geometry (ClearPath)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.RootContinuation
 open Segment.Reading.Payment
 
 variable
@@ -98,7 +101,7 @@ variable
 
 attribute [local irreducible] Transport.Spatial.coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 /-- Actual fine repeated visits compare this SAME retained ordinary-or-corner source with the original physical Reading.
 

@@ -12,7 +12,7 @@ import Purelib.Data.Vector.Basic
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Append
 import Purelib.Data.List.Map
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Geometry.Plane.Quadrant
 import Purelib.RationalFunctions.Curve.Differential
@@ -42,6 +42,8 @@ public section
 
 namespace Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm
 
+open Purelib.Approximation.Matrix.Operational
+
 open Purelib.Data renaming Vector → VectorData
 open Purelib.Algebra
 open Purelib.Algebra.FiniteSum.Rational
@@ -65,7 +67,7 @@ open Purelib.Approximation.Gaussian.Logarithm
 open Purelib.Integration.Program
 open Purelib.Integration.Path.Primitive (PrimitivePath primitiveDifference)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Geometry.Plane (Quadrant)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond renaming Source → DiamondSource
 
@@ -268,7 +270,7 @@ private def observed_word_equivalent (programs : List RefinementProgram)
     (output : CoherentNamed) (geometric : GeometricApproximation)
     (outputOriginal : output = RefinementProgram.outputSum programs)
     (geometricOriginal : geometric = RefinementProgram.geometricSum programs) :
-    Equivalence.NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name :=
+    Equivalence.NamedEquivalent output.name (Named.geometricNamed geometric).name :=
   RefinementProgram.outputSum_equivalent_geometricSum_ofObservations
     (fun index : Fin programs.length => programs[index.val]'index.isLt)
     (fun index => observations index) original (List.ofFn (fun index => index)) output geometric
@@ -855,14 +857,14 @@ def unitLoop_trace_outputs_ofObservations
     (integral : PrimitivePath.Integral (unitLoop seed).2) (sourceGeometric trace : GeometricApproximation)
     (sourceOriginal : sourceGeometric = RefinementProgram.geometricSum programs)
     (sourceComparison : Equivalence.NamedEquivalent integral.output.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (Named.geometricNamed sourceGeometric).name)
     (_comparisonOriginal : sourceComparison = integral.geometricComparison sourceGeometric
       (sourceOriginal.trans (congrArg RefinementProgram.geometricSum programsOriginal)))
     (traceOriginal : trace = sourceGeometric.add sourceGeometric.conj) (payment : Rational)
     (paymentOriginal : payment = (programs.length : Rational) *
       Squares.coordinateSum (programs.map (fun program => 16 * program.errorScale))) :
-    Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed trace).name (CoherentNamed.Coherence.exact 0).name := by
+    Equivalence.NamedEquivalent integral.output.name (Named.geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (Named.geometricNamed trace).name (CoherentNamed.Coherence.exact 0).name := by
   have nonnegative : 0 ≤ payment := by
     rewrite [paymentOriginal]
     exact Arithmetic.mul_nonneg_direct (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le _))

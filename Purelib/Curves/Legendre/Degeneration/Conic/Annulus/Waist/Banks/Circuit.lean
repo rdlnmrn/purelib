@@ -4,8 +4,8 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Banks.Rev
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Transport
 import Purelib.Curves.Legendre.Degeneration.UnitRoot.Transport
 import Purelib.Curves.Legendre.Degeneration.Conic
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
 import Purelib.Geometry.Rational.Box.Refinement
 public import Purelib.Data.Fin.Bijection.Transposition
 import Purelib.Approximation.Gaussian.Equivalence
@@ -34,12 +34,12 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
   (ownerRootName ownerRootName_castOwnerParameter)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation
+open Purelib.Roots
 
 namespace Leg
 

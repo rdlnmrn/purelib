@@ -43,7 +43,6 @@ import Purelib.RationalFunctions.Curve.Turning.Restriction
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Data.List.Path
 import Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
 import Purelib.Geometry.Space.Sphere.Stereographic.Cells

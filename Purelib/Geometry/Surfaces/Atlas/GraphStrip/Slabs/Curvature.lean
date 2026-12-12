@@ -11,7 +11,7 @@ import Purelib.Integration.Program.Gaussian.Combination
 import Purelib.Integration.CertifiedProgram.Comparison
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Plane.Metric.Curvature.Values
 import Purelib.Polynomial.Multivariate.Rational.Partial
@@ -34,6 +34,8 @@ public section
 
 namespace Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs
 
+open Purelib.Approximation.Matrix.Operational
+
 open Purelib.Data renaming Vector → VectorData
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -54,7 +56,6 @@ open Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Integration.CertifiedProgram.Program (output_equivalent_geometric)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
-open Purelib.Riemann.Periods
 
 variable {strip : GraphStrip} {cuts : List Rational}
 
@@ -151,8 +152,8 @@ def curvatureSources (slabs : Slabs strip cuts) (expressions : RationalMap.Expre
           (((sides.get 2).model stage).integralSample + (((sides.get 3).model stage).integralSample + 0)))
         rewrite [atSide 0 stage, atSide 1 stage, atSide 2 stage, atSide 3 stage]
         rfl
-  have compared : NamedEquivalent (PeriodMatrix.geometricNamed area.geometric).name
-      (PeriodMatrix.geometricNamed exterior).name :=
+  have compared : NamedEquivalent (Named.geometricNamed area.geometric).name
+      (Named.geometricNamed exterior).name :=
     Sequence.Name.Equivalence.approximationEquivalent_toNamed
       (Sequence.Equivalence.approximationEquivalentOfSamplesEq
         area.geometric.toApproximation exterior.toApproximation samples)

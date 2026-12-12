@@ -1,10 +1,10 @@
 module
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Polynomial.Geometry.Grid.WindowBoundary
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 
 import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder
 
@@ -16,8 +16,8 @@ import Purelib.Polynomial.Geometry.Grid.CellSeparation
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Polynomial.Elimination.Axis.Certificate
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.OwnerTraceReadings
+import Purelib.Roots.OwnerTracePath
+import Purelib.Roots.OwnerTraceReadings
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider
 
@@ -37,8 +37,8 @@ namespace Steps.Acquisition.Quarter.Circuit
 
 open Purelib
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Curves.Legendre.Periods
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
@@ -53,9 +53,9 @@ variable {secondInput : Input circuit.second} {thirdInput : Input circuit.third}
 
 open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid
 
 /-- Construct the actual signed trace and root comparison through the original public cache owners. -/
 private def retainedSignedTrace {degreeBound : Nat}

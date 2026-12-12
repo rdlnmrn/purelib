@@ -1,5 +1,6 @@
 module
 
+import Purelib.Approximation.Matrix.Operational.Named
 public import Purelib.Geometry.Space.Sphere.Stereographic.Projective
 public import Purelib.Data.CCL.Encoding.Cylinder.Projective
 public import Purelib.Geometry.Space.Sphere.Stereographic.Cells.Integral
@@ -14,6 +15,8 @@ import Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Data.List.Map
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Original sphere atlas source balance
@@ -45,7 +48,6 @@ open Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.RationalFunctions.Curve.Canonical
-open Purelib.Riemann.Periods
 open Purelib.Topology.Surface.Triangulation
 
 /-- Two readings of a completed projective prefix enclose their sphere positions across both poles. -/
@@ -166,7 +168,7 @@ theorem curvature_density {point : Point Rational} {admitted : metric.Admitted p
 
 /-- The original circle output realizes the same already-retained original period sample stream. -/
 private def circle_output : Equivalence.NamedEquivalent circleOutput.name
-    (PeriodMatrix.geometricNamed Integral.periodSource).name := by
+    (geometricNamed Integral.periodSource).name := by
   have original := RefinementProgram.outputSum_equivalent_geometricSum Integral.realPeriodPrograms
   have same := Sequence.Name.Equivalence.approximationEquivalent_toNamed
     (Sequence.Equivalence.approximationEquivalentOfSamplesEq

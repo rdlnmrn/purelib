@@ -9,26 +9,26 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.RootIsolation.State.Raw
+import Purelib.Roots.State.Raw
 import Purelib.Topology.Polygon.Stokes
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.RootContinuation.NewtonBandBounds
-import Purelib.Riemann.RootContinuation.NewtonBandDifferentials
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Roots.Newton.NewtonBandBounds
+import Purelib.Roots.Newton.NewtonBandDifferentials
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SegmentPreparation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NewtonPointReferences
-public import Purelib.Riemann.Readings.PrimitiveAreaBounds
-public import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
-public import Purelib.Riemann.Paths.PreparedBoundarySegments
+public import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+public import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandSamples
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveReferences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
-import Purelib.Riemann.Readings.RectangularPointReadings
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 
 import Mathlib.Algebra.Ring.Defs
@@ -43,20 +43,24 @@ import Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.Newton.Band.Basic
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
+import Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.Newton.Band.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Newton
+
+open Purelib.Topology.Surface.Boundary
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -77,9 +81,9 @@ open Purelib.Geometry
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 open Purelib
 
@@ -94,7 +98,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {sheet : Fin 2} {ambient : Rational.Box} {start finish : Gaussian.Basic.Canonical}
   {segment : Geometry.ClearPath.ClearSegment curve.polynomial ambient start finish}
 
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
 
 /-- Retained parent cache, primitive reference and readiness law for one differential side of a paired reference. -/
 structure PairedReferenceSide (prepared : Face.SegmentPreparation models sheet segment)
@@ -182,9 +186,9 @@ The readings may retain different local owners at coincident coordinates. -/
 theorem point_density_bound (reference :
   PairedReference prepared domain left right tolerance)
     {bandAmbient : Rational.Box} {current : State.Raw.RawWindingState curve.polynomial bandAmbient}
-    {profile : RootContinuation.NewtonBandBounds.Profile curve.squarefree current.box}
-    {leftProfile : RootContinuation.NewtonBandDifferentials.DifferentialProfile profile left.exponent}
-    {rightProfile : RootContinuation.NewtonBandDifferentials.DifferentialProfile profile right.exponent}
+    {profile : NewtonBandBounds.Profile curve.squarefree current.box}
+    {leftProfile : NewtonBandDifferentials.DifferentialProfile profile left.exponent}
+    {rightProfile : NewtonBandDifferentials.DifferentialProfile profile right.exponent}
     {leftTarget rightTarget density : Fraction.Rational}
     (leftBand : RootContinuation.PreparedNewtonBandSamples.PreparedBandRequest leftProfile leftTarget)
     (rightBand : RootContinuation.PreparedNewtonBandSamples.PreparedBandRequest rightProfile rightTarget)
@@ -205,7 +209,7 @@ theorem point_density_bound (reference :
     (leftReadings : Readings.RectangularPointReadings.PointReadings leftData.anchors leftData.offsets points)
     (rightReadings : Readings.RectangularPointReadings.PointReadings rightData.anchors rightData.offsets points)
     (first last : Fin count) (firstEq : points first = start) (lastEq : points last = finish) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    PrimitiveAreaBounds.PrimitivePoint.Bounded
       (Topology.Polygon.Stokes.PrimitivePoint.mk
       (leftReadings.values last - leftReadings.values first)
       (rightReadings.values last - rightReadings.values first))

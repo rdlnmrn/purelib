@@ -2,23 +2,23 @@ module
 import Purelib.Curves.Hyperelliptic.Basic
 
 import Purelib.Curves.Hyperelliptic.Periods.PreparedNormalization
-import Purelib.Riemann.Periods.PeriodTheorem
-import Purelib.Examples.Riemann.ExplicitLegendreNormalizedAcquisition
+import Purelib.Curves.Hyperelliptic.Periods.PeriodTheorem
+import Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendreNormalizedAcquisition
 import Purelib.Tactic.QuotientFreeOmega
 
 public section
 
 namespace Purelib.Examples.Curves.Hyperelliptic.Periods.Normalized
 
-open Purelib.Examples.Riemann
+open Purelib.Examples.Curves.Hyperelliptic
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 
-open Purelib.Riemann.Periods.PeriodMatrix (PeriodData ScaledInverseCertificate NormalizedPeriodData)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (PeriodData ScaledInverseCertificate NormalizedPeriodData)
 open Purelib.Curves.Hyperelliptic.Periods.PreparedNormalization (Normalization)
 open Purelib.Data.Rat
 open Purelib.Examples
-open Purelib.Riemann.Periods.PeriodTheorem (Result)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodTheorem (Result)
 
 /-! Supplied finite period data and its actual scaled inverse first construct
 one retained normalization. A bounded entry request then provides both scalar

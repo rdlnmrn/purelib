@@ -12,8 +12,8 @@ import Purelib.Polynomial.Dense.Gaussian.Reciprocal.Bounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedDisk
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-public import Purelib.Riemann.RootContinuation.RootRadialGeometry
+import Purelib.Approximation.InverseRootPolynomial
+public import Purelib.Integration.Rectangular.RootRadialGeometry
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -36,9 +36,8 @@ open Purelib.Data.Rat
 
 open Purelib.Polynomial.Dense.Gaussian
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.RootContinuation
 
 public section
 
@@ -47,10 +46,10 @@ public section
 section
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedDisk (Data)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedDisk.Data (Contains)
-open Purelib.Riemann.RootContinuation.RootRadialGeometry (chord)
+open Purelib.Integration.Rectangular.RootRadialGeometry (chord)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Gaussian.Scale (scale)
 

@@ -4,7 +4,7 @@ public import Purelib.Curves.Superelliptic.Infinity.VertexPayments.Clock.Word.Mo
 public import Purelib.Curves.Superelliptic.Infinity.VertexPayments.Clock.WordPrimitive.Payment -- shake: keep
 public import Purelib.Curves.Superelliptic.Infinity.VertexPayments.Clock.Word.BaseObservation
 public import Purelib.Integration.Polynomial.Gaussian.Pullback.Signed.Observation
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord.Increment.Payment
+public import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord.Increment.Payment
 import Purelib.Data.Nat.Order
 
 /-! # The signed primitive total at the paid word's common sampling stage -/
@@ -18,7 +18,7 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
   {charts : ComponentCoordinates products} {coefficients : GaussianVector curve.differentialDimension}
@@ -36,7 +36,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 open Purelib.Integration.Polynomial.Gaussian.Cell.Primitive (signedStepQuartic)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (EndpointWord ParameterEdge)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (EndpointWord ParameterEdge)
 open ComponentPoint.NativeSteps.Chords (movementRate)
 
 namespace ClockWord

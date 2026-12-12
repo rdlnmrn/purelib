@@ -3,7 +3,9 @@ module
 import Purelib.Algebra.Quadratic.Pair.Gaussian.Norm
 import Purelib.Algebra.Quadratic.Pair.Norm.Rational
 import Purelib.Data.Gaussian.Cast
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Operational inverse coordinates on either retained root sheet
@@ -22,7 +24,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
-open Purelib.Riemann.RootContinuation
 
 /-- A retained generator equation certifies the product with the original pair's computed inverse. -/
 private def inverseComparison (generator : CoherentNamed) (identity : PowerIdentity generator 2 2)

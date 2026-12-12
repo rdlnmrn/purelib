@@ -9,6 +9,11 @@ public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Host
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.SourceEdges
 import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Host.Increment
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Original ordinary primitives at a constructed common cut request -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -19,8 +24,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Cut.Patch (CutPatch)

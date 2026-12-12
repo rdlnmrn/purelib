@@ -28,8 +28,8 @@ each homology matrix, and proves that this finite fold is exactly the dual
 `periodMatrix` action.
 -/
 
-open Purelib.Riemann.Integration.LegendreGaussManin
-open Purelib.Riemann.Integration.LegendreFractionalAction
+open Purelib.Curves.Hyperelliptic.Integration.LegendreGaussManin
+open Purelib.Curves.Hyperelliptic.Integration.LegendreFractionalAction
 
 /-- Apply each matrix in traversal order to a homogeneous vector. -/
 @[expose] def blockAction : List LinearAlgebra.Matrix.Basic.IntegralMatrix ->

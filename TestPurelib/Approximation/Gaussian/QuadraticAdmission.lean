@@ -3,13 +3,15 @@ module
 import Purelib.Approximation.Gaussian.Provenance.QuadraticAdmission
 import Purelib.Approximation.Gaussian.Acquisition.Expression.Quadratic
 import Purelib.Approximation.Gaussian.Acquisition.Expression.Compile
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 meta import Purelib.Approximation.Gaussian.Acquisition.Expression.Compile
 meta import Purelib.Approximation.Gaussian.Acquisition.Annotated.Arithmetic
 meta import Purelib.Approximation.Gaussian.Provenance.Quadratic
-meta import Purelib.Riemann.RootContinuation.SquareRootSidecar
+meta import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 meta import Purelib.Data.Rat.Fraction
 meta import Purelib.Data.Gaussian.Cast
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Admission at either actual root sheet and complete original binding coverage
@@ -26,7 +28,6 @@ open Purelib.Approximation.Gaussian.Acquisition (Annotated)
 open Purelib.Approximation.Gaussian.Acquisition.Expression.Basic
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Data.Gaussian
-open Purelib.Riemann.RootContinuation
 
 example (sheet : Fin 2) :
     let retained := SquareRootSidecar.isolated (Cast.CoordinateTaylor.ofCoordinate 2) sheet

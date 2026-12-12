@@ -4,9 +4,9 @@ import Purelib.Polynomial.Dense.Gaussian.Coprime.SquarefreeSide
 import Purelib.Polynomial.Winding.Box.Basic
 public import Purelib.RationalFunctions.Winding.Box.Basic
 import Purelib.RationalFunctions.Winding.Box.Quotient
-import Purelib.RootIsolation.FTA.Squarefree.Basic
+import Purelib.Roots.FTA.Squarefree.Basic
 
-public import Purelib.RootIsolation.Squarefree.Observation.Track
+public import Purelib.Roots.Squarefree.Observation.Track
 import Purelib.Tactic.Ring
 
 section
@@ -26,7 +26,7 @@ namespace Purelib.Polynomial.Dense.Gaussian.Coprime.SquarefreeSide
 namespace SquarefreeSideInput
 
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.RationalFunctions
 /-- A protected squarefree source track has ordinary quotient winding one.
 

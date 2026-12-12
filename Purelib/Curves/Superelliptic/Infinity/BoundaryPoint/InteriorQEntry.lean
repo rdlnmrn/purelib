@@ -22,8 +22,8 @@ import Purelib.Data.Gaussian.Field
 public import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction
 import Purelib.LinearAlgebra.Gaussian.Energy
-public import Purelib.Riemann.Branches.ClearSheetContinuation
-public import Purelib.RootIsolation.Power.Frame.Preparation.Budget
+public import Purelib.Polynomial.ClearSheetContinuation
+public import Purelib.Roots.Power.Frame.Preparation.Budget
 
 /-!
 # Interior q fibres on the original signed boundary occurrence
@@ -45,8 +45,8 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 section PointContinuation

@@ -23,8 +23,8 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 open Purelib.Polynomial.Geometry.Grid
 open ClearGrid (Cell Interval VerticalLine)
 open FramedClearGrid (AmbientFrame)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
-open Purelib.RootIsolation.Power.Grid (EdgeBank FrameBank)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Roots.Power.Grid (EdgeBank FrameBank)
 
 namespace Sewing.Vertices.Meshes.Incidence.BoundaryPreparation.FrameSources
 

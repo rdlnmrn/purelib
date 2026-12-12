@@ -25,10 +25,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonTraceReadback
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.IntervalChartEndpointValues
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentBasisEndpointValues
@@ -53,14 +52,17 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartPaths.BasisCommonChartRequests
 
@@ -70,7 +72,7 @@ open Purelib.Geometry
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -91,19 +93,19 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
     SourceLocations.BasisSourceCovers parent}
   {regular : RegularBounds.Data cap} {bounds :
     ReciprocalPaddedInverse.UniformBounds regular.padded}
-  {depth floor sourceFloor : Nat} {target sourceTarget : Normalization.InverseRootPolynomial.Coordinate}
+  {depth floor sourceFloor : Nat} {target sourceTarget : InverseRootPolynomial.Coordinate}
   {index minimum stage : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
   {polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
   {anchorBank : UniformReciprocalPrimitives.PrimitiveCells data index cover.mesh.edges}
   {bank : SourceLocations.BasisSourceLocations.SampleBank covers index}
   {basis : ReciprocalPaddedBasisBounds.BasisBounds bounds}
-  {joinTarget : Normalization.InverseRootPolynomial.Coordinate} {joinFloor : Nat}
+  {joinTarget : InverseRootPolynomial.Coordinate} {joinFloor : Nat}
 
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Basic.Canonical
 
-variable {energyTarget : Normalization.InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
+variable {energyTarget : InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
 
 variable {originals :
   CommonPrimitiveSamples.BasisSourceLocations.PrimitiveBank covers index}
@@ -121,8 +123,8 @@ namespace Paths
       CommonChartReadings.BasisCommonChartRequests.Plans.Readings anchorBank
       bank stage requests plans} →
     Plans.Paths originals
-      coefficients requests plans readings → Normalization.InverseRootPolynomial.Gaussian ×
-      Normalization.InverseRootPolynomial.Gaussian
+      coefficients requests plans readings → InverseRootPolynomial.Gaussian ×
+      InverseRootPolynomial.Gaussian
   | _, .nil, _, _, _ => (0, 0)
   | _, .cons _ _, _, readings, paths =>
       let combined :=
@@ -140,8 +142,8 @@ namespace Paths
       CommonChartReadings.BasisCommonChartRequests.Plans.Readings anchorBank
       bank stage requests plans} →
     Plans.Paths originals
-      coefficients requests plans readings → Normalization.InverseRootPolynomial.Gaussian ×
-      Normalization.InverseRootPolynomial.Gaussian
+      coefficients requests plans readings → InverseRootPolynomial.Gaussian ×
+      InverseRootPolynomial.Gaussian
   | _, .nil, _, _, _ => (0, 0)
   | _, .cons _ .nil, _, readings, paths =>
       let combined :=
@@ -153,9 +155,9 @@ namespace Paths
     remaining) paths.2
 
 /-- An original endpoint estimate remains valid when its nonnegative coefficient-weighted target is enlarged. -/
-private theorem estimate_mono {firstTarget lastTarget : Normalization.InverseRootPolynomial.Coordinate} {chart :
-  Normalization.InverseRootPolynomial.Gaussian} {values : Normalization.InverseRootPolynomial.Gaussian ×
-  Normalization.InverseRootPolynomial.Gaussian}
+private theorem estimate_mono {firstTarget lastTarget : InverseRootPolynomial.Coordinate} {chart :
+  InverseRootPolynomial.Gaussian} {values : InverseRootPolynomial.Gaussian ×
+  InverseRootPolynomial.Gaussian}
     (estimate : ParentBasisEndpointValues.EndpointEstimate coefficients firstTarget
       chart values) (less : firstTarget ≤ lastTarget) :
     ParentBasisEndpointValues.EndpointEstimate coefficients lastTarget chart values
@@ -163,14 +165,14 @@ private theorem estimate_mono {firstTarget lastTarget : Normalization.InverseRoo
   have normNonnegative : 0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
     FiniteSum.Fin.sumFin_zero.symm.trans_le
     (FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ : Fin genus => (0 :
-      Normalization.InverseRootPolynomial.Coordinate)) _ (fun row => Gaussian.Basic.Canonical.normSq_nonneg
+      InverseRootPolynomial.Coordinate)) _ (fun row => Gaussian.Basic.Canonical.normSq_nonneg
       (coefficients row)))
   exact ⟨estimate.source_close.trans (Arithmetic.mul_le_mul_of_nonneg_right_direct
       (Arithmetic.mul_le_mul_of_nonneg_left_direct less (by
-          decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 4)) normNonnegative),
+          decide : (0 : InverseRootPolynomial.Coordinate) ≤ 4)) normNonnegative),
     estimate.chart_close.trans (Arithmetic.mul_le_mul_of_nonneg_right_direct
       (Arithmetic.mul_le_mul_of_nonneg_left_direct less (by
-          decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 10)) normNonnegative),
+          decide : (0 : InverseRootPolynomial.Coordinate) ≤ 10)) normNonnegative),
     estimate.direct_close.trans (Arithmetic.mul_le_mul_of_nonneg_right_direct less normNonnegative)⟩
 
 /-- The zero endpoint pair satisfies the original coefficient-weighted squared-target estimate. -/
@@ -179,16 +181,16 @@ private theorem zero_estimate : ParentBasisEndpointValues.EndpointEstimate
   have normNonnegative : 0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
     FiniteSum.Fin.sumFin_zero.symm.trans_le
     (FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ : Fin genus => (0 :
-      Normalization.InverseRootPolynomial.Coordinate)) _ (fun row => Gaussian.Basic.Canonical.normSq_nonneg
+      InverseRootPolynomial.Coordinate)) _ (fun row => Gaussian.Basic.Canonical.normSq_nonneg
       (coefficients row)))
   have bounded : 0 ≤ sourceTarget^2 * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
     Arithmetic.mul_nonneg_direct (Arithmetic.sq_nonneg_direct _) normNonnegative
   refine ⟨?_, ?_, ?_⟩
   all_goals simp only [_root_.sub_self, Gaussian.Norm.Basic.normSq_zero]
   · exact (Arithmetic.mul_nonneg_direct (by
-      decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 4) bounded).trans_eq (by ring1)
+      decide : (0 : InverseRootPolynomial.Coordinate) ≤ 4) bounded).trans_eq (by ring1)
   · exact (Arithmetic.mul_nonneg_direct (by
-      decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 10) bounded).trans_eq (by ring1)
+      decide : (0 : InverseRootPolynomial.Coordinate) ≤ 10) bounded).trans_eq (by ring1)
   · exact bounded
 
 /-- The paid original interval source allocation is bounded by the common squared source target. -/
@@ -199,7 +201,7 @@ private theorem source_le {interval : CommonCover.BasisCommonInterval cover
     budget.sourceTarget ≤ sourceTarget^2 :=
   open Purelib.Data.Rat in (show budget.sourceTarget = 1 * budget.sourceTarget by ring1).trans_le
     ((Arithmetic.mul_le_mul_of_nonneg_right_direct (by
-        decide +kernel : (1 : Normalization.InverseRootPolynomial.Coordinate) ≤ 40)
+        decide +kernel : (1 : InverseRootPolynomial.Coordinate) ≤ 40)
       budget.request.source_positive.le).trans budget.total_paid)
 
 /-- The first original source/direct combination satisfies its common coefficient-weighted endpoint estimate. -/
@@ -274,12 +276,12 @@ endpoint. -/
 structure Extremes (paths :
   Plans.Paths originals
   coefficients requests plans readings) where
-  /-- The cached first original source/direct endpoint pair. -/ first : Normalization.InverseRootPolynomial.Gaussian ×
-    Normalization.InverseRootPolynomial.Gaussian
+  /-- The cached first original source/direct endpoint pair. -/ first : InverseRootPolynomial.Gaussian ×
+    InverseRootPolynomial.Gaussian
   /-- The cached first pair is the original first path combination. -/ first_eq : first =
     firstValues requests paths
-  /-- The cached last original source/direct endpoint pair. -/ last : Normalization.InverseRootPolynomial.Gaussian ×
-    Normalization.InverseRootPolynomial.Gaussian
+  /-- The cached last original source/direct endpoint pair. -/ last : InverseRootPolynomial.Gaussian ×
+    InverseRootPolynomial.Gaussian
   /-- The cached last pair is the original last path combination. -/ last_eq : last =
     lastValues requests paths
   /-- The retained first pair meets the common endpoint estimate. -/ first_bounded :

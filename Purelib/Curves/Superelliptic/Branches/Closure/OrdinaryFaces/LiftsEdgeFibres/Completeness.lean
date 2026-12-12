@@ -5,7 +5,7 @@ public import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation.Dire
 import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.DirectedSides
 import Purelib.Curves.Superelliptic.Branches.MeshCoords.SourceEdges
 import Purelib.Data.Fin.Cyclic.Successor
-import Purelib.RootIsolation.Power.MeshCoords
+import Purelib.Roots.Power.MeshCoords
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
@@ -23,7 +23,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Topology.Polygon.Stokes
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes
 open Refinement

@@ -20,9 +20,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PreparedSelection
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceRestorationPairs.Pairs
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonArcRequest
@@ -39,8 +39,12 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPreparedR
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PreparedAreaRequest
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PreparedWeightedPairs
 import Purelib.Data.Gaussian.Basic
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Integration.PreparedParentSplitSelection
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitSelection
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves
 
@@ -48,7 +52,7 @@ open Purelib.Geometry
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
@@ -65,7 +69,7 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
     Branches.UniformPrimitiveSheetCompatibility.PreparedPatch parent}
   {data : UniformReciprocalModels.Data patch count}
   {basis : ReciprocalPaddedBasisBounds.BasisBounds bounds}
-  {allowance coefficientTarget : Normalization.InverseRootPolynomial.Coordinate} {coverFloor floor : Nat}
+  {allowance coefficientTarget : InverseRootPolynomial.Coordinate} {coverFloor floor : Nat}
   {index minimum readingIndex : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
   {polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
@@ -94,7 +98,7 @@ theorem Samples.PreparedComparisons.sourcePaths_eq : {parents : List
       sources bank plans inputs readings prepared) →
     (comparisons : CommonPreparedBank.Samples.PreparedComparisons anchors
       sources bank plans inputs readings prepared samples) →
-    (previous : Normalization.InverseRootPolynomial.Gaussian) →
+    (previous : InverseRootPolynomial.Gaussian) →
     (SourceRestorationPairs.Samples.SourceRestoration.pairs anchors sources
       bank plans inputs readings prepared samples comparisons previous).map Prod.snd =
       List.ofFn (fun position : Fin parents.length =>

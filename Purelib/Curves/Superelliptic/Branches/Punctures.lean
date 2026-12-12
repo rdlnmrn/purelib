@@ -24,7 +24,7 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open Purelib
 open Purelib.Data
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational
 
 variable {sheets : Nat}
@@ -156,7 +156,7 @@ theorem hole_complete (faces : PuncturedFaces bank) (index : Fin curve.polynomia
     ∃ hole ∈ faces.holes, hole.index = index := by
   rcases faces.split.covers (bank.cell_mem index) with ⟨ordinary, _, same⟩ | ⟨hole, member, same⟩
   · exact (ordinary.unassigned index same).elim
-  · have selected := RootIsolation.Grid.Branch.Preparation.FaceKind.branchIndex_eq_of_cell_eq bank.placement
+  · have selected := Roots.Grid.Branch.Preparation.FaceKind.branchIndex_eq_of_cell_eq bank.placement
       (.branch hole.index hole.cell_eq) index same
     have equal : hole.index = index := Option.some.inj selected
     refine ⟨hole, ?_, equal⟩

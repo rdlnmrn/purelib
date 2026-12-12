@@ -11,10 +11,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridBoundary
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridBoundary
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Topology.Surface.Sewing.SewingRetraction
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours
@@ -24,10 +24,10 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
-import Purelib.RootIsolation.SquareRoot.Grid.Boundary.Values
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.Vertex
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+import Purelib.Roots.SquareRoot.Grid.Boundary.Values
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.Walk.Vertex
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -45,9 +45,9 @@ open Purelib.Polynomial.Geometry.Grid
 
 open Purelib.Polynomial.Geometry.Grid.CellBoundary
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Meshes.PuncturedGridFaces
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 
 open Purelib.Topology.Polygon
 
@@ -69,7 +69,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchRelations
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid (BasedBranchBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank (Pair)
@@ -79,12 +79,13 @@ open Purelib.Topology.Surface.Sewing.SewingRetraction (wordValue wordValue_appen
 open Purelib.Polynomial.Geometry.Grid.CellBoundary.EdgeValues (walk_append walk_reverse)
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell)
 
-variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
-  Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
-  {higher : 1 < curve.polynomial.natDegree} {base : Purelib.Riemann.Meshes.FramedPuncturedGrid curve branches higher}
-  {lifted : Purelib.Riemann.Meshes.LiftedPuncturedGrid base} {bank :
-    Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank lifted}
-  {first last reference : Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data.Index branches} {sheet : Fin 2}
+variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
+  Hyperelliptic.Branches.BranchIsolation.Data curve}
+  {higher : 1 < curve.polynomial.natDegree} {base : Hyperelliptic.Meshes.FramedPuncturedGrid curve
+    branches higher}
+  {lifted : Hyperelliptic.Meshes.LiftedPuncturedGrid base} {bank :
+    Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank lifted}
+  {first last reference : Hyperelliptic.Branches.BranchIsolation.Data.Index branches} {sheet : Fin 2}
 
 namespace Pair
 
@@ -122,7 +123,7 @@ theorem repeated_hole_area (hole : PuncturedGridFaces.BranchHole base.bank.toBra
         base.bank.toBranchCellBank point member).toLoop) walk
   calc
     _ = values.walk loop.reference.walk :=
-      (Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchRelations.Pair.repeated_area pair primitive).trans (walks
+      (Hyperelliptic.Meshes.PuncturedGrid.BasedBranchRelations.Pair.repeated_area pair primitive).trans (walks
         _).symm
     _ = values.walk loop.boundary := by
       rw [loop.reference_eq, EdgeValues.walk_append,
@@ -156,7 +157,7 @@ theorem repeated_hole_value (hole : PuncturedGridFaces.BranchHole base.bank.toBr
     (first := pair.closed.indexed ++ hole.liftedBoundary lifted.vertices lifted.edges) (last := [])
     (fun primitive => by
       rw [Stokes.edgeListArea_append,
-        Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchRelations.Pair.repeated_hole_area hole pair primitive]
+        Hyperelliptic.Meshes.PuncturedGrid.BasedBranchRelations.Pair.repeated_hole_area hole pair primitive]
       exact neg_add_cancel _) value anti
   rw [SewingRetraction.wordValue_append] at zero
   change _ + _ = 0 at zero
@@ -193,9 +194,9 @@ theorem reference_hole_value (hole : PuncturedGridFaces.BranchHole base.bank.toB
       firstReference.closed.indexed -
       SewingRetraction.wordValue value lastReference.closed.indexed -
       SewingRetraction.wordValue value (hole.liftedBoundary lifted.vertices lifted.edges) := by
-  rw [Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchRelations.Pair.reference_value pair firstReference
+  rw [Hyperelliptic.Meshes.PuncturedGrid.BasedBranchRelations.Pair.reference_value pair firstReference
       lastReference (bank.pair hole.index hole.index sheet),
-    Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchRelations.Pair.repeated_hole_value hole _ value anti]
+    Hyperelliptic.Meshes.PuncturedGrid.BasedBranchRelations.Pair.repeated_hole_value hole _ value anti]
   rfl
 
 /-- Opposite-seed pair values add to the two original doubled branch-reference readings.

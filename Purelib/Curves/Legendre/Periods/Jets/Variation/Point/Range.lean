@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Variation.Point
 public import Purelib.Curves.Legendre.Periods.Fibre
-public import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
+public import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -27,10 +27,10 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.RootIsolation.SquareRoot.Clearance
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Roots.SquareRoot.Clearance
 open Purelib.Polynomial.Dense.Gaussian
 
 variable {parameter point : Canonical} {count : Nat}

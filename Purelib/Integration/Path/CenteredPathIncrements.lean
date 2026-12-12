@@ -3,17 +3,18 @@ import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.List.OfFn.Basic
 
 import Purelib.Topology.Polygon.Stokes
-public import Purelib.Riemann.Periods.CenteredBilinearPath
-public import Purelib.Integration.Path.PairedIncrementArea
+public import Purelib.Integration.Periods.CenteredBilinearPath
+public import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Data.Vector.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
 
 public section
 
 /-! Read every adjacent increment from the retained centered vector. Its
 full paired increment area is exactly the cached centered path area. -/
 namespace Purelib.Integration.Path.CenteredPathIncrements
-open Purelib.Riemann.Periods
 open Purelib.Integration.Path
 open Purelib.Topology.Polygon
 
@@ -23,7 +24,7 @@ open scoped Purelib.Data.Nat
 
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint edgeArea)
 
-open Purelib.Riemann.Periods.CenteredBilinearPath (Sample)
+open Purelib.Integration.Periods.CenteredBilinearPath (Sample)
 
 variable {count : Nat}
 

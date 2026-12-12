@@ -3,41 +3,42 @@ module
 public import scripts.checkpoint.RootRefinement
 import Purelib.Geometry.Rational.Box.Grid
 public import Purelib.Approximation.Gaussian.Sequence.SamplePrefix
-public import Purelib.RootIsolation.Track.Approximation.Sampling
-import Purelib.Riemann.RootContinuation.CoherentRoot
-import Purelib.RootIsolation.Track.Newton.Refinement
-import Purelib.RootIsolation.Track.Basic
-public import Purelib.RootIsolation.Subdivision.WindingOne
-public import Purelib.RootIsolation.Newton.Search.Dyadic
-public import Purelib.RootIsolation.Track.Accelerated
+public import Purelib.Roots.Track.Approximation.Sampling
+import Purelib.Roots.Coherent.CoherentRoot
+import Purelib.Roots.Track.Newton.Refinement
+import Purelib.Roots.Track.Basic
+public import Purelib.Roots.Subdivision.WindingOne
+public import Purelib.Roots.Newton.Search.Dyadic
+public import Purelib.Roots.Track.Accelerated
 public import Purelib.Polynomial.Clearance.Box.Grid.Four.Replay.Lines
-public import Purelib.RootIsolation.Subdivision.Raw.Selection.Replay
-public import Purelib.RootIsolation.Newton.Band.Prepare
-public import Purelib.RootIsolation.FTA.Squarefree.Prepare
-public import Purelib.RootIsolation.Newton.Band.Replay
-public import Purelib.RootIsolation.Newton.Band.State.Replay
-public import Purelib.RootIsolation.Newton.Extraction.Source.Replay
-import Purelib.RootIsolation.Subdivision.Raw.Rebase
+public import Purelib.Roots.Subdivision.Raw.Selection.Replay
+public import Purelib.Roots.Newton.Band.Prepare
+public import Purelib.Roots.FTA.Squarefree.Prepare
+public import Purelib.Roots.Newton.Band.Replay
+public import Purelib.Roots.Newton.Band.State.Replay
+public import Purelib.Roots.Newton.Extraction.Source.Replay
+import Purelib.Roots.Subdivision.Raw.Rebase
 import Purelib.Polynomial.Elimination.Axis.Cuts
 import Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider
 import Purelib.System.FilePath
 import Purelib.Data.String.Basic
 import Purelib.System.IO
 
+open Purelib.Roots.Coherent
+
 public section
 
 namespace RawSubdivisionCheckpoint
 
-open Purelib.Riemann.RootContinuation
 open Purelib.Data.Rat.Bounds
 
 open Purelib
 open Purelib.Geometry.Rational
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
-open Purelib.RootIsolation.Newton.Band.Prepare
+open Purelib.Roots.Newton.Band.Prepare
 open Purelib.Polynomial.Elimination.Axis
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
 open Purelib.Polynomial.Clearance.Box.Line

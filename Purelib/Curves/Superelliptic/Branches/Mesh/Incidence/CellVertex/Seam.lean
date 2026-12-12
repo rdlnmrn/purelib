@@ -4,7 +4,7 @@ import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.InternalLeafVertex
 public import Purelib.Topology.Mesh.CornerWalks
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.LeafContacts
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions.VertexStar
-public import Purelib.RootIsolation.Power.MeshCoords.LeafContacts.Rows
+public import Purelib.Roots.Power.MeshCoords.LeafContacts.Rows
 import Purelib.Data.List.Membership
 
 /-! # Lift a geometric corner adjacency through its original paid ordinary seam -/
@@ -16,7 +16,7 @@ open Purelib.Data
 open Purelib.Data.List
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Power.Frame.Preparation.Region.Budget
 open Power.Frame.Preparation.Region.Budget.Mesh.Coordinates
 open Purelib.Topology.Mesh

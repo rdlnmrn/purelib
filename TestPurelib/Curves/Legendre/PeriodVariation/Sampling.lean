@@ -3,9 +3,11 @@ module
 public import Purelib.Curves.Legendre.Periods.Jets.Variation.Sampling
 public import Purelib.Curves.Legendre.Degeneration.UnitRoot
 import Purelib.Approximation.Gaussian.Process.Sampling
-public import Purelib.RootIsolation.SquareRoot.Owner.Transport
+public import Purelib.Roots.SquareRoot.Owner.Transport
 import Purelib.Data.Rat.Fraction.Square.Check
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Paid parameter variation from two retained original root owners
 
@@ -34,8 +36,6 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Rational
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology
 
 /-- The fixed original Legendre parameter shared by both row banks. -/
 @[expose] public def parameter : Canonical := ⟨3 / 2, 0⟩
@@ -66,7 +66,7 @@ public theorem target_radicand :
 /-- Construct the positive original track of the nonsquare target radicand in the same signed window. -/
 @[expose] public def targetOwner :
     SquareRootContinuationChain.Owner (Polynomials.curveValue (parameter + increment) 2) :=
-  RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter target_radicand
+  Roots.SquareRoot.Owner.Transport.castOwnerParameter target_radicand
     (Degeneration.UnitRoot.owner 1 ⟨3 / 4, 0⟩ (by decide +kernel))
 
 /-- Cache the certificate of the exact retained source owner. -/
@@ -84,7 +84,7 @@ private theorem source_box : sourceOwner.track.initial.box = window :=
 /-- The actual target track retains that same signed box. -/
 private theorem target_box : targetOwner.track.initial.box = window := by
   unfold targetOwner
-  exact (RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter_initial_box target_radicand
+  exact (Roots.SquareRoot.Owner.Transport.castOwnerParameter_initial_box target_radicand
     (Degeneration.UnitRoot.owner 1 ⟨3 / 4, 0⟩ (by decide +kernel))).trans
     (Degeneration.UnitRoot.owner_initial_box 1 ⟨3 / 4, 0⟩ (by decide +kernel))
 

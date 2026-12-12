@@ -6,8 +6,8 @@ import Purelib.Polynomial.Dense.Gaussian.Coprime.SquarefreeSide
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.RationalFunctions.Reduction.Nonzero
 import Purelib.RationalFunctions.Winding.Box.Basic
-public import Purelib.RootIsolation.Squarefree.Observation.Certified
-public import Purelib.RootIsolation.Squarefree.Observation.Separation
+public import Purelib.Roots.Squarefree.Observation.Certified
+public import Purelib.Roots.Squarefree.Observation.Separation
 
 import Purelib.RationalFunctions.Bounds.Outer.Box
 public import Purelib.RationalFunctions.Winding.Box.Outer
@@ -79,7 +79,7 @@ open Purelib.RationalFunctions
 end SquarefreeInput
 
 open Purelib.Polynomial in
-open Purelib.RootIsolation in
+open Purelib.Roots in
 open Purelib.RationalFunctions in
 /-- Degree-exact squarefree zero and pole observations with joint separation and outer winding.
 
@@ -112,7 +112,7 @@ structure SquarefreeResult
 constructive_injectivity SquarefreeResult
 
 open Purelib.Polynomial in
-open Purelib.RootIsolation in
+open Purelib.Roots in
 open Purelib.RationalFunctions in
 /-- Construct both certified squarefree observation families and their rational-function winding result.
 

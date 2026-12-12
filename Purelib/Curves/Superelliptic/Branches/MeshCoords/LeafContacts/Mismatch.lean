@@ -7,8 +7,13 @@ public import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence.InternalLeafD
 import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Geometry.Rational.Affine
-import Purelib.RootIsolation.Power.Mesh.Exterior
+import Purelib.Roots.Power.Mesh.Exterior
 import Purelib.Topology.Surface.Sewing.VertexSewing
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Paid primitive mismatch on the original internal leaf source contact -/
 
@@ -24,9 +29,8 @@ open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Mesh.EdgeBank (signedKey)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Sewing

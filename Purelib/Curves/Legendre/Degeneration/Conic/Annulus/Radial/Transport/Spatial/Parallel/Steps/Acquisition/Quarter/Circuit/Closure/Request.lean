@@ -10,8 +10,12 @@ import Purelib.Curves.Legendre.Periods.Jets.Source.Row
 import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Integration.Path.Primitive.Cells.Targets
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.SquareRoot
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Joint original row/source allocations on the same actual paid circuit
@@ -32,10 +36,10 @@ namespace Steps.Acquisition.Quarter.Circuit
 
 open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Roots.OwnerTracePath (OwnerPath)
 
-open Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
+open Purelib.Roots.OwnerTracePath.OwnerPath
 
 variable {site : Fin 2} {parameter : Canonical}
 variable {circuit : Transport.Circuit site parameter}
@@ -70,7 +74,7 @@ open Purelib.Integration.Path.Primitive.PrimitiveEdge
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
 attribute [local irreducible] coordinate
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 namespace Closure.Result
 

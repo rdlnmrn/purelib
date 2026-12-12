@@ -1,13 +1,15 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Parameter.Bounds
-public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Arithmetic
+public import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Arithmetic
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Process.Apart.Preparation
 import Purelib.Approximation.Gaussian.Name.Coherent.Apart
 import Purelib.Approximation.Gaussian.Name.Coherent.Transport
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Allowance
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Full cubic root certificates retaining the original fixed-point channels
 
@@ -28,8 +30,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Basic (UnitVertex)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed

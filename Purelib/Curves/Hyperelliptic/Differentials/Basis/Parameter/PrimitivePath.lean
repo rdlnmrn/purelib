@@ -3,9 +3,11 @@ module
 public import Purelib.Curves.Hyperelliptic.Differentials.Basis.Parameter.EvenColumn
 public import Purelib.Curves.Hyperelliptic.Differentials.Basis.Parameter.Exact
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation.OwnerPath
-public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Integration
+public import Purelib.Integration.Path.OwnerTracePrimitive
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
+
+open Purelib.Roots
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # The exact primitive contributions of the original parameter reduction on a lifted cycle -/
@@ -24,8 +26,8 @@ open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Reduction (Preparation)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Integration.Path.Primitive (ClosedPrimitiveBoundary)
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.OwnerTraceReadings (Owner OwnerJoin)
+open Purelib.Roots
+open Purelib.Roots.OwnerTraceReadings (Owner OwnerJoin)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {jet : Jet curve}
 variable {preparation : Preparation curve.polynomial curve.squarefree}

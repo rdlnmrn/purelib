@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Superelliptic.Infinity.VertexPayments.Clock.Word
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.InversePower
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord
+public import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord
 import Purelib.Geometry.Rational.Affine
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
@@ -18,7 +18,7 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
   {charts : ComponentCoordinates products} {coefficients : GaussianVector curve.differentialDimension}
@@ -46,7 +46,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Affine (normSq_line_sub)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint EndpointWord dyadicEdges)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint EndpointWord dyadicEdges)
 
 /-- The fixed ordinary affine direction of the original signed coarse occurrence. -/
 @[expose] public def ordinarySpanSq (saved : BoundaryGrid retained neighborhoods higher movementStart)
@@ -112,7 +112,6 @@ public theorem ordinary_edge_span {depth : Nat} {left right : Endpoint}
   have width := width_sq_symm edge.left.parameter edge.right.parameter
   exact (congrArg₂ (fun a b : Canonical => normSq (a - b)) firstRead lastRead).trans
     ((normSq_line_sub _ _ _ _).trans (congrArg (ordinarySpanSq saved source * ·) width))
-
 
 end ClockWord
 end BoundaryGrid.SourceVertexPayments

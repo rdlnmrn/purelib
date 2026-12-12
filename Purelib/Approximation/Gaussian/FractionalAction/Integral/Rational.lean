@@ -6,6 +6,7 @@ import Purelib.Geometry.Projective.Line.Gaussian
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Homogeneous
 import Purelib.Approximation.Gaussian.Provenance.Rational.Division
 public import Purelib.Approximation.Gaussian.Division.Prepared.Rational
+public import Purelib.Approximation.Gaussian.Division.Prepared.Quotient
 import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
 import Purelib.Data.Gaussian.Cast
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic

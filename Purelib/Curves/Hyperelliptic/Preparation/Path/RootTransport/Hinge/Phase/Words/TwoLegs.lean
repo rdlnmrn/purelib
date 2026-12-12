@@ -13,10 +13,10 @@ open Purelib.Data.Rat
 open Fraction (Rational)
 open Purelib.Geometry.Rational
 open Purelib.Polynomial.Dense.Bivariate
-open Purelib.RootIsolation.Progressive.Braid.Projected
+open Purelib.Roots.Progressive.Braid.Projected
 open DirectionChange (Events Orders)
 
-open Purelib.RootIsolation.Owner.Family.Basic (OwnerFamily)
+open Purelib.Roots.Owner.Family.Basic (OwnerFamily)
 
 variable {family : Basic.DenseBivariate Canonical} {origin direction nextOrigin nextDirection : Canonical}
   {interval nextInterval : Interval.Bounds}
@@ -70,7 +70,7 @@ open Purelib.Data.Rat
 open Fraction (Rational)
 open Purelib.Geometry.Rational
 open Purelib.Polynomial.Dense.Bivariate
-open Purelib.RootIsolation.Progressive.Braid.Projected
+open Purelib.Roots.Progressive.Braid.Projected
 open DirectionChange (Events Orders)
 
 variable {family : Basic.DenseBivariate Canonical} {origin direction nextOrigin nextDirection : Canonical}

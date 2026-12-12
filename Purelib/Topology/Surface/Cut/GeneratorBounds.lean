@@ -1,7 +1,7 @@
 module
 import Purelib.Data.List.Map
 
-public import Purelib.Riemann.Readings.PrimitiveAreaBounds
+public import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
 public import Purelib.Topology.Surface.Cut.WordArea
@@ -18,9 +18,8 @@ import Purelib.Data.Vector.Basic
 
 open Purelib.Data.List
 
-open Purelib.Riemann.Readings
-
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Topology.Polygon
 
@@ -53,7 +52,7 @@ open Purelib.Topology.Surface.Cut.WordAreaBounds
 open Purelib.Topology.Surface.Word.ProjectedEdgePairs (ProjectedEdgePairing)
 open Purelib.Topology.Surface.Cut.BoundaryWord (CutBoundaryWord)
 open Purelib.Topology.Surface.Cut.WordArea.CutBoundaryWord (AreaSample)
-open Purelib.Riemann.Readings.PrimitiveAreaBounds (AreaCoordinate)
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds (AreaCoordinate)
 
 open Purelib.Topology.Polygon.Stokes (OrientedEdge PrimitivePoint)
 

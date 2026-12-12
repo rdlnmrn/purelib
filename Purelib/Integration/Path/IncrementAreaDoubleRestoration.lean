@@ -3,7 +3,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 public import Purelib.Integration.Path.IncrementAreaReplacement
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic

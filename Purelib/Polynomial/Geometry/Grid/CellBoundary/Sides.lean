@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary.Walk
-public import Purelib.Riemann.Meshes.GridLiftedDualSteps
+public import Purelib.Geometry.Rectangle.Partition.GridSide
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Filter
 import Purelib.Data.List.Map
@@ -23,7 +23,7 @@ rebuilding those words. Matching cells retain exactly reversed side words.
 
 public section
 
-namespace Purelib.Riemann.Meshes.GridLiftedDualSteps.GridSide
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps.GridSide
 
 open Purelib.Data
 open Purelib.Data.List
@@ -732,4 +732,4 @@ theorem opposite_mem_boundary (side : GridSide) (depth : Nat) {first last : Box}
     (Eq.ndrec (motive := fun word => edge.swap ∈ word)
       ((PreparedBoxBoundary.mem_reverseEdges _ edge).mpr member) (side.edges_opposite depth matching).symm)
 
-end Purelib.Riemann.Meshes.GridLiftedDualSteps.GridSide
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps.GridSide

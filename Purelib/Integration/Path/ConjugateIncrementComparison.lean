@@ -3,8 +3,8 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.List.Map
 
-public import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+public import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Integration.Path.PairedIncrementComparison
 import Purelib.Data.Rat.Fraction.Field
@@ -15,7 +15,7 @@ import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 public import Purelib.Data.Gaussian.Norm.Bounds
 
-open Purelib.Riemann.Readings.PrimitiveAreaBounds.PrimitivePoint (Bounded)
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds.PrimitivePoint (Bounded)
 
 public section
 
@@ -45,7 +45,6 @@ private theorem conj_sub (first last : Basic.Canonical) : Data.Gaussian.Basic.co
 section
 open Purelib.Data.Gaussian
 open Purelib.Integration.Path
-open Purelib.Riemann.Readings
 open Purelib.Topology.Polygon
 /-- Conjugating the first primitive coordinate preserves its original two-coordinate squared-norm bound. -/
 theorem conjugateFirst_bounded {point : Stokes.PrimitivePoint} {bound : PairedIncrementArea.Coordinate}
@@ -74,7 +73,6 @@ end
 open Purelib.Data.Gaussian in
 open Purelib.Data.List in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Readings in
 open Purelib.Topology.Polygon in
 /-- First-coordinate conjugation preserves the original fourth-power paired area-difference estimate.
 

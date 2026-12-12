@@ -7,7 +7,7 @@ import Purelib.Data.Nat.Schedule.PositiveStride
 import Purelib.Examples.Integration.Polynomial.Gaussian.Partition.WorkedExamples
 import Purelib.Integration.Program.Gaussian.Cached.Schedule
 
-import Purelib.CCL.Progressive.IntegrationPrograms
+import Purelib.Integration.CCL.Programs
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Data.Gaussian.Basic
@@ -32,7 +32,7 @@ open Purelib
 open Purelib.Data.Rat
 open Purelib.Examples
 open Purelib.Integration
-open Purelib.CCL.Progressive.IntegrationPrograms (polynomialProgram)
+open Purelib.Integration.CCL.Programs (polynomialProgram)
 
 /-- Seeking below the schedule offset retains local index zero. -/
 theorem seek_before_offset :

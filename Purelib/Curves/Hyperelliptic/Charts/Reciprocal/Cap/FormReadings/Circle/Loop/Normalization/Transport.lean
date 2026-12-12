@@ -9,6 +9,8 @@ import Purelib.Approximation.Gaussian.Division.Prepared.Quotient
 import Purelib.Approximation.Rational.Geometric.Scale
 import Purelib.Tactic.Ring
 
+open Purelib.Integration.InverseModel
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Signed four-quarter programmes with their retained logarithmic normalization
 
@@ -32,8 +34,8 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.RationalFunctions.Curve.Canonical.Circle
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
-open Purelib.Riemann.Normalization
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed

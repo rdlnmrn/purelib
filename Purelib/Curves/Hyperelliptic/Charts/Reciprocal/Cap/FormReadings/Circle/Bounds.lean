@@ -14,6 +14,8 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
+open Purelib.Integration.InverseModel
+
 /-! # Retained polynomial bounds for the actual circle form numerator
 
 The same original padded numerator supplies a polynomial in the actual cap
@@ -37,8 +39,8 @@ open Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Normalization.InverseModelRootChannels
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Integration.InverseModel.InverseModelRootChannels
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed

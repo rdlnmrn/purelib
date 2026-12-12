@@ -21,7 +21,7 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian
 open Primitive.Certificate (DensePrimitive)
 open Bounds.Box (denseLipschitzBound denseLipschitzBound_pos)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary.Continuations.Lift.Cycle.BranchOverlaps

@@ -4,7 +4,7 @@ public import Purelib.Polynomial.Piecewise.Basic
 import Purelib.Polynomial.Piecewise.Rolle
 public import Purelib.Polynomial.Piecewise.Morse
 import Purelib.LinearAlgebra.SpectralFlow.Scalar.BoundaryAlgebraic
-public import Purelib.RootIsolation.Sturm.Cut.Basic
+public import Purelib.Roots.Sturm.Cut.Basic
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -25,7 +25,7 @@ open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial.Dense.Derivative (derivative)
 open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
 open Purelib.LinearAlgebra.SpectralFlow.Scalar
-open Purelib.RootIsolation.Sturm.Cut (SingletonCut)
+open Purelib.Roots.Sturm.Cut (SingletonCut)
 
 /-! ## 1. Rational partition variation and monotonicity telescoping -/
 

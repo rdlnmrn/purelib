@@ -15,19 +15,19 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockPar
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockPoints
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.RectangularPairedPointBanks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
-import Purelib.Riemann.Paths.RectangularPairedSegments
-import Purelib.Riemann.Paths.RectangularParentTraceSteps
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Paths.RectangularTraceParameterReadings
-import Purelib.Riemann.Readings.RectangularMatchedObservationSides
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.RectangularPairedPointBanks
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace
+import Purelib.Geometry.Rectangle.Partition.RectangularPairedSegments
+import Purelib.Curves.Hyperelliptic.Paths.RectangularParentTraceSteps
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Curves.Hyperelliptic.Paths.RectangularTraceParameterReadings
+import Purelib.Integration.Readings.RectangularMatchedObservationSides
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -48,12 +48,23 @@ import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.InverseModel
+open Purelib.Integration.Readings
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Geometry.Rectangle.Partition
 
 public section
 
@@ -62,15 +73,15 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ReverseSour
 
 open Purelib.Curves
 open Purelib.Geometry
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Data.Rat.Fraction.Compatibility
-variable {lc lr rc rr genus depth : Nat} {lg : Normalization.RectangularInverseModels.Geometry lc lr} {rg :
-  Normalization.RectangularInverseModels.Geometry rc rr}
-  {piece : Paths.RectangularPairedSegments.PairedSegmentPiece lg rg} {curve : Basic.HyperellipticCurve
+variable {lc lr rc rr genus depth : Nat} {lg : RectangularInverseModels.Geometry lc lr} {rg :
+  RectangularInverseModels.Geometry rc rr}
+  {piece : RectangularPairedSegments.PairedSegmentPiece lg rg} {curve : Basic.HyperellipticCurve
     genus} {differential : Differentials.Basic.Differential genus}
   {parent : Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential} {first last :
-    Normalization.InverseRootPolynomial.Coordinate}
+    InverseRootPolynomial.Coordinate}
 
 /-- The original reversed dyadic parameter step is bounded by the retained dyadic mesh width.
 
@@ -82,10 +93,10 @@ theorem dyadic_reverse_step_le {trace : Integration.RectangularPairedPointBanks.
     (lastNonnegative : 0 ≤ last) (firstLe : first ≤ 1) (edge : Fin (Paths.RectangularDyadicPairedTrace.dyadicCount
       depth)) :
     transport.parameters edge.castSucc - transport.parameters edge.succ ≤ (1 / 2 :
-      Normalization.InverseRootPolynomial.Coordinate)^depth := open Data.Rat in by
+      InverseRootPolynomial.Coordinate)^depth := open Data.Rat in by
   have step := Paths.RectangularParentTraceSteps.dyadic_step transport retained edge
   have reversed : transport.parameters edge.castSucc - transport.parameters edge.succ =
-      (1 / 2 : Normalization.InverseRootPolynomial.Coordinate)^depth * (first - last) := by
+      (1 / 2 : InverseRootPolynomial.Coordinate)^depth * (first - last) := by
     calc
       _ = -(transport.parameters edge.succ - transport.parameters edge.castSucc) := by ring1
       _ = _ := by rw [step]; ring1
@@ -101,9 +112,9 @@ namespace SourceBlockParameters
 
 open Purelib.Curves
 open Purelib.Geometry
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -125,16 +136,16 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     sample otherSample fine}
   {lc lr rc rr : Nat} {lg : RectangularInverseModels.Geometry lc lr} {rg :
     RectangularInverseModels.Geometry rc rr}
-  {leftCuts : Paths.RectangularSegmentSplitting.GridCuts lg} {rightCuts : Paths.RectangularSegmentSplitting.GridCuts rg}
+  {leftCuts : RectangularSegmentSplitting.GridCuts lg} {rightCuts : RectangularSegmentSplitting.GridCuts rg}
     {leftBox rightBox : Rational.Box}
-  {left : Meshes.RectangularObservationMesh.ObservationMesh leftCuts leftBox} {right :
-    Meshes.RectangularObservationMesh.ObservationMesh rightCuts rightBox}
+  {left : RectangularObservationMesh.ObservationMesh leftCuts leftBox} {right :
+    RectangularObservationMesh.ObservationMesh rightCuts rightBox}
   {depth : Nat}
 
 section Horizontal
 variable {leftRow : Fin left.partition.y.intervals.length} {rightRow : Fin right.partition.y.intervals.length}
   {height : InverseRootPolynomial.Coordinate} {side :
-    Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide left right leftRow rightRow
+    RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide left right leftRow rightRow
     height}
 /-- A reversed horizontal matched trace retains its original source endpoints and dyadic reverse-step bounds. -/
 theorem horizontalParameters_reverse_bounds (trace : side.Trace depth) (column : Fin left.partition.x.intervals.length)
@@ -161,7 +172,7 @@ end Horizontal
 section Vertical
 variable {leftColumn : Fin left.partition.x.intervals.length} {rightColumn : Fin right.partition.x.intervals.length}
   {horizontal : InverseRootPolynomial.Coordinate} {side :
-    Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide left right leftColumn rightColumn
+    RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide left right leftColumn rightColumn
     horizontal}
 /-- A reversed vertical matched trace retains its original source endpoints and dyadic reverse-step bounds. -/
 theorem verticalParameters_reverse_bounds (trace : side.Trace depth) (row : Fin left.partition.y.intervals.length)

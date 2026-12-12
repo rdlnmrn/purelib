@@ -7,11 +7,11 @@ import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Matching
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Readings
 import Purelib.Curves.Superelliptic.Infinity.FibreMatching.AffineSelection
 import Purelib.Curves.Superelliptic.Branches.MeshCoords
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
+import Purelib.Roots.Power.Mesh.Edges.Coordinates
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord
 
 /-! The original final target and endpoint programs of a materialized paid signed word. -/
 
@@ -23,9 +23,9 @@ open Purelib.Data
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank (Entry)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank (Entry)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Basic (Named)

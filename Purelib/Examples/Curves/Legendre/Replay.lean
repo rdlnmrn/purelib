@@ -3,10 +3,10 @@ import Purelib.Data.CCL.Transducer.Machine.Advance
 public import Purelib.Examples.Curves.Legendre.Prepared.LoopBase
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Replay
 
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Integration.CertifiedProgram
-import Purelib.Riemann.Periods.PeriodMatrix
-public import Purelib.Riemann.Periods.PeriodReplay
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+public import Purelib.Integration.Periods.PeriodReplay
 import Purelib.Approximation.Gaussian.Name.CCL.Output
 import Purelib.Data.CCL.Transducer.Machine.Basic
 import Purelib.Examples.Curves.Legendre.LoopBaseBranches
@@ -14,7 +14,9 @@ import Purelib.Geometry.Path.Gaussian.Lifted.Family
 import Purelib.Geometry.Path.Gaussian.Lifted.Refinement
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Basic
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Record
-import Purelib.Riemann.Integration.PreparedRefinementProgramCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementProgramCore
+
+open Purelib.Integration.Periods
 
 public section
 
@@ -33,11 +35,11 @@ or claim a timing bound for a concrete request.
 
 namespace Purelib.Examples.Curves.Legendre.Replay
 
-open Purelib.CCL
+open Purelib.Integration.CCL
 open Purelib
 open Purelib.Examples
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Examples.Curves.Legendre.Prepared
 
@@ -56,7 +58,7 @@ abbrev Request := CertifiedProgram.Request
 
 /-- The A-period replay entry with its exact standard differential, retained cycle and finite cached program. -/
 @[expose] def aEntry (context : LoopBase.PreparedLegendreContext) (cacheCount : Nat) :
-    Periods.PeriodReplay.Entry baseCurve :=
+    PeriodReplay.Entry baseCurve :=
   ⟨Periods.PeriodMatrix.standardDifferential 0,
     ⟨fun _ => (LoopBase.aPeriodScheduleOfContext context).cycle⟩,
     LoopBase.aPeriodProgramOfCache context
@@ -64,7 +66,7 @@ abbrev Request := CertifiedProgram.Request
 
 /-- The B-period replay entry whose construction leaves the A-entry cache unforced. -/
 @[expose] def bEntry (context : LoopBase.PreparedLegendreContext) :
-    Periods.PeriodReplay.Entry baseCurve :=
+    PeriodReplay.Entry baseCurve :=
   ⟨Periods.PeriodMatrix.standardDifferential 0,
     ⟨fun _ => (LoopBase.bPeriodScheduleOfContext context).cycle⟩,
       LoopBase.bPeriodProgramOfContext context⟩
@@ -83,7 +85,7 @@ theorem b_entry_cycle (context : LoopBase.PreparedLegendreContext) (cacheCount :
 theorem a_observation_replay (context : LoopBase.PreparedLegendreContext) (cacheCount : Nat)
   (request : Request) (count : Nat) :
     Integration.Program.Gaussian.CCL.Replay.Observation.Transcript.replay
-        (Progressive.IntegrationReplay.control (aEntry context cacheCount).cached) request count
+        (Queries.control (aEntry context cacheCount).cached) request count
         ((aEntry context cacheCount).record request count).trace =
       .ok ((aEntry context cacheCount).record request count).observation :=
   (aEntry context cacheCount).replay request count
@@ -92,7 +94,7 @@ theorem a_observation_replay (context : LoopBase.PreparedLegendreContext) (cache
 theorem b_observation_replay (context : LoopBase.PreparedLegendreContext) (request :
   Request) (count : Nat) :
     Integration.Program.Gaussian.CCL.Replay.Observation.Transcript.replay
-        (Progressive.IntegrationReplay.control (bEntry context).cached) request count
+        (Queries.control (bEntry context).cached) request count
         ((bEntry context).record request count).trace =
       .ok ((bEntry context).record request count).observation :=
   (bEntry context).replay request count

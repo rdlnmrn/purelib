@@ -3,11 +3,11 @@ module
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared
 public import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh.Entries
 public import Purelib.Data.List.DependentProduct
-public import Purelib.Riemann.Integration.PreparedCoveredParentLists
-public import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Integration.PreparedCoveredParentLists.Entries
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedCoveredParentLists
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Integration.PreparedCoveredParentLists.Entries
 import Purelib.Data.List.Append
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
 
 /-! # Stored original six-channel sources at covered parent occurrences
 
@@ -27,11 +27,11 @@ open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.List (DependentProduct)
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {count : Nat} {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)}
@@ -173,7 +173,7 @@ end Cells
 
 section PrefixSuffix
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
 /-- Cut the retained source product at a finite parent count without preparing any source again.
 
@@ -220,7 +220,7 @@ end PrefixSuffix
 
 section Split
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 open Purelib.Data.List
 
 /-- The exact parent and patch of one original prepared occurrence. -/

@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 
 public import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Coframe.North.Angular
 public import Purelib.Examples.RationalFunctions.MappedBoxSewing.CoframeNorth.AngularSource
@@ -30,6 +31,8 @@ public import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Approximation.Gaussian.Equivalence
 
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
+
 /-!
 # Local positive frame density on the original radial chart
 The original chart and pullback caches remain private in their parent, whose
@@ -60,7 +63,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Coherent.Additive
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.RationalFunctions.Multivariate.RationalFunction
-open Purelib.Riemann.Periods
 
 /-- Retain exactly the actual increasing bottom/right and descending top/left programme owners. -/
 @[expose] public def programs : VectorData RefinementProgram 4 :=
@@ -168,10 +170,10 @@ private theorem sampleMeaning_original : sampleMeaning = Comparison.geometricNam
     Source.geometric geometric scale scale_nonnegative sample_le := by rfl
 
 /-- The cached area output is already the original geometric programme name, with no head factor rebuilt. -/
-private theorem area_name : Source.output.name = (PeriodMatrix.geometricNamed Source.geometric).name := rfl
+private theorem area_name : Source.output.name = (geometricNamed Source.geometric).name := rfl
 
 /-- Adopt the same area head through its exact original name equation, without reconstructing a controller. -/
-public def areaMeaning : NamedEquivalent Source.output.name (PeriodMatrix.geometricNamed Source.geometric).name :=
+public def areaMeaning : NamedEquivalent Source.output.name (geometricNamed Source.geometric).name :=
   Eq.ndrec (motive := fun endpoint => NamedEquivalent Source.output.name endpoint)
     (NamedEquivalent.refl Source.output.name) area_name
 

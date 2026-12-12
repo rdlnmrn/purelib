@@ -6,7 +6,7 @@ public import Purelib.Integration.Exponential.Geometry.Policy
 import Purelib.Integration.Partition.QuadraticWeight
 import Purelib.Integration.Partition.Unit.Basic
 
-import Purelib.CCL.Progressive.IntegrationPrograms
+import Purelib.Integration.CCL.Programs
 import Purelib.Integration.Partition.Uniform.QuadraticWeight
 import Purelib.Integration.Polynomial.Gaussian.Segment.Basic
 import Purelib.Integration.Program.Gaussian.Cached.Basic
@@ -38,7 +38,7 @@ theorem uniform_policy_amplification (initialExtra growth stage : Nat) :
   Uniform.QuadraticWeight.uniform_amplification (initialExtra + growth * stage)
 
 open Purelib.Approximation.Rational in
-open Purelib.CCL.Progressive in
+open Purelib.Integration.CCL in
 open Purelib.Data.Rat in
 open Purelib.Integration.Exponential in
 open Purelib.Integration.Partition in
@@ -46,7 +46,7 @@ open Purelib.Integration.Partition in
 -/
 theorem uniform_compiled_allowance (depth extra extraDepth : Nat) :
     (Cached.compile depth
-      (Partition.Unit.Normalized.ofRequest (IntegrationPrograms.uniformCuts extra)) extraDepth).allowance =
+      (Partition.Unit.Normalized.ofRequest (Programs.uniformCuts extra)) extraDepth).allowance =
         quarterRadius 10 depth := by
   rw [Cached.compile_allowance, Uniform.QuadraticWeight.uniform_amplification,
     Fraction.Field.one_mul]

@@ -15,20 +15,20 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedNumerics
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ContinuedComparison.Entry
-import Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Branches.PreparedPolynomialSheetPropagation
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Primitive
-import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Integration.PreparedParentSplitSelection
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitSelection
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
-import Purelib.Riemann.Branches.ContainedPreparedPolynomialSheets
+import Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements
+import Purelib.Curves.Hyperelliptic.Branches.ContainedPreparedPolynomialSheets
 import Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularPrimitiveModels
-import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Rectangular.RectangularPrimitiveModels
+import Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy
 import Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment
 import Purelib.Integration.Polynomial.Rectangle.Accuracy.FragmentIndex
 import Purelib.Data.Rat.Geometric.QuarterRadius
@@ -36,11 +36,11 @@ import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Approximation.Rational.Budget.Weighted
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Nat.Order
-import Purelib.Riemann.Integration.RectangularSharedPrimitives
-import Purelib.Riemann.Readings.RectangularPointReadings.Mesh
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.RegularFaceInverseModels
-import Purelib.Riemann.Normalization.RectangularInverseModels
+import Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings.Mesh
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Curves.Hyperelliptic.Normalization.RegularFaceInverseModels
+import Purelib.Integration.InverseModel.RectangularInverseModels
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -51,23 +51,22 @@ import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Primitive
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Stage
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Stage.Occurrences
-import Purelib.Riemann.Topology.PreparedRefinementRootChains
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.OwnerTracePath
+import Purelib.Roots.SquareRoot.Grid.Walk.ChainComparison
+import Purelib.Roots.SquareRoot.Grid.Walk
+import Purelib.Roots.Continuation.RootOwnerFrames
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Blocks
-import Purelib.Riemann.RootContinuation.RootPathTransport
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Paths.ClearBoxPathWinding
-import Purelib.Riemann.Paths.ClearBoxPaths
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.Blocks
+import Purelib.Roots.Continuation.RootPathTransport
+import Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
+import Purelib.Roots.Continuation.ClearBoxPaths
 import Purelib.Geometry.Rational.Box.Hull
 import Purelib.Geometry.Rational.Box.Point
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Clearance.Box.Region
 import Purelib.Tactic.QuotientFreeOmega
@@ -77,8 +76,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.SynchronizedPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.CornerRequests
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
 import Purelib.Curves.Legendre.Periods.Fibre.Paired
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Circuit.Sources.Assembly
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Circuit.Faces.Coordinates
@@ -86,11 +85,18 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Chain.PathBoundary
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchCutCoordinates
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Realization
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Geometry.Rectangle.Partition
+open Purelib.Roots
+
+open Purelib.Roots.Continuation
 
 namespace Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
 
@@ -104,7 +110,7 @@ open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchCutCoordinates
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
 open Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider (AxisClearances)
@@ -226,18 +232,18 @@ open Purelib.Geometry.Rational.Box
 open Purelib.Polynomial.Geometry (ClearPath)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
 open Purelib.Polynomial.Winding.Polygon.Basic (chainRaw)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.RootContinuation
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
 section RetainedBlock
 
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Polynomial.Geometry.Grid
@@ -346,17 +352,17 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces.Framed
   (OwnerWalkFaces)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks.LiftedMesh.AssignedSegments
   (Comparisons)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels.PreparedPath.CoveredSegments
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels.PreparedPath.CoveredSegments
   (ParentCaches)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Polynomial.Geometry.Grid.FromStates (ContainsVertex)
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
 
 section RetainedMiddle
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 variable {frame : Paths.Frame parameter}
   {branches : BranchIsolation.Data (Fibre.frameCurve frame)}
@@ -379,13 +385,13 @@ private def retainedMiddle_anchor :
     Σ selected : RootOwnerFrames.OwnerSelection
         (lifted.frames.frameAt first firstOn).owners owner,
       Σ anchorSheet : Fin 2,
-        RootIsolation.SquareRoot.Grid.RootEdgeBank.LiftedWalk lifted.edges
+        Roots.SquareRoot.Grid.RootEdgeBank.LiftedWalk lifted.edges
           (Cuts.Ambient (Fibre.frameCurve frame)).anchor anchorSheet first selected.index :=
   let selected := (lifted.frames.frameAt first firstOn).select owner
   let connector := LoopMonodromy.Grid.connect base.bank.grid
     (Cuts.Ambient (Fibre.frameCurve frame)).anchor first
     (BasedBranchTours.FramedBranchCellBank.baseMember base.bank) firstOn
-  let anchorSheet := RootIsolation.SquareRoot.Grid.EdgeBank.RootEdgeBank.target
+  let anchorSheet := Roots.SquareRoot.Grid.EdgeBank.RootEdgeBank.target
     lifted.edges connector.reverse selected.index
   ⟨selected, anchorSheet, connector,
     BasedBranchTours.FramedBranchCellBank.baseMember base.bank, firstOn,
@@ -450,15 +456,15 @@ section RectangularSource
 
 open Purelib.Curves.Legendre.Periods.Jets.Source.Cell (PreparedParents)
 open Purelib.Curves.Legendre.Periods.Jets.Source (Cell)
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (Named RootChain)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (Named RootChain)
 open Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents (RectangularSplits)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Paths.PreparedPathTrace (TracedPath)
-open Purelib.Riemann.Normalization.RectangularInverseModels renaming Geometry → RectangularGeometry
-open Purelib.Riemann.Normalization.RegularFaceInverseModels (Clearance Bounds)
-open Purelib.Riemann.Meshes.RectangularFaceModels (RectangularPatch)
-open Purelib.Riemann.Integration.RectangularPrimitiveModels (Primitives)
-open Purelib.Riemann.Integration.RectangularPrimitiveAccuracy (GridPrimitiveAccuracy)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace (TracedPath)
+open Purelib.Integration.InverseModel.RectangularInverseModels renaming Geometry → RectangularGeometry
+open Purelib.Curves.Hyperelliptic.Normalization.RegularFaceInverseModels (Clearance Bounds)
+open Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels (RectangularPatch)
+open Purelib.Integration.Rectangular.RectangularPrimitiveModels (Primitives)
+open Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy (GridPrimitiveAccuracy)
 open Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment (FragmentAccuracy)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Approximation.Rational
@@ -467,35 +473,35 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Approximation.Rational.Budget.Aggregate (countCoordinate)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBudgets (Budgets)
-open Purelib.Riemann.Readings.RectangularPointReadings (PointReadings)
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Comparison.PrimitiveEdgeComparison (PrimitiveOverlapBounds)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.RectangularSegmentSplitting (GridCuts SegmentPiece)
+open Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings (PointReadings)
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison (PrimitiveOverlapBounds)
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Integration.Rectangular.RectangularSegmentSplitting (GridCuts SegmentPiece)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Data.Gaussian
 open Purelib.Polynomial.Geometry (ClearPath)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData (DomainPrimitives)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks.LiftedMesh (SegmentComparison)
-open Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh (SegmentFace)
-open Purelib.Riemann.Paths.PreparedPathDecomposition (CoveredSegment)
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedMesh (SegmentFace)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition (CoveredSegment)
+open Purelib.Curves.Hyperelliptic.Readings
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.FaceModels (Entry)
-open Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation.InverseRootPolynomial
-open Purelib.Riemann.Normalization.TransportedFaceInverseModels (TransportedCell)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Branches.PreparedPolynomialSheetPropagation.InverseRootPolynomial
+open Purelib.Curves.Hyperelliptic.Normalization.TransportedFaceInverseModels (TransportedCell)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Integration.PreparedParentSplitting (prepared_point_eq)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting (prepared_point_eq)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes (traced_parent_reached)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Integration
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths (EnteredPath)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 
 variable {basis : Hyperelliptic.Differentials.Basic.Differential 1} {parentSheet : Fin 2}
 variable (cache : ParentCache middle basis parentSheet)
@@ -746,7 +752,7 @@ private theorem retainedMiddle_rectangular_source
       ((Model.overlapRefine (common.transported.cell piece.column piece.row).model) index)
       (parent.edge.point piece.interval.lower) (parent.edge.rootName piece.interval.lower firstInside) := by
     intro otherCount otherPatch otherInside otherSample roots otherIndex
-    exact Riemann.Normalization.TransportedFaceInverseModels.TransportedCell.prepared_query_aligned
+    exact Curves.Hyperelliptic.Normalization.TransportedFaceInverseModels.TransportedCell.prepared_query_aligned
       (curve := Fibre.frameCurve frame) (entered := entered)
       (cell := common.transported.cell piece.column piece.row)
       prefixInside basis degreePositive reference parent reached piece.interval.lower firstInside

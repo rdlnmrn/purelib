@@ -19,7 +19,7 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodCoordinates
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Topology.Surface.Boundary.BoundaryCoordinates
 import Purelib.Topology.Surface.Cut.BoundaryPairs
 import Purelib.Topology.Surface.Cut.IntegralPairing
@@ -28,14 +28,14 @@ import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OwnedPuncturedMesh
 
-public import Purelib.Riemann.Periods.PairedPeriodPairingBridge
+public import Purelib.Curves.Hyperelliptic.Periods.PairedPeriodPairingBridge
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.ValueWordLinearity
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Data.Int.Cast.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
 import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -47,12 +47,12 @@ import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Data.Vector.Dependent
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.Spanning
-import Purelib.Riemann.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Mathlib.Algebra.Group.Defs
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Tactic.Ring
 
@@ -86,7 +86,7 @@ open Data
 open Data.Gaussian.Norm.Sum
 open Data.Rat
 open Integration.Path
-open Riemann.Periods
+open Curves.Hyperelliptic.Periods
 open Topology.Surface.Boundary.BoundaryCoordinates
 open Topology.Surface.Cut.BoundaryPairs.SewingForest
 open Topology.Surface.Cut.IntegralPairing
@@ -96,13 +96,14 @@ open Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.ValueWordLinearity
 open Topology.Polygon.Stokes
 open _root_.Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open _root_.Purelib.Data.Gaussian.Basic (Canonical conj_add conj_mul conj_zero)
-open _root_.Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open _root_.Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open _root_.Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank
   (Ordered)
 open _root_.Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs.Ordered (Paired)
 open _root_.Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodCoordinates (ClosedCoordinates CutBank)
 open _root_.Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)
-open _root_.Purelib.Riemann.Periods.PairedPeriodPairingBridge (generatorValues chordValues chordPart residualPart)
+open _root_.Purelib.Curves.Hyperelliptic.Periods.PairedPeriodPairingBridge (generatorValues chordValues chordPart
+  residualPart)
 open _root_.Purelib.Topology.Surface.Cut.IntegralPairing renaming CutBoundaryWord -> IntegralPairing
 open _root_.Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
 open _root_.Purelib.Topology.Surface.Sewing.SewingRetraction (wordValue faceValue)

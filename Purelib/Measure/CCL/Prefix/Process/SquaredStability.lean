@@ -83,7 +83,6 @@ open Purelib.Data.CCL.Encoding in
 open Purelib.Data.Rat in
 open Purelib.Geometry.Projective in
 open Purelib.Measure in
-open Purelib.Riemann.Integration in
 /-- The squared-probe block request makes any two realizing expectations strictly closer than epsilon.
 
 The positive sensitivity factor and epsilon determine the original process's requested state; both families realize that

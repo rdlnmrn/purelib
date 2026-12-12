@@ -2,22 +2,22 @@ module
 import Purelib.Approximation.Gaussian.Equivalence.NamedComparison
 
 public import Purelib.Approximation.Gaussian.Acquisition.Expression.Checked.Acquisition
-import Purelib.Riemann.RootContinuation.CoherentRoot.Reality
-import Purelib.RootIsolation.Track.Newton.Build
-import Purelib.RootIsolation.Multiplicity.Site.Realization
-import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Basic
-import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Build
-import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Index
-import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Admission
-public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Persistent
+import Purelib.Roots.Coherent.CoherentRoot.Reality
+import Purelib.Roots.Track.Newton.Build
+import Purelib.Roots.Multiplicity.Site.Realization
+import Purelib.Roots.Multiplicity.CCL.Polynomial.Basic
+import Purelib.Roots.Multiplicity.CCL.Polynomial.Build
+import Purelib.Roots.Multiplicity.CCL.Polynomial.Index
+import Purelib.Roots.Multiplicity.CCL.Polynomial.Admission
+public import Purelib.Roots.Multiplicity.CCL.Polynomial.Persistent
 import Purelib.Data.CCL.Transducer.Machine.History
 import Purelib.Approximation.Gaussian.Provenance.Algebraic.Comparison
 import Purelib.Tactic.OperationalEquivalence
-import Purelib.Riemann.RootContinuation.CoherentRoot.Comparison
-import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
-import Purelib.Riemann.RootContinuation.CoherentRoot.Refinement
-import Purelib.Riemann.RootContinuation.CoherentRoot.CommonSource
-import Purelib.Riemann.RootContinuation.CoherentRoot.PairSeparation
+import Purelib.Roots.Coherent.CoherentRoot.Comparison
+import Purelib.Roots.Coherent.CoherentRoot.Polynomial
+import Purelib.Roots.Coherent.CoherentRoot.Refinement
+import Purelib.Roots.Coherent.CoherentRoot.CommonSource
+import Purelib.Roots.Coherent.CoherentRoot.PairSeparation
 import Purelib.Approximation.Gaussian.Name.Coherent.Difference
 import Purelib.Approximation.Gaussian.Name.Sampling
 import TestPurelib.Approximation.Gaussian.NameAgreement
@@ -33,9 +33,9 @@ import Purelib.Polynomial.Dense.Rational.Bezout.GCD
 import Purelib.Polynomial.Clearance.Box.Boundary.Lines
 import Purelib.Polynomial.Clearance.Box.Line.Restriction
 import Purelib.Polynomial.Power.Gaussian.Squarefree
-import Purelib.RootIsolation.FTA.Squarefree.Input
-import Purelib.RootIsolation.FTA.Squarefree.Prepare
-import Purelib.RootIsolation.Track.Newton.Refinement
+import Purelib.Roots.FTA.Squarefree.Input
+import Purelib.Roots.FTA.Squarefree.Prepare
+import Purelib.Roots.Track.Newton.Refinement
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -49,13 +49,15 @@ public import scripts.checkpoint.RootSelection
 import scripts.checkpoint.CoherentRootSamples
 import Purelib.System.FilePath
 
+open Purelib.Roots.Coherent
+
 /-! # Independent intrinsic multiplicity-site owners at the same positive quadratic root -/
 
 namespace TestPurelib.Approximation.Gaussian.MultiplicityAdmission
 
 open Purelib.Approximation.Gaussian.Equivalence (NamedComparison)
 
-open Purelib.RootIsolation.Multiplicity
+open Purelib.Roots.Multiplicity
 open Purelib.Data.Gaussian
 open Purelib.Approximation.Gaussian.Provenance.Algebraic
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
@@ -63,8 +65,7 @@ open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial
-open Purelib.RootIsolation
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Acquisition (Annotated)
 open Purelib.Approximation.Gaussian.Acquisition.Expression.Checked
@@ -72,10 +73,10 @@ open Purelib.Approximation.Gaussian.Provenance
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Approximation.Gaussian.Name.Coherent
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial (Admission)
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Basic (NonzeroResult)
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Index.NonzeroResult (RootIndex rootIndices)
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Persistent.NonzeroResult
+open Purelib.Roots.Multiplicity.CCL.Polynomial (Admission)
+open Purelib.Roots.Multiplicity.CCL.Polynomial.Basic (NonzeroResult)
+open Purelib.Roots.Multiplicity.CCL.Polynomial.Index.NonzeroResult (RootIndex rootIndices)
+open Purelib.Roots.Multiplicity.CCL.Polynomial.Persistent.NonzeroResult
   (RootState rootInitial rootRequest rootMachine rootState_exact rootWord rootBox?)
 open Purelib.Data.CCL.Transducer (Machine)
 open Purelib.Data.CCL.Progressive

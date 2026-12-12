@@ -19,18 +19,18 @@ safe-cut, winding, coefficient-clearing, and repeated-subdivision envelopes.
 The resulting `T` and `B` are finite recurrences in displayed input data.
 -/
 
-namespace Purelib.RootIsolation.CalculationSize
+namespace Purelib.Roots.CalculationSize
 
-end Purelib.RootIsolation.CalculationSize
+end Purelib.Roots.CalculationSize
 
 end
 
 section
 @[expose] public section
 
-namespace Purelib.RootIsolation.CalculationSize
+namespace Purelib.Roots.CalculationSize
 
-end Purelib.RootIsolation.CalculationSize
+end Purelib.Roots.CalculationSize
 
 end
 
@@ -52,9 +52,9 @@ end
 section
 @[expose] public section
 
-namespace Purelib.RootIsolation.CalculationSize
+namespace Purelib.Roots.CalculationSize
 
-end Purelib.RootIsolation.CalculationSize
+end Purelib.Roots.CalculationSize
 
 end
 

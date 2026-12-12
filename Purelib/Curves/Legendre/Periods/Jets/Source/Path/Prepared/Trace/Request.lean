@@ -2,8 +2,10 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Trace.Subdivision
 import Purelib.Curves.Legendre.Periods.Jets.Source.Row
-import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Spine
+import Purelib.Roots.OwnerTracePath.Primitive.Spine
 import Purelib.Data.Rat.Fraction.Order.Field
+
+open Purelib.Roots.Continuation
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Original vertex requests for a retained subdivision comparison
@@ -28,12 +30,12 @@ open Purelib.Data.Rat.Fraction
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.Branches.PreparedSheetContinuation (Endpoint Subdivision)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
-open Purelib.Riemann.Paths.PreparedSubdivisionTrace
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.PreparedSheetContinuation (Endpoint Subdivision)
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Roots.OwnerTracePath.OwnerPath
+open Purelib.Roots.Continuation.PreparedSubdivisionTrace
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {baseStart baseFinish : LiftedPoint 2} {original : LiftedPath 2 baseStart baseFinish} {stage : Nat}

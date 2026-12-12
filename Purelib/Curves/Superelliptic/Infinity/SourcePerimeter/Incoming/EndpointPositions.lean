@@ -33,7 +33,7 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.Fin.Bijection.CompleteDecomposition (Position)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence

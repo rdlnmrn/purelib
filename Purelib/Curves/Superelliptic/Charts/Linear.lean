@@ -27,7 +27,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Power
 import Purelib.Data.Rat.Fraction.Power.Order
 import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Geometry.Rational.Box.Square.Centered
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 import Purelib.Approximation.Gaussian.Geometric.Reciprocal
 import Purelib.Approximation.Gaussian.Geometric.Apart
 import Purelib.Approximation.Gaussian.Geometric.Equivalence
@@ -36,9 +36,9 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.OneAdd
-import Purelib.RootIsolation.Track.Inverse.CoordinateSamples
-import Purelib.RootIsolation.Track.Inverse.CoordinateSamples.Geometric
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Track.Inverse.CoordinateSamples
+import Purelib.Roots.Track.Inverse.CoordinateSamples.Geometric
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -48,7 +48,7 @@ import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction
-open Purelib.RootIsolation.Track
+open Purelib.Roots.Track
 
 /-!
 # Linear affine coordinates of the original infinity component images
@@ -67,11 +67,11 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry.Rational
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Roots.Linear (RootData)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
@@ -323,7 +323,7 @@ theorem inverseParameter_inside (charts : ComponentCoordinates prepared)
       (charts.coordinates component).radius_positive.le
       ((congrArg Gaussian.Norm.Basic.normSq (Gaussian.Basic.sub_zero (point * unit))).trans_le distance)
   have center : charts.site.val.center = 0 := congrArg
-    Riemann.Readings.PreparedObservationNeighborhoods.ObservationNeighborhood.center charts.site.property
+    Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods.ObservationNeighborhood.center charts.site.property
   exact Eq.mpr (congrArg (fun actual : Gaussian.Basic.Canonical =>
     (Box.Square.Centered.BoxTransport.centeredBox actual (charts.coordinates component).radius
       (charts.coordinates component).radius_positive.le).Contains (point * unit)) center) centered
@@ -1026,7 +1026,7 @@ section InverseDerivatives
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation.Track.Inverse
+open Purelib.Roots.Track.Inverse
 open Purelib.Approximation.Rational
 open Purelib.Calculus
 

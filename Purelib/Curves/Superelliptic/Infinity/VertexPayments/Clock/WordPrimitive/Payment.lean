@@ -5,7 +5,7 @@ public import Purelib.Curves.Superelliptic.Infinity.VertexPayments.Clock.Word.Ba
 public import Purelib.Curves.Superelliptic.Infinity.VertexPayments.Clock.Word.Primitive
 import Purelib.Integration.Polynomial.Gaussian.Pullback.Signed.EndpointWord
 public import Purelib.Integration.Polynomial.Gaussian.Pullback.Signed.Observation
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord.Increment.Payment
+public import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord.Increment.Payment
 
 /-! # Count-adjusted signed primitive increment on the actual endpoint word -/
 
@@ -18,7 +18,7 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
   {charts : ComponentCoordinates products} {coefficients : GaussianVector curve.differentialDimension}
@@ -45,9 +45,9 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 open Purelib.Integration.Polynomial.Gaussian.Cell.Primitive
   (signedStepQuartic signedStepResidual)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint EndpointWord dyadicEdges)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint EndpointWord dyadicEdges)
 
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord (incrementObservationAllowance)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord (incrementObservationAllowance)
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 variable {qPolynomial xPolynomial : CoefficientPolynomial} {qBox xBox : Box}

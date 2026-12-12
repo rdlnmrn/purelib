@@ -1,5 +1,6 @@
 module
 
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.RationalFunctions.Curve.Logarithm.Parameterization.Stationary
 public import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchor.Unit
 public import Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Positive.Coherent
@@ -12,6 +13,8 @@ import Purelib.Approximation.Gaussian.Arithmetic.Neg
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Approximation.Gaussian.Coherent.Additive
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Stationary signed-word endpoint potentials
@@ -43,7 +46,6 @@ open Purelib.Integration.CertifiedProgram
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Integration.Path.Primitive
 open Purelib.Approximation.Gaussian.Coherent.Additive (subtractName)
-open Purelib.Riemann.Periods
 
 /-- Stationarity at every original occurrence identifies the word's actual endpoint parameters. -/
 theorem stationary_terminal {curve : RationalCurve} {differential : Differential curve}
@@ -136,8 +138,8 @@ def stationary_potentials {curve : RationalCurve} {differential : Differential c
     (periodGeometricOriginal : periodFold.2 = RefinementProgram.geometricSum canonical.word)
     (first : Source.Endpoint.Observation canonical periodFold scan.traversal.initial.direction)
     (last : Source.Endpoint.Observation canonical periodFold scan.traversal.terminal.direction)
-    (firstCompared : NamedEquivalent first.fold.1.name (PeriodMatrix.geometricNamed first.fold.2).name)
-    (lastCompared : NamedEquivalent last.fold.1.name (PeriodMatrix.geometricNamed last.fold.2).name)
+    (firstCompared : NamedEquivalent first.fold.1.name (geometricNamed first.fold.2).name)
+    (lastCompared : NamedEquivalent last.fold.1.name (geometricNamed last.fold.2).name)
     (firstPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point source.time))
     (lastPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point (terminal word).time))
     (firstPotential lastPotential : CoherentNamed)
@@ -185,8 +187,8 @@ def stationary_increment {curve : RationalCurve} {differential : Differential cu
     (periodGeometricOriginal : periodFold.2 = RefinementProgram.geometricSum canonical.word)
     (first : Source.Endpoint.Observation canonical periodFold scan.traversal.initial.direction)
     (last : Source.Endpoint.Observation canonical periodFold scan.traversal.terminal.direction)
-    (firstCompared : NamedEquivalent first.fold.1.name (PeriodMatrix.geometricNamed first.fold.2).name)
-    (lastCompared : NamedEquivalent last.fold.1.name (PeriodMatrix.geometricNamed last.fold.2).name)
+    (firstCompared : NamedEquivalent first.fold.1.name (geometricNamed first.fold.2).name)
+    (lastCompared : NamedEquivalent last.fold.1.name (geometricNamed last.fold.2).name)
     (firstPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point source.time))
     (lastPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point (terminal word).time))
     (firstPotential lastPotential : CoherentNamed)
@@ -237,8 +239,8 @@ def stationary_reading {curve : RationalCurve} {differential : Differential curv
     (periodGeometricOriginal : periodFold.2 = RefinementProgram.geometricSum canonical.word)
     (first : Source.Endpoint.Observation canonical periodFold scan.traversal.initial.direction)
     (last : Source.Endpoint.Observation canonical periodFold scan.traversal.terminal.direction)
-    (firstCompared : NamedEquivalent first.fold.1.name (PeriodMatrix.geometricNamed first.fold.2).name)
-    (lastCompared : NamedEquivalent last.fold.1.name (PeriodMatrix.geometricNamed last.fold.2).name)
+    (firstCompared : NamedEquivalent first.fold.1.name (geometricNamed first.fold.2).name)
+    (lastCompared : NamedEquivalent last.fold.1.name (geometricNamed last.fold.2).name)
     (firstPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point source.time))
     (lastPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point (terminal word).time))
     (firstPotential lastPotential : CoherentNamed)

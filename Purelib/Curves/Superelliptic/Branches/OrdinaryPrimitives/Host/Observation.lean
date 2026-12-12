@@ -8,6 +8,11 @@ public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.Obs
 import Purelib.Approximation.Gaussian.Geometric.Equivalence
 import Purelib.Geometry.Rational.Box.Segment
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Reciprocal observations at the actual directed ordinary host -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -20,8 +25,7 @@ open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open PuncturedFaces
 open Power.Frame.Preparation.Region.Budget
 open Mesh.EdgeBank.Exterior (LiftedWord)

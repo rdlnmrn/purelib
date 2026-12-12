@@ -3,17 +3,17 @@ module
 import Purelib.Curves.Superelliptic.Charts.Infinity.Neighborhoods
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Map
 public import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Substitution
-public import Purelib.RootIsolation.Power.Unit.Nonidentity
-public import Purelib.RootIsolation.Power.Unit.Circuit.Phase
-public import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.Value
+public import Purelib.Roots.Power.Unit.Nonidentity
+public import Purelib.Roots.Power.Unit.Circuit.Phase
+public import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.Value
 public import Purelib.Approximation.Gaussian.Name.Coherent.Power.Unit
 import Purelib.Geometry.Rational.Box.Square.Centered
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Data.Rat.Fraction
-open Purelib.RootIsolation.Power.Track.Neighborhood
+open Purelib.Roots.Power.Track.Neighborhood
 
 /-!
 # Unit-phase changes of the retained infinity parameter
@@ -34,13 +34,13 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 
 variable {sheets : Nat}
 

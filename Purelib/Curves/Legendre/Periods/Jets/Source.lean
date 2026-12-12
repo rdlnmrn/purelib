@@ -3,14 +3,16 @@ module
 public import Purelib.Curves.Legendre.Periods.Jets.Models
 public import Purelib.Data.Cached
 public import Purelib.Curves.Legendre.Periods.Jets.Specification.Table
-public import Purelib.Riemann.Normalization.InverseRootPrimitive
+public import Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive
 import Purelib.Polynomial.Dense.Gaussian.Evaluation
-public import Purelib.Riemann.Normalization.ContinuedInverseRoot
-public import Purelib.Riemann.Normalization.InverseModelRemainderBounds
-public import Purelib.Riemann.Readings.SeededPrimitiveBounds
+public import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+public import Purelib.Integration.InverseModel.InverseModelRemainderBounds
+public import Purelib.Curves.Hyperelliptic.Readings.SeededPrimitiveBounds
 import Purelib.Polynomial.Dense.Gaussian.Extensionality
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Approximation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -31,15 +33,16 @@ open Purelib
 open Purelib.Data (Cached)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Integration.InverseModel
 open InverseModelDerivativeBounds (DerivativeBounds)
 open InverseModelDifferentialResidual (DifferentialResidualBounds)
 open InverseModelPrimitiveBounds (PrimitiveDerivativeBounds)
 open InverseModelPrimitiveResidual (PrimitiveResidualBounds)
 open InverseModelRemainderBounds (RemainderBounds)
-open Purelib.Riemann.Comparison.PrimitiveEdgeComparison (RegionClearance)
-open Purelib.Riemann.Readings
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison (RegionClearance)
+open Purelib.Curves.Hyperelliptic.Readings
 open Purelib.Curves.Legendre.PicardFuchs
 open Purelib.Approximation.Rational
 open Purelib.Approximation.Rational.Geometric

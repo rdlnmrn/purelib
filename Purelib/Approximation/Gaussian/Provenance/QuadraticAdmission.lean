@@ -1,12 +1,14 @@
 module
 
 public import Purelib.Algebra.Quadratic.Pair.Gaussian.Realization.Rational
-public import Purelib.Riemann.RootContinuation.SquareRootSidecar
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 public import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
-import Purelib.Riemann.RootContinuation.SquareRootProvenance
+import Purelib.Roots.SquareRoot.Continuation.SquareRootProvenance
 public import Purelib.Approximation.Gaussian.Provenance.Power.Factorization
 import Purelib.Data.Rat.Fraction.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Finite admission of an original positive rational quadratic generator
@@ -27,7 +29,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Provenance
 open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 open Purelib.Approximation.Gaussian.Provenance.Rational.Basic (RationalSidecar)
-open Purelib.Riemann.RootContinuation
 
 /-- The original sidecar's square equation has the exact inspected real rational coefficient. -/
 def rootEquation {generator : CoherentNamed} (root : SquareRootSidecar.Sidecar generator)
@@ -173,7 +174,7 @@ constructive_injectivity AdmissionCheck
               ((congrArg Cast.CoordinateTaylor.ofCoordinate zero).trans Cast.ofCoordinate_zero)
             have square := root.square
             rewrite [parameterZero] at square
-            exact ⟨0, Purelib.Riemann.RootContinuation.SquareRootProvenance.zero_of_square square⟩)
+            exact ⟨0, SquareRootProvenance.zero_of_square square⟩)
         else if positive : 0 < parameter then
           let inspection := Square.inspect parameter
           match selected : inspection.root? with

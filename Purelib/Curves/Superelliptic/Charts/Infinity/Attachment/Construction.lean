@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Attachment
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Boundary
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Components
-import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Preparation
+import Purelib.Roots.Progressive.Power.Unit.Circuit.Loop.Preparation
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
@@ -24,9 +24,9 @@ namespace Purelib.Curves.Superelliptic.Charts.Infinity.Attachment
 open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
+open Purelib.Roots
+open Purelib.Roots.Power
+open Purelib.Roots.Progressive.Power.Unit.Circuit
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Name.Coherent
@@ -35,7 +35,7 @@ open Purelib.Geometry.Rational
 open Purelib.Data.Fin
 open Purelib.Curves.Superelliptic.Charts.Infinity.Deck.Orbit
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
 
 /-- Two original root-owner banks joined by the retained phase-coordinate family at one nonzero infinity anchor.
 

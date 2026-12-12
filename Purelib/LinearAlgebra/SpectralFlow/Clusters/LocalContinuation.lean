@@ -1,7 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Fibre.Readback
-public import Purelib.RootIsolation.Multiplicity.Site.Winding
+public import Purelib.Roots.Multiplicity.Site.Winding
 import Purelib.Polynomial.Clearance.Box.Dominance.Sum
 import Purelib.Polynomial.Clearance.Box.Boundary.Operations
 import Purelib.Polynomial.Winding.Box.Product
@@ -21,7 +21,7 @@ open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece)
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense
-open Purelib.RootIsolation
+open Purelib.Roots
 open Clearance.Box.Boundary.Basic (BoundaryClearance)
 
 /-- Transport a source boundary clearance to a nearby characteristic specialization.

@@ -11,6 +11,11 @@ public import Purelib.Curves.Superelliptic.Periods.HigherDegree.OuterFanWedgeClo
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.SourceWedgeCapContacts
 import Purelib.Data.Fin.Cyclic.Successor
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Finite-region (ordinary and branch-cap) dyadic wedge bounds for a pair of differentials -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -25,8 +30,8 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Integration.InverseModel
+open Purelib.Roots
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces (corner)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
@@ -156,8 +161,8 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Integration.InverseModel
+open Purelib.Roots
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces (corner)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
@@ -289,8 +294,8 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate.DensePrimitive (dyadicTriangleBoundaryWedge)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Integration.InverseModel
+open Purelib.Roots
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint triangleWedgeArea)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (SourceContact SourceEdge)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces (corner)

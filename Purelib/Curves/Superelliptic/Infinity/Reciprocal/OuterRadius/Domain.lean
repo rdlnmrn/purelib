@@ -5,9 +5,9 @@ import Purelib.Curves.Superelliptic.Infinity.Reciprocal.Preparation
 import Purelib.Data.List.Membership
 import Purelib.Data.Rat.List.Minimum
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius
-import Purelib.RootIsolation.Power.Track.Value
+import Purelib.Roots.Power.Track.Value
 import Purelib.Curves.Superelliptic.Infinity.Coordinates
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.InverseModel
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.InverseModel
 
 /-! Common boxes and original seed-domain containment for retained outer-radius payments. -/
 
@@ -24,19 +24,18 @@ open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation InversePreparation)
+open Purelib.Roots
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation InversePreparation)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Normalization
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Algebra.FiniteSum.Fin
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   {coefficients : GaussianVector curve.differentialDimension}

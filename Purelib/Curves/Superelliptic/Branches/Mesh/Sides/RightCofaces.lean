@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Sides.Words
 public import Purelib.Curves.Superelliptic.Branches.Punctures.Location
-public import Purelib.RootIsolation.Power.Mesh.Exterior.Hosts
+public import Purelib.Roots.Power.Mesh.Exterior.Hosts
 public import Purelib.Topology.Chain.PathBoundary
 import Purelib.Curves.Superelliptic.Branches.Mesh
 
@@ -14,9 +14,9 @@ open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Geometry.Grid (ClearGrid)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
-open Purelib.RootIsolation.Power.Grid (EdgeBank FrameBank)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Roots.Power.Grid (EdgeBank FrameBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Differentials.Polynomial.Face
-public import Purelib.RootIsolation.Power.MeshCoords.Evaluation.Bounds
+public import Purelib.Roots.Power.MeshCoords.Evaluation.Bounds
 public import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Geometric
 public import Purelib.Polynomial.Dense.Gaussian.Interpolation.Selection
 public import Purelib.Approximation.Gaussian.Geometric.Apart
@@ -44,7 +44,7 @@ open Purelib.Polynomial.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector NonzeroGaussianVector)

@@ -9,6 +9,11 @@ public import Purelib.Curves.Superelliptic.Periods.HigherDegree.ContactClocks
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.ContactSchedule
 import Purelib.Data.Rat.Geometric.QuarterRadius
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Exposed cut-pair contact-mismatch payment for the higher-degree basis clocks -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -22,8 +27,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (Disk)
 open Purelib.Topology.Surface.Boundary.BoundaryContactSources (BoundaryContactBank)
 open Purelib.Topology.Surface.Sewing (SewingForest)

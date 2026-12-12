@@ -1,24 +1,20 @@
 module
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
+import Purelib.Roots.SquareRoot.Grid.Walk
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Mesh.RetracingWords
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewingRetraction
@@ -30,7 +26,7 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
 
 open Purelib
 
@@ -44,7 +40,7 @@ open Purelib.Polynomial.Geometry.Grid
 
 open Purelib.Polynomial.Geometry.Grid.FromStates
 
-open Purelib.RootIsolation.SquareRoot.Grid.EdgeBank
+open Purelib.Roots.SquareRoot.Grid.EdgeBank
 
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
 
@@ -59,46 +55,6 @@ open Purelib.Topology.Surface.Sewing
 /-! Exact concatenation and sheet parity for the original branch products
 after grid enlargement. No newly selected branch loops are substituted. -/
 
-namespace Purelib.Polynomial.Geometry.Grid.Extension.CoordinateInclusion
-
-open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
-open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
-open Purelib.Polynomial.Geometry.Grid.Extension (CoordinateInclusion)
-
-variable {polynomial : Purelib.Polynomial.Geometry.ClearPath.GaussianPolynomial} {ambient :
-  Purelib.Geometry.Rational.Box}
-  {first second : ClearGrid polynomial ambient} (included :
-    CoordinateInclusion first second)
-
-/-- Enlarging the grid and resplitting the actual concatenated walk preserves its exact two original path factors. -/
-theorem resplit_append {start middle finish : Data.Gaussian.Basic.Canonical}
-    (left : Walks.Walk first start middle) (right : Walks.Walk first middle finish)
-    (middleMember : FromStates.ContainsVertex first middle) (finishMember : FromStates.ContainsVertex first finish) :
-    included.resplit (left.append right) finishMember =
-      (included.resplit left middleMember).append (included.resplit right finishMember) := by
-  induction left with
-  | nil => rfl
-  | cons edge tail ih =>
-      change (Walks.splitSegment second edge.segment (included.vertex edge.vertices.1) (included.vertex
-        edge.vertices.2)).append
-        (included.resplit (tail.append right) finishMember) =
-          ((Walks.splitSegment second edge.segment (included.vertex edge.vertices.1) (included.vertex
-            edge.vertices.2)).append
-            (included.resplit tail middleMember)).append (included.resplit right finishMember)
-      rw [ih, Walk.append_assoc]
-
-/-- Resplitting commutes with erased transport of the actual original walk endpoints. -/
-theorem resplit_castEndpoints {start finish nextStart nextFinish : Data.Gaussian.Basic.Canonical}
-    (walk : Walks.Walk first start finish) (startEq : start = nextStart) (finishEq : finish = nextFinish)
-    (member : FromStates.ContainsVertex first finish) :
-    included.resplit (walk.castEndpoints startEq finishEq) (finishEq ▸ member) =
-      (included.resplit walk member).castEndpoints startEq finishEq := by
-  cases startEq
-  cases finishEq
-  rfl
-
-end Purelib.Polynomial.Geometry.Grid.Extension.CoordinateInclusion
-
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
@@ -107,7 +63,7 @@ open Purelib.Curves.Hyperelliptic.Branches.Cuts (Ambient)
 open Purelib.Topology.Mesh.RetracingWords (wordArea)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Sewing.SewingRetraction (wordValue)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid (BasedBranchBank)
 
@@ -119,9 +75,9 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {grid : Polynomial.Geometry.Grid.ClearGrid curve.polynomial
     (Ambient curve)} (included :
     Purelib.Polynomial.Geometry.Grid.Extension.CoordinateInclusion base.bank.grid grid)
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames grid} (edges :
-    Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames) (vertices :
-    Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank grid)
+  {frames : Roots.SquareRoot.Grid.RootFrames grid} (edges :
+    Purelib.Roots.SquareRoot.Grid.RootEdgeBank frames) (vertices :
+    Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank grid)
 
 /-- The actual winding-one branch loop still exchanges sheets after its edges are subdivided, for either incoming
 new-grid sheet. -/

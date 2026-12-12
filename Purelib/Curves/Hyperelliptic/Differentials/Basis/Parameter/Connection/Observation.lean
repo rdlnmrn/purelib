@@ -4,6 +4,8 @@ public import Purelib.Curves.Hyperelliptic.Differentials.Basis.Parameter.Connect
 public import Purelib.Curves.Hyperelliptic.Differentials.Basis.Parameter.PrimitivePath
 import Purelib.Data.Rat.AccuracyRequest
 
+open Purelib.Roots
+
 /-! Returning-path observations of exact connection primitives. -/
 
 public section
@@ -17,8 +19,8 @@ open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Reduction (Preparation)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial.Dense.Bivariate.Basic (GaussianBivariate)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.OwnerTraceReadings (Owner OwnerJoin)
+open Purelib.Roots
+open Purelib.Roots.OwnerTraceReadings (Owner OwnerJoin)
 
 variable {genus : Nat} (family : GaussianBivariate) (parameter : Canonical)
     (fibre : Parameter.Fibre (genus := genus) family parameter) (jet : Jet fibre.val)

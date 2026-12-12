@@ -4,7 +4,7 @@ import Purelib.Curves.Superelliptic.Branches.BoundaryStrip.Faces.Refinement
 public import Purelib.Curves.Superelliptic.Branches.BoundaryStrip.Coordinate.Readings
 import Purelib.Curves.Superelliptic.Branches.ParameterPath.Refinement.Occurrences
 public import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision.Coordinates
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
+import Purelib.Roots.Power.Mesh.Edges.Coordinates
 
 /-! # Original strip images at the refined outer side's exact clocks -/
 
@@ -22,9 +22,9 @@ open Purelib.Geometry.Rational.Polygon
 open Purelib.Geometry.Rational.Affine
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Polynomial.ClearSheetContinuation
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)

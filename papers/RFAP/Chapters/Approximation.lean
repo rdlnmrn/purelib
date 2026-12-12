@@ -66,12 +66,12 @@ import Purelib.RationalFunctions.Approximation.Height.Budget
 import Purelib.RationalFunctions.Approximation.Height.Build
 public import Purelib.RationalFunctions.Approximation.Height.Target
 import Purelib.RationalFunctions.Height.Residual
-import Purelib.RootIsolation.Approximation.Denominator
-import Purelib.RootIsolation.FTA.Positive.Basic
-import Purelib.RootIsolation.Multiplicity.Observation.Basic
-import Purelib.RootIsolation.State.Raw
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.Approximation.Denominator
+import Purelib.Roots.FTA.Positive.Basic
+import Purelib.Roots.Multiplicity.Observation.Basic
+import Purelib.Roots.State.Raw
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.Track.Basic
 import Purelib.Data.Gaussian.Fraction.NaturalDenominator
 import Purelib.Data.GaussianInt.Divisibility.Basic
 
@@ -95,9 +95,9 @@ import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive
 import Purelib.Polynomial.Dense.Gaussian.Roots.Certificate
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Part
 import Purelib.RationalFunctions.Residual.Local.Prepare
-import Purelib.RootIsolation.Exact.Basic
-import Purelib.RootIsolation.FTA.Squarefree.Basic
-import Purelib.RootIsolation.State.WindingOne.Raw
+import Purelib.Roots.Exact.Basic
+import Purelib.Roots.FTA.Squarefree.Basic
+import Purelib.Roots.State.WindingOne.Raw
 
 open Purelib.NumberTheory.Approximation.Dirichlet.Window
 open Purelib.Data.GaussianInt
@@ -149,9 +149,9 @@ abbrev GaussianFraction := Data.Gaussian.Basic.Canonical.Fraction.NaturalDenomin
 /-- A rational rectangular box with its original geometric bounds. -/
 abbrev Box := Geometry.Rational.Box
 /-- A retained box state certified to have winding number one. -/
-abbrev WindingOneState := RootIsolation.State.WindingOne.Basic.WindingOneState
+abbrev WindingOneState := Roots.State.WindingOne.Basic.WindingOneState
 /-- A finite root-approximation track on winding-one states. -/
-abbrev WindingOneTrack := RootIsolation.Track.Basic.WindingOneTrack
+abbrev WindingOneTrack := Roots.Track.Basic.WindingOneTrack
 /-- The first paper's squarefree polynomial certificate. -/
 abbrev SquarefreeCertificate := Paper.SquarefreeCertificate
 /-- A protected local quotient context retaining its source and opposite polynomials. -/
@@ -313,11 +313,11 @@ def approximateWithHeight
     (squarefree : SquarefreeCertificate p)
     (elimination :
       AxisEliminationCertificate p degreeBound)
-    (current : RootIsolation.State.Raw.RawWindingState p ambient)
+    (current : Roots.State.Raw.RawWindingState p ambient)
     {epsilon : Coordinate} (epsilonPositive : 0 < epsilon) :
-    RootIsolation.Approximation.Denominator.Output degreeAtLeastTwo squarefree elimination
+    Roots.Approximation.Denominator.Output degreeAtLeastTwo squarefree elimination
       current epsilon :=
-  RootIsolation.Approximation.Denominator.approximate degreeAtLeastTwo squarefree elimination
+  Roots.Approximation.Denominator.approximate degreeAtLeastTwo squarefree elimination
     current epsilonPositive
 
 /-- Execute Newton-band extraction with the square-root-scaled request for a
@@ -328,13 +328,13 @@ def approximateWithTarget
     (squarefree : SquarefreeCertificate p)
     (elimination :
       AxisEliminationCertificate p degreeBound)
-    (current : RootIsolation.State.Raw.RawWindingState p ambient)
+    (current : Roots.State.Raw.RawWindingState p ambient)
     (target : Coordinate) :
-    RootIsolation.Approximation.Denominator.Output degreeAtLeastTwo squarefree elimination
+    Roots.Approximation.Denominator.Output degreeAtLeastTwo squarefree elimination
       current
         (Approximation.Rational.QuadraticTarget.Basic.targetEpsilon
           (2 * Dense.Gaussian.Bounds.Box.denseLipschitzBound p ambient) target) :=
-  RootIsolation.Approximation.Denominator.approximateTarget degreeAtLeastTwo squarefree
+  Roots.Approximation.Denominator.approximateTarget degreeAtLeastTwo squarefree
     elimination current target
 
 /-- The target-based polynomial approximation has residual quadrance at most its positive requested target. -/
@@ -344,7 +344,7 @@ theorem approximateWithTarget_residual_le
     (squarefree : SquarefreeCertificate p)
     (elimination :
       AxisEliminationCertificate p degreeBound)
-    (current : RootIsolation.State.Raw.RawWindingState p ambient)
+    (current : Roots.State.Raw.RawWindingState p ambient)
     {target : Coordinate} (targetPositive : 0 < target) :
     Basic.normSq
       (p.eval (approximateWithTarget degreeAtLeastTwo squarefree elimination
@@ -352,7 +352,7 @@ theorem approximateWithTarget_residual_le
   let retained := approximateWithTarget degreeAtLeastTwo squarefree elimination current target
   have bound : Data.Gaussian.Basic.Canonical.normSq
       (p.eval retained.fraction.value) ≤ target :=
-    RootIsolation.Approximation.Denominator.approximateTarget_residual_le degreeAtLeastTwo
+    Roots.Approximation.Denominator.approximateTarget_residual_le degreeAtLeastTwo
       squarefree elimination current targetPositive
   exact (Basic.normSq_eq_canonical
     (p.eval retained.fraction.value)).trans_le bound
@@ -490,7 +490,7 @@ residual inequality. -/
 theorem one_le_scaled_height_mul_quotientResidual
     {source opposite : GaussianPolynomial} {ambient : Geometry.Rational.Box}
     (context : LocalQuotientContext source opposite ambient)
-    {state : RootIsolation.State.WindingOne.Basic.WindingOneState source ambient}
+    {state : Roots.State.WindingOne.Basic.WindingOneState source ambient}
     (refinesProtected : state.box.Refines context.protectedState.box)
     (fraction : GaussianFraction) (inside : state.box.Contains fraction.value)
     (sourceNonzero : source.eval fraction.value ≠ 0) :
@@ -684,7 +684,7 @@ degree RFAP-I finite FTA.  A linear result has an exact-point response;
 a higher result supports a complete best response at every finite call of
 each returned degree-indexed RAT. -/
 def FTAApproximationCapability
-    {p : GaussianPolynomial} : RootIsolation.FTA.Positive.Basic.PositiveResult p → Type
+    {p : GaussianPolynomial} : Roots.FTA.Positive.Basic.PositiveResult p → Type
   | .linear root _ => Best.RootIsolation.PointBestResponse root.point
   | .higher boxes degree =>
       ∀ (index : Fin p.natDegree)
@@ -698,7 +698,7 @@ def FTAApproximationCapability
 positive-degree RFAP-I FTA result, branch by branch and without changing the
 Paper-I facade. -/
 def strengthenFTAResult
-    {p : GaussianPolynomial} (result : RootIsolation.FTA.Positive.Basic.PositiveResult p) :
+    {p : GaussianPolynomial} (result : Roots.FTA.Positive.Basic.PositiveResult p) :
     FTAApproximationCapability result := by
   cases result with
   | linear root degree =>

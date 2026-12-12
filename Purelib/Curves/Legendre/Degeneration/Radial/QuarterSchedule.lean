@@ -5,6 +5,10 @@ public import Purelib.Curves.Legendre.Degeneration.Radial.Clearance.Schedule
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial
 import Purelib.Data.Nat.Order
 
+open Purelib.Roots.SquareRoot
+
+open Purelib.Roots.SquareRoot.Continuation
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Genuine fine quarter observations after a sufficient fixed-coarse request schedule
 
@@ -31,11 +35,10 @@ open Purelib.Curves.Legendre.Periods.Jets
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial
   renaming Block → LayerBlock
-open Purelib.Riemann.RootContinuation
 
 variable {site : Fin 2} {parameter : Canonical} {unitQuarter : UnitCircuitQuarter}
 variable {leg : Transport.Leg site parameter unitQuarter}

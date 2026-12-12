@@ -8,9 +8,9 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-public import Purelib.Riemann.Normalization.InverseRootPolynomial
-public import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.Readings.AffineBasisEnergy
+public import Purelib.Approximation.InverseRootPolynomial
+public import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.Readings.AffineBasisEnergy
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Vector.Basic
@@ -19,6 +19,10 @@ import Purelib.Data.Gaussian.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
 public section
 
 /-! Homogeneous mass bounds for coefficient-weighted increments on one
@@ -26,15 +30,14 @@ ordered mesh. Summing row masses preserves nonuniform refinement charges. -/
 namespace Purelib.Integration.Path.WeightedIncrementMass
 
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianNormSqSum)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_zero sumFin_add sumFin_congr sumFin_mul_left sumFin_sub)
 
 open Purelib.Algebra in
 open Purelib.Data.Gaussian in
 open Purelib.LinearAlgebra.Gaussian in
-open Purelib.Riemann.Normalization in
-open Purelib.Riemann.Readings in
+open Purelib.Curves.Hyperelliptic.Normalization in
+open Purelib.Curves.Hyperelliptic.Readings in
 /-- The retained coefficient squared-norm sum is nonnegative. -/
 private theorem coefficient_nonnegative {count : Nat} (coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector
   count) :
@@ -46,8 +49,8 @@ open Purelib.Algebra in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.LinearAlgebra.Gaussian in
-open Purelib.Riemann.Normalization in
-open Purelib.Riemann.Readings in
+open Purelib.Curves.Hyperelliptic.Normalization in
+open Purelib.Curves.Hyperelliptic.Readings in
 /-- Bound the original weighted readings' norm mass by coefficient energy, basis count and separate row masses.
 
 The same original entry list and coefficient family appear on both sides, preserving row ownership and finite order. -/
@@ -92,8 +95,8 @@ open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
 open Purelib.LinearAlgebra.Gaussian in
-open Purelib.Riemann.Normalization in
-open Purelib.Riemann.Readings in
+open Purelib.Curves.Hyperelliptic.Normalization in
+open Purelib.Curves.Hyperelliptic.Readings in
 /-- Original row mass budgets bound the count-weighted mass of their coefficient-weighted readings.
 
 The original entry count remains in each mass, and the coefficient norm factor multiplies the retained basis count times

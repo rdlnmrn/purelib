@@ -32,7 +32,7 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open ComponentSampling.PaidVertices (depth)
 open ComponentPoint.NativeSteps.Chords (movementRate)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (EndpointWord ParameterEdge dyadicEdges)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (EndpointWord ParameterEdge dyadicEdges)
 
 namespace ClockWord
 

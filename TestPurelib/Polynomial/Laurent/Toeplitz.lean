@@ -25,8 +25,8 @@ open Polynomial.Laurent.Normalization (Normalized)
 open Polynomial.Laurent.Toeplitz (Comparison)
 open Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Polynomial.Clearance.Circle (Certificate)
-open RootIsolation.Multiplicity.Side.Basic (SideResult)
-open RootIsolation.Multiplicity.Circle
+open Roots.Multiplicity.Side.Basic (SideResult)
+open Roots.Multiplicity.Circle
 open RationalFunctions.Curve.Canonical.Circle
 open LinearAlgebra.Matrix
 open Data renaming Vector → Vec
@@ -94,7 +94,7 @@ private def coupled {source opposite : CoefficientPolynomial}
     {clearance : Certificate source}
     {family : Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side.PositiveSideInput.PositiveFamily input}
     {inventory : PositiveInventory clearance input family} {argument : PositiveArgument inventory} {rows : Nat}
-    (retained : Roots.Recurrence argument rows) : IO Unit := do
+    (retained : Radial.Recurrence argument rows) : IO Unit := do
   let embedding := Polynomial.Dense.Gaussian.Multiplicity.Roots.Stages.Images.coefficientMap
     retained.prepared.separation.prepared.stages
   if fullCount : retained.recurrence.fullWord.length = 3 then

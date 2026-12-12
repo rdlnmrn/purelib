@@ -1,11 +1,13 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Hinge.Phase
-public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Triple.Collar
-public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Triple.Inspection
-public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Triple.Sample
+public import Purelib.Roots.Progressive.Braid.Projected.DirectionChange.Triple.Collar
+public import Purelib.Roots.Progressive.Braid.Projected.DirectionChange.Triple.Inspection
+public import Purelib.Roots.Progressive.Braid.Projected.DirectionChange.Triple.Sample
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Coherent
 
 /-! # Resolve actual simultaneous phase triangles on a hinge's shared winding boxes -/
 
@@ -17,13 +19,12 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Rotation
 open Purelib.Data.Rat.Fraction.Order
-open Purelib.Riemann.RootContinuation
 open Purelib.Data.Rat
 open Fraction (Rational)
 open Purelib.Polynomial.Dense.Bivariate
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Owner.Family.Basic (OwnerFamily)
-open Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange
+open Purelib.Roots.Owner.Family.Basic (OwnerFamily)
+open Purelib.Roots.Progressive.Braid.Projected.DirectionChange
 
 variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical}
   {interval : Interval.Bounds} {data : Prepared family origin direction interval}

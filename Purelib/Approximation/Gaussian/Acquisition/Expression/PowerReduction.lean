@@ -23,7 +23,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Multivariate
-open Purelib.Riemann.RootContinuation.SquareRootSidecar (Sidecar)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar (Sidecar)
 open Purelib.Approximation.Gaussian.Provenance
 
 namespace Binding

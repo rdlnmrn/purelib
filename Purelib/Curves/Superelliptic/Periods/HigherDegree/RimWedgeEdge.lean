@@ -31,8 +31,13 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Bounds
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Bounds
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Single-edge ordinary–infinity-disk cross-chart dyadic wedge defect bound -/
 
@@ -57,11 +62,11 @@ open Purelib.Polynomial.Dense.Gaussian.Bounds.Box
   (denseEvalNormBound normSq_eval_le_denseEvalNormBound twice_normSq_eval_zero_le_denseEvalNormBound)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate.DensePrimitive (dyadicEdgeWedge)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint EndpointWord)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint EndpointWord)
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge PrimitivePoint)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (Disk)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)

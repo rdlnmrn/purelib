@@ -22,6 +22,9 @@ import Purelib.Data.List.Map
 public import Purelib.Approximation.Gaussian.Coherent.Additive.Sum.Observation
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+public import Purelib.Approximation.Matrix.Operational.Named
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Retained affine rational source programs
@@ -1383,7 +1386,6 @@ open Purelib.Data.Gaussian.RationalEmbedding.PolynomialEmbedding (coordinate)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Periods
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Rat.Geometric.QuarterRadius
 
@@ -1433,10 +1435,10 @@ def positive_pullback_output_equivalent_ofObservations
     (targetOutputOriginal : targetOutput = program.output)
     (sourceGeometricOriginal : sourceGeometric = source.program.geometric)
     (targetGeometricOriginal : targetGeometric = program.geometric)
-    (sourceComparison : NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name)
+    (sourceComparison : NamedEquivalent sourceOutput.name (geometricNamed sourceGeometric).name)
     (_sourceComparisonOriginal : sourceComparison = Comparison.output_equivalent_geometric_ofObservations
       source.program sourceOutput sourceGeometric sourceOutputOriginal sourceGeometricOriginal)
-    (targetComparison : NamedEquivalent targetOutput.name (PeriodMatrix.geometricNamed targetGeometric).name)
+    (targetComparison : NamedEquivalent targetOutput.name (geometricNamed targetGeometric).name)
     (_targetComparisonOriginal : targetComparison = Comparison.output_equivalent_geometric_ofObservations
       program targetOutput targetGeometric targetOutputOriginal targetGeometricOriginal) :
     NamedEquivalent sourceOutput.name targetOutput.name := by

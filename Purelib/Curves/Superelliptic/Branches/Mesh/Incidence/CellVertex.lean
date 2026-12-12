@@ -19,7 +19,7 @@ open Purelib.Data
 open Purelib.Data.List
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Power.Frame.Preparation.Region.Budget
 open Power.Frame.Preparation.Region.Budget.Mesh.Coordinates
 open Purelib.Topology.Mesh

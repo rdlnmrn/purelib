@@ -1673,8 +1673,6 @@ theorem capOp_embed_last_loopCount {n : Nat} (hPos : 0 < n) (p : Pairing n) :
 
 end Pairing
 
-
-
 /-- Vertical reflection (top ↔ bottom via `flipBit`) of a pairing `p : Pairing n`. -/
 @[expose] def Pairing.flip {n : Nat} (p : Pairing n) : Pairing n :=
   Pairing.ofFn (fun i => Pairing.flipBit (p.apply (Pairing.flipBit i)))
@@ -1788,7 +1786,6 @@ theorem Pairing.flip_capOp {n : Nat} (i : Fin (n - 1)) (p : Pairing n) :
           · rw [ite_eq_left k4, ite_eq_left ((hSwap _ _ hPB).mp k4), Pairing.apply_flip, hFa0]
           · rw [ite_eq_right k4, ite_eq_right (fun hk => k4 ((hSwap _ _ hPB).mpr hk)),
                 Pairing.apply_flip]
-
 
 end
 

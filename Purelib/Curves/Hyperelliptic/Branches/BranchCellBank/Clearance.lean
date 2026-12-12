@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-public import Purelib.RootIsolation.Track.Exclusion.Uniform.Observation
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+public import Purelib.Roots.Track.Exclusion.Uniform.Observation
 public import Purelib.Data.Vector.Dependent
 import Purelib.Data.Rat.List.Minimum
 public import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh.Entries
@@ -16,7 +16,7 @@ import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Polynomial.Geometry.Grid.Extension
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
 
 /-! # Root-hole clearance relative to retained continued neighborhoods
 
@@ -44,9 +44,9 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Geometry.Grid (ClearGrid)
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.RootIsolation.Track
-open Purelib.RootIsolation.Track.Exclusion
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Roots.Track
+open Purelib.Roots.Track.Exclusion
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches : Data curve}
     {higher : 1 < curve.polynomial.natDegree} (bank : BranchCellBank curve branches higher)
@@ -250,7 +250,7 @@ runs once per retained patch; no sample, query, root or source preparation
 is acquired again.
 -/
 def prepareCoveredClearance {differential : Differentials.Basic.Differential genus}
-    {parents : List (Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)}
+    {parents : List (Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)}
     (covered : Integration.Observation.UniformPreparedMesh.CoveredParents count parents) :
     (patches : {values : List (ContinuedNeighborhood curve.polynomial count) //
       values = List.ofFn (fun index : Fin parents.length => ((covered.entry index).val.neighborhood count))}) ×

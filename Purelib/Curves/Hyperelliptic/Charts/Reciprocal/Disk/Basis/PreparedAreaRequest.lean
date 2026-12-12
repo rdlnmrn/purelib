@@ -24,10 +24,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PreparedPathReadback
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPrimitiveAcquisition
@@ -35,8 +34,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPrimitive
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -52,7 +53,7 @@ open Purelib.Geometry
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -76,7 +77,7 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
 open Purelib.Data.Rat.Fraction.Compatibility
 
 variable {cover : UniformReciprocalCover.Cover data} {target :
-  Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+  InverseRootPolynomial.Coordinate} {floor : Nat}
 
 variable {minimum : Nat} {common : CommonCover.BasisCommonCover cover covers
   minimum}
@@ -87,10 +88,10 @@ It retains the original common primitive request, half allowance and source targ
 payment inequality. -/
 structure BasisPreparedAreaRequest (regular : RegularBounds.Data cap)
     (common : CommonCover.BasisCommonCover cover covers minimum) (allowance
-      coefficientTarget : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) where
-  /-- The cached half allowance. -/ half : Normalization.InverseRootPolynomial.Coordinate
+      coefficientTarget : InverseRootPolynomial.Coordinate) (floor : Nat) where
+  /-- The cached half allowance. -/ half : InverseRootPolynomial.Coordinate
   /-- The half allowance is exactly half the requested allowance. -/ half_eq : half = allowance / 2
-  /-- The original source approximation target. -/ sourceTarget : Normalization.InverseRootPolynomial.Coordinate
+  /-- The original source approximation target. -/ sourceTarget : InverseRootPolynomial.Coordinate
   /-- The source target is the minimum of one and the weighted allowance determined by the retained primitive slope and
     half allowance. -/ sourceTarget_eq : sourceTarget = min 1
     (Rational.Budget.Weighted.allowance (half^2) (32 *
@@ -110,7 +111,7 @@ namespace BasisPreparedAreaRequest
 slope. -/
 @[expose] def build (regular : RegularBounds.Data cap) (common :
   CommonCover.BasisCommonCover cover covers minimum)
-    (allowance coefficientTarget : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < allowance)
+    (allowance coefficientTarget : InverseRootPolynomial.Coordinate) (positive : 0 < allowance)
       (coefficientPositive : 0 < coefficientTarget)
     (floor : Nat) : BasisPreparedAreaRequest regular
       common allowance coefficientTarget floor := by
@@ -130,7 +131,7 @@ slope. -/
   have bound := Arithmetic.mul_le_mul_of_nonneg_left_direct (Arithmetic.add_le_add_direct
     (le_rfl : slope ≤ slope) small)
     (Arithmetic.mul_nonneg_direct (by
-        decide +kernel : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 32) sourcePositive.le)
+        decide +kernel : (0 : InverseRootPolynomial.Coordinate) ≤ 32) sourcePositive.le)
   have paid := (Arithmetic.mul_le_mul_of_nonneg_left_direct
     (show sourceTarget ≤ Rational.Budget.Weighted.allowance (half^2) weight from
       Basic.min_le_right _ _) weightNonnegative).trans
@@ -143,12 +144,12 @@ slope. -/
   refine ⟨half, rfl, sourceTarget, rfl, request, ?_⟩
   have combined := Arithmetic.mul_le_mul_of_nonneg_left_direct
     (Arithmetic.add_le_add_direct sourcePaid (le_rfl : half^2 ≤ half^2))
-    (by decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2)
+    (by decide : (0 : InverseRootPolynomial.Coordinate) ≤ 2)
   exact combined.trans_eq (calc
     2 * (half^2 + half^2) = (half * 2)^2 := by ring1
     _ = allowance^2 := by rw [Fraction.Field.div_mul_cancel_of_ne allowance 2 (by decide)])
 
-variable {allowance coefficientTarget : Normalization.InverseRootPolynomial.Coordinate}
+variable {allowance coefficientTarget : InverseRootPolynomial.Coordinate}
   {polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
     {originals : CommonPrimitiveSamples.BasisSourceLocations.PrimitiveBank
     covers index}

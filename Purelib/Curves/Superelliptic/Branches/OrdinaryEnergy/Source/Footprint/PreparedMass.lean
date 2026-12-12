@@ -3,11 +3,16 @@ module
 import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Source.Footprint
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.SourceCorners
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Source
-public import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Sheets
-public import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.OrdinaryLoss
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Sheets
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.OrdinaryLoss
 import Purelib.Curves.Superelliptic.Differentials.FacePrimitives.Energy.Leaf.Footprint
-public import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint
 public import Purelib.Curves.Superelliptic.Differentials.FacePrimitives.Energy.Leaf
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # The original protected triangle mass in the full ordinary assembly -/
 
@@ -24,14 +29,15 @@ open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector NonzeroGaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Curve.RowPolynomials (FaceEvaluation)
 open Curve.RowPolynomials.FaceEvaluation
 open Curve.RowPolynomials.FaceEvaluation.AlignedInversePreparation
 open Curve.RowPolynomials.FaceEvaluation.AlignedInversePreparation.CanonicalPrimitive (LeafTriangle)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint (targetRow targetMove)
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint (targetRow
+  targetMove)
 open Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 open Mesh.Coordinates (firstRow)
 open Purelib.Integration.Energy

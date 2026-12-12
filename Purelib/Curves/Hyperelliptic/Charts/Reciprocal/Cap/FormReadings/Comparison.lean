@@ -11,6 +11,8 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Tactic.Ring
 
+open Purelib.Integration.InverseModel
+
 /-! # Spatial comparisons of the actual retained cap-form coefficients
 
 Both original whole coefficient channels are compared through their actual
@@ -31,8 +33,8 @@ open Purelib.Data.Rat
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Normalization.InverseModelRootChannels
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Integration.InverseModel.InverseModelRootChannels
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed

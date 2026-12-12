@@ -15,11 +15,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalArc
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedRefinement
@@ -30,7 +30,13 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Meshes.UniformPrimitiveMesh
+import Purelib.Roots.SquareRoot.UniformPrimitiveMesh
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.SquareRoot.Continuation
 
 public section
 
@@ -40,7 +46,7 @@ open Purelib.Data.Rat
 open Purelib.Geometry
 open Purelib.Integration
 open Purelib.Polynomial
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib
 
 /-! Both components identify the same complete increment list on the
@@ -78,7 +84,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
   {regular : Disk.RegularBounds.Data cap}
   {ambient : Rational.Box} {start finish : Gaussian.Basic.Canonical} {segment :
     Geometry.ClearPath.ClearSegment curve.polynomial ambient start finish}
-  {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {piece :
+  {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {piece :
     Paths.PreparedPathDecomposition.CoveredSegment segment owner} {sheet : Fin 2}
 
 /-- Equality of both component lists proves equality of the complete paired
@@ -87,7 +93,7 @@ theorem pairedUniformPaths_segment (cache : Paths.PreparedPathParentCaches.Prepa
   piece.path differential sheet)
     {covers : UniformReciprocalCover.ParentCovers cache.parents} (bank :
       Disk.ParentJoins.SideBank regular covers)
-    (left right : Normalization.InverseRootPolynomial.Polynomial) (fine : Nat) :
+    (left right : InverseRootPolynomial.Polynomial) (fine : Nat) :
     (bank.pairedUniformPaths left right fine).flatten =
       Path.Dyadic.DyadicPairedPrimitivePaths.increments
         (fun parameter => (⟨left.eval ((segment.pointAt parameter)⁻¹), right.eval ((segment.pointAt parameter)⁻¹)⟩ :
@@ -108,7 +114,7 @@ theorem pairedUniformPaths_area_eq_arc (cache : Paths.PreparedPathParentCaches.P
   piece.path differential sheet)
     {covers : UniformReciprocalCover.ParentCovers cache.parents} (bank :
       Disk.ParentJoins.SideBank regular covers)
-    (left right : Normalization.InverseRootPolynomial.Polynomial) (fine : Nat) :
+    (left right : InverseRootPolynomial.Polynomial) (fine : Nat) :
     Path.PairedIncrementArea.area (bank.pairedUniformPaths left right fine).flatten =
       ReciprocalRadialGeometry.Bilinear.arcArea (fun point => ⟨left.eval point,
         right.eval point⟩)

@@ -15,18 +15,18 @@ import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 import Purelib.Integration.Algebraic.SquareFactor.CoefficientBounds
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Branches.SquareRootSheets
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
+import Purelib.Polynomial.ClearSheetContinuation
+import Purelib.Roots.PreparedSheetContinuation
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSheets
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 public import Purelib.Integration.Algebraic.SquareFactor.CellModels
 public import Purelib.Integration.Algebraic.SquareFactor.PathContinuation
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.Riemann.RootContinuation.SquareRootDegree
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.SquareRoot.Continuation.SquareRootDegree
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Rat.Interval.Basic
@@ -40,10 +40,15 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.Track.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial
+open Purelib.Roots
+
+open Purelib.Roots.SquareRoot.Continuation
 
 public section
 
@@ -58,8 +63,7 @@ reselects a sheet, and the actual quotient process supplies the observations.
 
 namespace Purelib.Integration.Algebraic.SquareFactor.OwnedCells
 
-open Purelib.Riemann
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 open Purelib.Integration.Algebraic.SquareFactor.PathInput
@@ -74,9 +78,9 @@ abbrev Coordinate := Fraction.Rational
 /-- The original coherent Gaussian approximation owner carrier. -/
 abbrev CoherentNamed := Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 /-- The original certified subdivision endpoint carrier. -/
-abbrev Endpoint := Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Endpoint
+abbrev Endpoint := ClearSheetContinuation.Subdivision.Endpoint
 /-- The square-root continuation owner indexed by its exact target. -/
-abbrev Owner := Purelib.Riemann.Topology.SquareRootContinuationChain.Owner
+abbrev Owner := SquareRootContinuationChain.Owner
 
 variable {polynomial : Purelib.Curves.Hyperelliptic.Differentials.SquareFactor.GaussianPolynomial} {request :
   Purelib.Curves.Hyperelliptic.Differentials.SquareFactor.Request}
@@ -166,7 +170,7 @@ theorem pointSmall (edge : OwnedCells.Edge safe) (fraction : OwnedCells.Coordina
 
 section
 open Purelib.Integration.Algebraic.SquareFactor
-open Purelib.RootIsolation.SquareRoot.Clearance
+open Purelib.Roots.SquareRoot.Clearance
 /-- Transport the exact cached prepared owner to the supplied in-range edge parameter.
 
 The target nonzero proof, movement bound and original transport reserve retain the same cache and continuation request.
@@ -189,7 +193,6 @@ theorem ownerAt_refines (edge : OwnedCells.Edge safe) (fraction : OwnedCells.Coo
 end
 
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.RootContinuation in
 /-- Certify the exact transported root at the retained edge target. -/
 @[expose] def root (edge : OwnedCells.Edge safe) (fraction : OwnedCells.Coordinate) (inside :
   PathInput.unitInterval.Contains fraction) :
@@ -211,7 +214,6 @@ theorem root_candidate_inside (edge : OwnedCells.Edge safe) (fraction : OwnedCel
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.RootContinuation in
 /-- Every possible retained root reading satisfies the original physical-point residual target. -/
 theorem root_candidate_residual (edge : OwnedCells.Edge safe) (fraction : OwnedCells.Coordinate)
     (inside : PathInput.unitInterval.Contains fraction)
@@ -260,7 +262,6 @@ theorem source_components (edge : OwnedCells.Edge safe) (fraction : OwnedCells.C
   rw [numeratorPossible]
   rfl
 
-open Purelib.Riemann.RootContinuation in
 /-- The original starting root certificate and its same cached rational witness on one retained continuation edge.
 
 Both equations retain the exact source construction. Model assembly consumes
@@ -277,7 +278,6 @@ structure StartReading (edge : OwnedCells.Edge safe) where
 
 namespace StartReading
 
-open Purelib.Riemann.RootContinuation
 open Purelib.Data.Rat
 
 /-- Retain an already computed original root and its exact witness without invoking either construction again. -/

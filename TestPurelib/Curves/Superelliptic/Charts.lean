@@ -44,29 +44,29 @@ import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.RootIsolation.Power.Track.Neighborhood
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Jet
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Map
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Value
-import Purelib.RootIsolation.Power.Track.Value
-import Purelib.RootIsolation.Power.Unit.Nonidentity
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Track.Basic
-import Purelib.RootIsolation.Track.Derivative
-import Purelib.RootIsolation.Track.Inverse
+import Purelib.Roots.Power.Track.Neighborhood
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Jet
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Map
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Value
+import Purelib.Roots.Power.Track.Value
+import Purelib.Roots.Power.Unit.Nonidentity
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.Track.Basic
+import Purelib.Roots.Track.Derivative
+import Purelib.Roots.Track.Inverse
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewingTree
 
-open Purelib.RootIsolation.Power.Track.Neighborhood
+open Purelib.Roots.Power.Track.Neighborhood
 
 open Purelib.Approximation
 open Purelib.Calculus.Jet.Progressive
 open Purelib.Curves.Superelliptic.Branches
 open Purelib.Data.Gaussian
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation.Power.Track
+open Purelib.Roots.Power.Track
 
 /-! # Superelliptic charts constructions and regression laws -/
 
@@ -82,7 +82,7 @@ open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 
 open Purelib.Geometry
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian.Name
 open Purelib.Approximation.Gaussian.Name.Basic
 open Purelib.Approximation.Gaussian.Name.Coherent
@@ -141,9 +141,9 @@ without identifying the two retained track records.
 private def quintic_sheet_overlap (point : Basic.Canonical)
     (nonzero : quinticCurve.polynomial.eval point ≠ 0) (sheet : Fin 3)
     {outerAmbient innerAmbient : Purelib.Geometry.Rational.Box}
-    (outer : Purelib.RootIsolation.Power.Track (quinticCurve.polynomial.eval point)
+    (outer : Purelib.Roots.Power.Track (quinticCurve.polynomial.eval point)
       quinticCurve.toCurve.rootDegree outerAmbient)
-    (inner : Purelib.RootIsolation.Power.Track (quinticCurve.polynomial.eval point)
+    (inner : Purelib.Roots.Power.Track (quinticCurve.polynomial.eval point)
       quinticCurve.toCurve.rootDegree innerAmbient)
     (strict : inner.initial.box.StrictInterior outer.initial.box) :
     NamedEquivalent (SheetValue.ofTrack quinticCurve.toCurve point nonzero sheet outer).value.name
@@ -159,9 +159,9 @@ occurrences through the shared division construction.
 private def quintic_coefficient_overlap (point : Basic.Canonical)
     (nonzero : quinticCurve.polynomial.eval point ≠ 0) (sheet : Fin 3)
     {outerAmbient innerAmbient : Purelib.Geometry.Rational.Box}
-    (outer : Purelib.RootIsolation.Power.Track (quinticCurve.polynomial.eval point)
+    (outer : Purelib.Roots.Power.Track (quinticCurve.polynomial.eval point)
       quinticCurve.toCurve.rootDegree outerAmbient)
-    (inner : Purelib.RootIsolation.Power.Track (quinticCurve.polynomial.eval point)
+    (inner : Purelib.Roots.Power.Track (quinticCurve.polynomial.eval point)
       quinticCurve.toCurve.rootDegree innerAmbient)
     (strict : inner.initial.box.StrictInterior outer.initial.box) :
     let outerSheet := SheetValue.ofTrack quinticCurve.toCurve point nonzero sheet outer

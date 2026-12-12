@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Riemann.Branches.ClearSheetContinuation
+public import Purelib.Polynomial.ClearSheetContinuation
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary.Walk
 public import Purelib.Geometry.Rational.Affine
 import Purelib.Polynomial.Geometry.ClearPath
@@ -24,7 +24,7 @@ open Purelib.Data.Rat
 open Purelib.Data.List
 open Purelib.Geometry
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 open Purelib.Data.Gaussian.Cast
 

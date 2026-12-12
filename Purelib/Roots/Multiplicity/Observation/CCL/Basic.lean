@@ -1,0 +1,62 @@
+module
+import Purelib.Polynomial.Dense.Gaussian.Basic
+import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic
+import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side
+import Purelib.Roots.FTA.Squarefree.Basic
+public import Purelib.Roots.Multiplicity.Observation.Basic
+import Purelib.Roots.CCL.Terminal.Basic
+public import Purelib.Roots.CCL.Terminal.Build
+import Purelib.Data.Gaussian.Basic
+import Purelib.Polynomial.Dense.Basic
+import Purelib.Polynomial.Dense.Evaluation
+import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive
+import Purelib.Polynomial.Dense.Gaussian.Roots.Certificate
+import Purelib.Polynomial.Dense.Gaussian.Squarefree.Part
+
+open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis
+
+open Purelib.Polynomial
+
+open Purelib.Roots
+
+section
+@[expose] public section
+
+/-!
+# CCL-2 data for the rational-function argument principle
+
+Paper I returns exact rational sites or independently shrinking zero/pole
+tracks after finite cancellation.  This module adds CCL observations to those
+existing results without duplicating any RFAP isolation or winding proof.
+-/
+
+namespace Purelib.Roots.Multiplicity.Observation.CCL.Basic
+
+/-- CCL data attached to one already-proved RFAP factor observation. -/
+def ObservationCCL
+    {source opposite : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
+    {input : Coprime.Side.PositiveSideInput source opposite}
+    {context : Context.Basic.PositiveContext input.entries} :
+    Coprime.Side.PositiveSideInput.FactorObservation input context → Type
+  | .exact _ _ _ =>
+      Roots.CCL.Terminal context.focus.part.polynomial
+  | .higher _ _ =>
+      FTA.Squarefree.AdapterResult context.focus.part.polynomial
+
+/-- Construct the CCL attachment by reusing the exact terminal constructor or
+the exact same higher-degree box result stored by RFAP. -/
+def observationCCL
+    {source opposite : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
+    {input : Coprime.Side.PositiveSideInput source opposite}
+    {context : Context.Basic.PositiveContext input.entries}
+    (observation :
+      Coprime.Side.PositiveSideInput.FactorObservation input context) :
+    ObservationCCL observation := by
+  cases observation with
+  | exact root degree oppositeAtRoot =>
+      exact Roots.CCL.Terminal.Build.terminalOfExactRoot root
+  | higher boxes degree =>
+      exact ⟨boxes⟩
+end Purelib.Roots.Multiplicity.Observation.CCL.Basic
+
+end

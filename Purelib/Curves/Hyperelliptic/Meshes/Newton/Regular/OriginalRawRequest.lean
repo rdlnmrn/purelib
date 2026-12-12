@@ -13,16 +13,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.NewtonCanonicalPeriodReadback
-import Purelib.Riemann.RootContinuation.NewtonProtectedObservations
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonRawEnergyGrid
-import Purelib.Riemann.Topology.NewtonObservationSurfaceLower
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.NewtonCanonicalPeriodReadback
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonProtectedObservations
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonRawEnergyGrid
+import Purelib.Curves.Hyperelliptic.Topology.NewtonObservationSurfaceLower
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.RawRequest
-public import Purelib.Riemann.Periods.NewtonRawPeriodGeometry
-public import Purelib.Riemann.RootContinuation.NewtonOriginalEnergyComparison
+public import Purelib.Curves.Hyperelliptic.Periods.NewtonRawPeriodGeometry
+public import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonOriginalEnergyComparison
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Basic
@@ -30,13 +30,13 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.RootContinuation.NewtonCanonicalMatrixRequest
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonCanonicalMatrixRequest
 
 open Purelib.Curves
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -46,7 +46,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.OriginalRawRequest
 
 open Purelib
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Data.Rat.Fraction.Compatibility
 
 variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :

@@ -20,8 +20,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.RootIsolation.Power.Localization
+import Purelib.Roots.Power.Localization
 
 /-!
 # Payments for a selected retained parameter root
@@ -44,13 +43,13 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Geometry.Rational
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power (Frame)
+open Purelib.Roots
+open Purelib.Roots.Power (Frame)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (Comparison)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 section ParameterFrameHeaders

@@ -33,7 +33,7 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Integration.Polynomial.Gaussian.Path
 open Purelib.Integration.Polynomial.Gaussian.Cell
 open Purelib.Polynomial.Ascending

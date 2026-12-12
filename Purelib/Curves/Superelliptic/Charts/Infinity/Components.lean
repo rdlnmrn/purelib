@@ -5,7 +5,7 @@ import Purelib.Curves.Superelliptic.Basic
 
 public import Purelib.Curves.Superelliptic.Monodromy
 public import Purelib.Curves.Superelliptic.Ramification
-public import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Preparation
+public import Purelib.Roots.Progressive.Power.Unit.Circuit.Loop.Preparation
 import Purelib.Data.Fin.Bijection.Power.Orbits
 public import Purelib.Data.Fin.Bijection.Power
 public import Purelib.Data.Fin.Bijection.Decomposition.Complete
@@ -31,7 +31,7 @@ namespace Purelib.Curves.Superelliptic.Charts.Infinity
 open Purelib
 open Purelib.Data
 open Purelib.Data.Fin
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
+open Purelib.Roots.Progressive.Power.Unit.Circuit
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 

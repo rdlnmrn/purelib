@@ -12,7 +12,6 @@ import Purelib.Curves.Superelliptic.Branches.BoundaryCurve
 import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision
 import Purelib.Topology.Mesh.IndexedQuadrilaterals.CyclicRefinement
 import Purelib.Topology.Mesh.IndexedQuadrilaterals.CyclicRefinement.Sewing
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Curves.Superelliptic.Branches.ParameterPath.Refinement.Coverage
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Data.List.Map
@@ -34,8 +33,8 @@ open Purelib.Data
 open Purelib.Data.List
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.RootIsolation
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Roots
+open Purelib.Polynomial.ClearSheetContinuation
 open Purelib.Topology.Polygon
 open Purelib.Topology.Mesh
 open Purelib.Topology.Mesh.IndexedQuadrilaterals
@@ -113,7 +112,6 @@ private def prepareInnerAt {budget : Fraction.Rational} {path : ParameterPath ov
   let filled := collar.prepareInner polygon values valuesRead embedded inner outside winding
   exact ⟨⟨values, valuesRead⟩, filled⟩
 
-
 namespace PreparedCapAt
 
 variable {budget : Fraction.Rational} {path : ParameterPath overlaps budget}
@@ -122,7 +120,6 @@ variable {budget : Fraction.Rational} {path : ParameterPath overlaps budget}
   {blockCount : Nat} {blockSizes : Nat → Nat} {blockTotal : Nat}
   {blockTotal_eq : blockTotal = Fin.Family.total blockCount blockSizes} {block : Fin blockCount}
   {blockSize_eq : collar.count = blockSizes block.val}
-
 
 /-- Pointwise equal endpoint maps have the same reading on an actual supplied edge word. -/
 private theorem edgeList_map_of_pointwise {source target : Nat}

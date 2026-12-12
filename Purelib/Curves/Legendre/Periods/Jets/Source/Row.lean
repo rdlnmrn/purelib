@@ -28,10 +28,10 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Curves.Legendre.PicardFuchs
 open Purelib.Integration.Polynomial.Gaussian.Cell
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Model)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point
+open Purelib.Approximation.InverseRootPolynomial (Model)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 /-- One of the original two connection rows or the original scalar Picard–Fuchs row.
 

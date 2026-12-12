@@ -3,6 +3,8 @@ module
 public import Purelib.Topology.Surface.Sewing.Bilinear.Samples.ClosedWord.Named
 public import Purelib.Topology.Surface.Sewing.Bilinear.Samples.ClosedWord.PaidHandles
 public import Purelib.Approximation.Budget.VanishingSamples
+public import Purelib.Approximation.Matrix.Operational.SampleBounds
+public import Purelib.Topology.Surface.Sewing.NamedPairing
 import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
@@ -14,9 +16,11 @@ import Purelib.Data.Rat.Fraction.Order.Field
 
 namespace Purelib.Topology.Surface.Sewing.Bilinear.Samples
 
+open Purelib.Approximation.Matrix.Operational
+
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
 open Purelib.Approximation.Budget.VanishingSamples (ZeroSample)
-open Purelib.Riemann.Readings.WeightedRowBudgets (CoefficientRows)
+open Purelib.Topology.Surface.Boundary.WeightedRowBudgets (CoefficientRows)
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Data renaming Vector → Vec
@@ -28,8 +32,8 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Rat.Fraction.Order.Field (lt_div_iff_pos half_lt_self)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
-open Purelib.Riemann.Periods.PeriodMatrix (NamedMatrix)
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Approximation.Matrix.Operational.Named (NamedMatrix)
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 open Purelib.Topology.Polygon.Stokes (OrientedTriangle PrimitivePoint triangleWedgeArea)
 open Purelib.Topology.Surface.Boundary.BoundaryContactErrors (BoundaryContactRequest)
 open Purelib.Topology.Surface.Boundary.BoundaryContactSources (BoundaryContactBank)
@@ -168,7 +172,7 @@ public def namedPairingZeroSample_of_contactTotals
 
 end Purelib.Topology.Surface.Sewing.Bilinear.Samples
 
-namespace Purelib.Riemann.Periods.PeriodMatrix.NamedMatrix
+namespace Purelib.Approximation.Matrix.Operational.Named.NamedMatrix
 
 open Purelib.Approximation.Budget.VanishingSamples (ZeroSample equivalentZero)
 open Purelib.Approximation.Gaussian.Coherent.Additive (equivalent_of_sub_zero)
@@ -193,4 +197,4 @@ public def periodRelation_of_pairingZeroSamples {size : Nat} (a b : NamedMatrix 
   exact equivalent_of_sub_zero (matrixMul a (transpose b) row column) (matrixMul b (transpose a) row column)
     ((pairingResidual_equivalent_synchronized a b row column).trans synchronized)
 
-end Purelib.Riemann.Periods.PeriodMatrix.NamedMatrix
+end Purelib.Approximation.Matrix.Operational.Named.NamedMatrix

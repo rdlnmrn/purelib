@@ -1,7 +1,11 @@
 module
 
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal
-public import Purelib.Riemann.Normalization.InverseRootPolynomial
+public import Purelib.Approximation.InverseRootPolynomial
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 /-!
 # Original finite mixed primitives from retained reciprocal-power Models
@@ -25,7 +29,6 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}

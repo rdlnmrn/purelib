@@ -17,16 +17,16 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.SideAreaRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.SidePreparation
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.RectangularMatchedObservationSides
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Integration.Readings.RectangularMatchedObservationSides
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.ConjugateRequest
 import Purelib.Integration.Path.CenteredAreaDifference
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -42,17 +42,28 @@ import Purelib.Integration.Path.JoinedTrace
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularPointReadings
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
+import Purelib.Roots.Continuation.RootOwnerFrames
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
+open Purelib.Integration.Readings
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.SquareRoot.Continuation
+
+open Purelib.Geometry.Rectangle.Partition
 
 open Purelib.Algebra
 
@@ -66,9 +77,9 @@ open Purelib
 
 open Purelib.Geometry
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 public section
 
@@ -78,7 +89,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.ConjugateEne
 
 attribute [local congr] FiniteSum.Fin.sumFin_congr
 
-open Purelib.Riemann.Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide
+open Purelib.Integration.Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -88,7 +99,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     bank}
   {firstModels : Face.InverseModels.BranchCellBank.FaceModels frames firstFace}
     {lastModels : Face.InverseModels.BranchCellBank.FaceModels frames lastFace}
-  {start : Gaussian.Basic.Canonical} {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
+  {start : Gaussian.Basic.Canonical} {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
   {leftEntry : Face.Entries.FaceModels.Entry firstModels start owner} {rightEntry :
     Face.Entries.FaceModels.Entry lastModels start owner}
   {leftDomain : Face.Periods.PeriodDomain firstModels leftEntry.sheet} {rightDomain :
@@ -97,11 +108,11 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     : Fin 2}
 
 variable {leftBox rightBox : Rational.Box}
-  {leftMesh : Meshes.RectangularObservationMesh.ObservationMesh leftDomain.cuts leftBox}
-  {rightMesh : Meshes.RectangularObservationMesh.ObservationMesh rightDomain.cuts rightBox}
+  {leftMesh : RectangularObservationMesh.ObservationMesh leftDomain.cuts leftBox}
+  {rightMesh : RectangularObservationMesh.ObservationMesh rightDomain.cuts rightBox}
   {leftRow : Fin leftMesh.partition.y.intervals.length} {rightRow : Fin rightMesh.partition.y.intervals.length}
   {height : Fraction.Rational} {depth : Nat}
-  {side : Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide leftMesh rightMesh leftRow
+  {side : RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide leftMesh rightMesh leftRow
     rightRow height}
   {trace : side.Trace depth}
 
@@ -111,12 +122,12 @@ open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr)
 open _root_.Purelib.Data.Gaussian.Basic (conj)
 
 variable {preparation : SidePreparation.MatchedSidePreparation trace}
-  {target : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+  {target : InverseRootPolynomial.Coordinate} {floor : Nat}
 
 /-- The actual conjugate area requests for every standard-differential pair on the retained horizontal side. -/
 @[expose] def EnergyPairs (preparation :
   SidePreparation.MatchedSidePreparation trace)
-    (target : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) :=
+    (target : InverseRootPolynomial.Coordinate) (floor : Nat) :=
   Vector.DependentVector (fun i : Fin genus => Vector.DependentVector (fun j : Fin genus =>
     SideAreaRequest.MatchedSidePreparation.AreaRequest preparation
       (Periods.PeriodMatrix.standardDifferential i) (Periods.PeriodMatrix.standardDifferential j) 0 0 target floor))
@@ -132,7 +143,7 @@ variable {preparation : SidePreparation.MatchedSidePreparation trace}
 The retained maximum stage also meets the requested floor. -/
 structure EnergyRequest (preparation : SidePreparation.MatchedSidePreparation
   trace)
-    (target : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) where
+    (target : InverseRootPolynomial.Coordinate) (floor : Nat) where
   /-- The actual retained original basis-pair requests. -/ entries :
     EnergyPairs preparation target
     floor
@@ -147,7 +158,7 @@ namespace EnergyRequest
 /-- Prepare every original basis pair and cache the maximum of their stages and the requested floor. -/
 @[expose] def build (preparation : SidePreparation.MatchedSidePreparation
   trace)
-    (target : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < target) (floor : Nat) :
+    (target : InverseRootPolynomial.Coordinate) (positive : 0 < target) (floor : Nat) :
       EnergyRequest preparation target
       floor := by
   let entries : EnergyPairs
@@ -172,24 +183,24 @@ theorem accurate (request :
     (rightData : (i : Fin genus) → Face.PrimitiveData.DomainPrimitives rightDomain
       (Periods.PeriodMatrix.standardDifferential i) stage)
     (coefficients : Fin genus → Gaussian.Basic.Canonical)
-    (leftPairs : (i j : Fin genus) → Periods.CenteredBilinearPath.Sample (fun vertex =>
+    (leftPairs : (i j : Fin genus) → CenteredBilinearPath.Sample (fun vertex =>
       ⟨conj ((trace.leftReadings (leftData i).anchors (leftData i).offsets).values vertex),
         (trace.leftReadings (leftData j).anchors (leftData j).offsets).values vertex⟩))
-    (rightPairs : (i j : Fin genus) → Periods.CenteredBilinearPath.Sample (fun vertex =>
+    (rightPairs : (i j : Fin genus) → CenteredBilinearPath.Sample (fun vertex =>
       ⟨conj ((trace.rightReadings (rightData i).anchors (rightData i).offsets).values vertex),
         (trace.rightReadings (rightData j).anchors (rightData j).offsets).values vertex⟩))
-    (left : Periods.CenteredBilinearPath.Sample (fun vertex =>
+    (left : CenteredBilinearPath.Sample (fun vertex =>
       ⟨sumFin (fun i => Gaussian.Basic.conj (coefficients i) * Gaussian.Basic.conj
         ((trace.leftReadings (leftData i).anchors (leftData i).offsets).values vertex)),
         FiniteSum.Fin.sumFin (fun i => coefficients i * (trace.leftReadings (leftData i).anchors (leftData
           i).offsets).values vertex)⟩))
-    (right : Periods.CenteredBilinearPath.Sample (fun vertex =>
+    (right : CenteredBilinearPath.Sample (fun vertex =>
       ⟨sumFin (fun i => Gaussian.Basic.conj (coefficients i) * Gaussian.Basic.conj
         ((trace.rightReadings (rightData i).anchors (rightData i).offsets).values vertex)),
         FiniteSum.Fin.sumFin (fun i => coefficients i * (trace.rightReadings (rightData i).anchors (rightData
           i).offsets).values vertex)⟩)) :
     Gaussian.Norm.Basic.normSq (left.centeredArea - right.centeredArea) ≤
-      (genus : Normalization.InverseRootPolynomial.Coordinate)^2 * (FiniteSum.Fin.sumFin (fun i =>
+      (genus : InverseRootPolynomial.Coordinate)^2 * (FiniteSum.Fin.sumFin (fun i =>
         Gaussian.Norm.Basic.normSq (coefficients i)))^2 * target := open Purelib.Integration in by
   have pairs (i j : Fin genus) : Gaussian.Norm.Basic.normSq ((leftPairs i j).centeredArea - (rightPairs i
     j).centeredArea) ≤ target := by

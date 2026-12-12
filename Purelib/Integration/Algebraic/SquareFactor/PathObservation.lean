@@ -11,7 +11,7 @@ import Purelib.Computation.Query.Basic
 public import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Contract
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Noninterference
 
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 public import Purelib.Computation.Query.Boundary
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 import Purelib.Integration.Algebraic.SquareFactor.OwnedCells
@@ -19,7 +19,7 @@ import Purelib.Integration.Algebraic.SquareFactor.PathContinuation
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
 import Purelib.Integration.Algebraic.SquareFactor.RefinementGeometry
 import Purelib.Integration.CertifiedProgram
-import Purelib.Riemann.Branches.ClearSheetContinuation
+import Purelib.Geometry.Rational.Affine.ParameterSubdivision
 public import Purelib.Integration.Algebraic.SquareFactor.IntegrationProgram
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Integration.CCL.Program
@@ -30,6 +30,8 @@ import Purelib.Integration.Algebraic.SquareFactor.IntegrationLayers
 import Purelib.Data.Nat.Schedule.PositiveStride
 import Purelib.Data.CCL.Transducer.Replay.Failure
 import Purelib.Computation.Query.Computation
+
+open Purelib.Polynomial
 
 public section
 
@@ -50,7 +52,7 @@ Replay observes complete model queries, not internal root-isolation steps.
 
 namespace Purelib.Integration.Algebraic.SquareFactor.PathObservation
 
-open Purelib.Riemann.Branches Purelib.Riemann.Integration Purelib.Integration.Algebraic.SquareFactor
+open Purelib.Integration.Algebraic.SquareFactor
 
 universe u
 
@@ -142,13 +144,13 @@ open Purelib.Integration.Program.Gaussian.CCL.Replay in
     Observation.Record.Recorded (program source policy) query count :=
   Observation.Record.record (program source policy) query count
 
-open Purelib.CCL.Progressive in
+open Purelib.Integration.CCL in
 open Purelib.Integration.Algebraic.SquareFactor in
 /-- Read the original source index selected by the policy schedule for the exact numerical request. -/
 @[expose] def sourceIndex (source : Source data sheet) (policy : Policy) (query :
   ObservationRequest) : Nat :=
-  policy.schedule.index (IntegrationReplay.selectedIndex
-    (IntegrationReplay.control (program source policy)) query)
+  policy.schedule.index (Queries.selectedIndex
+    (Queries.control (program source policy)) query)
 
 section
 open Purelib.Integration.Algebraic.SquareFactor
@@ -212,7 +214,6 @@ theorem trace_cells (exchange : Basic.Exchange Nat CachedModel) (member : exchan
 
 open Purelib.Computation.Query in
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.Branches in
 /-- Every retained transcript model has its original compiled cells and exact dyadic parameter-edge geometry. -/
 theorem trace_geometry (exchange : Basic.Exchange Nat CachedModel) (member : exchange ∈ recorded.trace)
   :
@@ -273,11 +274,11 @@ open Purelib.Integration.Program.Gaussian.CCL.Replay in
 theorem resumed_contract (source : Source data sheet) (policy : Policy)
     (query : ObservationRequest) (count extra : Nat)
     {saved : Observation.Record.Recorded (program source policy) query count}
-    (resumed : Observation.Resume.IntegrationReplay.Resumed saved extra) :
+    (resumed : Observation.Resume.Queries.Resumed saved extra) :
     Contract source policy query (count + extra) resumed.recorded :=
   observation_contract source policy query (count + extra) resumed.recorded
 
-open Purelib.CCL.Progressive in
+open Purelib.Integration.CCL in
 open Purelib.Computation.Query in
 open Purelib.Integration.Algebraic.SquareFactor in
 open Purelib.Integration.Program.Gaussian.CCL.Replay in
@@ -286,7 +287,7 @@ execution. -/
 theorem payload_erasure (source : Source data sheet) (policy : Policy)
     (query : ObservationRequest) (count : Nat) {Payload : Type u} (payload : Payload)
     (outside : Payload → Nat → CachedModel) :
-    (Observation.Basic.computation (IntegrationReplay.control (program source policy)) query count).run
+    (Observation.Basic.computation (Queries.control (program source policy)) query count).run
       (Boundary.Trace.overlay (record source policy query count).trace (outside payload)) =
         ⟨.ok (record source policy query count).observation, (record source policy query
           count).trace⟩ :=

@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.OrbitAnchor.Preparation
-import Purelib.RootIsolation.Progressive.Power.LoopTraversal.TerminalProduct
-public import Purelib.RootIsolation.Progressive.Power.LoopTraversal
+import Purelib.Roots.Progressive.Power.LoopTraversal.TerminalProduct
+public import Purelib.Roots.Progressive.Power.LoopTraversal
 import Purelib.Curves.Superelliptic.Infinity.BottomRight.Selection
 
 /-! # The point traversal of the clocked selection's original normalized suffix -/
@@ -15,8 +15,8 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
-open Purelib.RootIsolation.Power.Unit.Chain.Basic.UnitChain (EdgeEntries)
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Roots.Power.Unit.Chain.Basic.UnitChain (EdgeEntries)
 
 /-- Prepare the saved normalized circuit suffix's points with the original selected anchor.
 

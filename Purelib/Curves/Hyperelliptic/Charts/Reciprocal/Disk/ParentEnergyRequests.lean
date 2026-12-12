@@ -19,11 +19,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Integration.Path.Dyadic.RadialTriangles
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Rectangular.RootRadialGeometry
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentChartRequests
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Basic
@@ -40,7 +39,14 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib
 
@@ -52,7 +58,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -82,13 +88,13 @@ variable {genus count index depth readingIndex floor minimum : Nat} {curve : Bas
     UniformReciprocalPrimitives.SourcePrimitive data index}
   {box : Rational.Box} {capSample : Cap.Primitives.Sample cap
     differential index box}
-  {target : Normalization.InverseRootPolynomial.Coordinate}
+  {target : InverseRootPolynomial.Coordinate}
 
 /-- Dependent original fan-accuracy requests along the retained chart spine using one polynomial-bound cache. -/
 @[expose] def EnergyRequests (bounds : Cap.EnergyBounds capSample
-  RootContinuation.RootRadialGeometry.domain) (energyTarget : Normalization.InverseRootPolynomial.Coordinate)
+  RootRadialGeometry.domain) (energyTarget : InverseRootPolynomial.Coordinate)
   (energyFloor : Nat) :
-    {edges : List Branches.ClearSheetContinuation.Subdivision.ParameterEdge} → {bank :
+    {edges : List ClearSheetContinuation.Subdivision.ParameterEdge} → {bank :
       ParentBank.Bank regular data edges} → {owners :
       ParentOwners.Owners bank} →
     {requests : ParentChartRequests.ChartRequests target floor owners} → (plans :
@@ -106,9 +112,9 @@ namespace EnergyRequests
 
 /-- Collect each original chart's inexpensive energy request before selecting the shared radial depth. -/
 @[expose] def build (bounds : Cap.EnergyBounds capSample
-  RootContinuation.RootRadialGeometry.domain) (energyTarget : Normalization.InverseRootPolynomial.Coordinate)
+  RootRadialGeometry.domain) (energyTarget : InverseRootPolynomial.Coordinate)
     (positive : 0 < energyTarget) (energyFloor : Nat) :
-    {edges : List Branches.ClearSheetContinuation.Subdivision.ParameterEdge} → {bank :
+    {edges : List ClearSheetContinuation.Subdivision.ParameterEdge} → {bank :
       ParentBank.Bank regular data edges} → {owners :
       ParentOwners.Owners bank} →
     {requests : ParentChartRequests.ChartRequests target floor owners} → (plans :
@@ -124,11 +130,11 @@ namespace EnergyRequests
           energyTarget positive energyFloor tail cells evaluated.2⟩
 
 variable {bounds : Cap.EnergyBounds capSample
-  RootContinuation.RootRadialGeometry.domain} {energyTarget : Normalization.InverseRootPolynomial.Coordinate}
+  RootRadialGeometry.domain} {energyTarget : InverseRootPolynomial.Coordinate}
   {energyFloor : Nat}
 
 /-- Take the maximum of every original requested fan depth and the retained energy floor. -/
-@[expose] def maximum : {edges : List Branches.ClearSheetContinuation.Subdivision.ParameterEdge} → {bank :
+@[expose] def maximum : {edges : List ClearSheetContinuation.Subdivision.ParameterEdge} → {bank :
   ParentBank.Bank regular data edges} → {owners :
   ParentOwners.Owners bank} →
     {requests : ParentChartRequests.ChartRequests target floor owners} → {plans :
@@ -144,9 +150,9 @@ variable {bounds : Cap.EnergyBounds capSample
 end EnergyRequests
 
 /-- The original retained chart energies, each certified to use exactly the same common radial depth. -/
-@[expose] def EnergyData (energyTarget : Normalization.InverseRootPolynomial.Coordinate) (energyFloor energyDepth : Nat)
+@[expose] def EnergyData (energyTarget : InverseRootPolynomial.Coordinate) (energyFloor energyDepth : Nat)
   :
-    {edges : List Branches.ClearSheetContinuation.Subdivision.ParameterEdge} → {bank :
+    {edges : List ClearSheetContinuation.Subdivision.ParameterEdge} → {bank :
       ParentBank.Bank regular data edges} → {owners :
       ParentOwners.Owners bank} →
     {requests : ParentChartRequests.ChartRequests target floor owners} → (plans :
@@ -164,7 +170,7 @@ end EnergyRequests
 namespace EnergyRequests
 
 variable {bounds : Cap.EnergyBounds capSample
-  RootContinuation.RootRadialGeometry.domain} {energyTarget : Normalization.InverseRootPolynomial.Coordinate}
+  RootRadialGeometry.domain} {energyTarget : InverseRootPolynomial.Coordinate}
   {energyFloor energyDepth : Nat}
 
 /-- Existing chart readings and sources are reused. The common mesh is
@@ -172,7 +178,7 @@ passed down the whole spine; no already-built fan is discarded or rebuilt. -/
 @[expose] def evaluate (branch : HyperellipticReciprocal.originOrder curve = 1)
     (oriented : 0 < Energy.AffineTriangle.crossEnergy (parent.edge.point 0) (parent.edge.point 1))
     (parameters : Path.Dyadic.RadialTriangles.Parameters energyDepth) :
-    {edges : List Branches.ClearSheetContinuation.Subdivision.ParameterEdge} → {bank :
+    {edges : List ClearSheetContinuation.Subdivision.ParameterEdge} → {bank :
       ParentBank.Bank regular data edges} → {owners :
       ParentOwners.Owners bank} →
     {requests : ParentChartRequests.ChartRequests target floor owners} → (plans :

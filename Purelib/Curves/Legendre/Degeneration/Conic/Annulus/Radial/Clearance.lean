@@ -13,10 +13,12 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
 import Purelib.Tactic.Ring
-import Purelib.Riemann.Branches.SquareRootSheets
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSheets
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
 import Purelib.Data.Rat.Fraction.Field
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Branch-factor clearance on the actual parallel conic
@@ -44,9 +46,8 @@ open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Square
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Branches
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Branches
 
 /-- The original unit quadrance bounds the signed real coordinate without extracting a square root. -/
 private theorem real_bounds (original : UnitVertex) : -1 ≤ original.value.re ∧ original.value.re ≤ 1 := by

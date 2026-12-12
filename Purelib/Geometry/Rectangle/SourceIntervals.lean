@@ -5,11 +5,11 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-public import Purelib.Riemann.Paths.RectangularSegmentRefinement
-public import Purelib.Riemann.Meshes.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+public import Purelib.Geometry.Rectangle.Partition.RectangularSegmentRefinement
+public import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -31,14 +31,11 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.List
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Paths
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian Box)
-open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry)
-open Purelib.Riemann.Paths.RectangularSegmentSplitting (GridCuts SegmentSplit)
-open Purelib.Riemann.Meshes.RectangularObservationMesh (ObservationMesh)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian Box)
+open Purelib.Integration.InverseModel.RectangularInverseModels (Geometry)
+open Purelib.Integration.Rectangular.RectangularSegmentSplitting (GridCuts SegmentSplit)
+open Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh (ObservationMesh)
 open Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions (Interval)
 variable {columns rows : Nat} {geometry : Geometry columns rows}
   {cuts : GridCuts geometry}

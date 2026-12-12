@@ -28,7 +28,6 @@ public section
 
 variable {K : Type*} [ExplicitField K]
 
-
 /-! ## Coordinate-free `pencilDiff` formulas and congruence/scaling invariance -/
 
 /-- Chord pencil parameter `λ` between two distinct states `(P₁, η₁)` and `(P₂, η₂)`. -/
@@ -1598,7 +1597,6 @@ theorem pencilDiff_add [DecidableEq K] (hTwo : (2 : K) ≠ 0)
       _ = -2 * (e1 * (2 * B'.a00 + 3 * B'.a01 + 2 * B'.a02 + B'.a11 + B'.a12) +
             e3 * (2 * B'.a00 + B'.a01)) := by
               rw [ha3D, ExplicitField.div_mul_cancel _ hB'Det]; ring1
-
 
 end
 

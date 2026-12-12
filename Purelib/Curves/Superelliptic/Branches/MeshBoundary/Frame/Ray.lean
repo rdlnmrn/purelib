@@ -11,7 +11,7 @@ import Purelib.Tactic.QuotientFreeOmega
 
 /-! # Exact exterior ray intersection with the retained signed ordinary frame -/
 
-namespace Purelib.Riemann.Meshes.GridLiftedDualSteps.GridSide
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps.GridSide
 
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
@@ -47,7 +47,7 @@ public theorem squarePoint_onLine (radius : Rational) (nonnegative : 0 ≤ radiu
   subst slot
   exact line_re_of_eq (corner radius 3) (corner radius 0) rfl clock
 
-end Purelib.Riemann.Meshes.GridLiftedDualSteps.GridSide
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps.GridSide
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 
@@ -62,7 +62,7 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors
 namespace Sewing.Vertices.Meshes.Incidence.BoundaryPreparation.FrameSources.SourceOccurrences
@@ -71,8 +71,8 @@ variable {chosenDepth sheets : Nat} {DegreeShape : CoefficientPolynomial → Typ
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchGrid neighborhoods higher}
   {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : Refinement cells chosenDepth} {exteriors : Exteriors refined}
   {sewing : exteriors.Sewing} {vertices : VertexBank refined} {identified : sewing.Vertices vertices}
   {meshes : identified.Meshes} {assembly : Incidence meshes} {neighbors : faces.NeighborBank}

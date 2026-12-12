@@ -1,8 +1,8 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Scalar.Algebraic
-import Purelib.RootIsolation.Sturm.Count.Comparison
-import Purelib.RootIsolation.Sturm.Count.Localization
+import Purelib.Roots.Sturm.Count.Comparison
+import Purelib.Roots.Sturm.Count.Localization
 import Purelib.Tactic.QuotientFreeOmega
 
 /-! Transport of isolated determinant events across polynomial factors regular at the crossing. -/
@@ -17,8 +17,8 @@ open Purelib.Data.Rat
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
-open Purelib.RootIsolation.Sturm.Count
-open Purelib.RootIsolation.Sturm.Count.Basic (cellCount2)
+open Purelib.Roots.Sturm.Count
+open Purelib.Roots.Sturm.Count.Basic (cellCount2)
 
 private theorem products_over {p q a b : CoordinatePolynomial}
     (same : ∀ t, p.eval t * a.eval t = q.eval t * b.eval t)

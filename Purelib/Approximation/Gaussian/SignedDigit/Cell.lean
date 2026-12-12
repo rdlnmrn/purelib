@@ -22,7 +22,6 @@ open Purelib.Data.Rat.Fraction.Order
 
 open Purelib
 
-
 open Purelib.Data.Rat
 
 open Purelib.Data.SignedDigit

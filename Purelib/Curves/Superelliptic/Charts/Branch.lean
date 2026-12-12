@@ -1,9 +1,9 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches
-import Purelib.RootIsolation.Owner.Local.Fibre.Neighborhood
-public import Purelib.RootIsolation.Owner.Local.Fibre.Derivative
-public import Purelib.RootIsolation.Track.Inverse
+import Purelib.Roots.Owner.Local.Fibre.Neighborhood
+public import Purelib.Roots.Owner.Local.Fibre.Derivative
+public import Purelib.Roots.Track.Inverse
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Polynomial.Dense.Gaussian.Roots.Linear
 public import Purelib.Approximation.Gaussian.Name.Apart.Exact
@@ -39,7 +39,7 @@ open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box (largeSquareBox)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent

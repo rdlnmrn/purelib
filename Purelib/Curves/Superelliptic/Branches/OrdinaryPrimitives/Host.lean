@@ -2,8 +2,8 @@ module
 
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence
-public import Purelib.RootIsolation.Power.Mesh.Exterior.Hosts
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Faces.Coordinates
+public import Purelib.Roots.Power.Mesh.Exterior.Hosts
+import Purelib.Roots.Power.Frame.Preparation.Region.Faces.Coordinates
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Geometry.Rational.Box.Bounds
@@ -12,6 +12,11 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Data.Rat.Fraction
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Topology.Polygon.Stokes.Map
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! The paid ordinary primitive on a retained signed host and containment of its original edge. -/
@@ -29,8 +34,7 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open PuncturedFaces
 open Power.Frame.Preparation.Region.Budget
 open Mesh.EdgeBank.Exterior (LiftedWord)

@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Frame
-public import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Transport
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
+public import Purelib.Roots.Power.Frame.Preparation.Budget.Transport
+import Purelib.Roots.Power.Frame.Preparation.Budget
 import Purelib.Curves.Superelliptic.Branches.MeshCoords
 import Purelib.Data.Gaussian.Power.Bounds
 import Purelib.Data.Gaussian.Field
@@ -40,9 +40,8 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame)
 open Purelib.Data.Gaussian.Components.Basic (point)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame
-open Purelib.Riemann.Branches
+open Purelib.Roots
+open Purelib.Roots.Power.Frame
 open Purelib.Topology.Surface.Sewing
 
 variable {chosenDepth : Nat} {sheets : Nat}

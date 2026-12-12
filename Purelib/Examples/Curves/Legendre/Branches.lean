@@ -2,10 +2,10 @@ module
 public import Purelib.Examples.Curves.Legendre.Prepared.RealMinusOne
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
-import Purelib.Riemann.Integration.PreparedRefinementPrograms
-import Purelib.Riemann.Periods.PeriodMatrix
-public import Purelib.Riemann.Periods.PeriodTheorem
-import Purelib.Riemann.Periods.PreparedRootClosedPeriodBank
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementPrograms
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodTheorem
+import Purelib.Curves.Hyperelliptic.Periods.PreparedRootClosedPeriodBank
 
 public section
 
@@ -13,11 +13,11 @@ namespace Purelib.Examples.Curves.Legendre.Branches
 
 open Purelib.Curves
 open Purelib.Examples
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Examples.Curves.Legendre.Prepared
 
-open Purelib.Riemann.Periods.PreparedRootClosedPeriodBank.PreparedCycleModels (RootClosedPeriodBank)
+open Purelib.Curves.Hyperelliptic.Periods.PreparedRootClosedPeriodBank.PreparedCycleModels (RootClosedPeriodBank)
 
 open Purelib.Examples.Curves.Legendre.Prepared.RealMinusOne (curve branchData)
 

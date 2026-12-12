@@ -1,11 +1,11 @@
 module
 
 public import Purelib.Polynomial.Laurent.Circle
-public import Purelib.RootIsolation.Multiplicity.Circle.Recurrence
-public import Purelib.RootIsolation.Multiplicity.Circle.Roots.Recurrence.Observation
-public import Purelib.RootIsolation.Multiplicity.Circle.Roots.Recurrence.Combination
-public import Purelib.RootIsolation.Multiplicity.Circle.Roots.Recurrence.Recovery
-public import Purelib.RootIsolation.Multiplicity.Circle.Roots.Recurrence.Selection
+public import Purelib.Roots.Multiplicity.Circle.Recurrence
+public import Purelib.Roots.Multiplicity.Circle.Radial.Recurrence.Observation
+public import Purelib.Roots.Multiplicity.Circle.Radial.Recurrence.Combination
+public import Purelib.Roots.Multiplicity.Circle.Radial.Recurrence.Recovery
+public import Purelib.Roots.Multiplicity.Circle.Radial.Recurrence.Selection
 import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -25,7 +25,7 @@ namespace Purelib.Polynomial.Laurent.Toeplitz
 open Basic (LaurentPolynomial)
 open Normalization (Normalized)
 open Purelib.RationalFunctions.Curve.Canonical.Circle
-open Purelib.RootIsolation.Multiplicity.Circle renaming Recurrence → RootRecurrence
+open Purelib.Roots.Multiplicity.Circle renaming Recurrence → RootRecurrence
 
 namespace Comparison
 

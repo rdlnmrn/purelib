@@ -5,11 +5,10 @@ public import Purelib.Curves.Superelliptic.Branches.Mesh.Refinement.Occurrences.
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.EndpointWord
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Matching
 import Purelib.Curves.Superelliptic.Infinity.FibreMatching.AffineSelection
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
+import Purelib.Roots.Power.Mesh.Edges.Coordinates
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Curves.Superelliptic.Branches.Mesh
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Data.Rat.Fraction
 
 namespace Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts.ComponentCoordinates.ReciprocalPreparation
@@ -23,8 +22,8 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 namespace BoundaryGrid.ComponentPoint

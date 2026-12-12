@@ -6,11 +6,16 @@ public import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision.Coordina
 public import Purelib.Curves.Superelliptic.Branches.BoundaryStrip.Coordinate.Secant
 public import Purelib.Curves.Superelliptic.Branches.CollarFilling.Coordinates.AnnularParameters.FanClock
 public import Purelib.Curves.Superelliptic.Branches.CollarFilling.AnnularQueries.OuterFanObservation.TangentCoefficient
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord.Increment.Payment
+public import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord.Increment.Payment
 public import Purelib.Algebra.FiniteSum.Fin.Rational
 public import Purelib.Curves.Superelliptic.Differentials.BranchCharts.FixedSlope
 public import Purelib.Curves.Superelliptic.Differentials.BranchCharts.FixedSlope.Pullback.Residual
 public import Purelib.Curves.Superelliptic.Differentials.Polynomial.BranchDensity
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Telescope the paid measured primitive errors on one original mixed cap seam -/
 
@@ -22,7 +27,7 @@ open Purelib.Data
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement (Exteriors)
 
@@ -63,10 +68,9 @@ variable
 variable {meshes : fineIdentified.Meshes}
 
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open PuncturedFaces.CellMeshes.Refinement.Coordinates (LeafRefinements LeafPrimitives)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Data.Vector (DependentVector)
 
 variable {coordinates : CellMeshes.Refinement.Coordinates fine}
@@ -182,7 +186,6 @@ public theorem paid_measured_seam_increment_lt
       (paid := paid) (primitives := primitives) payments (floor := floor) (sampled := sampled) afterFloor paidFloors
       support radiusBound capDepth anchorPaid capPrimitive ordered quarticPaid baseRead secant afterSecant
       residual afterResidual)
-
 
 end OuterFanPayments
 

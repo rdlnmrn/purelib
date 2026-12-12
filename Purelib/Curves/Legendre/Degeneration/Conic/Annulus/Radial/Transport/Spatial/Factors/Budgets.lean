@@ -3,12 +3,14 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Parameter
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Clearance.Factors
-import Purelib.Riemann.RootContinuation.FixedRootBoxBudget
+import Purelib.Roots.Continuation.FixedRootBoxBudget
 import Purelib.Polynomial.Quadratic.Split
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
+
+open Purelib.Roots.Continuation
 
 /-! # Retained factor budgets on an original parallel spatial square
 
@@ -30,7 +32,6 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Rational
-open Purelib.Riemann.RootContinuation
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}

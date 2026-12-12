@@ -7,7 +7,7 @@ import Purelib.Approximation.Gaussian.Enclosure.Ball.Data.Bounds
 import Purelib.Approximation.Gaussian.Process.Normalization.Data
 import Purelib.Approximation.Gaussian.Process.Recipe.Cursor
 public import Purelib.Approximation.Gaussian.Process.Recipe.Inverse
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Data.CCL.Encoding.Padding.Residual
 public import Purelib.Data.CCL.Transducer.Emission.Initial.Budget
 import Purelib.Data.CCL.Transducer.Mode.Basic
@@ -38,7 +38,7 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Enclosure.Ball.Data.Bounds (smallUpper)
 open Purelib.Approximation.Gaussian.Process.Normalization.Data (Domain inverseDomain)
 open Purelib.Approximation.Gaussian.Process.Recipe (Cursor)
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 open Purelib.Computation.Query (Protocol)
 open Purelib.Data.CCL.Encoding
 open Purelib.Data.CCL.Transducer
@@ -47,43 +47,43 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 
 /-- Execute the original initial emission query construction. -/
-def initialStep (control : IntegrationReplay.Control) (cursor : Cursor) :
-    IntegrationReplay.QueryComputation (Except Failure Replay.Emission) :=
+def initialStep (control : Queries.Control) (cursor : Cursor) :
+    Queries.QueryComputation (Except Failure Replay.Emission) :=
   (Cursor.observe control cursor Emission.Initial.Budget.initialRadiusSq).map fun result =>
     result.map fun (next, ball) => Replay.Emission.Step.initialAfter control next ball
 
 /-- Initial execution retains the same observed cursor, emission and complete model-query log. -/
-theorem initialStep_run (control : IntegrationReplay.Control) (cursor : Cursor)
-    (oracle : Nat → IntegrationReplay.CachedModel) :
+theorem initialStep_run (control : Queries.Control) (cursor : Cursor)
+    (oracle : Nat → Queries.CachedModel) :
     (initialStep control cursor).run oracle =
       ((Cursor.observe control cursor Emission.Initial.Budget.initialRadiusSq).map fun result =>
         result.map fun (next, ball) => Replay.Emission.Step.initialAfter control next ball).run oracle :=
   rfl
 
 /-- Execute the retained low emission query construction at its original count. -/
-def lowStep (control : IntegrationReplay.Control) (count : Nat) (cursor : Cursor) :
-    IntegrationReplay.QueryComputation (Except Failure Replay.Emission) :=
+def lowStep (control : Queries.Control) (count : Nat) (cursor : Cursor) :
+    Queries.QueryComputation (Except Failure Replay.Emission) :=
   (Cursor.observe control cursor Emission.Initial.Budget.initialRadiusSq).map fun result =>
     result.bind fun (next, ball) => Replay.Emission.Step.lowAfter control count next ball
 
 /-- Low execution retains the same observation, count-indexed emission and complete model-query log. -/
-theorem lowStep_run (control : IntegrationReplay.Control) (count : Nat) (cursor : Cursor)
-    (oracle : Nat → IntegrationReplay.CachedModel) :
+theorem lowStep_run (control : Queries.Control) (count : Nat) (cursor : Cursor)
+    (oracle : Nat → Queries.CachedModel) :
     (lowStep control count cursor).run oracle =
       ((Cursor.observe control cursor Emission.Initial.Budget.initialRadiusSq).map fun result =>
         result.bind fun (next, ball) => Replay.Emission.Step.lowAfter control count next ball).run oracle :=
   rfl
 
 /-- Execute the original loop emission query construction at its retained domain target. -/
-def loopStep (control : IntegrationReplay.Control) (kind : Mode.Basic.RegularKind) (count : Nat)
+def loopStep (control : Queries.Control) (kind : Mode.Basic.RegularKind) (count : Nat)
     (cursor : Cursor) (domain : Domain) :
-    IntegrationReplay.QueryComputation (Except Failure Replay.Emission) :=
+    Queries.QueryComputation (Except Failure Replay.Emission) :=
   (Cursor.observe control cursor domain.target).map fun result =>
     result.bind fun (next, ball) => Replay.Emission.Step.loopAfter control kind count next ball
 
 /-- Loop execution retains the same target-indexed observation, checked emission and complete model-query log. -/
-theorem loopStep_run (control : IntegrationReplay.Control) (kind : Mode.Basic.RegularKind) (count : Nat)
-    (cursor : Cursor) (domain : Domain) (oracle : Nat → IntegrationReplay.CachedModel) :
+theorem loopStep_run (control : Queries.Control) (kind : Mode.Basic.RegularKind) (count : Nat)
+    (cursor : Cursor) (domain : Domain) (oracle : Nat → Queries.CachedModel) :
     (loopStep control kind count cursor domain).run oracle =
       ((Cursor.observe control cursor domain.target).map fun result =>
         result.bind fun (next, ball) => Replay.Emission.Step.loopAfter control kind count next ball).run oracle :=
@@ -103,16 +103,16 @@ def residualDecision (count : Nat) (upper : Fraction.Rational)
     .inr (Process.Recipe.Inverse.inverseCursor cursor lowerSq count, inverseDomain count upper)
 
 /-- Execute the retained residual padding or inverse-loop construction. -/
-def residualAfter (control : IntegrationReplay.Control) (count : Nat) (upper : Fraction.Rational)
+def residualAfter (control : Queries.Control) (count : Nat) (upper : Fraction.Rational)
     (cursor : Cursor) (ball : Enclosure.Ball.Data.BallData) :
-    IntegrationReplay.QueryComputation (Except Failure Replay.Emission) :=
+    Queries.QueryComputation (Except Failure Replay.Emission) :=
   match residualDecision count upper cursor ball with
   | .inl emission => .pure (.ok emission)
   | .inr (inverse, domain) => loopStep control .loop count inverse domain
 
 /-- Residual execution keeps the same padding decision and conditional inverse-loop query log. -/
-theorem residualAfter_run (control : IntegrationReplay.Control) (count : Nat) (upper : Fraction.Rational)
-    (cursor : Cursor) (ball : Enclosure.Ball.Data.BallData) (oracle : Nat → IntegrationReplay.CachedModel) :
+theorem residualAfter_run (control : Queries.Control) (count : Nat) (upper : Fraction.Rational)
+    (cursor : Cursor) (ball : Enclosure.Ball.Data.BallData) (oracle : Nat → Queries.CachedModel) :
     (residualAfter control count upper cursor ball).run oracle =
       (if smallUpper ball < Padding.Residual.paddingTarget (count + 1) then
         .pure (.ok ⟨[true], .residual cursor (count + 1) (smallUpper ball)⟩)
@@ -126,16 +126,16 @@ theorem residualAfter_run (control : IntegrationReplay.Control) (count : Nat) (u
   · rw [ite_eq_right h, ite_eq_right h]
 
 /-- Execute the retained residual observation and its actual selected continuation. -/
-def residualStep (control : IntegrationReplay.Control) (cursor : Cursor) (count : Nat)
-    (upper : Fraction.Rational) : IntegrationReplay.QueryComputation (Except Failure Replay.Emission) :=
+def residualStep (control : Queries.Control) (cursor : Cursor) (count : Nat)
+    (upper : Fraction.Rational) : Queries.QueryComputation (Except Failure Replay.Emission) :=
   (Cursor.observe control cursor (Padding.Residual.paddingTarget (count + 1) / 6)).bind fun result =>
     match result with
     | .error error => .pure (.error error)
     | .ok (next, ball) => residualAfter control count upper next ball
 
 /-- Residual execution stops at the same source failure or consumes its original successful observation once. -/
-theorem residualStep_run (control : IntegrationReplay.Control) (cursor : Cursor) (count : Nat)
-    (upper : Fraction.Rational) (oracle : Nat → IntegrationReplay.CachedModel) :
+theorem residualStep_run (control : Queries.Control) (cursor : Cursor) (count : Nat)
+    (upper : Fraction.Rational) (oracle : Nat → Queries.CachedModel) :
     (residualStep control cursor count upper).run oracle =
       ((Cursor.observe control cursor (Padding.Residual.paddingTarget (count + 1) / 6)).bind fun result =>
         match result with
@@ -143,8 +143,8 @@ theorem residualStep_run (control : IntegrationReplay.Control) (cursor : Cursor)
         | .ok (next, ball) => residualAfter control count upper next ball).run oracle := rfl
 
 /-- Execute the exact retained mode's shared controller construction. -/
-def step (control : IntegrationReplay.Control) :
-    Replay.Mode → IntegrationReplay.QueryComputation (Except Failure Replay.Emission) :=
+def step (control : Queries.Control) :
+    Replay.Mode → Queries.QueryComputation (Except Failure Replay.Emission) :=
   fun mode => match mode with
     | .initial cursor => initialStep control cursor
     | .low count cursor => lowStep control count cursor
@@ -157,8 +157,8 @@ Residual inversion makes its second observation only after the first checked
 ball selects that branch. Each subsequent read receives the state returned by
 the preceding read, and any acquisition or source failure stops the step. -/
 def stepUsing {Question : Type*} {Reply : Type*} {State : Type*} {Error : Type*}
-    (control : IntegrationReplay.Control)
-    (reader : Nat → State → Protocol Question Reply (Except Error (IntegrationReplay.CachedModel × State)))
+    (control : Queries.Control)
+    (reader : Nat → State → Protocol Question Reply (Except Error (Queries.CachedModel × State)))
     (mode : Replay.Mode) (state : State) :
     Protocol Question Reply (Except Error (Except Failure Replay.Emission × State)) :=
   let observe := fun cursor target current => Cursor.observeUsing control reader cursor target current

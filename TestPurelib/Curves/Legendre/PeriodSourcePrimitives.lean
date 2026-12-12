@@ -2,9 +2,9 @@ module
 
 import Purelib.Curves.Legendre.Periods.Jets.Source
 import Purelib.Curves.Legendre.Periods.Jets.Specification.Table
-import Purelib.Riemann.Normalization.InverseRootPrimitive
-import Purelib.Riemann.Normalization.InverseModelDerivativeBounds
-import Purelib.Riemann.Normalization.InverseModelPrimitiveBounds
+import Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive
+import Purelib.Integration.InverseModel.InverseModelDerivativeBounds
+import Purelib.Integration.InverseModel.InverseModelPrimitiveBounds
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Gaussian.Norm.Basic
 
@@ -22,7 +22,9 @@ open Purelib.Curves.Legendre
 open Purelib.Curves.Legendre.Periods.Jets
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Approximation
+open Purelib.Integration.InverseModel
 open ContinuedInverseRoot (ContinuedNeighborhood)
 open InverseRootPolynomial (Polynomial Model)
 open InverseRootPrimitive (PrimitiveModel)
@@ -62,7 +64,7 @@ example (current : Nat) (target : Rational) (positive : 0 < target) (channel : F
 open Purelib.Data.Gaussian
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
 /-- The complete original zero-pair factory before introducing the defaulted pair index. -/
 private def formerOfBounds (patch : ContinuedNeighborhood polynomial count) (index : Nat) (numerator : Polynomial)

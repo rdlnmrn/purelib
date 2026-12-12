@@ -19,15 +19,15 @@ import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.OwnerTrace
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
-import Purelib.Riemann.Normalization.InverseRootPrimitive
+import Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Power
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Integration.Path.Primitive.Cells.Targets
 import Purelib.Data.Gaussian.Norm.Basic
@@ -36,6 +36,9 @@ import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Integration.Program.Gaussian.Name
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Paid scalar layers from original scaled odd-power primitives
@@ -77,9 +80,9 @@ open OwnerMove (PrimitiveTarget)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.RootContinuation
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 open Purelib.Approximation
 open Purelib.Approximation.Rational
 open Purelib.Approximation.Rational.Geometric
@@ -116,7 +119,7 @@ variable {original : OwnerMove budget geometry data paid dataPaid source sourceA
 
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
-open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
+open Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive (PrimitiveModel)
 open Purelib.Algebra.Quadratic (Pair)
 
 variable {index : Nat} {numerator : Pair.Polynomial.Coefficients} {pairCount : Nat}

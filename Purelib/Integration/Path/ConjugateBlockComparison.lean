@@ -4,9 +4,9 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.List.Map
 
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Integration.Path.PairedBlockComparison
 public import Purelib.Integration.Path.ConjugatePathReadback
@@ -41,7 +41,7 @@ theorem conjugateDiagonal_total (values : List Basic.Canonical) :
 open Purelib.Data.Gaussian in
 open Purelib.Data.List in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Readings in
+open Purelib.Topology.Surface.Boundary in
 open Purelib.Topology.Polygon in
 /-- Compare retained paired blocks with Gaussian blocks through their exact conjugate-diagonal readbacks.
 

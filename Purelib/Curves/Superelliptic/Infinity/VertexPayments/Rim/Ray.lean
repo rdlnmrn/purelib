@@ -9,7 +9,6 @@ import Purelib.Curves.Superelliptic.Branches.Mesh.Refinement.Occurrences.Coordin
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Scale
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
 
 /-! # Affine base images at the exterior rays of a signed fine perimeter -/
 
@@ -21,7 +20,7 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Scale (scale)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open BranchGrid.PuncturedFaces.CellMeshes (Refinement)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement
 open Exteriors (Occurrence)

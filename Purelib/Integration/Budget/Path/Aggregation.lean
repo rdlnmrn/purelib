@@ -4,7 +4,7 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentBlocks
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -18,19 +18,19 @@ public section
 /-! One computable tolerance pays both area joins and endpoint accumulation. -/
 namespace Purelib.Integration.Budget.Path.Aggregation
 open Purelib.Data.Rat
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
 
 open Purelib.Data.Rat.Fraction.Compatibility
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior in
-open Purelib.Riemann.Normalization in
+open Purelib.Curves.Hyperelliptic.Normalization in
 /-- The smaller of one and the retained fragment-local tolerance for the original count, bound and target. -/
 @[expose] def aggregationTolerance (count : Nat) (bound target : Coordinate) : Coordinate :=
   min 1 (PairedFragmentBlocks.fragmentLocalTolerance count bound target)
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior in
 open Purelib.Integration in
-open Purelib.Riemann.Normalization in
+open Purelib.Curves.Hyperelliptic.Normalization in
 /-- A nonnegative original bound and positive target give a positive aggregation tolerance. -/
 theorem aggregationTolerance_positive (count : Nat) {bound target : Coordinate}
     (boundNN : 0 ≤ bound) (positive : 0 < target) :
@@ -39,7 +39,7 @@ theorem aggregationTolerance_positive (count : Nat) {bound target : Coordinate}
     positive)
 
 open Purelib.Integration in
-open Purelib.Riemann.Normalization in
+open Purelib.Curves.Hyperelliptic.Normalization in
 /-- The retained aggregation tolerance is at most one. -/
 theorem aggregationTolerance_le_one (count : Nat) (bound target : Coordinate) :
     aggregationTolerance count bound target ≤ 1 :=
@@ -48,7 +48,7 @@ theorem aggregationTolerance_le_one (count : Nat) (bound target : Coordinate) :
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior in
 open Purelib.Data.Rat in
 open Purelib.Integration in
-open Purelib.Riemann.Normalization in
+open Purelib.Curves.Hyperelliptic.Normalization in
 /-- The retained aggregation tolerance makes the full count-dependent area cost strictly smaller than the positive
 target. -/
 theorem aggregationTolerance_area_paid (count : Nat) {bound target : Coordinate}
@@ -60,7 +60,7 @@ theorem aggregationTolerance_area_paid (count : Nat) {bound target : Coordinate}
 
 open Purelib.Data.Rat
 open Purelib.Integration
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 /-- The retained aggregation tolerance makes the squared-count total cost strictly smaller than the positive target. -/
 theorem aggregationTolerance_total_paid (count : Nat) {bound target : Coordinate}
     (boundNN : 0 ≤ bound) (positive : 0 < target) :

@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.PaidVertices.Word
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Interpolation.Words
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Refinement
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Interpolation.Words
+import Purelib.Geometry.Rectangle.Partition.ClearSheetSubdivisionRefinement
 import Purelib.Data.Fin.Product.Code
 import Purelib.Data.List.Flatten.Index
 import Purelib.Data.List.GetD
@@ -18,8 +18,8 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open SourceComponentSampling (BranchPayments)
 

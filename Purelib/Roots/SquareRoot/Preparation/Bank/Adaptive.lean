@@ -1,0 +1,307 @@
+module
+import Purelib.Data.Nat.Order
+import Purelib.Data.Nat.Subtraction
+meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Data.Gaussian.Basic
+import Purelib.Data.Rat.Fraction
+import Purelib.Geometry.Rational.Box.Basic
+import Purelib.Polynomial.Dense.Gaussian.Basic
+import Purelib.Polynomial.Geometry.ClearPath
+
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+public import Purelib.Roots.SquareRoot.Preparation.Bank.Cache
+public import Purelib.Curves.Hyperelliptic.Readings.BoundedPreparedBanks
+import Mathlib.Data.Nat.Basic
+import Mathlib.Order.Basic
+import Purelib.Data.Rat.Fraction.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Basic
+import Purelib.Polynomial.Dense.Evaluation
+import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Roots.SquareRoot.Continuation
+
+open Purelib.Data
+
+open Purelib.Data.Rat
+
+open Purelib.Geometry.Rational
+
+open Purelib.Polynomial
+
+open Purelib
+
+open Purelib.Curves.Hyperelliptic
+
+open Purelib.Roots
+open Purelib.Data.Nat
+
+public section
+
+/-!
+# Certified coarser preparation of finite bank families
+
+The sufficient-depth theorem is a finite upper bound, not a mandatory mesh
+size.  Try smaller common depths, retain the first completely checked bank
+family, and use the existing unconditional constructor at the upper bound.
+Each trial uses the bounded checker for source preparation: a coarse miss
+advances the mesh after at most two checked source resets, without the recursive
+source retry loop.  Accepted edges still use canonical endpoint transport and
+retention, which can themselves perform finite resets.
+No successful-run, convergence or caller-fuel premise is introduced.
+
+Every task retains its original clear path and initial owner.  The indexed
+bank family certifies exactly those paths at its selected common depth.  Use
+singleton families for independent pieces and a paired family when opposite
+orientations must share a depth.  The sole import is the bounded bank scanner
+over the existing cache interface, prepared-path checker and sufficient-depth proof.
+-/
+
+namespace Purelib.Roots.SquareRoot.Preparation.Bank.Adaptive
+
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels.PreparedPath
+open Purelib.Curves.Hyperelliptic.Readings
+
+/-- The original dense Gaussian polynomial type. -/
+abbrev GaussianPolynomial := Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial
+/-- The original canonical Gaussian-rational coordinate type. -/
+abbrev Gaussian := Gaussian.Basic.Canonical
+/-- The original constructive rational scalar type. -/
+abbrev Coordinate := Fraction.Rational
+/-- The original rational box type. -/
+abbrev Box := Geometry.Rational.Box
+/-- The original square-root continuation owner type. -/
+abbrev Owner := SquareRootContinuationChain.Owner
+
+/-- One clear polynomial path with its exact endpoints, ambient containment and initial root owner.
+
+All retained banks are indexed by this original geometric task. -/
+structure Task (polynomial : GaussianPolynomial) where
+  /-- The original finite ambient box of the path. -/ ambient : Box
+  /-- The retained starting Gaussian coordinate. -/ start : Gaussian
+  /-- The retained finishing Gaussian coordinate. -/ finish : Gaussian
+  /-- The original clear path with these exact endpoints and polynomial. -/ path : Geometry.ClearPath
+    polynomial ambient start finish
+  /-- Every original path segment lies in the retained ambient box. -/ within : path.WithinAmbient
+  /-- The retained square-root owner over the original starting polynomial value. -/ owner :
+    Owner (polynomial.eval start)
+
+constructive_injectivity Task
+
+/-- Package an existing clear path, its containment proof and its actual initial root owner. -/
+@[expose] def Task.ofPath {polynomial : GaussianPolynomial} {ambient :
+  Box} {start finish : Gaussian}
+    (path : Geometry.ClearPath polynomial ambient start finish) (within : path.WithinAmbient)
+    (owner : Owner (polynomial.eval start)) :
+      Task polynomial :=
+  ⟨ambient, start, finish, path, within, owner⟩
+
+/-- The heterogeneous paths and owners remain indices of their actual
+cached banks; a family cannot silently substitute another geometric task.
+
+Each retained bank is indexed by its original geometric task. The remaining family carries the exact tail of that task
+list at the same depth and positive diameter. -/
+inductive Banks {polynomial : GaussianPolynomial} (depth : Nat) (rootDiameter :
+  Coordinate)
+    (positive : 0 < rootDiameter) : List (Task polynomial) → Type where
+  /-- The empty certified bank family at the displayed depth. -/ | nil :
+    Adaptive.Banks depth rootDiameter positive []
+  /-- Retain one task's bank and the remaining banks, indexed by the same original task list. -/ | cons {task :
+    Task polynomial} {tasks : List (Task
+    polynomial)}
+      (bank : DyadicBank depth rootDiameter positive task.path
+        task.owner)
+      (rest : Adaptive.Banks depth rootDiameter positive tasks) :
+      Adaptive.Banks depth rootDiameter positive (task :: tasks)
+
+constructive_injectivity Banks
+
+namespace Banks
+
+variable {polynomial : GaussianPolynomial} {depth : Nat}
+  {rootDiameter : Coordinate}
+  {positive : 0 < rootDiameter} {task : Task polynomial}
+    {tasks : List (Task polynomial)}
+
+/-- Read the cached bank for the first original task. -/
+@[expose] def head (banks : Banks depth rootDiameter positive (task :: tasks)) :
+    DyadicBank depth rootDiameter positive task.path task.owner :=
+  match banks with | .cons bank _ => bank
+
+/-- Read the cached bank family for the original remaining tasks. -/
+@[expose] def tail (banks : Banks depth rootDiameter positive (task :: tasks)) :
+    Banks depth rootDiameter positive tasks :=
+  match banks with | .cons _ rest => rest
+
+end Banks
+
+/-- Take the largest coefficient-computed sufficient depth across the finite original task list. -/
+@[expose] def maximumDepth {polynomial : GaussianPolynomial} (rootDiameter :
+  Coordinate) :
+    List (Task polynomial) → Nat
+  | [] => 0
+  | task :: tasks => max (sufficientDepth task.path rootDiameter)
+    (Adaptive.maximumDepth rootDiameter tasks)
+
+/-- Attempt the original task banks at one common depth.
+
+The ordered scan retains each exact accepted bank. A failed finite proposal returns no family; it does not establish
+impossibility or replace the total certified fallback. -/
+@[expose] def tryBanks {polynomial : GaussianPolynomial} (depth : Nat)
+    (rootDiameter : Coordinate) (positive : 0 < rootDiameter) :
+    (tasks : List (Task polynomial)) → Option
+      (Banks depth rootDiameter positive tasks)
+  | [] => some .nil
+  | task :: tasks =>
+      match BoundedPreparedBanks.attempt depth rootDiameter positive task.path task.within task.owner with
+      | .error _report => none
+      | .ok accepted =>
+          match Adaptive.tryBanks depth rootDiameter positive tasks
+            with
+          | none => none
+          | some rest => some (.cons accepted.bank rest)
+
+/-- Construct the original task banks above their computed sufficient-depth maximum.
+
+The supplied depth bound gives each original task its same certified dyadic cache. Recursion retains the exact task
+tail, common diameter and positivity witness. -/
+@[expose] def safeBanks {polynomial : GaussianPolynomial} (depth : Nat)
+    (rootDiameter : Coordinate) (positive : 0 < rootDiameter) :
+    (tasks : List (Task polynomial)) →
+      maximumDepth rootDiameter tasks ≤ depth →
+      Banks depth rootDiameter positive tasks
+  | [], _ => .nil
+  | task :: tasks, enough =>
+      .cons
+        (.certified (Cache.CertifiedDyadic.totalCachedAt
+          depth rootDiameter positive task.path task.within task.owner
+          (by
+            have headBound : sufficientDepth task.path rootDiameter ≤
+                max (sufficientDepth task.path rootDiameter)
+                  (maximumDepth rootDiameter tasks) := by
+              rw [Order.max_eq_natMax]
+              exact Order.le_max_left _ _
+            exact headBound.trans enough)))
+        (Adaptive.safeBanks depth rootDiameter positive tasks (by
+          have tailBound : maximumDepth rootDiameter tasks ≤
+              max (sufficientDepth task.path rootDiameter)
+                (maximumDepth rootDiameter tasks) := by
+            rw [Order.max_eq_natMax]
+            exact Order.le_max_right _ _
+          exact tailBound.trans enough))
+
+/-- A retained bank family at a common selected depth between the requested minimum and the computed safe upper bound.
+
+The original heterogeneous tasks, diameter and positivity witness remain indices of the successful family. -/
+structure Selected {polynomial : GaussianPolynomial} (tasks : List
+  (Task polynomial))
+    (rootDiameter : Coordinate) (positive : 0 < rootDiameter) (minimumDepth : Nat
+      := 0) where
+  /-- The retained common safe upper depth. -/ upperDepth : Nat
+  /-- The upper depth is exactly the maximum of the computed task depth and requested minimum. -/ upperDepth_eq :
+    upperDepth = max (maximumDepth rootDiameter tasks) minimumDepth
+  /-- The actual depth of every retained bank in the family. -/ depth : Nat
+  /-- The selected depth respects the original minimum request. -/ minimum_le : minimumDepth ≤ depth
+  /-- The selected depth does not exceed the retained safe upper bound. -/ depth_le : depth ≤ upperDepth
+  /-- The successfully checked banks for the exact original task list at the selected depth. -/ banks :
+    Banks depth rootDiameter positive tasks
+
+constructive_injectivity Selected
+
+/-- Select the first successful bank family in the original finite depth interval.
+
+Increasing depths are attempted in order. At the exact retained upper bound, the original sufficient-depth caches supply
+the same certified fallback and selected bounds. -/
+@[expose] def search {polynomial : GaussianPolynomial} (tasks : List
+  (Task polynomial))
+    (rootDiameter : Coordinate) (positive : 0 < rootDiameter)
+    (minimum upper : Nat) (upper_eq : upper = max (maximumDepth rootDiameter tasks)
+      minimum)
+    (depth : Nat) (minimum_le : minimum ≤ depth) :
+    (remaining : Nat) → upper = depth + remaining → Selected tasks rootDiameter
+      positive minimum
+  | 0, bound =>
+      have enough : maximumDepth rootDiameter tasks ≤ depth := by
+        have upperBound : maximumDepth rootDiameter tasks ≤ upper := by
+          rw [upper_eq, Order.max_eq_natMax]
+          exact Order.le_max_left _ _
+        clear upper_eq
+        omega0
+      { upperDepth := upper, upperDepth_eq := upper_eq, depth, minimum_le, depth_le := by clear upper_eq; omega0
+        banks := safeBanks depth rootDiameter positive tasks enough }
+  | remaining + 1, bound =>
+      match tryBanks depth rootDiameter positive tasks with
+      | some banks =>
+          { upperDepth := upper, upperDepth_eq := upper_eq, depth, minimum_le, depth_le := by clear upper_eq; omega0,
+            banks }
+      | none => Adaptive.search tasks rootDiameter positive minimum
+        upper upper_eq (depth + 1)
+          (by clear upper_eq; omega0) remaining (by clear upper_eq; omega0)
+
+/-- Select certified banks while preserving the requested minimum depth.
+
+The safe upper depth remains the exact maximum of the original computed task depth and requested minimum. The original
+finite interval is searched without adding a success or fuel premise. -/
+@[expose] def selectFrom {polynomial : GaussianPolynomial} (tasks : List
+  (Task polynomial))
+    (rootDiameter : Coordinate) (positive : 0 < rootDiameter) (minimumDepth : Nat)
+      :
+    Selected tasks rootDiameter positive minimumDepth :=
+  let upper := max (maximumDepth rootDiameter tasks) minimumDepth
+  search tasks rootDiameter positive minimumDepth upper rfl minimumDepth
+    (Nat.le_refl _)
+    (upper - minimumDepth) (by
+      apply Eq.symm
+      apply Subtraction.add_sub_of_le
+      dsimp only [upper]
+      rw [Order.max_eq_natMax]
+      exact Order.le_max_right _ _)
+
+/-- Total finite selection.  The computed bound and successful bank data are
+retained once; no caller chooses a fuel budget or certifies a successful run. -/
+@[expose] def select {polynomial : GaussianPolynomial} (tasks : List
+  (Task polynomial))
+    (rootDiameter : Coordinate) (positive : 0 < rootDiameter) :
+      Selected tasks rootDiameter positive :=
+  selectFrom tasks rootDiameter positive 0
+
+/-- A bank selection with minimum depth zero stays below its computed sufficient maximum.
+
+The retained upper-depth identity and selected depth bound give the result for the exact original task family. -/
+theorem Selected.depth_le_sufficient {polynomial : GaussianPolynomial} {tasks :
+  List (Task polynomial)}
+    {rootDiameter : Coordinate} {positive : 0 < rootDiameter}
+    (selected : Selected tasks rootDiameter positive) : selected.depth ≤
+      maximumDepth rootDiameter tasks := by
+  have bound := selected.depth_le.trans selected.upperDepth_eq.le
+  rewrite [Order.max_eq_natMax, Order.max_zero] at bound
+  exact bound
+
+/-- An empty task family selects depth zero. -/
+theorem empty_depth {polynomial : GaussianPolynomial} (rootDiameter :
+  Coordinate)
+    (positive : 0 < rootDiameter) : (select ([] : List
+      (Task polynomial)) rootDiameter positive).depth = 0 := rfl
+
+/-- When a common depth is unnecessary, select each original segment
+independently and thread its actual terminal root owner into the next one. -/
+@[expose] def preparePath {polynomial : GaussianPolynomial} {ambient :
+  Box} :
+    {start finish : Gaussian} → (path : Geometry.ClearPath polynomial
+      ambient start finish) →
+      path.WithinAmbient → (owner : Owner (polynomial.eval start)) →
+        (diameter : Coordinate) → 0 < diameter →
+          PreparedPath path owner
+  | _, _, .nil point, _, owner, _, _ => .nil point owner
+  | _, _, .cons head tail, within, owner, diameter, positive =>
+      let selected := select
+        [Task.ofPath (.cons head (.nil _)) (.cons within.head (.nil _)) owner]
+          diameter positive
+      match selected.banks.head.prepared with
+      | .cons _ _ _ _ preparedHead _ =>
+          .cons head tail owner within.head preparedHead
+            (Adaptive.preparePath tail within.tail
+              preparedHead.finishOwner diameter positive)
+
+end Purelib.Roots.SquareRoot.Preparation.Bank.Adaptive

@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Schedule
 import Purelib.Polynomial.Dense.Bivariate.Derivative
 import Purelib.Polynomial.Dense.Bivariate.Specialization.Taylor
-public import Purelib.RootIsolation.Newton.Restart.Separated.Boundary
+public import Purelib.Roots.Newton.Restart.Separated.Boundary
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Data.Gaussian.Norm.Basic
@@ -31,7 +31,7 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial.Dense.Bivariate
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor (denseTaylorRemainderBound)
 open Purelib.Polynomial.Dense.Gaussian.GCD (derivative)
-open Purelib.RootIsolation.Newton.Restart.Separated.Basic (SeparatedRestartInput)
+open Purelib.Roots.Newton.Restart.Separated.Basic (SeparatedRestartInput)
 
 variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical}
   {interval : Interval.Bounds} {data : Prepared family origin direction interval}

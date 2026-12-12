@@ -1,18 +1,18 @@
 module
 
-public import Purelib.RootIsolation.SquareRoot.Grid.Inclusion.EdgeRows
+public import Purelib.Roots.SquareRoot.Grid.Inclusion.EdgeRows
 public import Purelib.Polynomial.Geometry.Grid.FromPartition
 public import Purelib.Polynomial.Geometry.Grid.Rectangle.Cuts
 public import Purelib.Polynomial.Geometry.Grid.WindowBoundary
-public import Purelib.Riemann.Meshes.PuncturedGridFaces
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Data.Vector.Dependent.Subtype
-import Purelib.Riemann.Paths.ClearBoxPathWinding
-public import Purelib.RootIsolation.SquareRoot.Grid.Inclusion.CellPolygon
-public import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
+public import Purelib.Roots.SquareRoot.Grid.Inclusion.CellPolygon
+public import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Polynomial.Geometry.Grid.AxisChainCoherence
 
 /-! # Original regular-face side rows on one genuinely local cut grid
@@ -34,10 +34,10 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Geometry.Rectangle (CutPartition)
 open Purelib.Geometry.Rational (Box)
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices (VertexBank)
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices (VertexBank)
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.RootIsolation.SquareRoot.Grid (RootFrames RootEdgeBank)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Roots.SquareRoot.Grid (RootFrames RootEdgeBank)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches : BranchIsolation.Data curve}
 variable {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches higher}
@@ -212,10 +212,10 @@ or extra root/query/Point preparation is supplied or constructed.
 theorem even_return {base : Canonical}
     (stem : Walks.Walk retained.grid face.cell.box.anchor base)
     (loop : Walks.Walk retained.grid base base) (turns : Int)
-    (winding : Riemann.Paths.PreparedPathWinding.ClearPath.rawWinding loop.path = 8 * turns)
+    (winding : Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath.rawWinding loop.path = 8 * turns)
     (sheet : Fin 2) :
-    RootIsolation.SquareRoot.Grid.EdgeBank.RootEdgeBank.target retained.edges loop sheet = sheet :=
-  RootIsolation.SquareRoot.Grid.EdgeBank.RootEdgeBank.target_even_from_reference retained.edges
+    Roots.SquareRoot.Grid.EdgeBank.RootEdgeBank.target retained.edges loop sheet = sheet :=
+  Roots.SquareRoot.Grid.EdgeBank.RootEdgeBank.target_even_from_reference retained.edges
     (LoopMonodromy.BranchCellBank.referenceAt bank face.cell.box.anchor
       (face.cell.anchor_mem face.member)).toLoop
     stem (FromStates.ContainsPathVertices.start retained.grid retained.boundary.path retained.boundary_onGrid)
@@ -231,11 +231,11 @@ signed-return certificate is supplied.
 theorem closed_return {base : Canonical}
     (stem : Walks.Walk retained.grid face.cell.box.anchor base)
     (loop : Walks.Walk retained.grid base base) (sheet : Fin 2) :
-    RootIsolation.SquareRoot.Grid.EdgeBank.RootEdgeBank.target retained.edges loop sheet = sheet := by
+    Roots.SquareRoot.Grid.EdgeBank.RootEdgeBank.target retained.edges loop sheet = sheet := by
   have anchor := FromStates.ContainsPathVertices.start retained.grid retained.boundary.path retained.boundary_onGrid
   have onGrid := FromStates.ContainsPathVertices.start retained.grid stem.reverse.path (stem.reverse.vertices anchor)
   have inside := Polynomial.Geometry.ClearPath.InBox.ofWithin loop.path loop.withinAmbient onGrid.inside
-  have zero := Riemann.Paths.ClearBoxPathWinding.ClearPath.rawWinding_zero_of_inBox face.clearance
+  have zero := Curves.Hyperelliptic.Paths.ClearBoxPathWinding.ClearPath.rawWinding_zero_of_inBox face.clearance
     (Nat.lt_trans (by decide : 0 < 1) higher) loop.path inside
   exact retained.even_return stem loop 0 (zero.trans (by rfl)) sheet
 

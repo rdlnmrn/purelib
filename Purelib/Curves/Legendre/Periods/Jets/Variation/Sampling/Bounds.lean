@@ -9,6 +9,8 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Reciprocal
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-! # Fixed-box bounds on the original sampled inverse and cubic caches
 
 The actual two paid root observations retain positive source, target and sum
@@ -35,7 +37,6 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Rational
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.RootContinuation
 
 /-- The original spatial box fold bounds the affine Legendre radicand coefficient. -/
 @[expose] def coefficientCeiling (spatialBox : Box) : Fraction.Rational :=

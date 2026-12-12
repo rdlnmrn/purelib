@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Parameter.Roots
-public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Stages
+public import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling.Stages
 import Purelib.Data.Gaussian.Norm.Separation.Product
 import Purelib.Geometry.Rational.Box.Square.Centered.Separation.Sum
 import Purelib.Approximation.Gaussian.Equivalence.Observation
@@ -11,6 +11,8 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Paid observations of the original fixed-point cubic roots
@@ -39,8 +41,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Basic (UnitVertex)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 variable {site : Fin 2} {parameter : Canonical} {original : UnitVertex}
 variable {unit : Owner ((unitPolynomial site).eval (sourcePoint site parameter original).base)}

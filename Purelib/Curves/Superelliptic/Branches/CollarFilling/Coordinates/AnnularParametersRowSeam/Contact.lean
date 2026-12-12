@@ -15,7 +15,7 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Data.Fin.Cyclic
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational.Polygon
 open Framed (ChartDomains)
 open PuncturedFaces

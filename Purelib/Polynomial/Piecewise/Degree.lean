@@ -2,7 +2,7 @@ module
 
 public import Purelib.Polynomial.Piecewise.Basic
 public import Purelib.LinearAlgebra.SpectralFlow.Scalar.BoundaryAlgebraic
-public import Purelib.RootIsolation.Sturm.Cut.Relation
+public import Purelib.Roots.Sturm.Cut.Relation
 import Purelib.Polynomial.Dense.Rational.Roots.Crossing
 import Purelib.Data.Rat.Sign.Basic
 import Purelib.Data.List.Membership
@@ -26,7 +26,7 @@ open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
 open Purelib.Polynomial.Dense.Rational.Roots
 open FactorAt (negativeInertia)
 open Purelib.LinearAlgebra.SpectralFlow.Scalar
-open Purelib.RootIsolation.Sturm.Cut (SingletonCut)
+open Purelib.Roots.Sturm.Cut (SingletonCut)
 
 /-! ## 1. Algebraic 1D Brouwer degree and constructive algebraic IVT -/
 

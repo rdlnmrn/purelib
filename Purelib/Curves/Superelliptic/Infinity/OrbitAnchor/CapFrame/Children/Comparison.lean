@@ -13,7 +13,7 @@ import Purelib.Curves.Superelliptic.Branches.MeshCoords
 import Purelib.Curves.Superelliptic.Branches.Mesh.Refinement.Occurrences.Coordinates
 import Purelib.Data.Nat.Order
 import Purelib.Data.Nat.Subtraction
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
+import Purelib.Roots.Power.Mesh.Edges.Coordinates
 import Purelib.Topology.Surface.Sewing.VertexSewing
 public import Purelib.Curves.Superelliptic.Branches.Attachment.Frame
 import Purelib.Curves.Superelliptic.Branches.Attachment.Frame.ChildEdge
@@ -34,9 +34,9 @@ open Purelib.Curves.Superelliptic.Charts.Infinity.Attachment (OwnerCorrespondenc
 open Purelib.Data
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Sewing
 open BranchGrid (Framed)

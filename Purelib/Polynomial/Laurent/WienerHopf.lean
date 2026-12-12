@@ -1,9 +1,9 @@
 module
 
 public import Purelib.Polynomial.Laurent.Toeplitz
-public import Purelib.RootIsolation.Multiplicity.Circle.Roots.Reading.Bounds.Outside
+public import Purelib.Roots.Multiplicity.Circle.Radial.Reading.Bounds.Outside
 public import Purelib.Polynomial.Dense.Roots.Units
-import Purelib.RootIsolation.Multiplicity.Circle.Comparison.Shift
+import Purelib.Roots.Multiplicity.Circle.Comparison.Shift
 import Purelib.Polynomial.Dense.Reflection
 import Purelib.Polynomial.Dense.Map.Ring
 import Purelib.Data.Gaussian.Power
@@ -53,10 +53,10 @@ open Purelib.Polynomial.Laurent.Basic (LaurentPolynomial)
 open Purelib.Polynomial.Laurent.Normalization (Normalized)
 open Purelib.RationalFunctions.Curve.Canonical.Circle
 open Purelib.Polynomial.Clearance.Circle (Certificate)
-open Purelib.RootIsolation.Multiplicity.Circle (Inventory SideLocations SideArgument)
-open Purelib.RootIsolation.Multiplicity.Circle renaming Recurrence → RootRecurrence
-open Purelib.RootIsolation.Multiplicity.Circle renaming Comparison → CircleComparison
-open Purelib.RootIsolation.Multiplicity.Circle.Roots.Reading.Bounds (Outside)
+open Purelib.Roots.Multiplicity.Circle (Inventory SideLocations SideArgument)
+open Purelib.Roots.Multiplicity.Circle renaming Recurrence → RootRecurrence
+open Purelib.Roots.Multiplicity.Circle renaming Comparison → CircleComparison
+open Purelib.Roots.Multiplicity.Circle.Radial.Reading.Bounds (Outside)
 
 /-! ## General commutative-ring polynomial helpers: monicity and shift-operator action -/
 
@@ -966,7 +966,7 @@ theorem outsideConst_unit {poly : CoefficientPolynomial} {poleRows : Nat} (cf : 
 /-- Branch-indexed builder of `CoreFactorization` directly on `SideResult` and `RootRecurrence.Side`. -/
 @[expose] def ofSide {poly opposite : CoefficientPolynomial} {clearance : Certificate poly}
     {rows : Nat} (hPolyNorm : poly.normalize = poly) (hConstNe : poly.eval 0 ≠ 0) :
-    (side : Purelib.RootIsolation.Multiplicity.Side.Basic.SideResult poly opposite) →
+    (side : Purelib.Roots.Multiplicity.Side.Basic.SideResult poly opposite) →
     (locations : SideLocations clearance side) →
     (argument : SideArgument side locations) →
     RootRecurrence.Side rows side locations argument →
@@ -1046,9 +1046,9 @@ theorem outsideConst_unit {poly : CoefficientPolynomial} {poleRows : Nat} (cf : 
         rw [totalMultiplicity_selectBlocks_true]
         exact rec.owners.selection.count_eq.symm.trans rec.owners.count_eq
       have hMapped0 : rec.prepared.mapped.eval 0 = emb (poly.eval 0) :=
-        Purelib.RootIsolation.Multiplicity.Circle.Roots.Boundary.mapped_constant rec.prepared
+        Purelib.Roots.Multiplicity.Circle.Radial.Boundary.mapped_constant rec.prepared
       have hMappedNorm : rec.prepared.mapped.normalize = rec.prepared.mapped :=
-        Purelib.RootIsolation.Multiplicity.Circle.Roots.Boundary.mapped_normalized rec.prepared
+        Purelib.Roots.Multiplicity.Circle.Radial.Boundary.mapped_normalized rec.prepared
       have hConstUnit : rec.prepared.mapped.normalize.eval 0 * emb (poly.eval 0)⁻¹ = 1 := by
         rw [hMappedNorm, hMapped0, ← hEmbMul, Canonical.mul_inv_cancel _ hConstNe, hEmb1]
       let units := Bank.Units.prepare bank (emb (poly.eval 0)⁻¹) hConstUnit
@@ -1134,7 +1134,7 @@ theorem outsideConst_unit {poly : CoefficientPolynomial} {poleRows : Nat} (cf : 
 /-- The inside degree of `ofSide` equals `SideLocations.insideCount`. -/
 theorem ofSide_insideDegree {poly opposite : CoefficientPolynomial} {clearance : Certificate poly}
     {rows : Nat} (hPolyNorm : poly.normalize = poly) (hConstNe : poly.eval 0 ≠ 0)
-    (side : Purelib.RootIsolation.Multiplicity.Side.Basic.SideResult poly opposite)
+    (side : Purelib.Roots.Multiplicity.Side.Basic.SideResult poly opposite)
     (locations : SideLocations clearance side) (argument : SideArgument side locations)
     (rec : RootRecurrence.Side rows side locations argument) :
     (ofSide hPolyNorm hConstNe side locations argument rec).insideDegree =

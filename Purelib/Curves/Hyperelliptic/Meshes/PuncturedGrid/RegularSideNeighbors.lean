@@ -6,12 +6,11 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SplitLocations
-import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 public import Purelib.Polynomial.Geometry.Grid.ClearGrid.Cell.Neighbors
-public import Purelib.Riemann.Meshes.GridLiftedDualSteps
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
@@ -38,7 +37,7 @@ open Purelib.Polynomial.Geometry.Grid.FramedAxisNeighbors
 
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
 public section
 
@@ -48,9 +47,9 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 ambient-boundary certificate. -/
 section
 open Purelib.Geometry.Rational (Box)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularFace BranchHole)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces RegularFace BranchHole)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open _root_.Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell Interval VerticalLine HorizontalLine)
 
@@ -61,7 +60,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
 
-namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
+namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces
 
 /-- The original regular-face side has a retained adjacent cell location or an exact ambient-boundary certificate. -/
 inductive SideNeighbor (faces :
@@ -75,11 +74,11 @@ inductive SideNeighbor (faces :
 
 constructive_injectivity SideNeighbor
 
-end Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
+end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces
 
-open Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces (SideNeighbor)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces (SideNeighbor)
 
-namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces.SideNeighbor
+namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces.SideNeighbor
 
 /-- Inspect the original framed grid's adjacent axis interval and retain its exact cell location or ambient-boundary
 equality. -/
@@ -89,9 +88,9 @@ equality. -/
   | .adjacent cell member matching => .neighbor cell member matching (faces.locate cell member)
   | .exterior equal => .exterior equal
 
-end Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces.SideNeighbor
+end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces.SideNeighbor
 
-namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
+namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces
 
 /-- The four retained neighboring-cell or ambient-boundary certificates of one original regular face. -/
 structure FaceNeighbors (faces :
@@ -107,11 +106,11 @@ structure FaceNeighbors (faces :
 
 constructive_injectivity FaceNeighbors
 
-end Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
+end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces
 
-open Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces (FaceNeighbors)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces (FaceNeighbors)
 
-namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces.FaceNeighbors
+namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces.FaceNeighbors
 
 /-- Construct and cache the four side certificates of the original regular face. -/
 @[expose] def build (faces :
@@ -123,9 +122,9 @@ namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces.FaceNeighbors
     SideNeighbor.build faces frame face .top,
       SideNeighbor.build faces frame face .left⟩
 
-end Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces.FaceNeighbors
+end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces.FaceNeighbors
 
-namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
+namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces
 
 /-- A cached dependent vector of all four side certificates for every original regular face. -/
 structure NeighborBank (faces :
@@ -136,11 +135,11 @@ structure NeighborBank (faces :
 
 constructive_injectivity NeighborBank
 
-end Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
+end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces
 
-open Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces (NeighborBank)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces (NeighborBank)
 
-namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces.NeighborBank
+namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces.NeighborBank
 
 /-- Cache the four-side neighbor certificates in original regular-face order. -/
 @[expose] def build (faces :
@@ -149,6 +148,6 @@ namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces.NeighborBank
   ⟨DependentVector.ofFn (fun position => FaceNeighbors.build faces
     frame faces.regulars[position.val])⟩
 
-end Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces.NeighborBank
+end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces.NeighborBank
 
 end

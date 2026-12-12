@@ -8,9 +8,9 @@ import Purelib.Curves.Superelliptic.Charts.Branch
 import Purelib.Polynomial.Winding.Box.Residual
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Residual
-import Purelib.RootIsolation.Track.Basic
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.State.WindingOne.Raw
+import Purelib.Roots.Track.Basic
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.State.WindingOne.Raw
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
@@ -37,7 +37,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational
 
 variable {sheets : Nat}

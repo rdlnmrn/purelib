@@ -6,13 +6,13 @@ import Purelib.Curves.Superelliptic.Branches.Grid.Classification
 import Purelib.Curves.Superelliptic.Branches.Punctures
 public import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 public import Purelib.Polynomial.Geometry.Grid.ClearGridCoverage
-public import Purelib.Riemann.Paths.PreparedPathWinding
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
 import Purelib.Polynomial.Clearance.Box.Boundary.RootRadius
 import Purelib.Polynomial.Winding.Box.Global
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Geometry.Grid.FromStates
-import Purelib.RootIsolation.Grid.Branch.Location
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Roots.Grid.Branch.Location
+import Purelib.Roots.State.WindingOne.Basic
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Vector.Dependent
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -36,8 +36,8 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open Purelib
 open Purelib.Data
 open Purelib.Polynomial
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Grid.Branch
+open Purelib.Roots
+open Purelib.Roots.Grid.Branch
 open Purelib.Geometry.Rational
 open Purelib.Polynomial.Geometry.Grid
 
@@ -139,7 +139,7 @@ private def frameExtension
     (ambient : Box) (ambientEq : ambient = Box.symmetric radius
       ((Bounds.RootRadius.denseLargeSquareRadius_pos polynomial).trans_le radiusGe).le)
     (grid : ClearGrid polynomial ambient)
-    (states : List (RootIsolation.State.WindingOne.Basic.WindingOneState polynomial
+    (states : List (Roots.State.WindingOne.Basic.WindingOneState polynomial
       (Bounds.RootRadius.Box.largeSquareBox polynomial))) :
     FramedClearGrid.FramedExtension grid states :=
   if same : radius = Bounds.RootRadius.denseLargeSquareRadius polynomial then
@@ -251,7 +251,7 @@ theorem hole_interior (framed : Framed original) (index : Fin curve.polynomial.n
 
 /-- The actual enclosing boundary has raw polynomial winding four times the original degree. -/
 theorem exterior_winding (framed : Framed original) :
-    Riemann.Paths.PreparedPathWinding.ClearPath.rawWinding framed.exterior.path =
+    Curves.Hyperelliptic.Paths.PreparedPathWinding.ClearPath.rawWinding framed.exterior.path =
       (4 : Int) * curve.polynomial.natDegree :=
   framed.frame.boundary_winding.trans
     ((congrArg (Winding.Box.Basic.quadrupledBoxWinding curve.polynomial) framed.bank.ambient_eq).trans

@@ -2,9 +2,14 @@ module
 
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Source.Footprint.Common
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.Remainder
-public import Purelib.RootIsolation.Power.MeshCoords.Evaluation.Probes.Footprints.Radius
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.ProbeRadius
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Rat.Order
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # One Taylor remainder ceiling on the original retained ordinary probe bank -/
 
@@ -20,9 +25,9 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Dense.Gaussian.Bounds.Coefficients (Envelope)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Mesh.Coordinates (ProbeQueries firstRow)
 open Curve.RowPolynomials (boundaryPrimitiveRemainderBound)
 

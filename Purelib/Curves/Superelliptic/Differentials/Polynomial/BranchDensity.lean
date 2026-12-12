@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Superelliptic.Differentials.Polynomial
 public import Purelib.Curves.Superelliptic.Differentials.Polynomial.Variation
-public import Purelib.RootIsolation.Track.Inverse.FixedSlope
+public import Purelib.Roots.Track.Inverse.FixedSlope
 import Purelib.Curves.Superelliptic.Differentials.Polynomial.Ceiling
 import Purelib.Polynomial.Dense.Arithmetic
 public import Purelib.Polynomial.Power.Gaussian
@@ -27,8 +27,8 @@ open Purelib.Polynomial
 open Dense.Basic (DensePolynomial)
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Owner.Local.Fibre.Neighborhood (Coordinate)
-open Purelib.RootIsolation.Track.Inverse.Neighborhood (Sample FixedSlopeAnchor)
+open Purelib.Roots.Owner.Local.Fibre.Neighborhood (Coordinate)
+open Purelib.Roots.Track.Inverse.Neighborhood (Sample FixedSlopeAnchor)
 open Purelib.Data.Rat.Geometric.QuarterRadius
   (quarterRadius quarterRadius_antitone quarterRadius_eq_mul_pow quarterRadius_nonneg)
 open Purelib.Approximation.Rational.Geometric.Search (Selection)
@@ -37,9 +37,9 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {coefficients : GaussianVector curve.differentialDimension}
-  {ambient : Box} {track : RootIsolation.Track.Basic.WindingOneTrack curve.polynomial ambient}
+  {ambient : Box} {track : Roots.Track.Basic.WindingOneTrack curve.polynomial ambient}
   {separation : Derivative.Separation.Basic.Certificate curve.polynomial ambient}
-  {neighborhood : RootIsolation.Track.Inverse.Neighborhood track separation}
+  {neighborhood : Roots.Track.Inverse.Neighborhood track separation}
   {zeroInside : neighborhood.fibre.box.Contains 0} {center : Coordinate neighborhood.fibre 0 zeroInside}
 
 /-- Prepare the complete branch density polynomial using one original zero-target inverse anchor.

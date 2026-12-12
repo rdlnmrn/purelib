@@ -46,7 +46,6 @@ private def process := integrationProcess
 private def saved := process.request process.initial firstRequest.tolerance firstRequest.positive
 private def later := process.request saved secondRequest.tolerance secondRequest.positive
 
-
 /-- The original exponential integration history has an executable point-state observer and replay. -/
 example := Observation.Continuation.historyComputation_original Real.modulus saved secondRequest
 
@@ -62,7 +61,6 @@ private def pairedPoint := Real.pairedState (1 / 2) pointUnit pointState
 /-- The same actual point state observed through its tagged Gaussian source operations. -/
 private def taggedPoint : Point := ⟨1 / 2, pointUnit⟩
 private def gaussianPrevious := Real.originalState (1 / 2) pointUnit pointState
-
 
 example := coordinateProtocol_original taggedPoint gaussianPrevious firstRequest
 
@@ -174,6 +172,5 @@ example : observation.run (Boundary.Trace.overlay (observation.run originalReply
   Observation.payload_erasure prepared () changedReply
 
 example : (observation.run originalReply).trace.length = 3 := by decide +kernel
-
 
 end TestPurelib.Integration.Exponential.RealProperties

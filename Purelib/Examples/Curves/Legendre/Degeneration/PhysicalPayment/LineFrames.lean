@@ -6,18 +6,24 @@ public import Purelib.Data.Gaussian.Components.Basic
 public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.System.IO
-public import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-public import Purelib.Riemann.Paths.PreparedPathTrace
-public import Purelib.Riemann.Paths.PreparedTraceBudget
-public import Purelib.Riemann.Paths.PreparedClearPathModels
-public import Purelib.Riemann.Branches.PreparedSheetContinuation
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.RootIsolation.SquareRoot.Preparation.Terminal
-public import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.RootContinuation.CheckedSquareRootPreparation
-import Purelib.Riemann.RootContinuation.UniformSquareRootPreparation
+public import Purelib.Roots.SquareRoot.Grid.RootFrames
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+public import Purelib.Roots.Continuation.PreparedTraceBudget
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
+public import Purelib.Roots.PreparedSheetContinuation
+import Purelib.Polynomial.ClearSheetContinuation
+import Purelib.Roots.SquareRoot.Preparation.Terminal
+public import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.CheckedSquareRootPreparation
+import Purelib.Roots.Continuation.UniformSquareRootPreparation
 public import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Geometry.Rational.Box.Refinement
+
+open Purelib.Polynomial
+open Purelib.Roots
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Checked line-intersection root frames and observed attempt helpers -/
 
@@ -30,10 +36,9 @@ open Purelib.Data.Rat.Fraction (Rational)
 local instance (inner outer : Purelib.Geometry.Rational.Box) : Decidable (inner.Refines outer) :=
   Purelib.Geometry.Rational.Box.refinesDecidable inner outer
 
-
 open Purelib.Polynomial in
 open Purelib.Geometry.Rational in
-open Purelib.RootIsolation.SquareRoot.Grid in
+open Purelib.Roots.SquareRoot.Grid in
 /-- Build one root frame from the two original clear line occurrences. -/
 @[expose] public def lineFrame {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Box}
     (vertical : Geometry.Grid.ClearGrid.VerticalLine polynomial ambient)
@@ -44,9 +49,9 @@ open Purelib.RootIsolation.SquareRoot.Grid in
     .horizontal vertical.coordinate vertical.coordinate horizontal.coordinate
       vertical.inside.1 vertical.inside.2 vertical.inside.1 vertical.inside.2 horizontal.clearance
   let nonzero := segment.start_eval_ne_zero
-  let boxes := Riemann.RootContinuation.RootOwnerFrames.OwnerFrame.quadraticBoxes nonzero
-  let frame := Riemann.RootContinuation.RootOwnerFrames.OwnerFrame.ofBoxesDyadic nonzero boxes
-    (Riemann.RootContinuation.RootOwnerFrames.OwnerFrame.quadraticBoxes_support nonzero)
+  let boxes := RootOwnerFrames.OwnerFrame.quadraticBoxes nonzero
+  let frame := RootOwnerFrames.OwnerFrame.ofBoxesDyadic nonzero boxes
+    (RootOwnerFrames.OwnerFrame.quadraticBoxes_support nonzero)
   ⟨point, frame.withDyadicQueries⟩
 
 /-- Flush a marker when a retained construction stage starts or finishes. -/
@@ -56,7 +61,7 @@ public def progress (message : String) : IO Unit := do
 
 open Purelib.Polynomial in
 open Purelib.Geometry.Rational in
-open Purelib.RootIsolation.SquareRoot.Grid in
+open Purelib.Roots.SquareRoot.Grid in
 /-- Construct and retain one ordered row of checked line-intersection frames. -/
 public def lineRow {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Box}
     (vertical : Geometry.Grid.ClearGrid.VerticalLine polynomial ambient) :
@@ -75,7 +80,7 @@ public def lineRow {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient
 
 open Purelib.Polynomial in
 open Purelib.Geometry.Rational in
-open Purelib.RootIsolation.SquareRoot.Grid in
+open Purelib.Roots.SquareRoot.Grid in
 /-- Construct the original frame rows concurrently and join them in grid order.
 
 Each original vertical line supplies one finite independent row, and every
@@ -90,7 +95,7 @@ public def joinedLineRows {polynomial : Geometry.ClearPath.GaussianPolynomial} {
 
 open Purelib.Polynomial in
 open Purelib.Geometry.Rational in
-open Purelib.RootIsolation.SquareRoot.Grid in
+open Purelib.Roots.SquareRoot.Grid in
 /-- Joined frame rows preserve the original ordered line-intersection enumeration. -/
 private theorem joinedLineRows_eq {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Box}
     (horizontal : List (Geometry.Grid.ClearGrid.HorizontalLine polynomial ambient))
@@ -109,7 +114,7 @@ private theorem joinedLineRows_eq {polynomial : Geometry.ClearPath.GaussianPolyn
 open Purelib.Data.List in
 open Purelib.Polynomial in
 open Purelib.Geometry.Rational in
-open Purelib.RootIsolation.SquareRoot.Grid in
+open Purelib.Roots.SquareRoot.Grid in
 /-- Retain every original grid intersection and its independently checked root frame. -/
 public def lineFrames {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Box}
     (grid : Geometry.Grid.ClearGrid polynomial ambient) : IO (RootFrames grid) := do
@@ -130,9 +135,8 @@ public def lineFrames {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambi
   return ⟨entries, covered⟩
 
 open Purelib.Polynomial in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Branches in
-open Purelib.Riemann.Branches.PreparedSheetContinuation (StepRequest CachedSource prepared Subdivision advanceCached) in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
+open Purelib.Roots.PreparedSheetContinuation (StepRequest CachedSource prepared Subdivision advanceCached) in
 /-- Prepending a cached step retains the exact terminal owner of its existing tail. -/
 public theorem prepend_terminal_heq {polynomial : Geometry.ClearPath.GaussianPolynomial}
     {ambient : Geometry.Rational.Box} {start finish : Canonical}
@@ -157,12 +161,11 @@ public theorem prepend_terminal_heq {polynomial : Geometry.ClearPath.GaussianPol
 
 open Purelib.Polynomial in
 open Purelib.Geometry.Rational in
-open Purelib.Riemann.Paths in
-open Purelib.Riemann.Paths.PreparedClearPathModels in
-open Purelib.Riemann.Paths.PreparedPathTrace in
-open Purelib.Riemann.Branches in
-open Purelib.RootIsolation in
-open Purelib.RootIsolation.SquareRoot.Preparation.Terminal in
+open Purelib.Curves.Hyperelliptic.Paths in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels in
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace in
+open Purelib.Roots in
+open Purelib.Roots.SquareRoot.Preparation.Terminal in
 open Purelib.Approximation.Rational in
 /-- Observe the first request while retaining its actual cache in the returned attempt. -/
 public def observedAttempt {polynomial : Geometry.ClearPath.GaussianPolynomial}
@@ -190,7 +193,7 @@ public def observedAttempt {polynomial : Geometry.ClearPath.GaussianPolynomial}
           pure (PreparedSheetContinuation.CachedSource.canonical segment left owner request)
       else do
         progress s!"first source not ready; checking candidate {label}"
-        match found : (Riemann.RootContinuation.CheckedSquareRootPreparation.attempt segment left.parameter
+        match found : (CheckedSquareRootPreparation.attempt segment left.parameter
             owner request.rootDiameter).value with
         | some candidate =>
           progress s!"first checked candidate returned {label}"
@@ -243,10 +246,10 @@ public def observedAttempt {polynomial : Geometry.ClearPath.GaussianPolynomial}
             let movedWithReset :
                 { selected : Owner (polynomial.eval (segment.pointAt left.parameter)) //
                   selected = PreparedSheetContinuation.recentered owner } ×
-                  Option (RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance.MovingRecenter
+                  Option (Roots.SquareRoot.Clearance.ExactQuadraticOwnerClearance.MovingRecenter
                     (polynomial.eval (segment.pointAt left.parameter)) owner) ←
               match movedFound :
-                  RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance.movingRecenter? owner with
+                  Roots.SquareRoot.Clearance.ExactQuadraticOwnerClearance.movingRecenter? owner with
               | none => do
                 progress s!"first moving recenter absent {label}"
                 pure (⟨owner, by unfold PreparedSheetContinuation.recentered; rw [movedFound]⟩, none)
@@ -259,10 +262,10 @@ public def observedAttempt {polynomial : Geometry.ClearPath.GaussianPolynomial}
             let movedDigit := moved.val.track.initial.box.xLower.num % 10
             progress s!"first recentered owner retained {label}, numerator remainder {movedDigit}"
             let diameterOk := decide (moved.val.track.initial.box.diagonalSq < request.rootDiameter)
-            let predictedOk := decide (Riemann.RootContinuation.UniformSquareRootPreparation.predictedClearance
+            let predictedOk := decide (UniformSquareRootPreparation.predictedClearance
               segment request.rootDiameter ≤ moved.val.track.initial.clearance.bound)
             let ambientOk := decide (moved.val.track.initial.box.Refines
-              (Riemann.RootContinuation.UniformSquareRootPreparation.rootAmbient segment))
+              (UniformSquareRootPreparation.rootAmbient segment))
             let carriesOk := decide (ClearSheetContinuation.variationBound segment left.parameter
               request.endpoint.parameter < moved.val.track.initial.clearance.bound)
             progress s!"recentered conditions {label}: diameter {diameterOk}, predicted {predictedOk}"
@@ -314,7 +317,7 @@ public def observedAttempt {polynomial : Geometry.ClearPath.GaussianPolynomial}
                   (congrArg (fun selected => PreparedSheetContinuation.preparedWithRetries segment left
                     selected request 32) moved.property).symm.trans selected
                 exact ⟨baseline, (preparedEq.trans retryEq).symm⟩
-              match movedFound : (Riemann.RootContinuation.CheckedSquareRootPreparation.attempt segment
+              match movedFound : (CheckedSquareRootPreparation.attempt segment
                   left.parameter moved.val request.rootDiameter).value with
               | some candidate =>
                 progress s!"recentered checked candidate returned {label}"
@@ -352,10 +355,10 @@ public def observedAttempt {polynomial : Geometry.ClearPath.GaussianPolynomial}
                   let secondWithReset :
                       { selected : Owner (polynomial.eval (segment.pointAt left.parameter)) //
                         selected = PreparedSheetContinuation.recentered moved.val } ×
-                        Option (RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance.MovingRecenter
+                        Option (Roots.SquareRoot.Clearance.ExactQuadraticOwnerClearance.MovingRecenter
                           (polynomial.eval (segment.pointAt left.parameter)) moved.val) ←
                     match secondFound :
-                        RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance.movingRecenter? moved.val with
+                        Roots.SquareRoot.Clearance.ExactQuadraticOwnerClearance.movingRecenter? moved.val with
                     | none => do
                       progress s!"second moving recenter absent {label}"
                       pure (⟨moved.val, by unfold PreparedSheetContinuation.recentered; rw [secondFound]⟩, none)
@@ -366,11 +369,11 @@ public def observedAttempt {polynomial : Geometry.ClearPath.GaussianPolynomial}
                           moved.val reset secondFound).symm⟩, some reset)
                   let second := secondWithReset.1
                   let diameterOk := decide (second.val.track.initial.box.diagonalSq < request.rootDiameter)
-                  let predicted := Riemann.RootContinuation.UniformSquareRootPreparation.predictedClearance
+                  let predicted := UniformSquareRootPreparation.predictedClearance
                     segment request.rootDiameter
                   let predictedOk := decide (predicted ≤ second.val.track.initial.clearance.bound)
                   let ambientOk := decide (second.val.track.initial.box.Refines
-                    (Riemann.RootContinuation.UniformSquareRootPreparation.rootAmbient segment))
+                    (UniformSquareRootPreparation.rootAmbient segment))
                   let variation := ClearSheetContinuation.variationBound segment left.parameter
                     request.endpoint.parameter
                   let clearance := second.val.track.initial.clearance.bound
@@ -485,6 +488,5 @@ public def observedAttempt {polynomial : Geometry.ClearPath.GaussianPolynomial}
     else
       progress s!"first request ordering declined {label}"
       pure (.declined (by rw [PreparedSheetContinuation.Subdivision.trySteps, dite_eq_right ordered]))
-
 
 end Purelib.Examples.Curves.Legendre.Degeneration.PhysicalPayment

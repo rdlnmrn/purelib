@@ -12,7 +12,7 @@ import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Integration.Program.Comparison
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Algebra.FiniteSum.Rational.Squares
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
@@ -31,6 +31,8 @@ sample comparison before any period or winding interpretation is made.
 public section
 
 namespace Purelib.RationalFunctions.Curve.Canonical.Circle.Source
+
+open Purelib.Approximation.Matrix.Operational
 
 open Purelib.Data renaming Vector → VectorData
 open Purelib.Data.Rat
@@ -56,7 +58,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Algebra.FiniteSum.Rational
 open Purelib.Data.List
 open Purelib.Data.List.OfFn.Basic
-open Purelib.Riemann.Periods
 open Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 
 /-- A genuine partial-circle source compares with the same retained original diamond-quarter primitive.
@@ -715,12 +716,12 @@ def endpoint_output_equivalent {count : Nat} (endpoint : Rational)
   let endpoint := Endpoint.equivalent entry radial raw periodFold actual
     actual_original (Endpoint.folds_equivalent canonical entry prefixProgram quarterOutputs prefixOutput
       quarters_original prefixOutput_original raw rawOutput_original raw_original) canonicalSource
-  let multiplication := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+  let multiplication := Named.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
     (CoherentNamed.Coherence.exact factor) periodFold.1 exact periodFold.2
     (geometricExact_equivalent_exact factor).symm canonicalSource
   let operation := coherentAdd_equivalent_geometricAdd actual.1
     (CoherentNamed.mul (CoherentNamed.Coherence.exact factor) periodFold.1) actual.2 product endpoint multiplication
-  have resultOperation : Equivalence.NamedEquivalent result.1.name (PeriodMatrix.geometricNamed result.2).name := by
+  have resultOperation : Equivalence.NamedEquivalent result.1.name (Named.geometricNamed result.2).name := by
     rewrite [resultOutput_original, resultGeometric_original]
     exact operation
   let compared := Program.Comparison.geometricNamed_equivalent_of_samples_close

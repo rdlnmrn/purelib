@@ -1,10 +1,16 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle
-import Purelib.Riemann.Normalization.InverseModelEdgeTransition
-import Purelib.Riemann.Branches.PreparedPolynomialSheetReadings
+import Purelib.Integration.InverseModel.InverseModelEdgeTransition
+import Purelib.Curves.Hyperelliptic.Branches.PreparedPolynomialSheetReadings
 public import Purelib.RationalFunctions.Curve.Canonical.Circle.Integral
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Transport
+
+open Purelib.Integration.InverseModel
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 /-! # Sheet persistence on the actual cap power-circle
 
@@ -27,13 +33,14 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.RationalFunctions.Curve.Canonical.Circle
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Normalization.InverseModelOverlap (OverlapSample)
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Approximation.InverseModelOverlap (OverlapSample)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation.InverseRootPolynomial (RootAligned)
-open Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation.InverseRootPolynomial.Model (overlapRefine)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Curves.Hyperelliptic.Branches.PreparedPolynomialSheetPropagation.InverseRootPolynomial (RootAligned)
+open Purelib.Curves.Hyperelliptic.Branches.PreparedPolynomialSheetPropagation.InverseRootPolynomial.Model (
+  overlapRefine)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus}
     {collar : ReciprocalExteriorCollar.Data curve} {cap : ReciprocalInnerInverse.Data curve collar}
@@ -142,7 +149,7 @@ def pointEquivalent (interval : Interval.Bounds)
     intro entries neighborhood localInside current roots refinement
     exact initial.aligned index neighborhood localInside current (source.trans roots) refinement
   let channel := finish.channel
-  let compared := Riemann.Branches.PreparedPolynomialSheetReadings.rootEquivalent
+  let compared := Curves.Hyperelliptic.Branches.PreparedPolynomialSheetReadings.rootEquivalent
     channel.samples channel.small channel.inside patch (patchInside last lastInside) lastSample
     lastSample.certificate (NamedEquivalent.refl _) aligned
   exact channel.samples_equivalent.symm.trans compared

@@ -13,7 +13,7 @@ open Purelib.Data
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement (Exteriors)
 
@@ -48,7 +48,7 @@ variable
     (cap : PreparedCap G common fine fineExteriors fineVertices fineIdentified
       blockCount blockSizes blockTotal blockTotal_eq block blockSize_eq)
 
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 
 /-- Compare both saved start corner names to the original fine host at the reflected clock.
 

@@ -6,28 +6,28 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.RootIsolation.State.Raw
+import Purelib.Roots.State.Raw
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveReferences
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Paths.RectangularPerimeterTraces
-import Purelib.Riemann.RootContinuation.NewtonBandBounds
-import Purelib.Riemann.RootContinuation.NewtonBandDifferentials
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Curves.Hyperelliptic.Paths.RectangularPerimeterTraces
+import Purelib.Roots.Newton.NewtonBandBounds
+import Purelib.Roots.Newton.NewtonBandDifferentials
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NewtonPointReferences
-public import Purelib.Riemann.Integration.RectangularCenteredPerimeter
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-public import Purelib.Riemann.Paths.PreparedBoundarySegments
-public import Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Readings.RectangularPointReadings
+public import Purelib.Curves.Hyperelliptic.Integration.RectangularCenteredPerimeter
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments
+public import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandSamples
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -46,25 +46,33 @@ import Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
-import Purelib.Riemann.Integration.RectangularPrimitiveGluing
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.RootIsolation.Newton.Band.Basic
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
+import Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy
+import Purelib.Integration.Rectangular.RectangularPrimitiveGluing
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Integration.Readings.RectangularObservationAssembly
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.Newton.Band.Basic
 
-open Purelib.Riemann.RootContinuation.PreparedNewtonBandSamples
+open Purelib.Integration.Rectangular
+
+open Purelib.Roots.Newton
+
+open Purelib.Roots.SquareRoot.Continuation
+
+open Purelib.Geometry.Rectangle.Partition
+
+open Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandSamples
 
 open Purelib.Curves
 
@@ -76,9 +84,9 @@ open Purelib.Geometry
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 open Purelib
 
@@ -98,18 +106,18 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     : Face.InverseModels.BranchCellBank.FaceModels frames face}
   {ambient : Rational.Box} {start finish : Gaussian.Basic.Canonical}
   {segment : Geometry.ClearPath.ClearSegment curve.polynomial ambient start finish}
-  {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {piece :
+  {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)} {piece :
     Paths.PreparedPathDecomposition.CoveredSegment segment owner}
   {differential : Differentials.Basic.Differential genus} {parentSheet : Fin 2}
   {entered : Face.EnteredPaths.EnteredPath models piece.path differential
     parentSheet}
   {bandAmbient : Rational.Box} {current : State.Raw.RawWindingState curve.polynomial bandAmbient}
-  {profile : RootContinuation.NewtonBandBounds.Profile curve.squarefree current.box}
-  {fixed : RootContinuation.NewtonBandDifferentials.DifferentialProfile profile differential.exponent}
+  {profile : NewtonBandBounds.Profile curve.squarefree current.box}
+  {fixed : NewtonBandDifferentials.DifferentialProfile profile differential.exponent}
   {target tolerance : Fraction.Rational}
 
-variable {index : Nat} {cuts : Paths.RectangularSegmentSplitting.GridCuts entered.domain.geometry}
-  {mesh : Meshes.RectangularObservationMesh.ObservationMesh cuts face.cell.box}
+variable {index : Nat} {cuts : RectangularSegmentSplitting.GridCuts entered.domain.geometry}
+  {mesh : RectangularObservationMesh.ObservationMesh cuts face.cell.box}
 
 /-- Retain the squared subsegment length in the bottom perimeter estimate. -/
 theorem newton_bottom_trace_density_bound (reference :

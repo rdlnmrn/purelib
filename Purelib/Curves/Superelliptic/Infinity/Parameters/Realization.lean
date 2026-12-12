@@ -3,11 +3,11 @@ module
 public import Purelib.Curves.Superelliptic.Infinity.Parameters
 import Purelib.Curves.Superelliptic.Infinity.Parameters.Radius
 public import Purelib.Data.Fin.Bijection.Decomposition.Positions
-import Purelib.RootIsolation.Power.Frame
-import Purelib.RootIsolation.Progressive.Power.Frame.Preparation.Localization
-import Purelib.RootIsolation.Progressive.Power.Frame.Preparation.Products
-import Purelib.RootIsolation.Power.Track.Value
-import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
+import Purelib.Roots.Power.Frame
+import Purelib.Roots.Progressive.Power.Frame.Preparation.Localization
+import Purelib.Roots.Progressive.Power.Frame.Preparation.Products
+import Purelib.Roots.Power.Track.Value
+import Purelib.Roots.Coherent.CoherentRoot.Polynomial
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Equivalence
@@ -20,6 +20,8 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius
 import Purelib.LinearAlgebra.Gaussian.Energy
+
+open Purelib.Roots.Coherent
 
 /-!
 # Original occurrence frames and input-power readings for infinity parameter roots
@@ -43,8 +45,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.Fin.Bijection.CompleteDecomposition (Position)
-open Purelib.RootIsolation
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)

@@ -93,7 +93,6 @@ private theorem exterior_negative (positive : 0 < parameter) (incoming outgoing 
   rw [reverse, ← opened, Lifted.inverse_compose_eq, ← Lifted.compose_assoc, Lifted.compose_inverse,
     Lifted.zero_compose]
 
-
 /-- A genuine affine scan turns by the signed complement of its actual sector opening.
 
 The opening starts on the outgoing ray and ends on the backwards

@@ -11,7 +11,7 @@ namespace SourcePayments.Radial.OrbitFrameAnchor.ClockedSelection
 
 open Purelib.Approximation.Gaussian
 open Purelib.Data
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods

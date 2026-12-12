@@ -9,11 +9,14 @@ import Purelib.Integration.Algebraic.SquareFactor.ChildMeshes
 import Purelib.Integration.Algebraic.SquareFactor.OwnedCells
 import Purelib.Integration.Algebraic.SquareFactor.PathContinuation
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
+import Purelib.Geometry.Rational.Affine.ParameterSubdivision
+import Purelib.Roots.PreparedSheetContinuationCore
 public import Purelib.Integration.Algebraic.SquareFactor.UniformRefinement
 import Purelib.Integration.Algebraic.SquareFactor.Accuracy
 import Purelib.Data.Rat.Fraction.Arithmetic
+
+open Purelib.Polynomial
+open Purelib.Roots
 
 public section
 
@@ -27,8 +30,8 @@ is stronger than equal cell counts, widths, or total displacements alone.
 
 namespace Purelib.Integration.Algebraic.SquareFactor.RefinementGeometry
 
-open Purelib.Riemann
-open Purelib.Riemann.Branches Purelib.Integration.Algebraic.SquareFactor.UniformRefinement
+open Purelib.Curves.Hyperelliptic
+open Purelib.Integration.Algebraic.SquareFactor.UniformRefinement
 
 open Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 open Purelib.Integration.Algebraic.SquareFactor.PathInput
@@ -41,9 +44,9 @@ open Purelib.Data.Rat in
 /-- The rational carrier for retained refinement geometry. -/
 abbrev Coordinate := Fraction.Rational
 /-- The original certified subdivision endpoint carrier. -/
-abbrev Endpoint := Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Endpoint
+abbrev Endpoint := ClearSheetContinuation.Subdivision.Endpoint
 /-- The original subdivision parameter-edge carrier. -/
-abbrev ParameterEdge := Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.ParameterEdge
+abbrev ParameterEdge := ClearSheetContinuation.Subdivision.ParameterEdge
 
 variable {polynomial : Purelib.Curves.Hyperelliptic.Differentials.SquareFactor.GaussianPolynomial} {request :
   Purelib.Curves.Hyperelliptic.Differentials.SquareFactor.Request}
@@ -68,7 +71,6 @@ end
 
 section
 open Purelib.Integration.Algebraic.SquareFactor
-open Purelib.Riemann.Branches
 /-- Mapping the initial child fraction gives the exact original parent starting endpoint. -/
 theorem endpointAt_first (parent : OwnedCells.Cell safe) : ChildCells.endpointAt parent PathContinuation.first =
   parent.edge.left :=
@@ -92,7 +94,6 @@ theorem block_parameterEdges {parent : OwnedCells.Cell safe} {diameter : Refinem
 end
 
 open Purelib.Integration.Algebraic.SquareFactor
-open Purelib.Riemann.Branches
 /-- An expansion reads the ordered flattening of its original parent edges.
 
 Each retained child block contributes the exact dyadic subdivision of its

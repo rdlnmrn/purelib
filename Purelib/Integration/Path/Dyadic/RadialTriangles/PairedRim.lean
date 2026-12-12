@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Integration.Path.Dyadic.RadialTriangles
-public import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
+public import Purelib.Curves.Hyperelliptic.Topology.TriangulatedPartition.Boundary
 public import Purelib.Geometry.Rational.Affine
 public import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Fin.Bijection.Sum

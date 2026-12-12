@@ -1,8 +1,6 @@
 module
-public import Purelib.Riemann.Periods.PeriodMatrix
+public import Purelib.Approximation.Matrix.Operational.Named
 import Init.Prelude
-
-open Purelib.Riemann.Periods
 
 section
 @[expose] public section
@@ -34,9 +32,11 @@ models, not period-program evaluations.
 
 namespace Purelib.Approximation.Matrix.Operational.Types
 
+open Purelib.Approximation.Matrix.Operational
+
 /-- A finite square matrix of coherent Gaussian names in the original period-matrix representation. -/
 abbrev ExactNamedMatrix (size : Nat) :=
-  PeriodMatrix.NamedMatrix size
+  Named.NamedMatrix size
 end Purelib.Approximation.Matrix.Operational.Types
 
 end
@@ -47,6 +47,6 @@ section
 namespace Purelib.Approximation.Matrix.Operational.Types
 
 /-- A two-by-two matrix of coherent Gaussian names in the original period-matrix representation. -/
-abbrev NamedMatrix2 := PeriodMatrix.NamedMatrix 2
+abbrev NamedMatrix2 := Named.NamedMatrix 2
 end Purelib.Approximation.Matrix.Operational.Types
 end

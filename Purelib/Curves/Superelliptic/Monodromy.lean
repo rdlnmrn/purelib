@@ -3,7 +3,7 @@ module
 import Purelib.Polynomial.Dense.Gaussian.Basic
 
 public import Purelib.Curves.Superelliptic.Basic
-public import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Monodromy
+public import Purelib.Roots.Progressive.Power.Unit.Circuit.Monodromy
 
 /-!
 # Power-circuit sheet permutations for superelliptic inputs
@@ -19,7 +19,7 @@ public section
 namespace Purelib.Curves.Superelliptic
 
 open Purelib.Data.Fin
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
+open Purelib.Roots.Progressive.Power.Unit.Circuit
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 
 /-- The certified unit power-circuit permutation at the curve's original sheet count. -/

@@ -117,6 +117,9 @@ import Purelib.Integration.CertifiedProgram
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Approximation.Gaussian.Name.Apart
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Observation
+import Purelib.Approximation.Matrix.Operational.Named
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -3638,7 +3641,6 @@ open Purelib.Geometry.Rational.Plane.Turn (Direction)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Periods
 open Purelib.Data.List
 open Diamond.Source
 
@@ -3805,7 +3807,7 @@ private def observedFold {Index : Type} (program : Index → RefinementProgram)
     (output : CoherentNamed) (geometric : GeometricApproximation)
     (outputOriginal : output = RefinementProgram.outputSum (word.map program))
     (geometricOriginal : geometric = RefinementProgram.geometricSum (word.map program)) :
-    NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name :=
+    NamedEquivalent output.name (geometricNamed geometric).name :=
   Sum.equivalent_geometric_ofHeadComparisons (fun index => (observed index).output)
     (fun index => (observed index).geometric) (fun index => (observed index).comparison)
     word output geometric
@@ -4138,7 +4140,6 @@ open Purelib.Geometry.Rational.Plane.Turn (Direction)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Periods
 open Purelib.Data.List
 open Diamond.Source
 
@@ -4289,7 +4290,6 @@ open Purelib.Geometry.Rational.Plane.Turn (Direction)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Periods
 open Purelib.Data.List
 open Diamond.Source
 
@@ -4309,13 +4309,13 @@ private theorem terminalPhysical : Cover.Chords.points (Fin.last Cover.Chords.ph
 
 /-- Adopt the saved initial fold controller through only its proved actual whole-scanner phase index. -/
 private def initialFoldCompared : NamedEquivalent wholeInitial.fold.1.name
-    (PeriodMatrix.geometricNamed wholeInitial.fold.2).name := by
+    (geometricNamed wholeInitial.fold.2).name := by
   rewrite [wholeAnchors_original.1, firstAnchor_original.2.2.2]
   exact firstCompared
 
 /-- Adopt the saved terminal fold controller through only its proved actual whole-scanner phase index. -/
 private def terminalFoldCompared : NamedEquivalent wholeTerminal.fold.1.name
-    (PeriodMatrix.geometricNamed wholeTerminal.fold.2).name := by
+    (geometricNamed wholeTerminal.fold.2).name := by
   rewrite [wholeAnchors_original.2, lastAnchor_original.2.2.2]
   exact lastCompared
 

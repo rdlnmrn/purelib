@@ -4,11 +4,13 @@ public import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate.Fibre
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate.Tensor.Bounds
 public import Purelib.Polynomial.Approximation.Gaussian.Residual.Monomial
 public import Purelib.Approximation.Gaussian.Provenance.Algebraic
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Accelerated
+public import Purelib.Roots.Coherent.CoherentRoot.Accelerated
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate
 import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
 import Purelib.Data.List.Map
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.Coherent
 
 /-! Original candidate-root readings and their algebraic provenance. -/
 
@@ -24,8 +26,8 @@ open Purelib.LinearAlgebra.Matrix.Determinant.Coherent (Reading)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece FactorRootCaches)
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
   (CoefficientCache FactorRoots FactorRoot ResultIndex RootIndex)
-open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
-open Purelib.RootIsolation
+open Purelib.Roots.Coherent.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
+open Purelib.Roots
 open Purelib.Polynomial
 open Purelib.Polynomial.Approximation.Gaussian
 
@@ -45,7 +47,7 @@ def candidateFactorData {boxed : FTA.Multiplicity.Basic.BoxFactor} (roots : Fact
     let nonlinear : FTA.Squarefree.Input boxed.entry.part.polynomial := ⟨boxed.entry.factor.squarefree, degree⟩
     let elimination := boxes.elimination boxed.entry.factor.degreePositive
     let faster := Track.Accelerated.fromDyadic elimination (boxes.isolation.trackAt index)
-    let numerical := Purelib.Riemann.RootContinuation.CoherentRoot.certifiedName faster retained.degreePositive
+    let numerical := CoherentRoot.certifiedName faster retained.degreePositive
     let comparison := retained.equivalent_initial nonlinear numerical rfl
     let reading : Reading := ⟨retained.value, numerical.geometric, comparison.trans numerical.geometric_agrees⟩
     let owner := (Algebraic.Sidecar.ofRoot (PolynomialRoot.Sidecar.ofIsolated numerical nonlinear.toPositive)).transport
@@ -372,7 +374,7 @@ def EventCandidateSource.acceleratedEventOwner {n : Nat} {piece : RawPiece n} {c
     (elimination : Polynomial.Elimination.Axis.Certificate.AxisSafeCuts.AxisEliminationCertificate q degree) :
     {owner : Algebraic.Sidecar root.value // owner.polynomial = q} := by
   let faster := Track.Accelerated.fromDyadic elimination track
-  let numerical := Purelib.Riemann.RootContinuation.CoherentRoot.certifiedName faster root.degreePositive
+  let numerical := CoherentRoot.certifiedName faster root.degreePositive
   let comparison := root.equivalent_initial nonlinear numerical rfl
   let owner := (Algebraic.Sidecar.ofRoot (PolynomialRoot.Sidecar.ofIsolated numerical nonlinear.toPositive)).transport
     comparison

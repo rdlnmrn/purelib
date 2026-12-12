@@ -10,8 +10,8 @@ import Purelib.Topology.Chain.PathBoundary
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ActiveVertices
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.VertexGluing
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.BoundaryContraction
 import Purelib.Topology.Surface.Boundary.BoundaryContractionIndices
@@ -37,8 +37,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.BoundaryWord
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
@@ -61,7 +61,7 @@ open Purelib
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ActiveVertices.BranchCellBank
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut
 open Purelib.Data.List
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib.Topology.Chain
 open Purelib.Topology.Polygon
 open Purelib.Topology.Polygon.Stokes
@@ -78,7 +78,7 @@ open Purelib.Topology.Surface.Word.PairedWord
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Topology.Surface.Word.Vertices (WordVertexRealization)
 open Purelib.Topology.Surface.Cut.VertexReading (CutVertexReading)
 open _root_.Purelib.Topology.Surface.Boundary (BoundaryContraction)

@@ -6,7 +6,6 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Affine
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Tactic.Ring
 
 /-!
@@ -27,13 +26,13 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Data.Rat.Geometric.QuarterRadius
   (quarterRadius quarterRadius_pos quarterRadius_nonneg quarterRadius_le_scale)
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 open Framed (ChartDomains)
 
 variable {sheets : Nat}

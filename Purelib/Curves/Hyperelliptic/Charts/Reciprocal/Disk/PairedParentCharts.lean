@@ -18,11 +18,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.ReciprocalDiskCommonSourceCharts
-import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Normalization.ReciprocalDiskCommonSourceCharts
+import Purelib.Integration.Periods.DyadicBilinearBoundaryRibbon
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Basic
@@ -32,11 +32,13 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
 
-open Purelib.Riemann.Normalization.ReciprocalDiskCommonSourceCharts
+open Purelib.Integration.Periods
+
+open Purelib.Curves.Hyperelliptic.Normalization.ReciprocalDiskCommonSourceCharts
 
 public section
 
@@ -50,10 +52,10 @@ open Purelib.Curves
 open Purelib.Data
 open Purelib
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus}
   {differential other : Differentials.Basic.Differential genus}
@@ -337,7 +339,7 @@ family. Each parent reuses them in its cached reciprocal primitive bank. -/
 theorem Evaluation.source_depth (evaluated :
   Evaluation request) (i : Fin
   original.plans.length) :
-    (evaluated.entries.get i).sourceArea = Periods.DyadicBilinearBoundaryRibbon.dyadicArea
+    (evaluated.entries.get i).sourceArea = DyadicBilinearBoundaryRibbon.dyadicArea
       (CommonRibbonFamily.CommonRibbonRequest.sourceValues (evaluated.entries.get
         i).samples.source (evaluated.entries.get i).samples.otherSource)
       (original.depth + depth) 0 1 := by
@@ -362,7 +364,7 @@ theorem Evaluation.coarseSourceArea_eq (evaluated :
 /-- The cached coarse source area is the actual original parent dyadic area sum at each retained coarse depth. -/
 theorem Evaluation.coarseSourceArea_full (evaluated :
   Evaluation request) :
-    evaluated.coarseSourceArea = FiniteSum.Fin.sumFin (fun i => Periods.DyadicBilinearBoundaryRibbon.dyadicArea
+    evaluated.coarseSourceArea = FiniteSum.Fin.sumFin (fun i => DyadicBilinearBoundaryRibbon.dyadicArea
       (CommonRibbonFamily.CommonRibbonRequest.sourceValues (evaluated.entries.get
         i).samples.source (evaluated.entries.get i).samples.otherSource)
       (ChartParent original i).common.depth 0 1) := by

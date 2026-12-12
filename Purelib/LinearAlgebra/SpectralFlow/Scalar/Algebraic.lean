@@ -1,9 +1,9 @@
 module
 
-public import Purelib.RootIsolation.Sturm.Cut.Basic
-import Purelib.RootIsolation.Sturm.Count.Multiplicity
+public import Purelib.Roots.Sturm.Cut.Basic
+import Purelib.Roots.Sturm.Count.Multiplicity
 public import Purelib.Polynomial.Dense.Rational.Roots.Crossing
-public import Purelib.RootIsolation.Sturm.Count.Singleton
+public import Purelib.Roots.Sturm.Count.Singleton
 import Purelib.Polynomial.Dense.Rational.Roots.Extension
 import Purelib.Algebra.Binomial.Parity
 import Purelib.Data.Int.Arithmetic
@@ -42,8 +42,8 @@ open Purelib.Polynomial.Dense.Rational.CauchyIndex
 open EventPartition (Subdivision)
 open Purelib.Polynomial.Dense.Rational.SignedRemainder.Reduced (reducedChain)
 open Purelib.Polynomial.Dense.Rational.SignedRemainder.Variation.Sturm (endpointVariation2)
-open Purelib.RootIsolation.Sturm.Count
-open Purelib.RootIsolation.Sturm.Count.Basic (cellCount2 sturmRootCount2_add)
+open Purelib.Roots.Sturm.Count
+open Purelib.Roots.Sturm.Count.Basic (cellCount2 sturmRootCount2_add)
 open Purelib.Data.List.Membership (mem_append)
 open Purelib.Data.List.Pairwise (pairwise_append)
 open Purelib.Polynomial.Dense.Rational.Roots
@@ -71,7 +71,7 @@ namespace AlgebraicEvent
 variable {p : CoordinatePolynomial} (e : AlgebraicEvent p)
 
 /-- Forget the cached multiplicity to obtain the underlying Sturm cut. -/
-@[expose] def toCut : Purelib.RootIsolation.Sturm.Cut.SingletonCut :=
+@[expose] def toCut : Purelib.Roots.Sturm.Cut.SingletonCut :=
   ⟨p, e.cell, e.lowerClear, e.upperClear, e.singleton⟩
 
 /-- The signed jump of this isolated root, in increasing parameter order. -/

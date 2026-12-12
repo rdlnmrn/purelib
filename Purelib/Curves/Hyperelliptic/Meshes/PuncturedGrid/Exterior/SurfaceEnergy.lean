@@ -29,11 +29,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Integration.Path.Dyadic.RadialTriangles
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Rectangular.RootRadialGeometry
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceEnergyData
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Basic
@@ -51,12 +51,18 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -72,7 +78,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -89,7 +95,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceRequ
 
 open Purelib.Data.Gaussian.Basic.Canonical
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -122,7 +128,7 @@ structure SharedEnergySetup (evaluated : Evaluation plan shared depth readingInd
   /-- The shared local energy allowance for the original occurrence count. -/
   allowance : InverseRootPolynomial.Coordinate
   /-- The single retained reciprocal polynomial bound on the original radial domain. -/
-  bounds : Charts.Reciprocal.Cap.EnergyBounds sample RootContinuation.RootRadialGeometry.domain
+  bounds : Charts.Reciprocal.Cap.EnergyBounds sample RootRadialGeometry.domain
   /-- The actual energy preparations for the exact original chart entries. -/
   preparations : ChartSamples.ChartedEntry.EnergyPreparations allowance energyFloor
     evaluated.samples.values
@@ -251,7 +257,7 @@ theorem allowance_paid (sharedEnergy : SharedEnergy evaluated energyTarget energ
 
 /-- The single retained reciprocal polynomial bound on the original radial domain. -/
 abbrev bounds (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
-    Charts.Reciprocal.Cap.EnergyBounds sample RootContinuation.RootRadialGeometry.domain :=
+    Charts.Reciprocal.Cap.EnergyBounds sample RootRadialGeometry.domain :=
   sharedEnergy.setup.bounds
 
 /-- The actual energy preparations for the exact original chart entries. -/
@@ -374,7 +380,7 @@ program. Fan generation consumes the actual chart data at the shared depth. -/
       rw [Fraction.Field.mul_comm]
       exact Fraction.Field.div_mul_cancel_of_ne _ _ denominatorPositive.ne')
   let bounds := Charts.Reciprocal.Cap.EnergyBounds.build sample
-    RootContinuation.RootRadialGeometry.domain
+    RootRadialGeometry.domain
   let preparations := ChartSamples.ChartedEntry.prepareEnergy bounds
     allowance allowancePositive energyFloor evaluated.samples.values
   let energyDepth := preparations.maximum evaluated.samples.values

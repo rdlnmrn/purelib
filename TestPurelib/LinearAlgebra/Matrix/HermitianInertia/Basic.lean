@@ -33,9 +33,9 @@ import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Selection
 import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Coverage
 import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Coherent
 import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Spectrum
-import Purelib.RootIsolation.Subdivision.WindingOne
+import Purelib.Roots.Subdivision.WindingOne
 import Purelib.NumberTheory.SquareClass.Gaussian.Nonsquare
-import TestPurelib.RootIsolation.Power
+import TestPurelib.Roots.Power
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.GaussianColumn
@@ -56,6 +56,8 @@ import Purelib.Approximation.Gaussian.Sequence.Constant
 import Purelib.Geometry.Rational.Box.Point
 import Purelib.Tactic.Ring
 import Purelib.Algebra.FiniteSum.Fin
+
+open Purelib.Roots.Coherent
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! Exact inertia of a nondiagonal matrix and its sheared congruence. -/
@@ -80,14 +82,14 @@ open Purelib.Approximation
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Multiplicity
-open Purelib.Riemann
-open Purelib.Riemann.RootContinuation.CoherentRoot (PointComparison PointSeparation)
+open Purelib.Roots
+open Purelib.Roots.Multiplicity
+open Purelib.Curves.Hyperelliptic
+open Purelib.Roots.Coherent.CoherentRoot (PointComparison PointSeparation)
 open Purelib.Data.Gaussian.Components
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
-open TestPurelib.RootIsolation.Power (squarePolynomial ambient powerInput squareInitial)
+open TestPurelib.Roots.Power (squarePolynomial ambient powerInput squareInitial)
 open Purelib.LinearAlgebra.Matrix.Determinant.Laplace (scalarDeterminant)
 open Purelib.LinearAlgebra.Matrix.Multiplication (mul)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply vector_ext)
@@ -894,7 +896,7 @@ example (t : Rational)
     (branch : (factors.get index).result = .higher boxes degree)
     (track : Track.Basic.WindingOneTrack (factors.get index).entry.part.polynomial
       (Gaussian.Bounds.RootRadius.Box.largeSquareBox (factors.get index).entry.part.polynomial))
-    (root : Purelib.Riemann.RootContinuation.CoherentRoot.CertifiedName track)
+    (root : CoherentRoot.CertifiedName track)
     (supported : track.initial.box.Refines boxes.isolation.support) :
     let readback := PolynomialMatrix.Characteristic.isolateFactorAt nondiagonalFirst t
       preprocessing factors nonempty pairwise observed index
@@ -925,7 +927,7 @@ example (t : Rational)
     (branch : (factors.get index).result = .higher boxes degree)
     (track : Track.Basic.WindingOneTrack (factors.get index).entry.part.polynomial
       (Gaussian.Bounds.RootRadius.Box.largeSquareBox (factors.get index).entry.part.polynomial))
-    (root : Purelib.Riemann.RootContinuation.CoherentRoot.CertifiedName track)
+    (root : CoherentRoot.CertifiedName track)
     (supported : track.initial.box.Refines boxes.isolation.support) :
     let readback := PolynomialMatrix.Characteristic.isolateFactorAt nondiagonalFirst t
       preprocessing factors nonempty pairwise observed index
@@ -953,7 +955,7 @@ example (t : Rational)
     (branch : (factors.get index).result = .higher boxes degree)
     (track : Track.Basic.WindingOneTrack (factors.get index).entry.part.polynomial
       (Gaussian.Bounds.RootRadius.Box.largeSquareBox (factors.get index).entry.part.polynomial))
-    (root : Purelib.Riemann.RootContinuation.CoherentRoot.CertifiedName track) :
+    (root : CoherentRoot.CertifiedName track) :
     let readback := PolynomialMatrix.Characteristic.isolateFactorAt nondiagonalFirst t
       preprocessing factors nonempty pairwise observed index
     let assigned := PolynomialMatrix.Characteristic.isolateAssignHigher nondiagonalFirst t
@@ -974,7 +976,7 @@ example (t : Rational)
     (degree : 2 ≤ boxed.entry.part.polynomial.natDegree)
     (observed : boxed.result = .higher boxes degree)
     (index : Fin boxed.entry.part.polynomial.natDegree) :
-    Purelib.Riemann.RootContinuation.CoherentRoot.CertifiedName (boxes.isolation.trackAt index) :=
+    CoherentRoot.CertifiedName (boxes.isolation.trackAt index) :=
   readback.higherRoot boxes degree observed index
 
 example (t : Rational)
@@ -1055,8 +1057,8 @@ example (t : Rational)
     (context : PositiveContext
       preprocessing.decomposition.positiveMultiplicityEntries)
     (ambient : Purelib.Geometry.Rational.Box)
-    (track : Purelib.RootIsolation.Track.Basic.WindingOneTrack context.focus.part.polynomial ambient)
-    (current : Purelib.RootIsolation.State.WindingOne.Basic.WindingOneState
+    (track : Purelib.Roots.Track.Basic.WindingOneTrack context.focus.part.polynomial ambient)
+    (current : Purelib.Roots.State.WindingOne.Basic.WindingOneState
       context.focus.part.polynomial ambient) :
     current.box.yLower ≤ 0 ∧ 0 ≤ current.box.yUpper :=
   PolynomialMatrix.Characteristic.factor_track_meets_realAxis
@@ -1081,15 +1083,15 @@ example (t : Rational)
     (context : PositiveContext
       preprocessing.decomposition.positiveMultiplicityEntries)
     (ambient region : Purelib.Geometry.Rational.Box)
-    (track : Purelib.RootIsolation.Track.Basic.WindingOneTrack context.focus.part.polynomial ambient)
-    (current : Purelib.RootIsolation.State.WindingOne.Basic.WindingOneState
+    (track : Purelib.Roots.Track.Basic.WindingOneTrack context.focus.part.polynomial ambient)
+    (current : Purelib.Roots.State.WindingOne.Basic.WindingOneState
       context.focus.part.polynomial ambient)
     (lower : Rational) (positive : 0 < lower)
     (contained : ∀ z, region.Contains z → ambient.Contains z)
     (margin : ∀ z, region.Contains z →
       lower * Gaussian.Bounds.Box.denseEvalNormMajorant
         (context.singleCofactor preprocessing.decomposition) ambient ≤ (z.im ^ 2) ^ 2) :
-    (Purelib.RootIsolation.Track.Exclusion.Uniform.refinePastUniformMargin
+    (Purelib.Roots.Track.Exclusion.Uniform.refinePastUniformMargin
       track current lower positive).box.Separated region :=
   PolynomialMatrix.Characteristic.factor_track_separated nondiagonalFirst nondiagonalFirstHermitian
     t preprocessing context ambient region track current lower positive contained margin

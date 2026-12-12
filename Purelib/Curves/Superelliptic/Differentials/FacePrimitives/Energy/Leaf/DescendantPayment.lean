@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Superelliptic.Differentials.FacePrimitives.Energy.Leaf
 public import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.SpatialPayment
+import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.SpatialPayment
 
 /-! # Prepare the paid leaf's actual spatial and coefficient requests before building its descendants -/
 
@@ -21,12 +21,13 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Dense.Gaussian.Bounds.Box (denseLipschitzBound)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region (Budget)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget (Mesh)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (Coordinates)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates (FaceIndex QueryAt)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.QueryAt (BoundaryPreparation)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint (prepareSpatialPayment)
+open Purelib.Roots.Power.Frame.Preparation.Region (Budget)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget (Mesh)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (Coordinates)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates (FaceIndex QueryAt)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.QueryAt (BoundaryPreparation)
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint (
+  prepareSpatialPayment)
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve degree.value DegreeShape} {coefficients : GaussianVector curve.differentialDimension}

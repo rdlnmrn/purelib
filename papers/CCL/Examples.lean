@@ -1,9 +1,9 @@
 module
-public import Purelib.Examples.RootIsolation.SquareRoot.Decision
+public import Purelib.Examples.Roots.SquareRoot.Decision
 public import Purelib.Polynomial.Dense.SmallCoefficients
 public import Purelib.Data.Rat.Fraction.Order.NatCast
 public import Purelib.Polynomial.Dense.Gaussian.Substitution.Affine
-public import Purelib.Riemann.Branches.ClearSheetContinuation
+public import Purelib.Polynomial.ClearSheetContinuation
 public import Purelib.Polynomial.Path.Affine.SmallCoefficients
 public import Purelib.Curves.Legendre.Acquisition.Separated.Compatibility
 public import Purelib.Examples.Approximation.Gaussian.Acquisition.Provenance.WorkedExamples
@@ -20,7 +20,7 @@ public import Purelib.Examples.Integration.Program.Gaussian.CCL.Replay.Controlle
 public import Purelib.Examples.Integration.Program.Gaussian.CCL.Replay.Observation.WorkedExamples
 public import Purelib.Examples.Integration.Program.Gaussian.Polynomial.CCL.Schedule
 public import Purelib.Examples.Topology.Knot.Polynomial.Realization.WorkedExamples
-public import Purelib.RootIsolation.SquareRoot.Provenance.PartialDivision
+public import Purelib.Roots.SquareRoot.Provenance.PartialDivision
 
 public import Purelib.Examples.Integration.Exponential.Partition.WorkedExamples
 public import Purelib.Examples.Approximation.Relation.WorkedExamples

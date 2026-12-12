@@ -32,7 +32,6 @@ import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Curves.Superelliptic.Branches.Punctures.Location
 import Purelib.Curves.Superelliptic.Branches.Mesh.Sewing
 import Purelib.Polynomial.Geometry.Grid.Walks.Refinement
-import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 
 /-! The same ordinary incidence boundary partitions into the complete
 retained hole occurrence-by-sheet words and its frame-targeted positions.
@@ -50,7 +49,7 @@ open Purelib.Polynomial
 open Purelib.Geometry.Rational
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Topology.Polygon
 
 variable {chosenDepth : Nat} {sheets : Nat}
@@ -61,8 +60,8 @@ variable {chosenDepth : Nat} {sheets : Nat}
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : Refinement cells chosenDepth} {exteriors : Exteriors refined}
   {sewing : exteriors.Sewing} {vertices : VertexBank refined} {identified : sewing.Vertices vertices}
   {meshes : identified.Meshes}

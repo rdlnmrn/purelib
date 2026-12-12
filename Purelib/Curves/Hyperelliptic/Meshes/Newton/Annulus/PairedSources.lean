@@ -13,14 +13,14 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.LiftedBoundary
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.PrimitiveComparison
-public import Purelib.Integration.Path.PairedIncrementArea
+public import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -36,20 +36,22 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.RootContinuation.NewtonBandDifferentials
-import Purelib.Riemann.RootContinuation.PreparedNewtonBandFamilies
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.State.Raw
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.State.WindingOne.Raw
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Roots.Newton.NewtonBandDifferentials
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandFamilies
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.State.Raw
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.State.WindingOne.Raw
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Tactic.Ring
+
+open Purelib.Topology.Surface.Boundary
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 
@@ -63,7 +65,7 @@ open Purelib.Data.Rat
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib
 
@@ -116,7 +118,7 @@ theorem paired_source_bound (first :
       (⟨SourceEdge.increment source firstReadings.values,
         SourceEdge.increment source secondReadings.values⟩ :
         Topology.Polygon.Stokes.PrimitivePoint)),
-      Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded point (3 * tolerance + 4 * (target / 16)) := by
+      PrimitiveAreaBounds.PrimitivePoint.Bounded point (3 * tolerance + 4 * (target / 16)) := by
   intro point member
   rcases Data.List.Map.mem_map.mp member with ⟨source, sourceMember, rfl⟩
   rw [prepared.sources_eq] at sourceMember
@@ -174,7 +176,7 @@ theorem paired_source_total_bound (first :
       lifted.mesh)
     (secondReadings : TrianglePrimitiveReadings.TriangleReadings secondBank
       lifted.mesh) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+    PrimitiveAreaBounds.PrimitivePoint.Bounded
       (Path.PairedIncrementArea.total (prepared.sources.map (fun source =>
         (⟨SourceEdge.increment source firstReadings.values,
           SourceEdge.increment source secondReadings.values⟩ :
@@ -204,14 +206,14 @@ theorem paired_source_trace_bound (first :
     (secondReadings : TrianglePrimitiveReadings.TriangleReadings secondBank
       lifted.mesh)
     (anchor : Topology.Polygon.Stokes.PrimitivePoint) {magnitude : Fraction.Rational} (anchorBound :
-      Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded anchor magnitude) :
+      PrimitiveAreaBounds.PrimitivePoint.Bounded anchor magnitude) :
     Gaussian.Norm.Basic.normSq (Path.PairedIncrementArea.traceArea anchor (prepared.sources.map (fun source =>
       (⟨SourceEdge.increment source firstReadings.values,
         SourceEdge.increment source secondReadings.values⟩ :
         Topology.Polygon.Stokes.PrimitivePoint)))) ≤
       8 * ((region.outer.length : Fraction.Rational)^2 * (3 * tolerance + 4 * (target / 16)))^2 +
         8 * magnitude * ((region.outer.length : Fraction.Rational)^2 * (3 * tolerance + 4 * (target / 16))) := by
-  have endpoint := Readings.PrimitiveAreaBounds.PrimitivePoint.area_bound anchorBound
+  have endpoint := PrimitiveAreaBounds.PrimitivePoint.area_bound anchorBound
     (Comparison.paired_source_total_bound
       first second firstLater secondLater firstReadings secondReadings)
   rw [← Gaussian.Norm.Basic.normSq_eq_canonical] at endpoint

@@ -6,7 +6,7 @@ import Purelib.Curves.Legendre.Paths.AxisSegment.Projection.Window.Samples
 import Purelib.Curves.Legendre.Paths.AxisSegment.Projection.Window.Bridges
 import Purelib.Curves.Legendre.Paths.AxisSegment.Window
 import Purelib.Curves.Legendre.Paths
-import Purelib.RootIsolation.Progressive.Braid.Projected.Overlap
+import Purelib.Roots.Progressive.Braid.Projected.Overlap
 import Purelib.Topology.Knot.Braid.Event
 import Purelib.Topology.Knot.Braid.Basic
 import Purelib.Data.Fin.Bijection.Basic

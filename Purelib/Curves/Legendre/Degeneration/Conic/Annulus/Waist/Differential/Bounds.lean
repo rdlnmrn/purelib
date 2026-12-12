@@ -13,11 +13,13 @@ public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Data.Gaussian.Norm.SquareResidual
 import Purelib.Data.Gaussian.Norm.Quotient
 import Purelib.Approximation.Rational.Budget.Quotient
-import Purelib.Riemann.Branches.SquareRootSheets
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSheets
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Uniform finite bounds for original waist differential coefficients
@@ -43,7 +45,7 @@ open Purelib.Polynomial.Dense.Gaussian.Bounds
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Geometry.Gaussian.UnitCircle
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Algebra.Field
 
 open Purelib.Algebra.Quadratic (Pair)

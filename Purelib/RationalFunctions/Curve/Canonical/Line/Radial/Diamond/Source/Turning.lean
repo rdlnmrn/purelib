@@ -23,7 +23,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Division.Prepared.Quotient
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Geometric
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 
 /-!
 # Observations of the same original signed turning value
@@ -40,6 +40,8 @@ public section
 
 namespace Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
 
+open Purelib.Approximation.Matrix.Operational
+
 open Purelib.Data renaming Vector → VectorData
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -55,7 +57,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Rat.Geometric.QuarterRadius
-open Purelib.Riemann.Periods
 
 variable {parameter : Rational}
 
@@ -201,7 +202,7 @@ prefix occurrence remain distinct; no desired angular integral comparison
 is supplied as a premise.
 -/
 def endpoint_equivalent (actual : TurnObservation source turn comparison outputs period denominator) :
-    NamedEquivalent actual.endpoint.1.name (PeriodMatrix.geometricNamed actual.endpoint.2).name := by
+    NamedEquivalent actual.endpoint.1.name (Named.geometricNamed actual.endpoint.2).name := by
   let quarters : List Quadrant := [0, 1, 2, 3]
   let periodEquivalent := RefinementProgram.outputSum_equivalent_geometricSum_ofObservations
     source.programs outputs actual.outputs_eq quarters period.1 period.2

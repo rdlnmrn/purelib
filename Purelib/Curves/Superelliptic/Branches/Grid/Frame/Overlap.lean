@@ -2,13 +2,13 @@ module
 
 public import Purelib.Curves.Superelliptic.Branches.Grid.Frame.Residual
 public import Purelib.Curves.Superelliptic.Charts.Branch.Progressive
-public import Purelib.RootIsolation.Power.Grid.FrameBank
+public import Purelib.Roots.Power.Grid.FrameBank
 import Purelib.Curves.Superelliptic.Branches.Grid
 import Purelib.Curves.Superelliptic.Branches.Grid.Frame
 import Purelib.Curves.Superelliptic.Charts.Branch
-import Purelib.RootIsolation.Power.Frame
-import Purelib.RootIsolation.Track.Inverse
-import Purelib.RootIsolation.Track.Inverse.CoordinateSamples
+import Purelib.Roots.Power.Frame
+import Purelib.Roots.Track.Inverse
+import Purelib.Roots.Track.Inverse.CoordinateSamples
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -21,7 +21,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Power
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Geometric
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -45,7 +44,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Name.Coherent

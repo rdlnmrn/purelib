@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Branches.Closure.OrdinaryFaces
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.Faces
 import Purelib.Curves.Superelliptic.Branches.MeshCoords.SourceEdges
-import Purelib.RootIsolation.Power.MeshCoords
+import Purelib.Roots.Power.MeshCoords
 import Purelib.Data.Rat.Fraction
 
 /-! # Original sheet lifts of a base triangle in the same compact closure -/
@@ -14,7 +14,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Topology.Polygon.Stokes
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes
 open Refinement

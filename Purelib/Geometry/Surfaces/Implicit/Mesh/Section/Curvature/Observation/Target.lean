@@ -154,7 +154,6 @@ public theorem covered_of_unassignedCell {atom : Type}
     · exact (above.2 cell.y_valid).elim
   · rfl
 
-
 namespace TargetScan
 
 variable {axis : Fin 3} {targets : List Box}

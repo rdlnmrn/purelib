@@ -19,15 +19,15 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ScalarBudgets.Branch
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits (PrimitiveAxes)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential : Differential genus}
 variable {branches : BranchIsolation.Data curve} {higher : 1 < curve.polynomial.natDegree}
 variable {bank : BranchCellBank curve branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {parent : CenteredEdge curve differential} {target : Rational}
 
 variable {cuts : List Rational}
@@ -54,7 +54,7 @@ equalities; neither the budget nor the domain is reconstructed.
     compared.acquired.entry.sheet).castDomain compared.domain_eq.symm
 
 /-- Transporting both sheet budgets preserves their common selected stage. -/
-private theorem castDomains_index {face : Riemann.Meshes.PuncturedGridFaces.RegularFace bank}
+private theorem castDomains_index {face : Curves.Hyperelliptic.Meshes.PuncturedGridFaces.RegularFace bank}
     {first last : FaceDomains frames face} (equal : first = last) {fragments : Nat} {scalarTarget : Rational}
     (budget : FaceScalarBudget first differential fragments scalarTarget) :
     (budget.castDomains equal).index = budget.index := by
@@ -62,7 +62,7 @@ private theorem castDomains_index {face : Riemann.Meshes.PuncturedGridFaces.Regu
   rfl
 
 /-- Transporting a selected domain budget preserves its original grid stage. -/
-private theorem castDomain_gridIndex {face : Riemann.Meshes.PuncturedGridFaces.RegularFace bank}
+private theorem castDomain_gridIndex {face : Curves.Hyperelliptic.Meshes.PuncturedGridFaces.RegularFace bank}
     {models : Face.InverseModels.BranchCellBank.FaceModels frames face} {sheet : Fin 2}
     {first last : Face.Periods.PeriodDomain models sheet} (equal : first = last)
     {fragments : Nat} {scalarTarget : Rational}
@@ -96,7 +96,7 @@ theorem scalarBudget_minimum_le {fragments : Nat} {scalarTarget : Rational}
   (compared.scalarBudget budgets).certificate.grid_ge.trans (compared.scalarBudget_grid_le budgets)
 
 /-- Transporting a face-domain bank entry preserves the selected domain step count. -/
-private theorem castFace_steps {first last : Riemann.Meshes.PuncturedGridFaces.RegularFace bank}
+private theorem castFace_steps {first last : Curves.Hyperelliptic.Meshes.PuncturedGridFaces.RegularFace bank}
     (equal : first = last) (cached : FaceDomains frames first) (sheet : Fin 2) :
     ((cached.castFace equal).domain sheet).steps = (cached.domain sheet).steps := by
   cases equal

@@ -8,8 +8,8 @@ import Purelib.Data.Fin.Bijection.Path
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Superelliptic.Branches.MeshCoords
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
-import Purelib.RootIsolation.Power.Mesh.Edges
+import Purelib.Roots.Power.Mesh.Edges.Coordinates
+import Purelib.Roots.Power.Mesh.Edges
 import Purelib.Topology.Surface.Sewing.VertexSewing
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -20,8 +20,7 @@ open Purelib.Data.List
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.Riemann.Branches
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Purelib.Topology.Surface.Sewing
 
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.Occurrence
@@ -31,8 +30,8 @@ variable {sheets : Nat}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchGrid neighborhoods higher}
   {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edgeBank : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edgeBank}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edgeBank : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edgeBank}
   {oldDepth newDepth : Nat} {source : Refinement cells oldDepth} {fine : Refinement cells newDepth}
   {exteriors : Exteriors source}
 

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Polynomial.Laurent.Normalization
-public import Purelib.RootIsolation.Multiplicity.Circle.Comparison
+public import Purelib.Roots.Multiplicity.Circle.Comparison
 public import Purelib.RationalFunctions.Winding.Circle
 import Purelib.Polynomial.Clearance.Circle.LinearFactor
 import Purelib.Polynomial.Winding.Circle.Operations
@@ -32,7 +32,7 @@ open Dense.Gaussian
 open Gaussian.Basic (Canonical)
 open Rat.Fraction (Rational)
 open Purelib.Polynomial.Clearance.Circle (Certificate)
-open Purelib.RootIsolation.Multiplicity.Circle renaming Comparison → PolynomialComparison
+open Purelib.Roots.Multiplicity.Circle renaming Comparison → PolynomialComparison
 
 /-- Exact construction equalities for retained original Laurent quotient paths. -/
 public structure SubstitutionsLaws {source : LaurentPolynomial} (normalized : Normalized source)

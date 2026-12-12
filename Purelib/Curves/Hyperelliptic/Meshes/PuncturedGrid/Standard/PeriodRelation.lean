@@ -32,12 +32,12 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourCho
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourIntersection
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Integration.PreparedRefinementPrograms
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Periods.PreparedRootClosedPeriodBank
-import Purelib.Riemann.Periods.WeightedPeriods
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementPrograms
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PreparedRootClosedPeriodBank
+import Purelib.Approximation.Budget.WeightedPeriods
 import Purelib.Topology.Surface.Boundary.BoundaryCoordinates
 import Purelib.Topology.Surface.Chord.Spanning
 import Purelib.Topology.Surface.Cut.IntegralPairing
@@ -73,16 +73,16 @@ import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedOwnerClosedBridges
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedBoundaryClosure
-import Purelib.Riemann.Readings.PreparedBoundaryGluing
-import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
-import Purelib.Riemann.Topology.PreparedCycleModels
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Curves.Hyperelliptic.Integration.PreparedOwnerClosedBridges
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryClosure
+import Purelib.Curves.Hyperelliptic.Readings.PreparedBoundaryGluing
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveChargeBounds
+import Purelib.Curves.Hyperelliptic.Topology.PreparedCycleModels
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.State.WindingOne.Basic
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.Patch
@@ -94,6 +94,8 @@ import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation.Budget
 
 open Purelib.Approximation
 
@@ -109,7 +111,7 @@ open Purelib.Integration
 
 open Purelib.LinearAlgebra.Alternating
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -122,7 +124,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.PeriodRelat
 
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 
-open Purelib.Riemann.Periods.PreparedRootClosedPeriodBank
+open Purelib.Curves.Hyperelliptic.Periods.PreparedRootClosedPeriodBank
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -348,11 +350,11 @@ equalities. -/
 
 /-- The coefficient charge of the constant component vector equals the charge of its scalar value. -/
 private theorem constant_charge {count : Nat} {weights : Data.Vector Int count}
-    (coefficients : Periods.WeightedPeriods.Coefficients weights) (component : Fraction.Rational) :
+    (coefficients : WeightedPeriods.Coefficients weights) (component : Fraction.Rational) :
     coefficients.charge (fun entry => 2 * (4 * (Vector.Basic.vectorOfFn (fun _ : Fin count => component)) entry +
       component)) =
       coefficients.charge (fun _ => 2 * (4 * component + component)) := open Algebra in by
-  unfold Periods.WeightedPeriods.Coefficients.charge
+  unfold WeightedPeriods.Coefficients.charge
   apply congrArg (coefficients.countValue * ·)
   apply FiniteSum.Fin.sumFin_congr
   intro entry

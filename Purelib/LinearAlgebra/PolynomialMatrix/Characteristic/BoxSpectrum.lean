@@ -2,7 +2,7 @@ module
 
 public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Roots
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Piece
-public import Purelib.RootIsolation.Track.Refinement
+public import Purelib.Roots.Track.Refinement
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Geometry.Rational.Box.Point
 import Purelib.Data.List.Flatten
@@ -27,9 +27,9 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece)
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
-open Purelib.RootIsolation
-open Purelib.Riemann.RootContinuation.CoherentRoot
-open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (read read_eq)
+open Purelib.Roots
+open Purelib.Roots.Coherent.CoherentRoot
+open Purelib.Roots.Coherent.CoherentRoot.StateCache (read read_eq)
 /-- An original exact or degree-indexed root of one actual returned factor.
 
 The branch equation retains the exact returned factor result. A higher root

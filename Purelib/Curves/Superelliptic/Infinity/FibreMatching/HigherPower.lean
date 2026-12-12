@@ -6,15 +6,15 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.RootContinuation.CoherentRoot.Family
+import Purelib.Roots.Coherent.CoherentRoot.Family
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Curves.Superelliptic.Basic
-import Purelib.RootIsolation.Power.Isolation
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.Geometric
-import Purelib.RootIsolation.Residual.Global.Assignment
+import Purelib.Roots.Power.Isolation
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.Geometric
+import Purelib.Roots.Residual.Global.Assignment
 import Purelib.Approximation.Gaussian.Geometric.Apart
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -24,7 +24,9 @@ import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius
 import Purelib.Curves.Superelliptic.Charts.Infinity.Map
 
-open Purelib.RootIsolation.Residual
+open Purelib.Roots.Coherent
+
+open Purelib.Roots.Residual
 
 /-!
 # Ordinary fibre matching for higher-power parameters
@@ -45,10 +47,9 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Polynomial
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Progressive.Power.Frame
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
+open Purelib.Roots.Progressive.Power.Frame
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Arithmetic
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)

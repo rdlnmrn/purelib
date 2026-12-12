@@ -13,6 +13,8 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 
+open Purelib.Roots.Coherent
+
 /-!
 # The component-owner anchor on its actual cap seam
 
@@ -38,9 +40,9 @@ open Purelib.Curves.Superelliptic.Charts.Infinity
 open Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts
 open Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts.ComponentCoordinates (ReciprocalPreparation)
 open Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts.ComponentCoordinates.ReciprocalPreparation
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 variable {sheets : Nat} {curve : CoprimeCurve sheets} {sheet : Fin sheets}
@@ -296,7 +298,6 @@ theorem anchorOrdinary_sheet (anchored : Anchored curve sheet)
       let zero : Fin sheets := ⟨0, Nat.lt_of_lt_of_le (by decide : 0 < 2) curve.sheetsAtLeastTwo⟩
       ordinary.val.ordinarySheet = original.matching.forward ((unitLabels original.phase).forward zero)}
 
-
 /-- Prepare the component anchor's cap seam and same-point ordinary overlap once.
 
 The supplied correspondence retains the original component loop. The
@@ -336,7 +337,7 @@ def prepareComponentChartAnchor (prepared : RootProducts curve.toCurve)
     (anchored : {value : Anchored curve selected // value.val.loop = prepared.components.loop}) ×
       (_contact : ComponentAnchorOrdinary prepared.components anchored start) ×
         NamedEquivalent (charts.origin component).value.name
-          (Riemann.RootContinuation.CoherentRoot.named anchored.val.val.source.val.2.1).name := by
+          (CoherentRoot.named anchored.val.val.source.val.2.1).name := by
   let selected := ComponentCoordinates.baseOwner prepared component
   let anchored := ofComponents curve selected prepared.components
   let contact := prepareComponentAnchorOrdinary prepared.components anchored start

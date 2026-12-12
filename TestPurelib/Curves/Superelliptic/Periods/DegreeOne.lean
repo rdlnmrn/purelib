@@ -10,7 +10,7 @@ namespace TestPurelib.Curves.Superelliptic.Periods.DegreeOne
 
 open Purelib.Curves.Superelliptic
 open Purelib.Polynomial.Power
-open Purelib.Riemann.Periods.PeriodMatrix (PeriodData)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (PeriodData)
 open TestPurelib.Curves.Superelliptic.Inputs (linearCurve)
 
 /-- The retained squarefree equation `y³ = x - 1` has degree one. -/

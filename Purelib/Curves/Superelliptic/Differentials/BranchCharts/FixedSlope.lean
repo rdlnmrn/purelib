@@ -21,7 +21,7 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Track.Inverse.Neighborhood (FixedSlopeAnchor Sample)
+open Purelib.Roots.Track.Inverse.Neighborhood (FixedSlopeAnchor Sample)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 

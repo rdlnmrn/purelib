@@ -26,7 +26,6 @@ open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
 open Purelib.RationalFunctions.Curve.RationalCurve.Turning.Prepared.CoverSources.Chords (WordInputs)
-open Purelib.Riemann.Periods
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 
 variable {bankCount vertexCount : Nat}

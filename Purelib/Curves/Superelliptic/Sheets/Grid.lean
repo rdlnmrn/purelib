@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Sheets.Construction
-public import Purelib.RootIsolation.Power.Grid.LiftedVertices
+public import Purelib.Roots.Power.Grid.LiftedVertices
 
 /-!
 # Curve sheet values at the original indexed grid vertices
@@ -20,7 +20,7 @@ open Purelib.Data
 open Purelib.Geometry.Rational
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
-open Purelib.RootIsolation
+open Purelib.Roots
 
 variable {sheets : Nat}
   {DegreeShape : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial → Type}

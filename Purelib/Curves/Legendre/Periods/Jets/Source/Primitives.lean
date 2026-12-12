@@ -28,7 +28,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 open Purelib.Integration.Polynomial.Gaussian.Cell
 open Purelib.Geometry.Rational
 open Purelib.Approximation.Rational

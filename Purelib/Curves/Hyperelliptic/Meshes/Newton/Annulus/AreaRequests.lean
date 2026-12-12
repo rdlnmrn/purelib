@@ -17,13 +17,13 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.LiftedBoundary
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.PrimitiveComparison
 import Purelib.Polynomial.Geometry.Grid.WindowSize
-public import Purelib.Riemann.RootContinuation.NewtonPathBudget
+public import Purelib.Roots.Newton.NewtonPathBudget
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -40,29 +40,31 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.RootContinuation.NewtonBandDifferentials
-import Purelib.Riemann.RootContinuation.PreparedNewtonBandFamilies
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.State.Raw
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.State.WindingOne.Raw
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Roots.Newton.NewtonBandDifferentials
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandFamilies
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.State.Raw
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.State.WindingOne.Raw
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Roots.Newton
+
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.PrimitiveComparison
 
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
 
 public section
 
@@ -74,7 +76,7 @@ open Purelib.Data.Rat
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 /-!
 # Requested small areas on the actual Newton annulus tours
@@ -127,7 +129,7 @@ structure AreaRequest (preparation : BranchCellBank.NewtonPreparation original)
   /-- The retained count equals the original preparation's outer count. -/ count_eq : count =
     NewtonPreparation.outerCount preparation
   /-- The original positive path budget for that exact count and target. -/ budget :
-    RootContinuation.NewtonPathBudget.PathBudget count target
+    NewtonPathBudget.PathBudget count target
   /-- The Newton grid built at the original budget's scale and radius. -/ grid :
     BranchCellBank.NewtonGrid preparation budget.scale radius
   /-- The actual retained grid line count. -/ lineCount : Nat
@@ -147,7 +149,7 @@ variable {target radius : Fraction.Rational}
     (positive : 0 < target) (radiusPositive : 0 < radius) :
       AreaRequest preparation target radius :=
   let count := NewtonPreparation.outerCount preparation
-  let budget := RootContinuation.NewtonPathBudget.PathBudget.build count target positive
+  let budget := NewtonPathBudget.PathBudget.build count target positive
   let grid := BranchCellBank.NewtonGrid.build preparation budget.scale_positive
     radiusPositive
   ⟨count, rfl, budget, grid, grid.shrunk.prepared.grid.vertical.length + grid.shrunk.prepared.grid.horizontal.length,

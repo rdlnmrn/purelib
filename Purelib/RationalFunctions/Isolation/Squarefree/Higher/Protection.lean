@@ -4,8 +4,8 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 public import Purelib.Polynomial.Dense.Gaussian.Coprime.Operations
 import Purelib.RationalFunctions.Isolation.Squarefree.Higher.Basic
-public import Purelib.RootIsolation.Isolation.Coprime.Protection
-import Purelib.RootIsolation.State.WindingOne.Basic
+public import Purelib.Roots.Isolation.Coprime.Protection
+import Purelib.Roots.State.WindingOne.Basic
 
 public import Purelib.RationalFunctions.Isolation.Squarefree.Higher.Build
 public import Purelib.RationalFunctions.Reduction.Coprime
@@ -28,7 +28,7 @@ section HigherSquarefreeInput
 
 section
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.RationalFunctions
 /-- Construct the numerator track state protected from the reduced denominator.
 

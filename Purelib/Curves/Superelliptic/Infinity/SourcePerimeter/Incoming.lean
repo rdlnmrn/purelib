@@ -14,7 +14,7 @@ import Purelib.Data.Fin.Cyclic.Successor
 import Purelib.Data.Fin.Bijection.Decomposition.Positions
 import Purelib.Data.Vector.Dependent
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.RootIsolation.Power.Mesh.Transport
+import Purelib.Roots.Power.Mesh.Transport
 
 /-!
 # Incoming sheets and endpoint positions of retained source payments
@@ -33,7 +33,7 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.Fin.Bijection.CompleteDecomposition (Position)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence

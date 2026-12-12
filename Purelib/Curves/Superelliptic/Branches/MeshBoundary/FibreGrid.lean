@@ -1,12 +1,12 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Parameters.Homotopy
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord
+public import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord
 import Purelib.Data.Vector.Dependent
-import Purelib.RootIsolation.Power.Frame
-import Purelib.RootIsolation.Power.Frame.Linear
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Linear
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
+import Purelib.Roots.Power.Frame
+import Purelib.Roots.Power.Frame.Linear
+import Purelib.Roots.Power.Frame.Preparation.Budget.Linear
+import Purelib.Roots.Power.Frame.Preparation.Budget
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
@@ -32,9 +32,8 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame)
 open Purelib.Data.Gaussian.Components.Basic (point)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame
-open Purelib.Riemann.Branches
+open Purelib.Roots
+open Purelib.Roots.Power.Frame
 open Purelib.Topology.Surface.Sewing
 
 variable {chosenDepth : Nat} {sheets : Nat}

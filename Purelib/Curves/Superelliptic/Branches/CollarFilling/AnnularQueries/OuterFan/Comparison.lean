@@ -7,7 +7,7 @@ import Purelib.Curves.Superelliptic.Branches.OuterWall.HostQuery.Comparison
 import Purelib.Curves.Superelliptic.Branches.CollarFilling.AnnularQueries.OuterFan.Host
 public import Purelib.Curves.Superelliptic.Branches.CollarFilling.Coordinates.AnnularReadings
 import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision.Coordinates.HostImages
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
+import Purelib.Roots.Power.Mesh.Edges.Coordinates
 import Purelib.Data.Fin.Product.Code
 import Purelib.Curves.Superelliptic.Branches.OuterWall.FineSamples
 
@@ -20,8 +20,8 @@ open Purelib.Data
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)

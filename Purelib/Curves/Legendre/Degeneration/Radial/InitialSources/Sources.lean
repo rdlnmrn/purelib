@@ -2,10 +2,13 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Route.Acquisition.Comparison.Initial
 public import Purelib.Curves.Legendre.Degeneration.Radial.SegmentReading.FoldEntrySources
-public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents.Acquired
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.Acquisition.Parents.Acquired
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Admission
 import Purelib.Curves.Legendre.Periods.Fibre
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Actual original factor origins at retained paid physical source occurrences
 
@@ -37,10 +40,9 @@ open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
   (CenterStates centeredEdges centeredEdges_point_zero CenteredEdge)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
 open Segment.Reading.Payment
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
@@ -62,7 +64,7 @@ variable {secondPaid : CoveredTracedPath.Acquisition.Segment (segment := second)
 variable {frame : Paths.Frame parameter} {basis : Differential 1} {sheet : Fin 2} {count : Nat}
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 namespace First
 
@@ -121,7 +123,7 @@ theorem sourcePoint_eq :
 
 variable {floor : Nat} {baseStart baseFinish : LiftedPoint 2} {path : LiftedPath 2 baseStart baseFinish} {stage : Nat}
 variable {targets : CellEndpoints.Targets path stage}
-variable {patch : Riemann.Branches.UniformPrimitiveSheetCompatibility.PreparedPatch
+variable {patch : Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility.PreparedPatch
   (parents.covered.parents[index.val]'index.isLt)}
 variable {inside : (patch.neighborhood count).box.Contains
   ((parents.covered.parents[index.val]'index.isLt).edge.point 1)}
@@ -185,7 +187,7 @@ theorem sourcePoint_eq :
 
 variable {floor : Nat} {baseStart baseFinish : LiftedPoint 2} {path : LiftedPath 2 baseStart baseFinish} {stage : Nat}
 variable {targets : CellEndpoints.Targets path stage}
-variable {patch : Riemann.Branches.UniformPrimitiveSheetCompatibility.PreparedPatch
+variable {patch : Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility.PreparedPatch
   (parents.covered.parents[index.val]'index.isLt)}
 variable {inside : (patch.neighborhood count).box.Contains
   ((parents.covered.parents[index.val]'index.isLt).edge.point 1)}

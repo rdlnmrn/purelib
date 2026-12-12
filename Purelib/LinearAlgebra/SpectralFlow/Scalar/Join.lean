@@ -18,7 +18,7 @@ open Purelib.Polynomial.Dense.Basic.DensePolynomial (isZero_false_of_eval_ne)
 open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
 open Purelib.Polynomial.Dense.Rational
 open Purelib.Polynomial.Dense.Rational.Roots
-open Purelib.RootIsolation.Sturm.Count.Basic (sturmRootCount2)
+open Purelib.Roots.Sturm.Count.Basic (sturmRootCount2)
 open FactorAt (negativeInertia)
 open Purelib.Data.Rat.Sign.Basic (sign)
 

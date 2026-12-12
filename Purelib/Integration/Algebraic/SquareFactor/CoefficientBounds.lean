@@ -14,7 +14,7 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 public import Purelib.Integration.Algebraic.SquareFactor.PathInput
-public import Purelib.Riemann.Branches.SquareRootSheets
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootSheets
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.SquareFactor.Basic
@@ -24,6 +24,8 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Interval.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -114,7 +116,6 @@ open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.Branches in
 /-- The retained root norm floor bounds every in-range root sample satisfying the original square-residual target.
 
 The proof combines the baseline, scaled-radius and coordinate lower estimates stored in the exact radicand bounds. -/
@@ -202,7 +203,6 @@ open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.Branches in
 /-- An in-range root sample satisfying the original residual target obeys the generated root upper bound. -/
 theorem normSq_root_le {data : Data prepared segment}
     {parameter : Coordinate} (inside : PathInput.unitInterval.Contains parameter) {root :
@@ -341,7 +341,6 @@ open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.Branches in
 /-- Two residual-certified root samples with retained size and movement bounds obey the coefficient variation estimate.
 
 The exact original segment, positive denominator and radicand margins, and both root residual targets remain part of the
@@ -405,7 +404,6 @@ theorem normSq_coefficient_sub_le {data : Data prepared segment} (safe : data.Sa
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Algebraic.SquareFactor in
-open Purelib.Riemann.Branches in
 /-- The coefficient variation estimate uses the generated root upper bound for both residual-certified root samples. -/
 theorem normSq_coefficient_sub_le_generated {data : Data prepared segment} (safe : data.Safe)
     {left right : Coordinate} (leftInside : PathInput.unitInterval.Contains left)

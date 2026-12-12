@@ -7,8 +7,8 @@ import Purelib.Curves.Legendre.Paths.AxisSegment.Projection.Window.Height
 import Purelib.Curves.Legendre.Paths.Preparation
 import Purelib.Curves.Legendre.Paths
 import Purelib.Data.Rat.Interval.Basic
-import Purelib.RootIsolation.Progressive.Braid.Projected.Overlap
-import Purelib.RootIsolation.Progressive.Braid.Projected.Frame
+import Purelib.Roots.Progressive.Braid.Projected.Overlap
+import Purelib.Roots.Progressive.Braid.Projected.Frame
 import Purelib.Geometry.Rational.Box.Rotation
 import Purelib.Data.Gaussian.Coordinates.Rotation
 import Purelib.Data.Fin.Bijection.Basic
@@ -32,7 +32,7 @@ open Purelib.Data
 open Purelib.Data.Gaussian.Coordinates
 open Purelib.Data.Fin.Bijection
 open Purelib.Topology.Knot
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational
 
 /-- The existing signed crossing-geometry type on the actual retained endpoint samples and original bridge family. -/

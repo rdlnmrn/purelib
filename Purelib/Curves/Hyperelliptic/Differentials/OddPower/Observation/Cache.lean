@@ -4,12 +4,14 @@ import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 import Purelib.Data.Gaussian.Norm.Reciprocal
-public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Bounds
+public import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot.Sampling.Bounds
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Cached original coefficient observations with actual observation floors
 
@@ -39,7 +41,6 @@ open Purelib.Data
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
-open Purelib.Riemann.RootContinuation
 
 open Purelib.Algebra.Quadratic (Pair)
 

@@ -124,8 +124,8 @@ end
 
 @[expose] public section
 
-namespace Purelib.RootIsolation.Newton.Band
-end Purelib.RootIsolation.Newton.Band
+namespace Purelib.Roots.Newton.Band
+end Purelib.Roots.Newton.Band
 
 end
 

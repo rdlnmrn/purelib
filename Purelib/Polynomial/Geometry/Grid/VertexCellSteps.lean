@@ -9,10 +9,10 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 
 import Purelib.Polynomial.Geometry.Grid.AxisNeighbors
-import Purelib.Polynomial.Geometry.Grid.CellBoundary
+public import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 public import Purelib.Polynomial.Geometry.Grid.VertexStar
-public import Purelib.Riemann.Meshes.GridLiftedDualSteps
+public import Purelib.Geometry.Rectangle.Partition.GridSide
 
 open Purelib.Data.Gaussian.Components
 
@@ -69,9 +69,10 @@ def mix (first second : IncidentCell grid point) :
 /-- The source side and target side are literal reversals; the common
 vertex is an endpoint, not just a point somewhere on their supporting line. -/
 structure Seam (first second : IncidentCell grid point) where
-  /-- The oriented side belonging to the first cell. -/ firstSide : Riemann.Meshes.GridLiftedDualSteps.GridSide
+  /-- The oriented side belonging to the first cell. -/
+  firstSide : Curves.Hyperelliptic.Meshes.GridLiftedDualSteps.GridSide
   /-- The oppositely oriented side belonging to the second cell. -/ secondSide :
-    Riemann.Meshes.GridLiftedDualSteps.GridSide
+    Curves.Hyperelliptic.Meshes.GridLiftedDualSteps.GridSide
   /-- The first side starts where the second side finishes. -/ start_eq : secondSide.start second.cell.box =
     firstSide.finish first.cell.box
   /-- The first side finishes where the second side starts. -/ finish_eq : secondSide.finish second.cell.box =

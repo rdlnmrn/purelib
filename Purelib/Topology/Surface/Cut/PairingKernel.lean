@@ -22,7 +22,7 @@ import Purelib.Topology.Surface.Word.PairedWord
 import Purelib.Topology.Surface.Word.Pairing
 import Purelib.Topology.Surface.Word.ProjectedEdgePairs
 import Purelib.Topology.Surface.Word.SignedWord
-public import Purelib.Riemann.Periods.CutPeriodCompleteness
+public import Purelib.Topology.Surface.Cut.CutPeriodCompleteness
 import Purelib.Data.Vector.Basic
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingTree
@@ -42,8 +42,8 @@ section
 
 open Purelib.Algebra
 open Purelib.Data
-open Purelib.Riemann.Periods.CutPeriodCompleteness
-open Purelib.Riemann.Periods.CutPeriodCompleteness.SewingForest
+open Purelib.Topology.Surface.Cut.CutPeriodCompleteness
+open Purelib.Topology.Surface.Cut.CutPeriodCompleteness.SewingForest
 open Purelib.Topology.Chain
 open Purelib.Topology.Mesh
 open Purelib.Topology.Polygon

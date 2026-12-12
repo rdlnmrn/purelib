@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 
 import Purelib.Geometry.Plane.Metric.Field.Pullback
 import Purelib.Geometry.Plane.Metric.Connection.Scaled.FrameChange.Source
@@ -20,7 +21,6 @@ import Purelib.Geometry.Plane.Metric.Connection.Scaled.FrameChange.Source.Bank
 import Purelib.Geometry.Plane.Point.RationalMap.ThirdDerivatives
 import Purelib.Polynomial.Multivariate.Sparse.Ring
 import Purelib.Geometry.Plane.Point.RationalMap.Composition
-import Purelib.Geometry.Plane.Metric.Connection.Scaled.FrameChange.Source
 import Purelib.Geometry.Space.Face.Chart
 import Purelib.Geometry.Plane.Metric.Positive
 import Purelib.Topology.Surface.Triangulation.Link.Path
@@ -76,7 +76,6 @@ import Purelib.Data.List.Flatten
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Data.List.Path
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Geometry.Space.Sphere.Stereographic.Cells
@@ -133,6 +132,9 @@ import Purelib.RationalFunctions.Ascending.Rational.Evaluation
 
 public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Signed
 public import Purelib.Examples.Geometry.Sphere.Reference.Seams.ReferenceFrames.Chords.CornerInputs.Readings
+
+open Purelib.Approximation.Matrix
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Reference Seams CutMaps on the original stereographic sphere
@@ -2797,7 +2799,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Arithmetic
-open Purelib.Riemann.Periods
 open Purelib.Data renaming Vector → VectorData
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
@@ -3093,9 +3094,9 @@ pole controller and the newly completed correction controller.
 private def gauge_meaning : NamedEquivalent
     (Mul.scaleName 2 poleObservation.output).name gaugeObservation.output.name := by
   have samples : NamedEquivalent
-      (PeriodMatrix.geometricNamed ((GeometricApproximation.exact 2).mul poleObservation.geometric)).name
-      (PeriodMatrix.geometricNamed gaugeObservation.geometric).name := by
-    apply PeriodMatrix.ScaledInverseCertificate.geometricNamed_equivalent_of_samples
+      (geometricNamed ((GeometricApproximation.exact 2).mul poleObservation.geometric)).name
+      (geometricNamed gaugeObservation.geometric).name := by
+    apply Operational.Named.ScaledInverseCertificate.geometricNamed_equivalent_of_samples
     intro stage
     change (2 : Canonical) * poleObservation.geometric.sample stage = gaugeObservation.geometric.sample stage
     rewrite [poleObservation.geometric_original, gaugeObservation.geometric_original,
@@ -3103,7 +3104,7 @@ private def gauge_meaning : NamedEquivalent
     change _ = (((Readings.UnitSources.program (Fillings.corners 0)).scale 2).model stage).integralSample
     rewrite [RefinementProgram.scale_integralSample]
     rfl
-  have scaled := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+  have scaled := Operational.Named.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
     (CoherentNamed.Coherence.exact 2) poleObservation.output (GeometricApproximation.exact 2)
     poleObservation.geometric (Geometric.Coherent.Comparison.geometricExact_equivalent_exact 2).symm
     poleObservation.comparison

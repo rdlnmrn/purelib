@@ -19,7 +19,7 @@ open BranchGrid.Framed (ChartDomains)
 open BranchGrid.LiftedMeshes.VertexPreparation (Collars)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars (Caps)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps (FrameAttachment)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement
 open Exteriors.Sewing.Vertices.Meshes (Incidence)
 open Exteriors.Sewing.Vertices.Meshes.Incidence.BoundaryPreparation
@@ -47,7 +47,7 @@ open SourceVertexPayments
   (atScheduledClock ScheduledPoint scheduledLeft_parameterEquivalent scheduledRight_parameterEquivalent)
 open Purelib.Approximation.Gaussian.Equivalence (Equivalent)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint EndpointWord)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint EndpointWord)
 
 set_option cleanup.letToHave false in
 /-- Compare a prepared word's endpoints with the same original capped child on its propagated incoming sheet.

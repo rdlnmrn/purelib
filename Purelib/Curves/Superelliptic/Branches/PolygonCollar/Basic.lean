@@ -39,8 +39,8 @@ public import Purelib.Geometry.Rational.Triangulation
 public import Purelib.Geometry.Rational.Polygon.Collar
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.RootIsolation.Power.Grid.EdgeBank
-import Purelib.RootIsolation.Power.Grid.FrameBank
+import Purelib.Roots.Power.Grid.EdgeBank
+import Purelib.Roots.Power.Grid.FrameBank
 import Purelib.Topology.Chain.PathBoundary
 import Purelib.Topology.Chain.PathBoundary.Cyclic
 import Purelib.Topology.Mesh.CornerWalks
@@ -77,7 +77,7 @@ open Purelib.Data.Fin.Product
 open Purelib.Data.List (at_cast)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry
 open Purelib.Topology.Polygon
 open Purelib.Topology.Mesh

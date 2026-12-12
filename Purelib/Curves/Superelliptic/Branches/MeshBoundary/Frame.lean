@@ -13,9 +13,9 @@ public import Purelib.Data.Fin.Product.Code
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary
 import Purelib.Curves.Superelliptic.Branches.Mesh.Occurrences
 import Purelib.Curves.Superelliptic.Branches.Mesh.Sewing
-import Purelib.RootIsolation.Power.Mesh.Exterior.Words
-import Purelib.RootIsolation.Power.Mesh.Exterior.Words.Prefix
-import Purelib.RootIsolation.Power.Mesh.Edges
+import Purelib.Roots.Power.Mesh.Exterior.Words
+import Purelib.Roots.Power.Mesh.Exterior.Words.Prefix
+import Purelib.Roots.Power.Mesh.Edges
 import Purelib.Polynomial.Geometry.Grid.CellBoundary.Sides
 import Purelib.Polynomial.Geometry.Grid.Walks.Refinement
 import Purelib.Polynomial.Geometry.Grid.Walks.Refinement.Paths
@@ -67,8 +67,8 @@ open Purelib.Geometry.Rectangle.Partition
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge EdgeReordering)
 open Purelib.Topology.Surface.Sewing
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 
 variable {chosenDepth : Nat} {sheets : Nat}
   {DegreeShape : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial → Type}
@@ -78,8 +78,8 @@ variable {chosenDepth : Nat} {sheets : Nat}
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors
 
 variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : Refinement cells chosenDepth} {exteriors : Exteriors refined}
   {sewing : exteriors.Sewing} {vertices : VertexBank refined} {identified : sewing.Vertices vertices}
   {meshes : identified.Meshes}

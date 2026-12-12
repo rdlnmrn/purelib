@@ -20,7 +20,6 @@ open Exteriors.HoleBoundary.Continuations.Lift.Cycle.BranchOverlaps.ParameterPat
 
 namespace LiftedMeshes.VertexPreparation.Collars.Caps
 
-
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree} {original : BranchGrid neighborhoods higher}

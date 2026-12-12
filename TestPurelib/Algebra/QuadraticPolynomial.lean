@@ -2,10 +2,12 @@ module
 
 import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian
 import Purelib.Algebra.Quadratic.Pair.Polynomial.Reduction
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Original-sheet quadratic coefficient and denominator regressions
@@ -27,7 +29,6 @@ open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 open Purelib.Approximation.Gaussian.Arithmetic
-open Purelib.Riemann.RootContinuation
 
 /-- The constant radicand two, retaining its finite coefficient table. -/
 private def two : Coefficients := DensePolynomial.constant 2

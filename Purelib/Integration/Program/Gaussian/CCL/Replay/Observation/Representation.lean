@@ -1,5 +1,5 @@
 module
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Integration.CertifiedProgram
 import Purelib.Computation.Query.Computation
 import Purelib.Data.CCL.Transducer.Machine.Advance
@@ -35,7 +35,7 @@ coherence, nor does this model boundary expose an opaque model's internals.
 
 namespace Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Representation
 
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 
 open Purelib.Integration.CertifiedProgram (Request InvalidRequest)
 

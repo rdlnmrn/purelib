@@ -22,6 +22,8 @@ meta import Purelib.Integration.Path.Primitive.Algebraic
 meta import Purelib.Approximation.Gaussian.Name.Coherent
 meta import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
 
+open Purelib.Roots.SquareRoot.Continuation
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Checked primitives on original endpoint banks and actual finite cells
@@ -44,7 +46,6 @@ open Purelib.Integration.Path.Primitive
 open Purelib.Integration.Path.Primitive.Algebraic
 open Purelib.Integration.Polynomial.Gaussian
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic
-open Purelib.Riemann.RootContinuation
 open Purelib.Topology.Chain
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)

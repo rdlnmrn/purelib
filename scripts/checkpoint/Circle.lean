@@ -1,9 +1,9 @@
 module
 
 public import scripts.checkpoint.InitialExtraction
-public import Purelib.RootIsolation.FTA.Squarefree.Build
-public import Purelib.RootIsolation.Multiplicity.Circle.Argument
-public import Purelib.RootIsolation.Multiplicity.Circle.Roots.Samples
+public import Purelib.Roots.FTA.Squarefree.Build
+public import Purelib.Roots.Multiplicity.Circle.Argument
+public import Purelib.Roots.Multiplicity.Circle.Radial.Samples
 public import Purelib.Polynomial.Dense.Division.Synthetic.Replay
 import Purelib.Data.List.DependentProduct
 import Purelib.System.FilePath
@@ -40,11 +40,11 @@ open Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertif
 open Polynomial.Dense.Division
 open Polynomial.Dense.Gaussian
 open Polynomial.Clearance.Circle (Certificate)
-open RootIsolation.State.WindingOne.Basic (WindingOneState)
-open RootIsolation.Track.Basic (WindingOneTrack)
-open RootIsolation
-open RootIsolation.FTA.Squarefree
-open RootIsolation.Multiplicity.Circle
+open Roots.State.WindingOne.Basic (WindingOneState)
+open Roots.Track.Basic (WindingOneTrack)
+open Roots
+open Roots.FTA.Squarefree
+open Roots.Multiplicity.Circle
 open CenterProduct (Sample)
 open IntegrationCheckpoint
 open RootRefinementCheckpoint
@@ -384,7 +384,7 @@ stores a checked expansion of the original factor at one retained node list.
     (argument : CenterProduct.Approximation locations) {targets : List Rational}
     (schedule : Interpolation.Schedule targets) (paid : schedule.Paid argument.request.gaps.bound)
     (count : targets.length = polynomial.natDegree) (control : Control) (directory : System.FilePath) :
-    m {result : Roots.Samples argument schedule // result = Roots.Samples.prepare argument schedule paid count} := do
+    m {result : Radial.Samples argument schedule // result = Radial.Samples.prepare argument schedule paid count} := do
   let directory := join directory (.mk "scheduled-source-v1")
   let shared := Sample.Request.prepare locations schedule.initial paid.positive
   request control directory (sourceSamplesHeader polynomial argument.samples.points schedule
@@ -396,14 +396,14 @@ stores a checked expansion of the original factor at one retained node list.
   let nodes := List.ofFn (fun index : Fin argument.request.regions.length =>
     (List.DependentProduct.get argument.request.regions entries.val index).point)
   let retained ← expansion control (join directory (.mk "source-expansion")) polynomial nodes 0
-  let result := Roots.Samples.ofExpansion argument schedule paid count shared rfl
+  let result := Radial.Samples.ofExpansion argument schedule paid count shared rfl
     entries.val entries.property nodes rfl retained.val retained.property
   saveJson (join directory (.mk "samples.json")) (Json.mkObj
     [("nodes", toJson (nodes.map gaussianData)),
      ("reused", toJson (List.ofFn (fun index : Fin argument.request.regions.length =>
        (List.DependentProduct.get argument.request.regions entries.val index).selection.isReused)))])
   profile directory "circle original scheduled source samples ready"
-  return ⟨result, Roots.Samples.ofExpansion_eq_prepare argument schedule paid count shared rfl
+  return ⟨result, Radial.Samples.ofExpansion_eq_prepare argument schedule paid count shared rfl
     entries.val entries.property nodes rfl retained.val retained.property⟩
 
 end CircleCheckpoint

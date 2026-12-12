@@ -16,11 +16,13 @@ import Purelib.Polynomial.Ascending.Gaussian.Dense.Evaluation
 import Purelib.Integration.Program.Comparison
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
-import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Data.Gaussian.Constants
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+public import Purelib.Approximation.Matrix.Operational.Named
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Admitted conjugate traces of original sources
@@ -50,7 +52,6 @@ open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.Periods
 open Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison (geometricExact_equivalent_exact)
 
 variable {source target : RefinementProgram} {first second : Rational → Canonical}
@@ -130,8 +131,8 @@ def trace_outputs_ofObservations
     (sourceOriginal : sourceGeometric = source.geometric) (targetOriginal : targetGeometric = target.geometric)
     (traceOriginal : trace = sourceGeometric.add sourceGeometric.conj)
     (sourceOutputOriginal : sourceOutput = source.output) (targetOutputOriginal : targetOutput = target.output) :
-    Equivalence.NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed trace).name targetOutput.name := by
+    Equivalence.NamedEquivalent sourceOutput.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed trace).name targetOutput.name := by
   have paid (stage : Nat) : Norm.Basic.normSq (trace.sample stage - targetGeometric.sample stage) ≤
       quarterRadius (4 * (target.errorScale + 4 * source.errorScale)) stage := by
     rewrite [traceOriginal, GeometricApproximation.add_sample, GeometricApproximation.conj_sample,
@@ -222,8 +223,8 @@ def imaginary_outputs_ofObservations
     (projectionOriginal : projected = (GeometricApproximation.exact Constants.inverseTwoI).mul
       (sourceGeometric.sub sourceGeometric.conj))
     (sourceOutputOriginal : sourceOutput = source.output) (targetOutputOriginal : targetOutput = target.output) :
-    Equivalence.NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name targetOutput.name := by
+    Equivalence.NamedEquivalent sourceOutput.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed projected).name targetOutput.name := by
   have paid (stage : Nat) : Norm.Basic.normSq (projected.sample stage - targetGeometric.sample stage) ≤
       quarterRadius (4 * (target.errorScale + source.errorScale)) stage := by
     rewrite [projectionOriginal, GeometricApproximation.mul_sample, GeometricApproximation.exact_sample,
@@ -409,8 +410,8 @@ def trace_closed_reparameterization_outputs_ofObservations
     (sourceOriginal : sourceGeometric = source.geometric)
     (traceOriginal : trace = sourceGeometric.add sourceGeometric.conj)
     (outputOriginal : sourceOutput = source.output) :
-    Equivalence.NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed trace).name
+    Equivalence.NamedEquivalent sourceOutput.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed trace).name
         (CoherentNamed.Coherence.exact 0).name := by
   let scale := 4 * (tangentBound * reference.errorScale + 4 * source.errorScale)
   have nonnegative : 0 ≤ scale := Arithmetic.mul_nonneg_direct (by decide)
@@ -721,14 +722,14 @@ def trace_path_outputs_ofObservations {Point : Type u} {Step : Point → Point �
     (sourceGeometric trace : GeometricApproximation) (sourceOutput : CoherentNamed)
     (sourceOriginal : sourceGeometric = geometricSum (path.readSteps program))
     (sourceComparison : Equivalence.NamedEquivalent sourceOutput.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (traceOriginal : trace = sourceGeometric.add sourceGeometric.conj)
     (payment : Rational)
     (paymentOriginal : payment = (path.positions.length : Rational) *
       Squares.coordinateSum (path.positions.map (fun index =>
         4 * (tangentBound index * reference.errorScale + 4 * (program (path.step index)).errorScale)))) :
-    Equivalence.NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed trace).name
+    Equivalence.NamedEquivalent sourceOutput.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed trace).name
         (CoherentNamed.Coherence.exact 0).name := by
   let budget := fun index => 4 * (tangentBound index * reference.errorScale +
     4 * (program (path.step index)).errorScale)
@@ -893,10 +894,10 @@ def trace_path_interval_outputs_ofObservations (referenceAdmitted : reference.Ad
     (sourceOriginal : sourceGeometric = geometricSum (path.readSteps program))
     (targetOriginal : targetGeometric = target.geometric)
     (sourceComparison : Equivalence.NamedEquivalent sourceOutput.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (targetOutputOriginal : targetOutput = target.output)
     (targetComparison : Equivalence.NamedEquivalent targetOutput.name
-      (PeriodMatrix.geometricNamed targetGeometric).name)
+      (geometricNamed targetGeometric).name)
     (targetComparisonOriginal : targetComparison = Comparison.output_equivalent_geometric_ofObservations
       target targetOutput targetGeometric targetOutputOriginal targetOriginal)
     (traceOriginal : trace = sourceGeometric.add sourceGeometric.conj)
@@ -904,8 +905,8 @@ def trace_path_interval_outputs_ofObservations (referenceAdmitted : reference.Ad
     (paymentOriginal : payment = (path.positions.length : Rational) *
       Squares.coordinateSum (path.positions.map (fun index =>
         4 * (tangentBound index * reference.errorScale + 4 * (program (path.step index)).errorScale)))) :
-    Equivalence.NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed trace).name targetOutput.name := by
+    Equivalence.NamedEquivalent sourceOutput.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed trace).name targetOutput.name := by
   let budget := fun index => 4 * (tangentBound index * reference.errorScale +
     4 * (program (path.step index)).errorScale)
   have nonnegative : 0 ≤ payment := by
@@ -963,7 +964,7 @@ def trace_path_interval_outputs_ofObservations (referenceAdmitted : reference.Ad
     (2 * (payment + targetBudget)) (Arithmetic.mul_nonneg_direct (by decide)
       (Arithmetic.add_le_add_direct nonnegative targetNonnegative)) samples
   let retained := Eq.ndrec (motive := fun _ => Equivalence.NamedEquivalent targetOutput.name
-    (PeriodMatrix.geometricNamed targetGeometric).name) targetComparison targetComparisonOriginal
+    (geometricNamed targetGeometric).name) targetComparison targetComparisonOriginal
   exact ⟨sourceComparison, compared.trans retained.symm⟩
 
 end TraceIntervals
@@ -1055,10 +1056,10 @@ def imaginary_pair_outputs_ofObservations (referenceAdmitted : reference.Admits 
     (projectionOriginal : projected = (GeometricApproximation.exact Constants.inverseTwoI).mul
       (sourceGeometric.sub sourceGeometric.conj)) (targetOutputOriginal : targetOutput = target.output)
     (targetComparison : Equivalence.NamedEquivalent targetOutput.name
-      (PeriodMatrix.geometricNamed targetGeometric).name)
+      (geometricNamed targetGeometric).name)
     (targetComparisonOriginal : targetComparison = Comparison.output_equivalent_geometric_ofObservations
       target targetOutput targetGeometric targetOutputOriginal targetOriginal) :
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name targetOutput.name := by
+    Equivalence.NamedEquivalent (geometricNamed projected).name targetOutput.name := by
   let scale := 8 * ((sourceTangentBound + targetTangentBound) * reference.errorScale +
     source.errorScale + target.errorScale)
   have nonnegative : 0 ≤ scale := Arithmetic.mul_nonneg_direct (by decide)
@@ -1079,7 +1080,7 @@ def imaginary_pair_outputs_ofObservations (referenceAdmitted : reference.Admits 
       sourceTangent_le targetTangent_le sourceDisplacement targetDisplacement sourceRemainder targetRemainder
       sourceChain targetChain stage cell original paid
   let actual := Eq.ndrec (motive := fun _ => Equivalence.NamedEquivalent targetOutput.name
-    (PeriodMatrix.geometricNamed targetGeometric).name) targetComparison targetComparisonOriginal
+    (geometricNamed targetGeometric).name) targetComparison targetComparisonOriginal
   exact (Comparison.geometricNamed_equivalent_of_samples_close
     projected targetGeometric scale nonnegative samples).trans actual.symm
 
@@ -1141,11 +1142,11 @@ private def observed_imaginary_word {Item : Type} (items : List Item)
     (projectionOriginal : projected = (GeometricApproximation.exact Constants.inverseTwoI).mul
       (sourceGeometric.sub sourceGeometric.conj))
     (sourceComparison : Equivalence.NamedEquivalent sourceOutput.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (heads : Item → CoherentNamed) (headsOriginal : ∀ item, heads item = (compared item).output)
     (targetOutput : CoherentNamed) (targetOutputOriginal : targetOutput = outputSum (items.map compared)) :
-    Equivalence.NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name targetOutput.name := by
+    Equivalence.NamedEquivalent sourceOutput.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed projected).name targetOutput.name := by
   have samples (stage : Nat) : Norm.Basic.normSq (projected.sample stage - targetGeometric.sample stage) ≤
       quarterRadius payment stage := by
     rewrite [projectionOriginal, GeometricApproximation.mul_sample, GeometricApproximation.exact_sample,
@@ -1181,11 +1182,11 @@ def imaginary_word_outputs_ofObservations {Item : Type} (items : List Item)
     (projectionOriginal : projected = (GeometricApproximation.exact Constants.inverseTwoI).mul
       (sourceGeometric.sub sourceGeometric.conj))
     (sourceComparison : Equivalence.NamedEquivalent sourceOutput.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (heads : Item → CoherentNamed) (headsOriginal : ∀ item, heads item = (compared item).output)
     (targetOutput : CoherentNamed) (targetOutputOriginal : targetOutput = outputSum (items.map compared)) :
-    Equivalence.NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name targetOutput.name := by
+    Equivalence.NamedEquivalent sourceOutput.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed projected).name targetOutput.name := by
   let budget := fun item => 4 * ((compared item).errorScale + (programs item).errorScale)
   let payment := (items.length : Rational) * Squares.coordinateSum (items.map budget)
   have nonnegative : 0 ≤ payment := imaginary_word_budget_nonnegative items budget (by
@@ -1220,11 +1221,11 @@ def imaginary_scaled_word_outputs_ofObservations {Item : Type} (items : List Ite
     (projectionOriginal : projected = (GeometricApproximation.exact Constants.inverseTwoI).mul
       (sourceGeometric.sub sourceGeometric.conj))
     (sourceComparison : Equivalence.NamedEquivalent sourceOutput.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (heads : Item → CoherentNamed) (headsOriginal : ∀ item, heads item = (compared item).output)
     (targetOutput : CoherentNamed) (targetOutputOriginal : targetOutput = outputSum (items.map compared)) :
-    Equivalence.NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name targetOutput.name := by
+    Equivalence.NamedEquivalent sourceOutput.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed projected).name targetOutput.name := by
   let budget := fun item => 4 * ((compared item).errorScale + (programs item).errorScale)
   let payment := (items.length : Rational) * Squares.coordinateSum (items.map budget)
   have nonnegative : 0 ≤ payment := imaginary_word_budget_nonnegative items budget (by
@@ -1301,7 +1302,7 @@ def imaginary_pair_word_outputs_ofSources {Item : Type} (items : List Item)
     (projectionOriginal : projected = (GeometricApproximation.exact Constants.inverseTwoI).mul
       (sourceGeometric.sub sourceGeometric.conj))
     (sourceComparison : Equivalence.NamedEquivalent sourceOutput.name
-      (PeriodMatrix.geometricNamed sourceGeometric).name)
+      (geometricNamed sourceGeometric).name)
     (heads : Item → CoherentNamed) (headsOriginal : ∀ item, heads item = (targets item).program.output)
     (targetOutput : CoherentNamed)
     (targetOutputOriginal : targetOutput = outputSum (items.map (fun item => (targets item).program)))
@@ -1309,8 +1310,8 @@ def imaginary_pair_word_outputs_ofSources {Item : Type} (items : List Item)
     (paymentOriginal : payment = (items.length : Rational) * Squares.coordinateSum (items.map (fun item =>
       8 * ((sourceTangentBound item + targetTangentBound item) * (reference item).errorScale +
         (programs item).errorScale + (targets item).program.errorScale)))) :
-    Equivalence.NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name targetOutput.name := by
+    Equivalence.NamedEquivalent sourceOutput.name (geometricNamed sourceGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed projected).name targetOutput.name := by
   let compared := fun item => (targets item).program
   let budget := fun item => 8 * ((sourceTangentBound item + targetTangentBound item) *
     (reference item).errorScale + (programs item).errorScale + (compared item).errorScale)

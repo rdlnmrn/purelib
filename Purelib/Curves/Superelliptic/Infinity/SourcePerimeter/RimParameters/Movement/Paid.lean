@@ -22,7 +22,7 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open ComponentSampling (PaidVertices)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Geometry.Rational.Affine.Segment.ForwardDirection (coordinateLength)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open ComponentPoint.NativeSteps.Chords (movementRate)
 open Purelib.Data.Rat.Fraction (Rational)
 

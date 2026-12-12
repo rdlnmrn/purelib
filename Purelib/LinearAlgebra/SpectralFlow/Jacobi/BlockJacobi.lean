@@ -36,7 +36,7 @@ open Purelib.LinearAlgebra.Matrix.Multiplication (mul matrixVector matrixVector_
 open Purelib.LinearAlgebra.Matrix.Hermitian
 open Purelib.LinearAlgebra.Symplectic (IsIsotropic)
 open Purelib.LinearAlgebra.SpectralFlow.Branches
-open Purelib.RootIsolation.Sturm.Cut
+open Purelib.Roots.Sturm.Cut
 
 /-! ## 1. Block Jacobi operator data and matrix realization -/
 

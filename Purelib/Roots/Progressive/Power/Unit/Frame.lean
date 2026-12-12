@@ -1,0 +1,256 @@
+module
+
+import Purelib.Data.Gaussian.Basic
+import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Nat.Positive
+import Purelib.Polynomial.Dense.Basic
+import Purelib.Polynomial.Power.Gaussian
+import Purelib.Polynomial.Power.Gaussian.Reference
+import Purelib.Roots.Owner.Family.Basic
+import Purelib.Roots.Owner.Family.Transport
+import Purelib.Roots.Power.Unit.Box
+import Purelib.Roots.Power.Unit.Clearance
+import Purelib.Roots.Progressive.Chamber.Frame
+public import Purelib.Roots.Progressive.Power.Frame.Basic
+public import Purelib.Roots.Progressive.Power.Unit.Owner
+import Purelib.Data.Rat.Fraction
+import Purelib.Data.Rat.Fraction.Arithmetic
+import Purelib.Geometry.Rational.Box.Basic
+import Purelib.Geometry.Rational.Box.Separation
+import Purelib.Polynomial.Clearance.Box.Boundary.Basic
+import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
+import Purelib.Roots.Owner.Local.Basic
+import Purelib.Roots.Power.Unit.Box.Separation
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.Track.Basic
+
+open Purelib.Polynomial.Power.Gaussian
+
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Data.Nat.Positive (RootDegree)
+open Purelib.Roots.Progressive.Chamber.Frame (ChamberFrame)
+
+open Purelib.Data.Gaussian.Norm.Basic (normSq)
+
+open Purelib.Data
+
+open Purelib
+
+open Purelib.Polynomial
+
+open Purelib.Roots
+
+section
+public section
+
+/-!
+# Finite monodromy for `Z^d - w`
+
+This file specializes finite owner monodromy to the displayed power family.
+The first layer records the exact off-zero Bézout identity.  It is uniform in
+the displayed positive degree and uses only finite dense-polynomial
+calculations:
+
+`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
+
+The later layers use that identity to carry every owner around one explicit
+rational circuit of the parameter and to calculate the resulting finite
+permutation.
+-/
+
+namespace Purelib.Roots.Progressive.Power.Unit.Frame
+
+open Purelib.Data.Gaussian
+
+/-- The exact coefficient table equipped with the common-scale robust owner
+family.  Maximality is unchanged because it is a statement about every
+separated globally supported family for the same displayed polynomial. -/
+@[expose] def robustChamberFrame
+    {parameter : Canonical} (parameterNonzero : parameter ≠ 0)
+    (parameterUnit : normSq parameter = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value) :
+    ChamberFrame where
+  reference := Power.Gaussian.reference parameter degree
+  chamber := by
+    let rawOwners := Owner.unitRobustOwnerFamily parameterNonzero parameterUnit degree
+      degreeAtLeastTwo
+    have countSame : degree.value =
+        (Power.Gaussian.reference parameter degree).degree := by
+      rw [Power.Gaussian.reference_degree]
+    let owners : Owner.Family.Basic.OwnerFamily
+        (Power.Gaussian.reference parameter degree).polynomial
+        (Power.Gaussian.reference parameter degree).degree :=
+      Owner.Family.Transport.castOwnerFamilyFull
+        (Power.Gaussian.reference_polynomial parameter degree).symm countSame rawOwners
+    let original := (Frame.Basic.chamberFrame parameterNonzero degree degreeAtLeastTwo).chamber
+    exact
+      { degreeAtLeastTwo := original.degreeAtLeastTwo
+        squarefree := Power.Gaussian.referenceSquarefree parameterNonzero degree
+        owners := owners
+        referenceMaximality := original.referenceMaximality }
+
+/-- The robust frame retains the exact original squarefree certificate without constructing unused generic owners. -/
+theorem robustChamberFrame_squarefree {parameter : Canonical} (parameterNonzero : parameter ≠ 0)
+    (parameterUnit : normSq parameter = 1) (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value) :
+    (robustChamberFrame parameterNonzero parameterUnit degree degreeAtLeastTwo).chamber.squarefree =
+      (Progressive.Power.Frame.Basic.chamberFrame parameterNonzero degree degreeAtLeastTwo).chamber.squarefree :=
+  (Progressive.Power.Frame.Basic.chamberFrame_squarefree parameterNonzero degree degreeAtLeastTwo).symm
+end Purelib.Roots.Progressive.Power.Unit.Frame
+
+end
+
+section
+public section
+
+/-!
+# Finite monodromy for `Z^d - w`
+
+This file specializes finite owner monodromy to the displayed power family.
+The first layer records the exact off-zero Bézout identity.  It is uniform in
+the displayed positive degree and uses only finite dense-polynomial
+calculations:
+
+`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
+
+The later layers use that identity to carry every owner around one explicit
+rational circuit of the parameter and to calculate the resulting finite
+permutation.
+-/
+
+namespace Purelib.Roots.Progressive.Power.Unit.Frame
+
+open Purelib.Data.Gaussian
+
+/-- The robust chamber frame retains the supplied power degree exactly. -/
+@[simp] theorem robustChamberFrame_degree
+    {parameter : Canonical} (parameterNonzero : parameter ≠ 0)
+    (parameterUnit : normSq parameter = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value) :
+    (robustChamberFrame parameterNonzero parameterUnit degree
+      degreeAtLeastTwo).degree = degree.value :=
+  Power.Gaussian.reference_degree parameter degree
+end Purelib.Roots.Progressive.Power.Unit.Frame
+
+end
+
+section
+public section
+
+/-!
+# Finite monodromy for `Z^d - w`
+
+This file specializes finite owner monodromy to the displayed power family.
+The first layer records the exact off-zero Bézout identity.  It is uniform in
+the displayed positive degree and uses only finite dense-polynomial
+calculations:
+
+`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
+
+The later layers use that identity to carry every owner around one explicit
+rational circuit of the parameter and to calculate the resulting finite
+permutation.
+-/
+
+namespace Purelib.Roots.Progressive.Power.Unit.Frame
+
+open Purelib.Data.Gaussian
+
+/-- The indexed robust chamber owner retains exactly the corresponding computed robust Newton box. -/
+@[simp] theorem robustChamberFrame_owner_box
+    {parameter : Canonical} (parameterNonzero : parameter ≠ 0)
+    (parameterUnit : normSq parameter = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (index : (robustChamberFrame parameterNonzero parameterUnit degree
+      degreeAtLeastTwo).Index) :
+    ((robustChamberFrame parameterNonzero parameterUnit degree
+      degreeAtLeastTwo).owner index).box =
+      Power.Unit.Box.unitRobustBox parameterNonzero parameterUnit degree degreeAtLeastTwo
+        (Fin.cast
+          (robustChamberFrame_degree parameterNonzero parameterUnit degree
+            degreeAtLeastTwo)
+          index) := by
+  simp only [robustChamberFrame, ChamberFrame.owner, Owner.unitRobustOwnerFamily]
+  rewrite (config := {transparency := .default}) [Owner.Family.Transport.castOwnerFamilyFull_owner_box_target]
+  rfl
+end Purelib.Roots.Progressive.Power.Unit.Frame
+
+end
+
+section
+public section
+
+/-!
+# Finite monodromy for `Z^d - w`
+
+This file specializes finite owner monodromy to the displayed power family.
+The first layer records the exact off-zero Bézout identity.  It is uniform in
+the displayed positive degree and uses only finite dense-polynomial
+calculations:
+
+`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
+
+The later layers use that identity to carry every owner around one explicit
+rational circuit of the parameter and to calculate the resulting finite
+permutation.
+-/
+
+namespace Purelib.Roots.Progressive.Power.Unit.Frame
+
+open Purelib.Data.Gaussian
+
+/-- The robust chamber owner's boundary bound is exactly the original computed robust certificate bound. -/
+@[simp] theorem robustChamberFrame_owner_clearance_bound
+    {parameter : Canonical} (parameterNonzero : parameter ≠ 0)
+    (parameterUnit : normSq parameter = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (index : (robustChamberFrame parameterNonzero parameterUnit degree
+      degreeAtLeastTwo).Index) :
+    ((robustChamberFrame parameterNonzero parameterUnit degree
+      degreeAtLeastTwo).owner index).clearance.bound =
+      (Power.Unit.Clearance.unitRobustBoundaryClearance parameterNonzero parameterUnit degree
+        degreeAtLeastTwo
+        (Fin.cast
+          (robustChamberFrame_degree parameterNonzero parameterUnit degree
+            degreeAtLeastTwo)
+          index)).bound := by
+  simp only [robustChamberFrame, ChamberFrame.owner, Owner.unitRobustOwnerFamily]
+  rewrite (config := {transparency := .default})
+    [Owner.Family.Transport.castOwnerFamilyFull_owner_clearance_bound_target]
+  rfl
+end Purelib.Roots.Progressive.Power.Unit.Frame
+
+end
+
+section
+public section
+
+/-!
+# Finite monodromy for `Z^d - w`
+
+This file specializes finite owner monodromy to the displayed power family.
+The first layer records the exact off-zero Bézout identity.  It is uniform in
+the displayed positive degree and uses only finite dense-polynomial
+calculations:
+
+`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
+
+The later layers use that identity to carry every owner around one explicit
+rational circuit of the parameter and to calculate the resulting finite
+permutation.
+-/
+
+namespace Purelib.Roots.Progressive.Power.Unit.Frame
+
+open Purelib.Data.Gaussian
+
+/-- The robust chamber frame represents exactly the original power polynomial at the supplied unit parameter. -/
+@[simp] theorem robustChamberFrame_polynomial
+    {parameter : Canonical} (parameterNonzero : parameter ≠ 0)
+    (parameterUnit : normSq parameter = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value) :
+    (robustChamberFrame parameterNonzero parameterUnit degree
+      degreeAtLeastTwo).polynomial = Power.Gaussian.rootPolynomial parameter degree :=
+  Power.Gaussian.reference_polynomial parameter degree
+end Purelib.Roots.Progressive.Power.Unit.Frame
+
+end

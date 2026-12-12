@@ -27,7 +27,7 @@ open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian.Squarefree
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
 open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-- A singular original matrix has zero in its actual characteristic polynomial.
 

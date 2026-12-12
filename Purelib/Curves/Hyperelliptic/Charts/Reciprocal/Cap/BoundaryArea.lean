@@ -22,9 +22,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.ClosingPolygons
 public import Purelib.Integration.Path.IncrementAreaClosure
 import Mathlib.Algebra.Ring.Defs
@@ -42,13 +42,19 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathGluing
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathGluing
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.SquareRoot.Continuation
 
 public section
 
@@ -68,7 +74,7 @@ open Purelib.Data
 open Purelib
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Data.Gaussian.Basic.Canonical
 
@@ -77,7 +83,7 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathCover.Bank.FineSampl
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {collar :
   ReciprocalExteriorCollar.Data curve}
   {cap : ReciprocalInnerInverse.Data curve collar}
-  {owner : Topology.SquareRootContinuationChain.Owner
+  {owner : SquareRootContinuationChain.Owner
     ((HyperellipticReciprocal.polynomial curve).eval collar.box.anchor)}
   {differential : Differentials.Basic.Differential genus}
 
@@ -85,7 +91,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {collar :
 
 The total comparison receives one quarter of its target; closing retains the original endpoint requests. -/
 structure AreaRequest (data : Data cap owner differential) (totalTarget
-  areaTarget : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) where
+  areaTarget : InverseRootPolynomial.Coordinate) (floor : Nat) where
   /-- The original joined comparison with a quarter of the total target. -/ comparison :
     PathCover.AreaRequest data.covered (totalTarget / 4) areaTarget floor
   /-- The closing request on the original comparison's endpoint owners. -/ closing :
@@ -97,7 +103,7 @@ constructive_injectivity AreaRequest
 namespace AreaRequest
 
 variable {data : Data cap owner differential} {totalTarget areaTarget :
-  Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+  InverseRootPolynomial.Coordinate} {floor : Nat}
 
 /-- Read the original comparison request's sufficient stage. -/
 @[expose] public def index (request : AreaRequest data totalTarget
@@ -105,7 +111,7 @@ variable {data : Data cap owner differential} {totalTarget areaTarget :
 
 /-- Prepare the original quarter-target area comparison and its retained closing coordinates. -/
 @[expose] public def build (data : Data cap owner differential)
-  (totalTarget areaTarget : Normalization.InverseRootPolynomial.Coordinate)
+  (totalTarget areaTarget : InverseRootPolynomial.Coordinate)
     (totalPositive : 0 < totalTarget) (areaPositive : 0 < areaTarget) (floor : Nat) :
       AreaRequest data totalTarget areaTarget floor :=
   ⟨PathCover.AreaRequest.build data.covered (totalTarget / 4) areaTarget
@@ -124,7 +130,7 @@ structure EvaluationReadings (request : AreaRequest data totalTarget areaTarget 
   /-- The retained closing readings. -/
   closing : List (Junction (totalTarget / 4))
   /-- The actual endpoint-closing increment. -/
-  connector : Normalization.InverseRootPolynomial.Gaussian
+  connector : InverseRootPolynomial.Gaussian
   /-- The literal flattened original connection followed by its connector. -/
   polygon : Path.IncrementArea.Summary
     ((joined.connections.map (fun block => block.1 :: block.2)).flatten ++ [connector])
@@ -196,7 +202,7 @@ abbrev closing {request : AreaRequest data totalTarget areaTarget floor}
 /-- The actual endpoint-closing increment. -/
 abbrev connector {request : AreaRequest data totalTarget areaTarget floor}
     {capIndex : Nat} {box : Rational.Box} {sample : Primitives.Sample cap differential capIndex box}
-    (evaluation : Evaluation request sample) : Normalization.InverseRootPolynomial.Gaussian :=
+    (evaluation : Evaluation request sample) : InverseRootPolynomial.Gaussian :=
   evaluation.readings.connector
 
 /-- The literal flattened original connection followed by its connector. -/
@@ -328,7 +334,7 @@ retained endpoint connector. -/
     have estimate := Clearance.Box.Boundary.Basic.BoundaryClearance.normSq_add_lt_of_quarters small
       joined.total_close.le
     change Gaussian.Norm.Basic.normSq (0 - joined.right.total) < totalTarget
-    exact (congrArg Gaussian.Norm.Basic.normSq (show (0 : Normalization.InverseRootPolynomial.Gaussian) -
+    exact (congrArg Gaussian.Norm.Basic.normSq (show (0 : InverseRootPolynomial.Gaussian) -
       joined.right.total =
       -joined.chart.total + (joined.chart.total - joined.right.total) by ring1)).trans_lt estimate
   exact ⟨⟨joined, closing.items, -joined.chart.total, polygon⟩,

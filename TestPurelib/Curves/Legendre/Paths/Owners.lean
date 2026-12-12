@@ -12,7 +12,7 @@ namespace TestPurelib.Curves.Legendre.Paths.Owners
 open Purelib
 open Purelib.Curves.Legendre.Paths
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-- The original moving root starts to the right of the zero projection at height one. -/
 def source : Gaussian := gaussian (1 / 8) 1

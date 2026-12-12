@@ -25,12 +25,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PathArea
-import Purelib.Riemann.Paths.PreparedPrimitivePathArea
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Rectangular.PathArea
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPrimitivePathArea
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -38,13 +37,17 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.Readings.UniformPreparedRequests
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+import Purelib.Integration.Readings.PreparedPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Algebra
 
@@ -58,7 +61,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
@@ -82,14 +85,14 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
 open Purelib.Data.Rat.Fraction.Compatibility
 
 variable {cover : UniformReciprocalCover.Cover data} {target :
-  Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+  InverseRootPolynomial.Coordinate} {floor : Nat}
 
 variable {minimum : Nat} {common : CommonCover.BasisCommonCover cover covers
   minimum}
 
 namespace BasisPreparedCommonRequest.Acquisition
 
-variable {areaAllowance sourceTarget coefficientTarget : Normalization.InverseRootPolynomial.Coordinate}
+variable {areaAllowance sourceTarget coefficientTarget : InverseRootPolynomial.Coordinate}
   {request : PreparedCommonRequest.BasisPreparedCommonRequest regular common
     areaAllowance sourceTarget coefficientTarget floor}
   {polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
@@ -105,7 +108,7 @@ variable {acquired :
   polynomials originals cells coefficients depth}
 
 /-- The Gaussian sum of a finite function's ordered list equals its finite indexed sum. -/
-private theorem sum_ofFn {size : Nat} (values : Fin size → Normalization.InverseRootPolynomial.Gaussian) :
+private theorem sum_ofFn {size : Nat} (values : Fin size → InverseRootPolynomial.Gaussian) :
     Gaussian.Norm.Sum.Basic.gaussianSum (List.ofFn values) = FiniteSum.Fin.sumFin values := by
   induction size with
   | zero => rfl
@@ -114,8 +117,8 @@ private theorem sum_ofFn {size : Nat} (values : Fin size → Normalization.Inver
       exact congrArg (fun tail => values 0 + tail) (ih (fun index => values index.succ))
 
 /-- Reading a retained list through its certified finite indices reconstructs exactly that list. -/
-private theorem ofFn_readback (values : List (Normalization.InverseRootPolynomial.Gaussian ×
-  Normalization.InverseRootPolynomial.Gaussian)) (size : Nat) (length_eq : values.length = size) :
+private theorem ofFn_readback (values : List (InverseRootPolynomial.Gaussian ×
+  InverseRootPolynomial.Gaussian)) (size : Nat) (length_eq : values.length = size) :
     List.ofFn (fun column : Fin size => values[column.val]'(length_eq.symm ▸ column.isLt)) = values := by
   subst size
   exact Data.List.OfFn.Basic.ofFn_getElem values
@@ -125,7 +128,7 @@ theorem integral_path (pairs :
   PreparedChildPairs.BasisPreparedCommonRequest.Acquisition.ChildPairs
   acquired) (row : Fin genus) :
     List.ofFn (fun column : Fin (2 ^ (common.depth + acquired.extraDepth)) => (pairs.read row column).2) =
-      Paths.PathArea.increments (Polynomial.Gaussian.Path.Basic.PathModel.mk
+      Rectangular.PathArea.increments (Polynomial.Gaussian.Path.Basic.PathModel.mk
         ((acquired.prepared.get row).localRequest.request.block.children.map
           Integration.PreparedSubdivisionModelCore.CenteredEdge.model)) := by
   calc
@@ -169,7 +172,7 @@ theorem Weighted.integral_total {pairs :
 
       ChildPairs.integral_path
       pairs row,
-    Paths.PathArea.increments_sum]
+    Rectangular.PathArea.increments_sum]
 
 /-- The cached weighted source total is exactly the original primitive bank's endpoint difference. -/
 theorem Weighted.source_total {pairs :

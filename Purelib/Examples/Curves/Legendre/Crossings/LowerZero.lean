@@ -1,11 +1,11 @@
 module
 import Purelib.Geometry.Rational.Box.Rotation
-import Purelib.RootIsolation.Owner.Family.Basic
+import Purelib.Roots.Owner.Family.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Translated
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Fin.Cases
 import Purelib.Data.Fin
-import Purelib.RootIsolation.Owner.Local.Basic
+import Purelib.Roots.Owner.Local.Basic
 import Purelib.Curves.Legendre.Coefficients.Exact
 import Purelib.Curves.Legendre.Conventions
 import Purelib.Curves.Legendre.Paths
@@ -26,14 +26,14 @@ import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Polynomial.Winding.Box.Affine
 import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Polynomial.Winding.Box.Rouche.Connection
-import Purelib.RootIsolation.FTA.Squarefree.Build
-import Purelib.RootIsolation.FTA.Squarefree.Input
-import Purelib.RootIsolation.Owner.Bridge.Basic
-import Purelib.RootIsolation.Owner.Bridge.Rouche
-import Purelib.RootIsolation.Owner.Local.Transport
-import Purelib.RootIsolation.Progressive.Braid.Projected.Overlap
-import Purelib.RootIsolation.Progressive.Chamber.Frame
-import Purelib.RootIsolation.Progressive.Chamber.Overlap
+import Purelib.Roots.FTA.Squarefree.Build
+import Purelib.Roots.FTA.Squarefree.Input
+import Purelib.Roots.Owner.Bridge.Basic
+import Purelib.Roots.Owner.Bridge.Rouche
+import Purelib.Roots.Owner.Local.Transport
+import Purelib.Roots.Progressive.Braid.Projected.Overlap
+import Purelib.Roots.Progressive.Chamber.Frame
+import Purelib.Roots.Progressive.Chamber.Overlap
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
@@ -45,9 +45,9 @@ import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
-import Purelib.RootIsolation.Progressive.Braid.Projected.Frame
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.Progressive.Braid.Projected.Frame
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.Track.Basic
 import Purelib.Topology.Knot.Braid.Basic
 import Purelib.Topology.Knot.Braid.Word.Basic
 import Purelib.Tactic.Ring
@@ -80,13 +80,13 @@ open Purelib.Data.Rat
 open Purelib.Examples
 open Purelib.Geometry
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 
 open Purelib.Examples.Curves.Legendre.Crossings
 
 open Purelib.Polynomial.Clearance.Box.Boundary.Basic (BoundaryClearance)
-open Purelib.RootIsolation.Owner.Local.Basic (LocalOwner)
-open Purelib.RootIsolation.Owner.Bridge.Basic (OwnerBridge)
+open Purelib.Roots.Owner.Local.Basic (LocalOwner)
+open Purelib.Roots.Owner.Bridge.Basic (OwnerBridge)
 open Purelib.Polynomial.Dense.Gaussian.Linear
 open Purelib.Geometry.Rational.Box.Square
 

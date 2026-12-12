@@ -6,8 +6,8 @@ import Purelib.Data.Nat.Order
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 import Purelib.Polynomial.Power.Gaussian
 
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Interpolation.Interval
+public import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Interpolation.Interval
 import Purelib.Approximation.Gaussian.Geometric.Equivalence
 import Purelib.Approximation.Gaussian.Provenance.Power
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
@@ -1534,7 +1534,7 @@ open Purelib.Approximation.Gaussian.Arithmetic
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods (Progressive)
 open Purelib.Curves.Superelliptic.Charts.Infinity
 open Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 open Purelib.Data.List
 open Purelib.Polynomial.Approximation.Gaussian
 
@@ -3727,7 +3727,7 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods (Progressive)
 open Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Calculus.Jet.Progressive.Quadratic (Trace)
 

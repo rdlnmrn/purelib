@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
-public import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-public import Purelib.Riemann.Integration.PreparedCoveredParentLists
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedCoveredParentLists
 
 /-! # Original covering patches at retained bounded parent occurrences
 
@@ -18,8 +18,8 @@ namespace Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMe
 open Purelib
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential : Differential genus}
 
@@ -51,7 +51,7 @@ neighborhood or containment inspection is executed.
 abbrev append {first second : List (CenteredEdge curve differential)}
     (covered : CoveredParents count first) (remaining : CoveredParents count second) :
     CoveredParents count (first ++ second) :=
-  Purelib.Riemann.Integration.PreparedCoveredParentLists.CoveredParents.append covered remaining
+  Purelib.Curves.Hyperelliptic.Integration.PreparedCoveredParentLists.CoveredParents.append covered remaining
 
 /-- Read the original patch and finish admission at one exact retained parent-list occurrence. -/
 @[expose] def entry : {parents : List (CenteredEdge curve differential)} →

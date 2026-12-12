@@ -58,7 +58,7 @@ def Admissible
 
 end Purelib.Data.Sign.ComplexProduct.Center.Basic.ProductCenterSigns
 
-namespace Purelib.RootIsolation.Cauchy.ProductCells.ProductCenterSigns
+namespace Purelib.Roots.Cauchy.ProductCells.ProductCenterSigns
 
 /-- Decide center-sign admissibility from the finite polynomial endpoint signs. -/
 instance (centers : Data.Sign.ComplexProduct.Center.Basic.ProductCenterSigns)
@@ -67,7 +67,7 @@ instance (centers : Data.Sign.ComplexProduct.Center.Basic.ProductCenterSigns)
   unfold Data.Sign.ComplexProduct.Center.Basic.ProductCenterSigns.Admissible
   infer_instance
 
-end Purelib.RootIsolation.Cauchy.ProductCells.ProductCenterSigns
+end Purelib.Roots.Cauchy.ProductCells.ProductCenterSigns
 
 namespace Purelib.Data.Sign.ComplexProduct.Center.Basic.ProductCenterSigns
 

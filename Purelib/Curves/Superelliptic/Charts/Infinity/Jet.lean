@@ -9,10 +9,10 @@ import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Tactic.Ring
 
-open Purelib.RootIsolation.Power.Track.Neighborhood
+open Purelib.Roots.Power.Track.Neighborhood
 
 open Purelib.Data.Gaussian
-open Purelib.RootIsolation.Power.Track
+open Purelib.Roots.Power.Track
 
 /-!
 # Affine-map jets from original infinity coordinate caches

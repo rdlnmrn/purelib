@@ -11,13 +11,13 @@ import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Integration.Energy.Polygon
 
-import Purelib.CCL.Calculus.WeightedAggregateBudget
+import Purelib.Approximation.Rational.Budget.WeightedAggregate
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 public import Purelib.Integration.Surface.Sewn.Selection.Basic
 import Purelib.Topology.Surface.Boundary.HandleAreaBounds
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveRequests
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
@@ -43,7 +43,7 @@ open Purelib.Approximation.Gaussian
 
 open Purelib.Approximation.Rational.Budget
 
-open Purelib.CCL.Calculus
+open Purelib.Approximation.Rational.Budget
 
 open Purelib.Data
 
@@ -59,7 +59,7 @@ open Purelib.Integration.Surface.Sewn.Selection.Basic.SewnPrimitiveFaces
 
 open Purelib.Polynomial.Geometry.Grid
 
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Topology.Polygon
 
@@ -357,7 +357,7 @@ theorem accurate_of_totalErrors {patch : SewnPatch faces} (request : FaceAreaReq
       sample trace request.nonnegative request.sewing.target_positive.le small
       (bounded trace.source) ⟨errors.1.trans total.le, errors.2.trans total.le⟩).trans
       ((Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct paid weightNonnegative).trans
-        (WeightedAggregateBudget.weighted_perTerm_le request.positive weightNonnegative _))
+        (WeightedAggregate.weighted_perTerm_le request.positive weightNonnegative _))
   · rw [Gaussian.Norm.Basic.normSq_zero]
     exact (Aggregate.perTerm_positive request.positive _).le
 

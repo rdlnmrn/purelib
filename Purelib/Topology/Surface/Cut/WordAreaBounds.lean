@@ -13,14 +13,14 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
 import Purelib.Topology.Chain.PathBoundary
 
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.WordArea
 import Purelib.Topology.Surface.Sewing.PolygonSewing
 import Purelib.Topology.Surface.Word.Pairing
 public import Purelib.Topology.Surface.Cut.WordErrors
-import Purelib.CCL.Calculus.WeightedAggregateBudget
+import Purelib.Approximation.Rational.Budget.WeightedAggregate
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Algebra.Ring.Defs
@@ -51,7 +51,7 @@ open Purelib.Approximation
 
 open Purelib.Approximation.Rational.Budget
 
-open Purelib.CCL.Calculus
+open Purelib.Approximation.Rational.Budget
 
 open Purelib.Data
 
@@ -65,9 +65,7 @@ open Purelib.Data.Rat
 
 open Purelib.Data.Rat.Fraction
 
-open Purelib.Riemann.Readings
-
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Topology.Chain
 
@@ -88,7 +86,7 @@ open Purelib.Topology.Surface.Sewing.PolygonSewing
 open Purelib.Topology.Surface.Word
 
 open Purelib.Topology.Surface.Cut.WordErrors
-open Purelib.Riemann.Readings.PrimitiveAreaBounds (AreaCoordinate)
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds (AreaCoordinate)
 open Purelib.Topology.Surface.Cut.BoundaryWord (CutBoundaryWord CutWordEntry)
 
 open Purelib.Topology.Polygon.Stokes (OrientedEdge PrimitivePoint edgeArea)
@@ -316,7 +314,7 @@ theorem correction_accurate (sample : AreaSample word primitive (primitive ancho
     (by rw [step.increment_eq]; exact increments step.entry entryMember)
     (endpoints step.entry entryMember)
     (by rw [step.error_eq, step.increment_eq]; exact bounded step.entry entryMember)
-  exact estimate.trans (WeightedAggregateBudget.weighted_perTerm_le positive
+  exact estimate.trans (WeightedAggregate.weighted_perTerm_le positive
     (CutWordArea.areaWeight_nonnegative nonnegative edges.length) edges.length)
 
 open Purelib.Topology.Surface.Cut.WordArea.CutWordArea in

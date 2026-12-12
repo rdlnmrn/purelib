@@ -21,17 +21,17 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedRefinementProgramCore
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.PathArea
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
-import Purelib.Riemann.Periods.PreparedRootSafePeriodPrograms
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementProgramCore
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Rectangular.PathArea
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PreparedGridPeriodPrograms
+import Purelib.Curves.Hyperelliptic.Periods.PreparedRootSafePeriodPrograms
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CommonScheduledTrace
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -47,15 +47,19 @@ import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.PreparedSwitchedRefinements
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
-import Purelib.Riemann.Topology.PreparedBankRootChains
-import Purelib.Riemann.Topology.PreparedRootSafeCycleStates
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSwitchedRefinements
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedGridRootClosure
+import Purelib.Curves.Hyperelliptic.Topology.PreparedBankRootChains
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRootSafeCycleStates
 import Purelib.Tactic.Ring
 import Purelib.Data.List.Map
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Algebra
 
@@ -69,14 +73,14 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
 /-! Exact period-program ownership of the weighted exterior child path. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.WeightedPeriodTrace.ExteriorProgram
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian)
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -98,7 +102,7 @@ def weightedPeriodPath (program : PeriodPrograms.ExteriorProgram lifted
 
 The original list order and coefficient vector remain fixed on both sides. -/
 private theorem sum_weighted {Item : Type u} (items : List Item) (values : Item → Fin genus →
-  Normalization.InverseRootPolynomial.Gaussian)
+  InverseRootPolynomial.Gaussian)
     (coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus) :
     Gaussian.Norm.Sum.Basic.gaussianSum (items.map (fun item => FiniteSum.Fin.sumFin (fun row => coefficients row *
       values item row))) =
@@ -106,7 +110,7 @@ private theorem sum_weighted {Item : Type u} (items : List Item) (values : Item 
         => values item row))) := by
   induction items with
   | nil =>
-      change (0 : Normalization.InverseRootPolynomial.Gaussian) = FiniteSum.Fin.sumFin (fun row => coefficients row * 0)
+      change (0 : InverseRootPolynomial.Gaussian) = FiniteSum.Fin.sumFin (fun row => coefficients row * 0)
       exact (FiniteSum.Fin.sumFin_congr (fun row => Gaussian.Basic.mul_zero (coefficients row))).trans
         FiniteSum.Fin.sumFin_zero |>.symm
   | cons head tail ih =>
@@ -136,8 +140,8 @@ theorem weightedPeriodPath_total (program : PeriodPrograms.ExteriorProgram
     (Integration.PreparedRefinementProgramCore.standardDifferentials genus) (Periods.PeriodMatrix.standardDifferential
     row) stage
   dsimp only [Periods.PreparedGridPeriodPrograms.PeriodWalk.state]
-  rw [flat, ← Paths.PathArea.increments_sum]
-  unfold Periods.PreparedRootSafePeriodPrograms.RootClosedState.flatModel Paths.PathArea.increments
+  rw [flat, ← Rectangular.PathArea.increments_sum]
+  unfold Periods.PreparedRootSafePeriodPrograms.RootClosedState.flatModel Rectangular.PathArea.increments
   rw [List.Map.map_map, List.Map.map_map]
   rfl
 
@@ -147,7 +151,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.WeightedPer
 namespace CommonBasisRequest
 namespace Sampled
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}

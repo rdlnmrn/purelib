@@ -19,9 +19,9 @@ import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 import Purelib.Integration.Algebraic.SquareFactor.CoefficientBounds
 import Purelib.Integration.Algebraic.SquareFactor.PathContinuation
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuation
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
+import Purelib.Polynomial.ClearSheetContinuation
+import Purelib.Roots.PreparedSheetContinuation
+import Purelib.Roots.PreparedSheetContinuationCore
 public import Purelib.Integration.Algebraic.SquareFactor.OwnedCells
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Integration.Algebraic.SquareFactor.CellModels
@@ -32,6 +32,9 @@ import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial
+open Purelib.Roots
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
@@ -50,8 +53,7 @@ namespace Purelib.Integration.Algebraic.SquareFactor.MeshBounds
 open Purelib.Data.Gaussian.Norm.Basic (normSq_eq_canonical)
 open Purelib.Integration.Polynomial.Gaussian.Path
 
-open Purelib.Riemann
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 open Purelib.Integration.Algebraic.SquareFactor.PathInput

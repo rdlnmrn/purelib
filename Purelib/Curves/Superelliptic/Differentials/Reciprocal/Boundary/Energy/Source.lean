@@ -2,6 +2,10 @@ module
 
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.Energy
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
 /-! # Fixed source ceilings for the same actual retained mixed models -/
 
 namespace Purelib.Curves.Superelliptic.Curve.RowPolynomials
@@ -17,10 +21,10 @@ open Purelib.Polynomial
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
-open Purelib.Riemann.Normalization
+open Purelib.Integration.InverseModel
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve degree.value DegreeShape} {coefficients : GaussianVector curve.differentialDimension}

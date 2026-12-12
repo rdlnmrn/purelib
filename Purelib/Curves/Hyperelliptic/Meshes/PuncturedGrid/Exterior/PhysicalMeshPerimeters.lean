@@ -18,9 +18,9 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Readings.RectangularObservationAssembly
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Integration.Readings.RectangularObservationAssembly
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalMeshSamples
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SharedPhysicalPerimeterReadback
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -36,11 +36,13 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Integration.Path.ConjugateIncrementComparison
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.RectangularStitchedPerimeter
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Integration.Rectangular.RectangularStitchedPerimeter
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Readings
 
 public section
 
@@ -53,14 +55,14 @@ open Purelib.Curves
 open Purelib.Data.Rat
 open Purelib
 open Purelib.Geometry
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SharedPhysicalPerimeterReadback
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ConjugateArcFamily
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -86,7 +88,7 @@ structure OccurrencePerimeter (cache : RegularDomainMeshes.RegularMeshes.Numeric
   domains stage) (first second : Fin genus)
     (i : Fin (basis.preparations.get first).occurrences.length) where
   /-- The retained clipped assembly uses the original occurrence mesh and its shared primitive values. -/ assembly :
-    Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly (request.mesh first i)
+    RectangularObservationAssembly.ObservationMesh.ClippedAssembly (request.mesh first i)
 
       (SharedPhysicalPerimeterReadings.gridValues
       (occurrence := (basis.preparations.get first).occurrences[i.val]'i.isLt)

@@ -9,9 +9,9 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-public import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
+import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+import Purelib.Approximation.InverseRootPolynomial
+public import Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Geometry.Rational.Box.Bounds
@@ -19,9 +19,13 @@ import Purelib.Data.Rat.Fraction
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 
-open Purelib.Riemann.Comparison.PrimitiveEdgeComparison
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison
 open Purelib.Data.Rat.Fraction.Order
 
 public section
@@ -37,11 +41,11 @@ equations and inequalities, without matching the canonical selected index.
 
 namespace Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment
 
-open Purelib.Riemann.Integration.RectangularPrimitiveAccuracy (GridPrimitiveAccuracy)
+open Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy (GridPrimitiveAccuracy)
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial
+open Purelib.Approximation.InverseRootPolynomial
 
-variable {polynomial numerator : Riemann.Normalization.InverseRootPolynomial.Polynomial} {ambient :
+variable {polynomial numerator : InverseRootPolynomial.Polynomial} {ambient :
   Box} {clearance :
   RegionClearance polynomial ambient}
   {bounds : PrimitiveOverlapBounds clearance numerator} {columns
@@ -60,8 +64,6 @@ theorem product_nonnegative (bounds : PrimitiveOverlapBounds clearance
 
 open Purelib in
 open Purelib.Approximation.Rational in
-open Purelib.Riemann.Integration in
-open Purelib.Riemann.Normalization in
 /-- Positivity, budget-formula, residual-decay and grid-index laws for a fragment error allocation. -/
 structure FragmentAccuracyLaws (bounds : PrimitiveOverlapBounds clearance numerator) (fragments : Nat)
     (target : Coordinate) (pairs : Nat) (perFragment ownershipTolerance residualScale : Coordinate)
@@ -81,8 +83,6 @@ structure FragmentAccuracyLaws (bounds : PrimitiveOverlapBounds clearance numera
 
 open Purelib in
 open Purelib.Approximation.Rational in
-open Purelib.Riemann.Integration in
-open Purelib.Riemann.Normalization in
 /-- A retained fragment error allocation with compatible analytic and grid ownership bounds.
 
 The certificate keeps the target, per-fragment allocation, ownership tolerance,
@@ -129,7 +129,6 @@ theorem ownershipTolerance_eq (budget : FragmentAccuracy bounds columns fragment
   budget.laws.ownershipTolerance_eq
 
 open Purelib in
-open Purelib.Riemann.Normalization in
 /-- The scale equals three times the retained odd-power overlap weight and ambient squared diagonal. -/
 theorem residualScale_eq (budget : FragmentAccuracy bounds columns fragments target pairs) :
     budget.residualScale = 3 * bounds.weight pairs * ambient.diagonalSq :=
@@ -161,8 +160,6 @@ theorem residualScale_nonnegative (bounds : PrimitiveOverlapBounds clearance
 open Purelib in
 open Purelib.Approximation.Rational in
 open Purelib.Data.Rat in
-open Purelib.Riemann.Integration in
-open Purelib.Riemann.Normalization in
 /-- Construct the fragment allocation, find a sufficient residual-decay index and refine the grid request to that index.
 
 The exact per-fragment and ownership budgets are retained alongside the
@@ -204,7 +201,6 @@ theorem perFragment_positive (budget : FragmentAccuracy bounds
 
 open Purelib in
 open Purelib.Data.Rat in
-open Purelib.Riemann.Normalization in
 /-- Thirty-two times the retained grid global bound is below half the per-fragment allocation. -/
 theorem ownership_accurate (budget : FragmentAccuracy bounds columns
   fragments target pairs) :
@@ -222,7 +218,6 @@ theorem ownership_accurate (budget : FragmentAccuracy bounds columns
 
 open Purelib in
 open Purelib.Approximation.Rational in
-open Purelib.Riemann.Normalization in
 /-- The retained analytic residual estimate is below half the per-fragment allocation. -/
 theorem analytic_accurate (budget : FragmentAccuracy bounds columns
   fragments target pairs) :

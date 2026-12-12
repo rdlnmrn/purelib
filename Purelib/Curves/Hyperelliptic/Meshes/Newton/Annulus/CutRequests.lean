@@ -12,12 +12,12 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.PrimitiveComparison
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-public import Purelib.Riemann.Branches.NewtonCutAreaRequests
-import Purelib.Riemann.Branches.NewtonCutPrimitiveArea
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.Topology.NewtonSewnExcision
+public import Purelib.Curves.Hyperelliptic.Branches.NewtonCutAreaRequests
+import Purelib.Curves.Hyperelliptic.Branches.NewtonCutPrimitiveArea
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Topology.NewtonSewnExcision
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.PrimitiveJumps
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
@@ -44,20 +44,20 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Integration.Surface.Sewn.Selection.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Branches.NewtonCutPrimitiveSources
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.RootContinuation.NewtonBandDifferentials
-import Purelib.Riemann.RootContinuation.NewtonPathBudget
-import Purelib.Riemann.RootContinuation.PreparedNewtonBandFamilies
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.State.Raw
-import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.State.WindingOne.Raw
+import Purelib.Curves.Hyperelliptic.Branches.NewtonCutPrimitiveSources
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Roots.Newton.NewtonBandDifferentials
+import Purelib.Roots.Newton.NewtonPathBudget
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandFamilies
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.State.Raw
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Roots.State.WindingOne.Raw
 import Purelib.Topology.Surface.Boundary.ProjectedAreaCancellation
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
@@ -76,11 +76,11 @@ open Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.CutBalance.AllHoleExcisi
 
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.PrimitiveComparison
 
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Branches
 
-open Purelib.Riemann.Branches.NewtonCutPrimitiveArea.OuterPreparation
+open Purelib.Curves.Hyperelliptic.Branches.NewtonCutPrimitiveArea.OuterPreparation
 
-open Purelib.Riemann.Topology.NewtonSewnExcision
+open Purelib.Curves.Hyperelliptic.Topology.NewtonSewnExcision
 
 open Purelib.Topology.Polygon
 
@@ -106,19 +106,19 @@ open Purelib.Topology.Polygon.Stokes (edgeListArea)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation)
+open Purelib.Curves.Hyperelliptic.Meshes (LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.AreaRequests.NewtonPreparation (AreaRequest)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.PrimitiveComparison.Lifted (OuterPreparation)
-open Purelib.Riemann.Branches.NewtonCutPrimitiveArea.OuterPreparation (CutComparison)
-open Purelib.Riemann.Topology.NewtonSewnExcision.AllHoleExcision (SewnAnnulus)
+open Purelib.Curves.Hyperelliptic.Branches.NewtonCutPrimitiveArea.OuterPreparation (CutComparison)
+open Purelib.Curves.Hyperelliptic.Topology.NewtonSewnExcision.AllHoleExcision (SewnAnnulus)
 open _root_.Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus (CutBalance)
-open Purelib.Riemann.Branches.NewtonCutAreaRequests (SewnRequest)
+open Purelib.Curves.Hyperelliptic.Branches.NewtonCutAreaRequests (SewnRequest)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData (FacePrimitiveBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings (TriangleReadings)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples (CachedSample)
-open Purelib.Riemann.Periods.PeriodMatrix (standardDifferential)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (standardDifferential)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
@@ -133,7 +133,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     FaceDomainBank lifted.frames
     request.grid.faces.regulars} {stage floor : Nat}
   {shared : FacePrimitiveBank
-    (Purelib.Riemann.Periods.PeriodMatrix.standardDifferential differential) stage domains}
+    (Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix.standardDifferential differential) stage domains}
   {readings : TriangleReadings shared
     lifted.mesh} {surface : CachedSample lifted.cutPolygon.patch
     readings.values}

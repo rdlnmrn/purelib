@@ -12,10 +12,11 @@ import Purelib.System.IO
 import Purelib.Approximation.Gaussian.Sequence.SamplePrefix
 import Purelib.Approximation.Gaussian.Name.Sampling
 
+open Purelib.Roots.Coherent
+
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.RootIsolation.Multiplicity
+open Purelib.Roots.Multiplicity
 open Purelib.RationalFunctions
-open Purelib.Riemann.RootContinuation
 open TestPurelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian
 

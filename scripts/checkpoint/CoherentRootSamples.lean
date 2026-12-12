@@ -1,26 +1,28 @@
 module
 
 public import scripts.checkpoint.CoherentRoot
-public import Purelib.Riemann.RootContinuation.CoherentRoot.SamplePrefix
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Family
-public import Purelib.Riemann.RootContinuation.CoherentRoot.CommonSource
+public import Purelib.Roots.Coherent.CoherentRoot.SamplePrefix
+public import Purelib.Roots.Coherent.CoherentRoot.Family
+public import Purelib.Roots.Coherent.CoherentRoot.CommonSource
 public import Purelib.System.IO
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
-import Purelib.RootIsolation.FTA.Squarefree.Prepare
+import Purelib.Roots.FTA.Squarefree.Prepare
 import Purelib.Polynomial.Elimination.Axis.Preparation
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import scripts.checkpoint.InitialExtraction
 import Init.System.IO
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Union
-import Purelib.RootIsolation.FTA.Positive.Input
-import Purelib.Riemann.RootContinuation.CoherentRoot.PairSeparation
-import Purelib.Riemann.RootContinuation.CoherentRoot.Refinement
+import Purelib.Roots.FTA.Positive.Input
+import Purelib.Roots.Coherent.CoherentRoot.PairSeparation
+import Purelib.Roots.Coherent.CoherentRoot.Refinement
 import Purelib.Geometry.Rational.Box.Hull
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.System.FilePath
 import Purelib.Data.Nat.Order
-import Purelib.RootIsolation.FTA.Squarefree.Input
+import Purelib.Roots.FTA.Squarefree.Input
+
+open Purelib.Roots.Coherent
 
 /-! # Original root-state caches, checked observations and comparison preparation -/
 
@@ -30,12 +32,11 @@ namespace CoherentRootCheckpoint
 
 open Purelib
 
-open Purelib.RootIsolation
-open Purelib.RootIsolation.FTA.Squarefree (Input)
+open Purelib.Roots
+open Purelib.Roots.FTA.Squarefree (Input)
 open Purelib.Approximation.Gaussian
 open Purelib.System.IO (StateExecution)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.CoherentRoot
+open Purelib.Roots.Coherent.CoherentRoot
 open StateCache (FamilyEntries)
 open Purelib.Polynomial.Elimination.Axis.Preparation renaming Prepared -> AxisPreparation
 open Purelib.Polynomial.Dense.Gaussian.Bounds

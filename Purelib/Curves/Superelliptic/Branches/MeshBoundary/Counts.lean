@@ -33,7 +33,7 @@ open Purelib.Data.List
 open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Polygon
 
 variable {chosenDepth sheets : Nat}

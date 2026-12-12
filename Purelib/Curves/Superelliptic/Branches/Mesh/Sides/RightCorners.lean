@@ -5,7 +5,6 @@ public import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
 import Purelib.Curves.Superelliptic.Branches.Mesh.Corners
 public import Purelib.Curves.Superelliptic.Branches.Punctures.Neighbors
 import Purelib.Data.Gaussian.Components.Basic
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
 
 /-! # Original native right-side corner readbacks for retained grid locations -/
 
@@ -15,8 +14,8 @@ open Purelib.Data.Gaussian.Components.Basic (point)
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Geometry.Grid (ClearGrid)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
-open Purelib.RootIsolation.Power.Grid (EdgeBank FrameBank)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Roots.Power.Grid (EdgeBank FrameBank)
 
 namespace PuncturedFaces.CellMeshes.Refinement.Side
 

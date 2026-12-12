@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Differentials.Polynomial
-public import Purelib.RootIsolation.Power.MeshCoords.Evaluation
+public import Purelib.Roots.Power.MeshCoords.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Multiplication
 import Purelib.Polynomial.Dense.Multiplication.Basic
 import Purelib.Data.Gaussian.Basic
@@ -29,7 +29,7 @@ open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector NonzeroGaussianVector)
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
 

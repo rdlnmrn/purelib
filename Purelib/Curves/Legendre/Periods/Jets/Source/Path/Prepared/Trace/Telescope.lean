@@ -1,12 +1,16 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Trace.Subdivision
-public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Payment
+public import Purelib.Roots.OwnerTracePath.Primitive.Payment
 import Purelib.Curves.Legendre.Periods.Jets.Source.Row
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Continuation
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Literal stationary and moving primitive increments on one retained subdivision
@@ -32,12 +36,12 @@ open Purelib.Data.Rat.Fraction
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.Branches.PreparedSheetContinuation (Endpoint Subdivision)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenterStates centeredEdges)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
-open Purelib.Riemann.Paths.PreparedSubdivisionTrace
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.PreparedSheetContinuation (Endpoint Subdivision)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenterStates centeredEdges)
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Roots.OwnerTracePath.OwnerPath
+open Purelib.Roots.Continuation.PreparedSubdivisionTrace
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {baseStart baseFinish : LiftedPoint 2} {original : LiftedPath 2 baseStart baseFinish} {stage : Nat}
@@ -47,8 +51,8 @@ variable {segment : ClearSegment (Paths.polynomial parameter) ambient start fini
 variable {left right : Endpoint} {accuracy : AccuracyRequest}
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] CertifiedSquareRoot.rawRoot
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 /-- Two actual stationary errors and the retained source error pay one literal three-link block. -/
 private theorem block_payment (first source target last integral : Canonical) (allowance localBound ceiling : Rational)

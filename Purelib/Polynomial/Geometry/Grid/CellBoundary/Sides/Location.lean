@@ -8,7 +8,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 
 /-! # Exact locations on the directed dyadic subedges of a selected grid side -/
 
-namespace Purelib.Riemann.Meshes.GridLiftedDualSteps.GridSide
+namespace Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps.GridSide
 
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction.Order.Basic (le_antisymm)
@@ -67,4 +67,4 @@ public def locateEdge (side : GridSide) (depth : Nat) {box : Box} (proper : box.
     exact read ▸ (PreparedBoxBoundary.locateVertical depth box.xLower box.yLower box.yUpper point.im
       proper.2 inside.2.2).reverse
 
-end Purelib.Riemann.Meshes.GridLiftedDualSteps.GridSide
+end Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps.GridSide

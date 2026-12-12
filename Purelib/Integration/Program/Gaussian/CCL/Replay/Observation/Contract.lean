@@ -8,7 +8,7 @@ import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Record
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Replay
 public import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Resume
 
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Integration.CertifiedProgram
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Approximation.Gaussian.Name.Basic
@@ -33,7 +33,7 @@ comparison retains both original programs and their separate observation contrac
 
 namespace Purelib.Integration.Program.Gaussian.CCL.Replay.Observation
 
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 open Purelib.Integration.CertifiedProgram (Request InvalidRequest)
 open Purelib.Integration.Program.Gaussian.CCL.Replay
 open Purelib.Computation.Query
@@ -103,7 +103,7 @@ namespace Contract
 The exact resumed-record equation transports the unchanged original
 contract to the same extended bit count and combined transcript. -/
 public theorem resumed_contract {program : CachedProgram} {request : Request} {count extra : Nat}
-    {saved : Observation.Record.Recorded program request count} (resumed : Observation.Resume.IntegrationReplay.Resumed
+    {saved : Observation.Record.Recorded program request count} (resumed : Observation.Resume.Queries.Resumed
       saved extra) :
     Contract program request (count + extra) resumed.recorded := by
   rw [resumed.recorded_eq]

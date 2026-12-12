@@ -8,7 +8,6 @@ import Purelib.Data.List.Map
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Filter
 import Purelib.Data.List.Reverse
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Curves.Superelliptic.Branches.Polygon
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -26,8 +25,8 @@ open Purelib.Data.Fin.Product
 open Purelib.Data.Rat
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Roots
+open Purelib.Polynomial.ClearSheetContinuation
 open Framed (ChartDomains)
 
 variable {sheets : Nat}

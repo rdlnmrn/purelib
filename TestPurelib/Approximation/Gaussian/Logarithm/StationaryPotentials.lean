@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 
 import Purelib.RationalFunctions.Curve.Logarithm.Radius.Potentials.Stationary
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Events.Prepare
@@ -8,6 +9,8 @@ import Purelib.RationalFunctions.Curve.Canonical.Line.Logarithm
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchor.Unit
 import Purelib.Approximation.Gaussian.Logarithm.Local.Primitive
 import Purelib.RationalFunctions.Curve.Logarithm.Parameterization.Stationary
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # A stationary original logarithm cell
@@ -169,7 +172,6 @@ open Purelib.Geometry.Rational.Plane.Turn
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
-open Purelib.Riemann.Periods
 
 /-- The same physical differential is independently prepared on its stationary interval. -/
 private def prepared := Turning.Prepared.ofDifferential differential 1 1
@@ -216,7 +218,7 @@ private def periodCompared := RefinementProgram.outputSum_equivalent_geometricSu
 /-- A saved endpoint observation compares its original output and geometry. -/
 private def endpointCompared {phase : Direction (1 : Rational)}
     (actual : Endpoint.Observation canonical periodFold phase) :
-    Equivalence.NamedEquivalent actual.fold.1.name (PeriodMatrix.geometricNamed actual.fold.2).name :=
+    Equivalence.NamedEquivalent actual.fold.1.name (geometricNamed actual.fold.2).name :=
   Endpoint.equivalent actual.initial.quadrant actual.initial.time actual.raw periodFold actual.fold actual.fold_eq
     (Endpoint.folds_equivalent canonical actual.initial.quadrant actual.initial.program quarterHeads actual.head
       (fun entry => vectorOfFn_apply _ entry) actual.head_eq actual.raw actual.raw_output actual.raw_geometric)

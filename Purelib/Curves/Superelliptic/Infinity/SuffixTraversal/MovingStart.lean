@@ -2,7 +2,7 @@ module
 
 import Purelib.Curves.Superelliptic.Infinity.SuffixTraversal
 public import Purelib.Curves.Superelliptic.Infinity.OrbitAnchor.Preparation
-public import Purelib.RootIsolation.Progressive.Power.LoopTraversal
+public import Purelib.Roots.Progressive.Power.LoopTraversal
 public import Purelib.Curves.Superelliptic.Infinity.Radial.BottomQuarter.HeldStripMovingStart.Reference
 public import Purelib.Curves.Superelliptic.Infinity.SourcePerimeter.QMatching.IndexSpine
 import Purelib.Curves.Superelliptic.Infinity.BottomRight.Anchor
@@ -17,7 +17,7 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Unit.Chain.Basic.UnitChain (EdgeEntries)
+open Purelib.Roots.Power.Unit.Chain.Basic.UnitChain (EdgeEntries)
 
 /-- Compare the actual first reversed robust product with the prepared root of the moving grid's first column.
 

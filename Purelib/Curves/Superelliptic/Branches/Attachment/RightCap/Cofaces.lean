@@ -7,7 +7,7 @@ public import Purelib.Curves.Superelliptic.Branches.Holes.RightLift
 public import Purelib.Data.Vector.Dependent
 import Purelib.Data.List.Map
 import Purelib.Data.List.Reverse
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Surface.Sewing.SewingProjection
 
@@ -26,7 +26,7 @@ open SewnPrimitiveBoundary (TriangleEdgeOwner)
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement
 open Exteriors (HoleBoundary)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior
 
 namespace LiftedMeshes.VertexPreparation.Collars.Caps
 

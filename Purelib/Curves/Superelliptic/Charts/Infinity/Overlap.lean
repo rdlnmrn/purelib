@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Map
 public import Purelib.Curves.Superelliptic.Sheets.Neighborhoods
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 import Purelib.Approximation.Gaussian.Geometric.Equivalence
 import Purelib.Approximation.Gaussian.Geometric.Tail
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
@@ -41,7 +41,7 @@ containment, its original Progressive caches and value-tail source containment.
 -/
 @[expose] def Samples (curve : Curve sheets) (center : Gaussian.Basic.Canonical)
     (nonzero : curve.polynomial.eval center ≠ 0) (sheet : Fin sheets)
-    (ordinary : RootIsolation.Power.Track.Neighborhood.Coordinates
+    (ordinary : Roots.Power.Track.Neighborhood.Coordinates
       (curve.sheetNeighborhoods center nonzero sheet).2.2)
     (base value : GeometricApproximation) : Type 1 :=
   (floor : Nat) ×
@@ -53,7 +53,7 @@ namespace Samples
 
 variable {curve : Curve sheets} {center : Gaussian.Basic.Canonical}
   {nonzero : curve.polynomial.eval center ≠ 0} {sheet : Fin sheets}
-  {ordinary other : RootIsolation.Power.Track.Neighborhood.Coordinates
+  {ordinary other : Roots.Power.Track.Neighborhood.Coordinates
     (curve.sheetNeighborhoods center nonzero sheet).2.2}
   {base otherBase value otherValue : GeometricApproximation}
 
@@ -86,7 +86,7 @@ def equivalent (base value : GeometricApproximation)
         (CoherentNamed.ofApproximation (base.tail samples.1).toApproximation)).name) :
     NamedEquivalent (CoherentNamed.ofApproximation (value.tail samples.1).toApproximation).name
       samples.2.2.val.value.name :=
-  RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.equivalent_of_power_equation
+  Roots.Power.Track.Neighborhood.Coordinates.Progressive.equivalent_of_power_equation
     samples.2.2.val (value.tail samples.1) samples.2.2.property equation
 
 /-- Actual affine comparisons and the same supplied tail-equation operation identify the retained ordinary output.

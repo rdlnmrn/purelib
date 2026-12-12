@@ -21,11 +21,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 public import Purelib.Integration.Path.ConjugateIncrementComparison
 import Purelib.Integration.Path.NoisyPathArea
 import Purelib.Integration.Path.OwnedPathComparison
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedOwnedFragments
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ConjugateFragmentArea
 import Mathlib.Algebra.Ring.Defs
@@ -46,13 +46,21 @@ import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Topology.Surface.Boundary
 
 public section
 
@@ -61,7 +69,7 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 /-! The retained owner requests pay conjugate energy on the actual owned
 trace, including owner changes at repeated coordinates. -/
@@ -70,7 +78,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ConjugateOw
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentValues
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentArea
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Data.Rat.Fraction.Compatibility
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
@@ -114,9 +122,9 @@ theorem conjugate_owned_fragment_area_bound (evaluated :
     (first : PairedOwnedFragments.FirstReadings entry data parameters)
       (second : PairedOwnedFragments.SecondReadings entry otherData
       parameters)
-    (owned : Periods.CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
+    (owned : CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
       (PairedOwnedFragments.ownedValues first second vertex)))
-    (source : Periods.CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
+    (source : CenteredBilinearPath.Sample (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
       (PairedFragmentValues.sourceValues entry (parameters vertex)))) :
     Gaussian.Norm.Basic.normSq (owned.centeredArea - source.centeredArea) ≤
       2 * (40 * budget.tolerance * (4 * PairedFragmentArea.traceDensity
@@ -127,7 +135,7 @@ theorem conjugate_owned_fragment_area_bound (evaluated :
           PairedFragmentArea.traceDensity entry piece index *
           (PairedFragmentArea.parameterStep forward (parameters 0)
             (parameters (Fin.last count)))^2) := by
-  let fixed := Periods.CenteredBilinearPath.Sample.build (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
+  let fixed := CenteredBilinearPath.Sample.build (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst
     (PairedFragmentValues.gridValues entry piece data otherData (parameters
     vertex)))
   have densityNonnegative : 0 ≤ PairedFragmentArea.traceDensity entry piece
@@ -144,7 +152,7 @@ theorem conjugate_owned_fragment_area_bound (evaluated :
       PairedFragmentArea.parameterStep_nonnegative forward _ _ (ordered
       edge))
     (fun vertex => Path.ConjugateIncrementComparison.conjugateFirst_error
-      (show Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded
+      (show PrimitiveAreaBounds.PrimitivePoint.Bounded
         ((PairedOwnedFragments.ownedValues first second vertex).sub
         (PairedFragmentValues.gridValues entry piece data otherData
           (parameters vertex))) (budget.tolerance / 4) from

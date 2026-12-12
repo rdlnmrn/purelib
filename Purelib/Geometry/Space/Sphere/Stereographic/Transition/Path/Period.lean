@@ -1,5 +1,6 @@
 module
 
+import Purelib.Approximation.Matrix.Operational.Named
 public import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Path.Source
 public import Purelib.Integration.Program.Gaussian.Combination
 import Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
@@ -7,6 +8,8 @@ import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -32,7 +35,6 @@ open Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Integration.Program
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
-open Purelib.Riemann.Periods
 
 /-- The actual two scalar actions differ by the derived real factor minus two. -/
 private theorem physical_scalar (value : Canonical) :
@@ -66,8 +68,8 @@ period value, winding or unit-exponential premise enters this construction.
 -/
 def source_period (programs : List RefinementProgram) (physical circle : CoherentNamed)
     (physicalView circleView : GeometricApproximation)
-    (physicalEquivalent : Equivalence.NamedEquivalent physical.name (PeriodMatrix.geometricNamed physicalView).name)
-    (circleEquivalent : Equivalence.NamedEquivalent circle.name (PeriodMatrix.geometricNamed circleView).name)
+    (physicalEquivalent : Equivalence.NamedEquivalent physical.name (geometricNamed physicalView).name)
+    (circleEquivalent : Equivalence.NamedEquivalent circle.name (geometricNamed circleView).name)
     (physicalSamples : ∀ stage, physicalView.sample stage = programs.foldr (fun program total =>
       ((program.scale ⟨0, 2⟩).model stage).integralSample + total) 0)
     (circleSamples : ∀ stage, circleView.sample stage = programs.foldr (fun program total =>
@@ -106,8 +108,8 @@ def scanned_period {boundaries : Sector.Boundaries} {preparations : boundaries.P
     (winding_eq : winding = comparisons.wholeCrossings)
     (programs : List RefinementProgram) (physical circle : CoherentNamed)
     (physicalView circleView : GeometricApproximation)
-    (physicalEquivalent : Equivalence.NamedEquivalent physical.name (PeriodMatrix.geometricNamed physicalView).name)
-    (circleEquivalent : Equivalence.NamedEquivalent circle.name (PeriodMatrix.geometricNamed circleView).name)
+    (physicalEquivalent : Equivalence.NamedEquivalent physical.name (geometricNamed physicalView).name)
+    (circleEquivalent : Equivalence.NamedEquivalent circle.name (geometricNamed circleView).name)
     (physicalSamples : ∀ stage, physicalView.sample stage = programs.foldr (fun program total =>
       ((program.scale ⟨0, 2⟩).model stage).integralSample + total) 0)
     (circleSamples : ∀ stage, circleView.sample stage = programs.foldr (fun program total =>

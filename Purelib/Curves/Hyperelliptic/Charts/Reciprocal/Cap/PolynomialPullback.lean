@@ -16,9 +16,9 @@ import Purelib.Curves.Superelliptic.Charts.PowerScaling
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Polynomial.Dense.Derivative
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
-public import Purelib.Riemann.Normalization.InverseModelDifferentialResidual
+public import Purelib.Integration.InverseModel.InverseModelDifferentialResidual
 import Init.Data.Nat.Basic
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
@@ -34,7 +34,6 @@ import Purelib.Tactic.Ring
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib
 
-
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
 open Purelib.Curves.Superelliptic.Charts
 
@@ -47,9 +46,9 @@ open _root_.Purelib.Polynomial.Dense.Basic renaming CoefficientPolynomial -> Den
 
 open Purelib.Polynomial.Dense.Gaussian
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Normalization.InverseModelDifferentialResidual
+open Purelib.Integration.InverseModel.InverseModelDifferentialResidual
 
 @[expose] public section
 
@@ -69,9 +68,9 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PolynomialPullback
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseModelDifferentialResidual (DifferentialResidualBounds)
-open Purelib.Riemann.Normalization.InverseModelDifferentialResidual (differentialResidual)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate Polynomial Model half)
+open Purelib.Integration.InverseModel.InverseModelDifferentialResidual (DifferentialResidualBounds)
+open Purelib.Integration.InverseModel.InverseModelDifferentialResidual (differentialResidual)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate Polynomial Model half)
 open Purelib.Polynomial.Dense.Basic.DensePolynomial
 open Purelib.Polynomial.Dense.Derivative (derivative)
 open Purelib.Data.Gaussian.Basic.Canonical

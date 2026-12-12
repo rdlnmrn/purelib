@@ -13,6 +13,9 @@ import Purelib.Data.List.OfFn.Basic
 import Purelib.Tactic.Ring
 
 import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical
+import Purelib.Approximation.Matrix.Operational.Named
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Admitted original curve words and their endpoint-period readings
@@ -22,7 +25,6 @@ all open endpoint corrections. Their genuine phase meetings telescope the
 same chronological word; closure leaves its actual computed crossing multiple,
 without imposing winding one or an affine reference-parent representation.
 -/
-
 
 public section
 
@@ -54,7 +56,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Coherent.Additive
-open Purelib.Riemann.Periods
 
 /-- Read one scalar from the original materialized dependent column and its retained finite row. -/
 private theorem column_get {outer : Nat} {length : Fin outer → Nat} {α : Type}
@@ -116,7 +117,7 @@ private def endpointCompared (canonical : Source parameter) (heads : VectorData 
     (headsOriginal : ∀ index, heads index = (canonical.programs index).output)
     (period : CoherentNamed × GeometricApproximation)
     (periodCompared : NamedEquivalent period.1.name
-      (PeriodMatrix.geometricNamed period.2).name)
+      (geometricNamed period.2).name)
     {phase : Direction parameter} (endpoint : Endpoint.Observation canonical period phase) :=
   Endpoint.equivalent endpoint.initial.quadrant endpoint.initial.time endpoint.raw period endpoint.fold endpoint.fold_eq
     (Endpoint.folds_equivalent canonical endpoint.initial.quadrant endpoint.initial.program heads endpoint.head

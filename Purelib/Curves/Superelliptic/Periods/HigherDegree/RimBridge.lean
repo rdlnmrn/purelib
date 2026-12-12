@@ -23,9 +23,9 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Approximation.Gaussian.Equivalence (Equivalent)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.RootIsolation
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (EndpointWord)
+open Purelib.Roots
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (EndpointWord)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods

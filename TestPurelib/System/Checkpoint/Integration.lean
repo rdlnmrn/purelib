@@ -13,7 +13,7 @@ import Purelib.Data.String.Basic
 import Purelib.System.IO
 import Purelib.Data.List.Control
 import scripts.checkpoint.Integration
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.Exact
@@ -51,7 +51,7 @@ open Purelib.Polynomial.Ascending.Gaussian
 -- Use complete constructor eliminators for the original match arms.
 set_option backward.match.sparseCases false
 
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 
 open Purelib.Integration
 
@@ -91,7 +91,7 @@ local instance (priority := high) : BEq ByteArray :=
 
 open Purelib.Integration.CertifiedProgram (Request InvalidRequest)
 
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 open IntegrationCheckpoint
 
 -- Compare original String values through the same decision used by checkpoint stores.
@@ -180,9 +180,9 @@ def phasedChild (directory : System.FilePath) (diskOnly : Bool := false) : IO Un
       saveModel directory seed.index seed.reply.model
       saveReply directory seed.index seed.reply
     if diskOnly then
-      pure (.checked (IntegrationReplay.control source)
+      pure (.checked (Queries.control source)
         (seeds.map fun seed => (seed.index, seed.reply)))
-    else pure (.certified ⟨IntegrationReplay.control source, by rfl, by rfl⟩ seeds)
+    else pure (.certified ⟨Queries.control source, by rfl, by rfl⟩ seeds)
   observeWithPreparation directory "phased checkpoint: exact original source, retained control" retained
     prepare (fun _ => throw (IO.userError "phased run unexpectedly requested an uncached source stage"))
     .numericalOnly request 8
@@ -473,7 +473,7 @@ def certifiedObservationChild (directory : System.FilePath) (mode : String) : IO
       saveModel directory index reply.model
       if sameText mode "crash" then saveReply directory index reply
     saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk ("control.json")))) (controlData
-      (IntegrationReplay.control source))
+      (Queries.control source))
     discard <| (← IO.getStdin).getLine
     throw (IO.userError "SIGKILL did not terminate the source-observation child")
   let prepare : IO (Preparation retained.get) := do
@@ -484,11 +484,11 @@ def certifiedObservationChild (directory : System.FilePath) (mode : String) : IO
     for seed in seeds do
       saveModel directory seed.index seed.reply.model
       saveReply directory seed.index seed.reply
-    pure (.checked (IntegrationReplay.control source)
+    pure (.checked (Queries.control source)
       (seeds.map fun seed => (seed.index, seed.reply)))
   let reload : Reload retained.get HighState :=
     if sameText mode "numerical" then .numericalOnly else
-      ⟨.certified (pure ⟨IntegrationReplay.control source, by rfl, by rfl⟩),
+      ⟨.certified (pure ⟨Queries.control source, by rfl, by rfl⟩),
         .certified fun index state done =>
           done ⟨(source.stage index).model, by rfl⟩ ⟨index :: state.seen⟩⟩
   observeWithState directory identity retained prepare (HighState.mk [])

@@ -8,9 +8,9 @@ import Purelib.Curves.Superelliptic.Charts.Infinity.Map
 import Purelib.Curves.Superelliptic.Charts.Infinity.Components
 import Purelib.Curves.Superelliptic.Infinity.Coordinates
 import Purelib.Curves.Superelliptic.Basic
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Trace
-import Purelib.RootIsolation.Power.Frame.Move
-public import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.Geometric
+import Purelib.Roots.Power.Frame.Preparation.Budget.Trace
+import Purelib.Roots.Power.Frame.Move
+public import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.Geometric
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
@@ -27,7 +27,6 @@ import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Nat.Positive
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Branches.ClearSheetContinuation
 
 open Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts.ComponentCoordinates.ReciprocalPreparation.OuterRadius
 open Purelib.Polynomial
@@ -58,13 +57,13 @@ open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseLipschitzBound)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.RootIsolation.Power (Frame)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Roots.Power (Frame)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 namespace ComponentPoint
@@ -239,7 +238,7 @@ values, so no Point selector, output cast or preparation is required.
     (charts : ComponentCoordinates prepared)
     (component : Fin prepared.components.components.length) (input : GeometricApproximation)
     (inside : ∀ stage, (charts.coordinates component).box.Contains (input.sample stage)) : Type 1 :=
-  RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+  Roots.Power.Track.Neighborhood.Coordinates.Progressive
     (polynomial := curve.infinityPolynomial curve.infinityBasePower) (degree := curve.rootDegree)
     (count := 0) (site := charts.site.val) (ambient := (charts.realization component).val.1)
     (track := (charts.realization component).val.2.1) (neighborhood := (charts.realization component).val.2.2)
@@ -260,7 +259,7 @@ transport; the original caller supplies those same saved values directly.
     (apart : Process.Apart.Possible.PossibleApart
       (CoherentNamed.ofApproximation input.toApproximation).name.process)
     (value : GeometricApproximation) : Prop :=
-  let actual := RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.geometric
+  let actual := Roots.Power.Track.Neighborhood.Coordinates.Progressive.geometric
     (polynomial := curve.infinityPolynomial curve.infinityBasePower) (degree := curve.rootDegree)
     (count := 0) (site := charts.site.val) (ambient := (charts.realization component).val.1)
     (track := (charts.realization component).val.2.1) (neighborhood := (charts.realization component).val.2.2)

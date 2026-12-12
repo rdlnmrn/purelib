@@ -2,11 +2,13 @@ module
 import Purelib.Algebra.FiniteSum.Fin
 public import Purelib.Integration.Energy.Polygon
 
-public import Purelib.Integration.Path.BoundaryRibbon
+public import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Topology.Polygon.Stokes
-public import Purelib.Riemann.Periods.CenteredBilinearPath
+public import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
+
+open Purelib.Integration.Periods
 
 public section
 
@@ -18,7 +20,6 @@ namespace Purelib.Integration.Path.EnergyRibbonReadback
 open Purelib.Algebra in
 open Purelib.Integration.Energy in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Periods in
 open Purelib.Topology.Polygon in
 /-- Read a retained Gaussian ribbon difference as the difference of two primitive path areas with endpoint correction.
 

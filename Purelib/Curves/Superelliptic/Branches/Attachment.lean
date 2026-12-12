@@ -24,7 +24,7 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Boundary
 open Purelib.Topology.Surface.Sewing

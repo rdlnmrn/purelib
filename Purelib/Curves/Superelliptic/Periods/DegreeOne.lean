@@ -3,10 +3,10 @@ module
 public import Purelib.Curves.Superelliptic.Charts.Linear.Sphere.Manifold
 public import Purelib.Curves.Superelliptic.Differentials.Basic
 public import Purelib.Geometry.Path.Gaussian.Lifted.Family
-public import Purelib.Riemann.Periods.PeriodMatrix.Empty
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix.Empty
 import Purelib.Curves.Superelliptic.Basic
 import Purelib.Curves.Superelliptic.Charts.Linear.Sphere
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Gaussian.QuadraticForm
@@ -31,7 +31,7 @@ open Purelib.Geometry.Path.Gaussian.Lifted.Family (PairedCycleRefinements)
 open Purelib.LinearAlgebra renaming Matrix -> SquareMatrix
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Periods.PeriodMatrix
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 open Purelib.Topology.Surface.Triangulation
 open Charts.Infinity (LinearCharts)
 

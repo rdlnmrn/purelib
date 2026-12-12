@@ -2,8 +2,8 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Stage.Entries
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Preparation.Endpoint.Occurrence
-import Purelib.Riemann.Topology.PreparedRefinementRootChains.Occurrence
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain.Occurrence
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains.Occurrence
+import Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements.CenteredPathChain.Occurrence
 
 /-! # Ordered occurrence admissions on the same retained source-stage attempt
 
@@ -26,10 +26,10 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.List (DependentProduct)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (Named RootChain)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (Named RootChain)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1} {count floor : Nat}
     {baseStart baseFinish : LiftedPoint 2} {original : LiftedPath 2 baseStart baseFinish} {sourceStage : Nat}

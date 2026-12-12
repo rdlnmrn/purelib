@@ -1,12 +1,14 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ContinuedComparison.Entry
-public import Purelib.Riemann.Paths.OwnerTraceReadings.Comparison
-import Purelib.Riemann.Normalization.InverseModelOverlapCocycle
-import Purelib.Riemann.Normalization.InverseModelRefinementSigns
-public import Purelib.Riemann.Normalization.InverseModelEdgeTransition
-import Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
+public import Purelib.Roots.OwnerTraceReadings.Comparison
+import Purelib.Integration.InverseModel.InverseModelOverlapCocycle
+import Purelib.Integration.InverseModel.InverseModelRefinementSigns
+public import Purelib.Integration.InverseModel.InverseModelEdgeTransition
+import Purelib.Curves.Hyperelliptic.Branches.PreparedPolynomialSheetPropagation
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+
+open Purelib.Integration.InverseModel
 
 /-! # Original cell transitions across a retained signed face junction
 
@@ -29,18 +31,18 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels.Branch
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Geometry.Rational (Box)
-open Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation.InverseRootPolynomial
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Model)
-open Purelib.Riemann.Normalization.InverseModelEdgeTransition (EdgeTransition)
-open Purelib.Riemann.Normalization.InverseModelOverlap (SignAlignment)
-open Purelib.Riemann.Normalization.InverseModelOverlapCocycle.InverseRootPolynomial (OverlapReady)
-open Purelib.Riemann.Normalization.OwnerSeededInverseRoot (SeededNeighborhood)
-open Purelib.Riemann.Normalization.TransportedFaceInverseModels (TransportedCell)
-open Purelib.Riemann.Paths.OwnerTraceReadings (OwnerJoin ownerName)
-open Purelib.RootIsolation.SquareRoot.Grid (RootFrames)
+open Purelib.Curves.Hyperelliptic.Branches.PreparedPolynomialSheetPropagation.InverseRootPolynomial
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Approximation.InverseRootPolynomial (Model)
+open Purelib.Integration.InverseModel.InverseModelEdgeTransition (EdgeTransition)
+open Purelib.Approximation.InverseModelOverlap (SignAlignment)
+open Purelib.Integration.InverseModel.InverseModelOverlapCocycle.InverseRootPolynomial (OverlapReady)
+open Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot (SeededNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.TransportedFaceInverseModels (TransportedCell)
+open Purelib.Roots.OwnerTraceReadings (OwnerJoin ownerName)
+open Purelib.Roots.SquareRoot.Grid (RootFrames)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches : BranchIsolation.Data curve}
 variable {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches higher}

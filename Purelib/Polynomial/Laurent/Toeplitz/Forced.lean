@@ -19,7 +19,7 @@ original left-boundary (`u_{<0} = 0`) and decaying inside-mode tail conventions.
 Uses the finite Wiener–Hopf factorization `P(z) = P_-(z) P_+(z)` to construct a
 particular tail-decaying solution (`P_+(S) v = g_{p+·}` backward, `P_-(S) u_part = v`
 forward), reduces the startup residual directly to the retained normal form in
-`RootIsolation.Multiplicity.Circle.Recurrence`, and returns either:
+`Roots.Multiplicity.Circle.Recurrence`, and returns either:
 - a certified particular solution plus the full homogeneous inside-mode kernel basis, or
 - a certified compatibility obstruction with nonzero complementary coordinates when the
   forcing fails the cokernel orthogonality conditions.
@@ -50,8 +50,8 @@ open Purelib.Polynomial.Laurent.Normalization (Normalized)
 open Purelib.Polynomial.Laurent.WienerHopf
 open Purelib.RationalFunctions.Curve.Canonical.Circle
 open Purelib.Polynomial.Clearance.Circle (Certificate)
-open Purelib.RootIsolation.Multiplicity.Circle (Inventory SideLocations SideArgument)
-open Purelib.RootIsolation.Multiplicity.Circle renaming Recurrence → RootRecurrence
+open Purelib.Roots.Multiplicity.Circle (Inventory SideLocations SideArgument)
+open Purelib.Roots.Multiplicity.Circle renaming Recurrence → RootRecurrence
 
 /-! ## Half-line scalar Toeplitz action on infinite sequences -/
 
@@ -799,7 +799,7 @@ inductive ForcedOutcome {source : LaurentPolynomial} {normalized : Normalized so
   let recSide := comparison.recurrence
   let recHelper :
       ∀ {opposite : CoefficientPolynomial}
-        (side : Purelib.RootIsolation.Multiplicity.Side.Basic.SideResult normalized.polynomial opposite)
+        (side : Purelib.Roots.Multiplicity.Side.Basic.SideResult normalized.polynomial opposite)
         (locations : SideLocations comparison.circle.polynomial.margin.toCertificate side)
         (argument : SideArgument side locations)
         (rec : RootRecurrence.Side normalized.poleOrder side locations argument)
@@ -1034,7 +1034,7 @@ inductive ForcedOutcome {source : LaurentPolynomial} {normalized : Normalized so
         let bank := recPos.prepared.bank
         let modeSeq (col : Fin word.length) (n : Nat) : K :=
           Mode.entry (bank.block (word[col.val]'col.isLt)).point (readings.occurrences.orders col) n
-        have hModeAgree : ∀ (col : Fin word.length) (k : Fin (RootIsolation.Multiplicity.Circle.Roots.Boundary.horizon
+        have hModeAgree : ∀ (col : Fin word.length) (k : Fin (Roots.Multiplicity.Circle.Radial.Boundary.horizon
             recPos.prepared p)),
             readings.values col k = modeSeq col k.val := fun col k => by
           rw [readings.values_at col k]
@@ -1129,7 +1129,7 @@ inductive ForcedOutcome {source : LaurentPolynomial} {normalized : Normalized so
           apply sumFin_congr; intro col
           rw [mul_comm, sel.result.boundary_eq, Recurrence.Boundary.matrix_at]
           have hRow := toeplitzRow_eq_recurrence_row mapped p
-            (RootIsolation.Multiplicity.Circle.Roots.Boundary.horizon recPos.prepared p)
+            (Roots.Multiplicity.Circle.Radial.Boundary.horizon recPos.prepared p)
             (Nat.le_add_left _ _) (modeSeq col) (readings.values col) (hModeAgree col) n
           rw [hRow]
         have hWordLen : word.length = locations.insideCount := by

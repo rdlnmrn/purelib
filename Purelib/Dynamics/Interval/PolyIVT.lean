@@ -1,7 +1,7 @@
 module
 
 import Purelib.Data.CCL.Name.RealBracket.Bisection
-public import Purelib.RootIsolation.Roots.CCL.Terminal.RealBracket
+public import Purelib.Roots.CCL.Terminal.RealBracket
 
 public import Purelib.Approximation.Gaussian.Provenance.Algebraic
 public import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder
@@ -112,8 +112,8 @@ constructive_injectivity Result
 /-- Inspect the original annihilator at a finite stage of a retained polynomial IVT result. -/
 def Result.readBracket {annihilator : CoefficientPolynomial} {P : CoordinatePolynomial} {u v t : CoherentNamed}
     (output : Data.CCL.Name.RealBracket.Realization (Result annihilator P u v t) Result.root) (k : Nat) :
-    RootIsolation.Roots.CCL.Terminal.BracketReading annihilator output.bracket k :=
-  RootIsolation.Roots.CCL.Terminal.readRealization output output.result.residual.equation k
+    Roots.CCL.Terminal.BracketReading annihilator output.bracket k :=
+  Roots.CCL.Terminal.readRealization output output.result.residual.equation k
 
 /-- Nonnegativity of a sum of two nonnegative rationals. -/
 private theorem add_nonneg_rat {a b : Rational} (ha : 0 ≤ a) (hb : 0 ≤ b) : 0 ≤ a + b := by

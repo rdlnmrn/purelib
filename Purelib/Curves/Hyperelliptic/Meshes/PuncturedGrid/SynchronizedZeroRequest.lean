@@ -12,7 +12,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
-import Purelib.CCL.Calculus.WeightedAggregateBudget
+import Purelib.Approximation.Rational.Budget.WeightedAggregate
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
@@ -21,12 +21,12 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SynchronizedPeriodOffsets
-public import Purelib.Riemann.Normalization.NewtonOrderedDeterminantRequest
+public import Purelib.Curves.Hyperelliptic.Normalization.NewtonOrderedDeterminantRequest
 import Purelib.Approximation.Budget.VanishingSamples
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -42,8 +42,8 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.HandleAreaBudgets
 import Purelib.Tactic.Ring
@@ -58,7 +58,6 @@ open Purelib.Approximation.Budget
 
 open Purelib.Approximation.Rational.Budget
 
-open Purelib.CCL.Calculus
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face
 
@@ -68,13 +67,13 @@ open Purelib.Curves.Hyperelliptic.Periods
 
 open Purelib.Data.Rat
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Normalization.NewtonOrderedDeterminantRequest
+open Purelib.Curves.Hyperelliptic.Normalization.NewtonOrderedDeterminantRequest
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
 
 public section
 
@@ -84,20 +83,20 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid (BasedBranchBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank (Ordered)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs.Ordered (Paired)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms (Prepared)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearRequests (BilinearRequest)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity (bilinearResidual)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SynchronizedPeriodOffsets
-open Purelib.Riemann.Normalization.NewtonOrderedDeterminantRequest (OrderedDeterminantRequest)
+open Purelib.Curves.Hyperelliptic.Normalization.NewtonOrderedDeterminantRequest (OrderedDeterminantRequest)
 open Purelib.Curves.Hyperelliptic.Periods.Pairing (synchronizedPeriodPairingResidual
   synchronizedPeriodPairingResidual_sample)
-open Purelib.Riemann.Periods.PeriodMatrix (sampledMatrix)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (sampledMatrix)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
 open Purelib.Data.Rat.Fraction.Compatibility
@@ -128,7 +127,7 @@ theorem witness_paid (request : BilinearRequest prepared domains first second ta
     Arithmetic.mul_nonneg_direct (Fraction.Cast.Order.natCast_pos_direct (n := 32) (by decide)).le
       (add_nonneg request.budget.magnitude_nonnegative (by decide))
   have rowPaid := (Arithmetic.mul_le_mul_of_nonneg_left_direct request.budget.row_paid nonnegative).trans
-    (WeightedAggregateBudget.weighted_perTerm_le request.budget.handle_positive nonnegative genus)
+    (WeightedAggregate.weighted_perTerm_le request.budget.handle_positive nonnegative genus)
   have countNonnegative : (0 : Rational) ≤ genus := Fraction.Cast.Order.natCast_le_direct (Nat.zero_le genus)
   have total := Arithmetic.mul_le_mul_of_nonneg_left_direct
     (Arithmetic.mul_le_mul_of_nonneg_left_direct rowPaid countNonnegative) countNonnegative

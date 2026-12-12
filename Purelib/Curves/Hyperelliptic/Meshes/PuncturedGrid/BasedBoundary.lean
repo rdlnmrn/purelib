@@ -2,21 +2,20 @@ module
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Topology.Chain.PathBoundary
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedConnections
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.RootIsolation.SquareRoot.Grid.Boundary.Values
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedConnections
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Roots.SquareRoot.Grid.Boundary.Values
 import Purelib.Topology.Polygon.Stokes
-public import Purelib.RootIsolation.SquareRoot.Grid.Walk.Joining
+public import Purelib.Roots.SquareRoot.Grid.Walk.Joining
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -24,16 +23,15 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
-public import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridBoundary
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.Walk
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridBoundary
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.Walk
 import Purelib.Tactic.Ring
-import Purelib.Riemann.Meshes.GridLiftedBoundary
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundary
 
 open Purelib
 
@@ -48,14 +46,14 @@ open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 
 open Purelib.Polynomial.Geometry.Grid.FromStates
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-open Purelib.RootIsolation.SquareRoot.Grid (RootEdgeBank)
+open Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+open Purelib.Roots.SquareRoot.Grid (RootEdgeBank)
 
 open Purelib.Topology.Chain
 
@@ -86,20 +84,20 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge PrimitivePoint edgeListArea)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid)
-open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes (LiftedPuncturedGrid)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {base : FramedPuncturedGrid curve branches higher}
 
-namespace Purelib.Riemann.Meshes.LiftedPuncturedGrid
+namespace Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 /-- An original lifted grid walk from the retained ambient anchor on sheet zero back to that same indexed owner. -/
 abbrev BasedLoop (lifted : Meshes.LiftedPuncturedGrid base) :=
   RootEdgeBank.LiftedWalk lifted.edges (Cuts.Ambient curve).anchor 0 (Cuts.Ambient curve).anchor 0
 
-end Purelib.Riemann.Meshes.LiftedPuncturedGrid
+end Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBoundary
 
@@ -111,7 +109,7 @@ public def reference (_lifted : Meshes.LiftedPuncturedGrid base) (point : Data.G
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBoundary
 
-namespace Purelib.Riemann.Meshes.LiftedPuncturedGrid
+namespace Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 /-- The canonical bridge between the two actual exterior base owners. Only cached grid transports are queried; a
 nontrivial path changes sheets. -/
@@ -142,7 +140,7 @@ def basedExteriorLoops (lifted : Meshes.LiftedPuncturedGrid base) :
       let bridge := lifted.exteriorSheetBridge
       [zero, bridge.conjugate one (Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBoundary.reference lifted)]
 
-open Purelib.Riemann.Meshes.LiftedPuncturedGrid (basedExteriorLoops)
+open Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid (basedExteriorLoops)
 
 /-- The retained based exterior loops have exactly the original two-sheet exterior area. -/
 theorem basedExteriorLoops_area (lifted : Meshes.LiftedPuncturedGrid
@@ -173,7 +171,7 @@ def basedHoleOfConnector (lifted : Meshes.LiftedPuncturedGrid base)
       hole.doubleBoundary_return lifted.edges 0⟩
   connector.conjugate loop (Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBoundary.reference lifted)
 
-open Purelib.Riemann.Meshes.LiftedPuncturedGrid (basedHoleOfConnector)
+open Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid (basedHoleOfConnector)
 
 /-- The retained based hole loop has exactly its original two-sheet inward boundary area after connector cancellation.
 -/
@@ -220,7 +218,7 @@ def joinBasedLoops (lifted : Meshes.LiftedPuncturedGrid base) (loops :
 def basedBoundary (lifted : Meshes.LiftedPuncturedGrid base) :
   lifted.BasedLoop := lifted.joinBasedLoops lifted.basedLoops
 
-open Purelib.Riemann.Meshes.LiftedPuncturedGrid (basedBoundary)
+open Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid (basedBoundary)
 
 /-- The retained joined boundary word closes at the exact original indexed ambient sheet-zero anchor. -/
 theorem basedBoundary_closed (lifted : Meshes.LiftedPuncturedGrid
@@ -231,7 +229,7 @@ theorem basedBoundary_closed (lifted : Meshes.LiftedPuncturedGrid
       (lifted.vertices.index (Cuts.Ambient curve).anchor ⟨base.bank.frame.xLower, base.bank.frame.yLower⟩ 0) :=
   lifted.basedBoundary.endpoints lifted.vertices
 
-open Purelib.Riemann.Meshes.LiftedPuncturedGrid (joinBasedLoops basedLoops)
+open Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid (joinBasedLoops basedLoops)
 
 /-- The original mesh boundary sum is carried by one actual based walk, with all added connector/return contributions
 exactly cancelled. -/
@@ -246,6 +244,6 @@ theorem boundary_eq_basedBoundary (lifted : Meshes.LiftedPuncturedGrid
   exact congrArg (fun holes => lifted.edges.twoSheetArea lifted.vertices primitive base.bank.exterior + holes)
     (CellBoundary.sumValues_congr _ _ _ (fun hole _ => (lifted.basedHole_area hole primitive).symm))
 
-end Purelib.Riemann.Meshes.LiftedPuncturedGrid
+end Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 
 end

@@ -6,13 +6,15 @@ import Purelib.Approximation.Gaussian.Acquisition.Expression.Normalization
 import Purelib.Approximation.Gaussian.Acquisition.Expression.Realization
 import Purelib.Approximation.Gaussian.Acquisition.Expression.Compile
 import Purelib.Algebra.Quadratic.Pair.Gaussian.Realization.Rational
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 meta import Purelib.Approximation.Gaussian.Acquisition.Expression.Realization
 meta import Purelib.Approximation.Gaussian.Acquisition.Expression.Compile
 meta import Purelib.Approximation.Gaussian.Provenance.Quadratic
 meta import Purelib.Algebra.Quadratic.Pair.Gaussian.Realization.Rational
-meta import Purelib.Riemann.RootContinuation.SquareRootSidecar
+meta import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 meta import Purelib.Data.Gaussian.Cast
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Explicit common-owner links preserve distinct original input keys
@@ -32,7 +34,6 @@ open Purelib.Algebra.Quadratic.Pair.Gaussian (Realization)
 open Purelib.Data.Rat.Fraction
 open Purelib.Data.Gaussian
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.RootContinuation
 
 /-- Verify both distinct original source occurrences and their supplied cached coordinate certificates. -/
 private meta def checkLinks : IO Unit := do

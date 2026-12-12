@@ -6,12 +6,11 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-import Purelib.Integration.Path.BoundaryRibbon
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 public import Purelib.Integration.Path.IncrementAreaReplacement
 import Purelib.Integration.Path.IncrementRestoration
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-public import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
+public import Purelib.Integration.Surface.PreparedSurfaceCoercivity
 public import Purelib.Integration.Path.HomogeneousTraceConnection
 public import Purelib.Integration.Path.HomogeneousIncrementRestoration
 import Purelib.Data.Rat.Fraction.Field
@@ -21,6 +20,8 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Surface
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -32,7 +33,6 @@ namespace Purelib.Integration.Path.HomogeneousTraceRestoration
 
 open Purelib.Integration.Path.IncrementArea (Gaussian Coordinate Summary traceArea)
 open Purelib.Data.Gaussian.Basic.Canonical
-open Purelib.Data.Rat.Fraction.Compatibility
 
 open Purelib.Integration.Path.HomogeneousTraceConnection (HomogeneousTrace)
 
@@ -63,8 +63,7 @@ open Purelib.Algebra in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Readings in
-open Purelib.Riemann.Topology in
+open Purelib.Curves.Hyperelliptic.Readings in
 /-- Restore a retained homogeneous trace to its original source and old-point endpoints with a paid additional loss.
 
 The construction reuses the exact original summary, connector geometry and coefficient vector. Separate target, joining

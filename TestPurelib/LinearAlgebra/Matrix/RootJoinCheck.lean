@@ -14,7 +14,7 @@ namespace TestPurelib.LinearAlgebra.Matrix.RootJoinCheck
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.LinearAlgebra.SpectralFlow.Clusters
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
-open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial)
+open Purelib.Roots.Coherent.CoherentRoot (GaussianPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Roots.Certificate (ExactRoot)
 
 /-- Inspect unresolved zero-budget endpoint fibres at one exact incidence. -/

@@ -4,7 +4,7 @@ import Purelib.Curves.Superelliptic.Branches.Attachment.RightCap
 public import Purelib.Curves.Superelliptic.Branches.Attachment
 import Purelib.Curves.Superelliptic.Branches.Holes.RightLift.Readings
 public import Purelib.Curves.Superelliptic.Branches.Holes.RightLift
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
 import Purelib.Topology.Surface.Sewing.VertexSewing
 
 /-! # The cap coface at a child of the actual sheet-paid vertical passage -/
@@ -19,7 +19,7 @@ open SewnPrimitiveBoundary (TriangleEdgeOwner)
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement
 open Exteriors (HoleBoundary)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior
 
 namespace LiftedMeshes.VertexPreparation.Collars.Caps
 

@@ -1,10 +1,16 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh.Polynomial
-public import Purelib.Riemann.Integration.PreparedParentSplitting.Comparison
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting.Comparison
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
+
+open Purelib.Integration.InverseModel
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Geometry.Rectangle.Partition
 
 /-! # Bounded primitive readback from retained polynomial models
 
@@ -25,8 +31,9 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.UniformRequest (PolynomialModel)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.UniformRequest (
+  PolynomialModel)
 
 variable {genus count floor stage : Nat} {curve : HyperellipticCurve genus} {basis : Differential genus}
     {differential : OddPowerDifferential curve.polynomial}
@@ -50,7 +57,7 @@ theorem primitivePolynomial_zero {parent : CenteredEdge curve basis}
 /-- A successor index reads the same original tail model without executing its factory. -/
 theorem primitivePolynomial_succ {parent : CenteredEdge curve basis}
     {parents : List (CenteredEdge curve basis)}
-    {patch : Riemann.Branches.UniformPrimitiveSheetCompatibility.PreparedPatch parent}
+    {patch : Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility.PreparedPatch parent}
     {inside : (patch.neighborhood count).box.Contains (parent.edge.point 1)}
     (covered : CoveredParents count parents) (work : PolynomialWork (.cons patch inside covered) floor differential)
     (models : work.Models stage) (index : Fin parents.length) :
@@ -93,11 +100,11 @@ theorem increments_integral : {parents : List (CenteredEdge curve basis)} →
 
 /-- The actual split bank reads these SAME bounded original primitive polynomials in their original parent order. -/
 theorem parentSplits_increments
-    {columns rows : Nat} {geometry : Riemann.Normalization.RectangularInverseModels.Geometry columns rows}
-    {cuts : Riemann.Paths.RectangularSegmentSplitting.GridCuts geometry} :
+    {columns rows : Nat} {geometry : RectangularInverseModels.Geometry columns rows}
+    {cuts : RectangularSegmentSplitting.GridCuts geometry} :
     {parents : List (CenteredEdge curve basis)} → (covered : CoveredParents count parents) →
     (work : PolynomialWork covered floor differential) → (models : work.Models stage) →
-    (splits : Riemann.Integration.PreparedParentSplitting.ParentSplits cuts parents) →
+    (splits : Curves.Hyperelliptic.Integration.PreparedParentSplitting.ParentSplits cuts parents) →
     splits.primitiveIncrements (fun position point => (primitivePolynomial covered work models position).eval point) =
       increments covered work models
   | [], .nil, _, _, .nil => rfl
@@ -117,11 +124,11 @@ theorem parentSplits_increments
 
 /-- The original split bank's unchanged primitive increments read the exact integral of the SAME actual model cells. -/
 theorem parentSplits_integral
-    {columns rows : Nat} {geometry : Riemann.Normalization.RectangularInverseModels.Geometry columns rows}
-    {cuts : Riemann.Paths.RectangularSegmentSplitting.GridCuts geometry}
+    {columns rows : Nat} {geometry : RectangularInverseModels.Geometry columns rows}
+    {cuts : RectangularSegmentSplitting.GridCuts geometry}
     {parents : List (CenteredEdge curve basis)} (covered : CoveredParents count parents)
     (work : PolynomialWork covered floor differential) (models : work.Models stage)
-    (splits : Riemann.Integration.PreparedParentSplitting.ParentSplits cuts parents) :
+    (splits : Curves.Hyperelliptic.Integration.PreparedParentSplitting.ParentSplits cuts parents) :
     gaussianSum (splits.primitiveIncrements
       (fun position point => (primitivePolynomial covered work models position).eval point)) =
       (PathModel.mk (cells covered work models)).integralSample :=

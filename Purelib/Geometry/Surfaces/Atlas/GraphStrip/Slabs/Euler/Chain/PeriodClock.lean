@@ -9,7 +9,7 @@ import Purelib.Integration.Program.Gaussian.Combination
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Approximation.Gaussian.Sequence.Name
 import Purelib.Data.Gaussian.RationalEmbedding
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Data.List.Rat.Sum
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.List.Maximum
@@ -20,6 +20,8 @@ import Purelib.Tactic.Ring
 /-! # Shared tagged clock for the retained Euclidean winding word -/
 
 namespace Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Prepared.UncutAngular
+
+open Purelib.Approximation.Matrix.Operational
 
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
@@ -40,7 +42,6 @@ open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 open Purelib.RationalFunctions.Multivariate (RationalFunction)
 open Purelib.Data.Gaussian.RationalEmbedding.Log (real)
-open Purelib.Riemann.Periods
 
 variable {strip : GraphStrip} {cuts : List Rational} {depth : Nat}
 variable {checked : Prepared strip cuts depth} {metric : Field} {density : RationalFunction 2}
@@ -207,7 +208,7 @@ public def windingSampleCutoffs (saved : UncutAngular frame 1) (radius : Rationa
   let source := actual.whole.geometric
   let full := (GeometricApproximation.exact (real 4)).mul
     (QuarterPeriod.Quadrature.observation 1 saved.canonical.positive)
-  have calibrated : Equivalence.NamedEquivalent saved.period.1.name (PeriodMatrix.geometricNamed full).name := by
+  have calibrated : Equivalence.NamedEquivalent saved.period.1.name (Named.geometricNamed full).name := by
     rw [actual.input.periodData.output]
     exact QuarterPeriod.source_unit_period_equivalent saved.canonical
   have corresponding : Equivalence.NamedEquivalent source.toApproximation.toNamed full.toApproximation.toNamed :=

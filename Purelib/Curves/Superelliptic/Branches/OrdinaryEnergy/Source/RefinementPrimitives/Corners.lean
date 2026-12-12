@@ -4,6 +4,11 @@ public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Source.Refine
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.SourceCorners
 import Purelib.Data.Vector.Basic
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Retained ordinary corner readings on the exact paid fine assembly -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -15,8 +20,8 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Integration.InverseModel
+open Purelib.Roots
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)
 open PuncturedFaces.CellMeshes (InverseSources Refinement)
 open PuncturedFaces.CellMeshes.Refinement.Coordinates (LeafPrimitives)

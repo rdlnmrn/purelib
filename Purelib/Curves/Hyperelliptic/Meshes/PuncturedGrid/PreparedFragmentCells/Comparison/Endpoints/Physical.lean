@@ -1,9 +1,11 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.Endpoints.Path
-public import Purelib.Riemann.Paths.PreparedSubdivisionTrace.Trace.Crop
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedSubdivisionTrace.Trace.Crop
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Owner.Transport
+
+open Purelib.Roots.Coherent
 
 /-! # An actual contained query crop on the two retained regular-fragment Point Owners
 
@@ -30,20 +32,20 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rectangle (AxisPartition)
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.Riemann.Integration.PreparedConstantModels (PreparedEdge)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
-open Purelib.Riemann.Paths.OwnerTraceReadings (Owner OwnerJoin ownerName)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath OwnerLink)
-open Purelib.Riemann.Paths.PreparedSubdivisionTrace.PreparedTraceBudget.Trace (CropComparisons)
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName_castOwnerParameter)
-open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest)
-open Purelib.RootIsolation.SquareRoot.Owner.Transport (castOwnerParameter castOwnerParameter_heq)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels (PreparedEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces RegularLocation)
+open Purelib.Roots.OwnerTraceReadings (Owner OwnerJoin ownerName)
+open Purelib.Roots.OwnerTracePath (OwnerPath OwnerLink)
+open Purelib.Roots.Continuation.PreparedSubdivisionTrace.PreparedTraceBudget.Trace (CropComparisons)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName_castOwnerParameter)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (LocalRequest)
+open Purelib.Roots.SquareRoot.Owner.Transport (castOwnerParameter castOwnerParameter_heq)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential : Differential genus}
 variable {branches : BranchIsolation.Data curve} {higher : 1 < curve.polynomial.natDegree}
 variable {bank : BranchCellBank curve branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {parent : CenteredEdge curve differential} {requestTarget : Rational}
 variable {cuts : List Rational} {partition : AxisPartition 0 1 cuts}
 variable {interval : PreparedAxisPartitions.Interval} {domains : FaceDomainBank frames faces.regulars}
@@ -120,8 +122,8 @@ section
 
 open Purelib.Data.Rat
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Curves.Hyperelliptic.RootContinuation
+open Purelib.Roots.Coherent.CoherentRoot.StateCache (Entry)
 
 attribute [local irreducible] sourceOwner targetOwner sourceEquivalent targetEquivalent queryCrop
   OwnerJoin.acquire PreparedEdge.point Polynomial.Geometry.ClearPath.ClearSegment.pointAt

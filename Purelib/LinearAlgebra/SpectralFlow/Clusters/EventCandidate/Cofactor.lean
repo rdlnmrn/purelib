@@ -34,8 +34,8 @@ open Purelib.Polynomial.Approximation
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 open Purelib.Polynomial.Approximation.CoherentEvaluation
 open Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table (CoefficientTable)
-open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
-open Purelib.RootIsolation
+open Purelib.Roots.Coherent.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
+open Purelib.Roots
 
 /-- Sum a finite indexed family of bivariate tables in its original index order. -/
 def bivariateSum : (size : Nat) → (Fin size → Bivariate.Basic.DenseBivariate Canonical) →

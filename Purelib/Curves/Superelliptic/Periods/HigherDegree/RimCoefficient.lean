@@ -20,7 +20,12 @@ import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Construction.Header
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.Value
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive.Value
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Cross-coefficient infinity-rim and ordinary-host coefficient comparison on a shared `BoundaryGrid` -/
 
@@ -48,11 +53,10 @@ open Purelib.Data.Rat.Fraction.Order.Arithmetic
 open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods

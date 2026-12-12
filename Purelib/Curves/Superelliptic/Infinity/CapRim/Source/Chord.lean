@@ -2,7 +2,7 @@ module
 
 import Purelib.Curves.Superelliptic.Infinity.CapRim.Source.Clock
 public import Purelib.Curves.Superelliptic.Branches.Attachment.Frame
-public import Purelib.RootIsolation.Power.Mesh.Exterior.Hosts
+public import Purelib.Roots.Power.Mesh.Exterior.Hosts
 import Purelib.Curves.Superelliptic.Infinity.SourcePerimeter.RimParameters.Chord
 public import Purelib.Curves.Superelliptic.Infinity.SourcePerimeter.RimParameters
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Radial.BaseObservation
@@ -18,8 +18,8 @@ open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary (descendants)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)

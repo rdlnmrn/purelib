@@ -1,12 +1,16 @@
 module
 
 public import Purelib.Curves.Superelliptic.Differentials.Polynomial.Face.InverseModel
-public import Purelib.RootIsolation.Power.MeshCoords.InverseModel.Alignment
-public import Purelib.Riemann.Normalization.InverseRootComparison.Power
-public import Purelib.Riemann.Normalization.InverseModelOverlap
-public import Purelib.RootIsolation.Power.MeshCoords.Variation
+public import Purelib.Roots.Power.MeshCoords.InverseModel.Alignment
+public import Purelib.Roots.Continuation.InverseRootComparison.Power
+public import Purelib.Approximation.InverseModelOverlap
+public import Purelib.Roots.Power.MeshCoords.Variation
 import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Data.Gaussian.Field
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -34,11 +38,10 @@ open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Geometry.Rational
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Rational.Geometric
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
 open Region.Budget.Mesh.Coordinates
-open Purelib.Riemann.Normalization
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector NonzeroGaussianVector)
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}

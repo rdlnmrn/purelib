@@ -21,7 +21,6 @@ open Purelib.Integration
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond (Source)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
-open Purelib.Riemann.Periods
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 
 /-- The same original labelled path gives its actual first, last and consecutive occurrence directions. -/

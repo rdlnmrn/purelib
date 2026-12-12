@@ -1,12 +1,17 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.InverseModel
-public import Purelib.RootIsolation.Power.MeshCoords.LeafContacts.Queries
+public import Purelib.Roots.Power.MeshCoords.LeafContacts.Queries
 import Purelib.Curves.Superelliptic.Branches.Mesh
-import Purelib.RootIsolation.Power.MeshCoords.InverseModel.Leaf
+import Purelib.Roots.Power.MeshCoords.InverseModel.Leaf
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Vector.Dependent
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-!
 # Shared internal contacts of the actual ordinary leaf banks
@@ -25,16 +30,15 @@ open Purelib.Data
 open Purelib.Polynomial
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
-open Purelib.Riemann.Normalization
 
 variable {chosenDepth sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchGrid neighborhoods higher}
   {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : PuncturedFaces.CellMeshes.Refinement cells chosenDepth}
 
 namespace PuncturedFaces.CellMeshes.Refinement.Coordinates

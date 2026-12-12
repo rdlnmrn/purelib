@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Affine
-public import Purelib.Riemann.Branches.ClearSheetContinuation
+public import Purelib.Geometry.Rational.Affine.ParameterSubdivision
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary.Walk.Subdivision
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Data.Gaussian.Basic
@@ -23,7 +23,7 @@ open Purelib.Data.List
 open Purelib.Data.Rat
 open Purelib.Data.Gaussian.Cast
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 
 /-- The real coordinate of the retained affine segment is its scalar interpolation. -/
 private theorem segment_re (first last : Gaussian.Basic.Canonical) (time : Fraction.Rational) :

@@ -29,7 +29,7 @@ import Purelib.Integration.Algebraic.SquareFactor.ObservationInput
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Integration.Program.Gaussian.Cached.Policy
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Data.Nat.Schedule.PositiveStride
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Record
 import Purelib.Approximation.Gaussian.Process.Basic
@@ -50,8 +50,6 @@ root-query transcript.
 -/
 
 namespace Purelib.Integration.Algebraic.SquareFactor.ObservationTransport
-
-open Purelib.Riemann.Integration
 
 open Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 

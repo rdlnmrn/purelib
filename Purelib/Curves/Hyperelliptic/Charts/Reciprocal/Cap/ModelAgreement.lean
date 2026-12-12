@@ -15,7 +15,7 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Polynomial.Dense.Gaussian.GCD
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Owners
-public import Purelib.Riemann.Normalization.InverseModelRootRequests
+public import Purelib.Integration.InverseModel.InverseModelRootRequests
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
@@ -32,9 +32,9 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Gaussian
@@ -53,9 +53,9 @@ open Purelib.Data.Rat
 
 open Purelib.Polynomial.Dense.Gaussian
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Normalization.InverseModelRootRequests
+open Purelib.Integration.InverseModel.InverseModelRootRequests
 
 @[expose] public section
 
@@ -74,7 +74,7 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse (Gaussian Coordinate Box)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Owners (Point)
-open Purelib.Riemann.Normalization.InverseModelRootRequests (InverseRequest)
+open Purelib.Integration.InverseModel.InverseModelRootRequests (InverseRequest)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives (Sample point degree numerator_eval coefficient)
 open Purelib.Data.Gaussian.Basic.Canonical
 

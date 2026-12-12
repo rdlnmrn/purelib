@@ -30,7 +30,7 @@ open Purelib.Data.Rat
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Framed (ChartDomains)
 

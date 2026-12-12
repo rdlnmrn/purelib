@@ -9,6 +9,11 @@ import Purelib.Curves.Superelliptic.Periods.HigherDegree.OuterFanCapContract
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.OuterFanRequirements
 import Purelib.Data.Vector.Dependent
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Outer-fan sample stage selection and payment theorem across all fixed-slope caps -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -20,8 +25,7 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid

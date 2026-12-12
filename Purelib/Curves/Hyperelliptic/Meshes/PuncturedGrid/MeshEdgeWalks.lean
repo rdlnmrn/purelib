@@ -1,9 +1,9 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Membership
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Basic
 
@@ -11,21 +11,20 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Surface.Cut.JumpPaths
-public import Purelib.RootIsolation.SquareRoot.Grid.Walk.Vertex
+public import Purelib.Roots.SquareRoot.Grid.Walk.Vertex
 public import Purelib.Topology.Mesh.RectangleDetours
-public import Purelib.Riemann.Meshes.GridLiftedDualSteps
-public import Purelib.Riemann.Meshes.GridLiftedEdgeUniqueness
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedEdgeUniqueness
 import Init.Data.List.Lemmas
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -33,11 +32,11 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 
 open Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 
-open Purelib.Riemann.Meshes.GridLiftedMesh
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
 
-open Purelib.RootIsolation.SquareRoot.Grid.Walk
+open Purelib.Roots.SquareRoot.Grid.Walk
 
-open Purelib.RootIsolation.SquareRoot.Grid.Walk.Vertex
+open Purelib.Roots.SquareRoot.Grid.Walk.Vertex
 
 open Purelib.Topology.Mesh
 
@@ -56,7 +55,7 @@ diagonals, so subsequent integral comparisons can use that very face.
 The finite lookup consumes a proof of support, not a search-success premise.
 -/
 
-namespace Purelib.Riemann.Meshes
+namespace Purelib.Curves.Hyperelliptic.Meshes
 
 open Purelib.Data.List
 
@@ -65,13 +64,13 @@ open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank (LiftedFace)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
 open Purelib.Topology.Mesh.IndexedQuadrilaterals (IndexedQuadrilateral)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedFaces LiftedMesh)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedFaces LiftedMesh)
 open Purelib.Topology.Polygon.Stokes (triangleEdgeOccurrences)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
@@ -80,9 +79,9 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
-  {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {vertices :
-    Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
-    Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
+  {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {vertices :
+    Purelib.Roots.SquareRoot.Grid.LiftedVertices.VertexBank bank.grid} {edges :
+    Purelib.Roots.SquareRoot.Grid.RootEdgeBank frames}
 
 namespace GridLiftedFaces.BranchCellBank.LiftedFace
 
@@ -96,7 +95,7 @@ variable {face : RegularFace bank} {sheet : Fin 2}
     (congrArg OrientedEdge.start (lifted.side_edge_eq side).symm)
     (congrArg OrientedEdge.finish (lifted.side_edge_eq side).symm)
 
-open Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace (sideWalk)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace (sideWalk)
 
 /-- The retained rectangle-side walk has exactly the original singleton indexed side edge. -/
 theorem sideWalk_indexed (lifted : LiftedFace
@@ -104,7 +103,7 @@ theorem sideWalk_indexed (lifted : LiftedFace
     (lifted.sideWalk side).indexed = [lifted.quad.edge side.kind] := by
   rw [sideWalk, VertexWalk.castVertices_indexed, VertexWalk.ofEdge_indexed, lifted.side_edge_eq]
 
-open Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace (sideWalk_indexed)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace (sideWalk_indexed)
 
 /-- Route an original triangle edge along retained rectangle sides.
 
@@ -120,7 +119,7 @@ Diagonal cases use the same bottom-right detour and its root-coherent reverse on
   | .downDiagonal => ((lifted.sideWalk .bottom).append (lifted.sideWalk .right)).reverse
       (fun point member => (BranchCellBank.referenceAt bank point member).toLoop)
 
-open Purelib.Riemann.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace (edgeWalk)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces.BranchCellBank.LiftedFace (edgeWalk)
 
 /-- The retained routed walk has exactly the original rectangle edge's indexed detour word.
 
@@ -167,9 +166,9 @@ structure EdgeLocation {faces : List (RegularFace bank)} (lifts
     retained : ∀ candidate ∈ lifted.quad.triangles.flatMap OrientedTriangle.boundary,
     candidate ∈ lifts.triangles.flatMap OrientedTriangle.boundary
 
-constructive_injectivity Purelib.Riemann.Meshes.GridLiftedMesh.LiftedFaces.EdgeLocation
+constructive_injectivity Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedFaces.EdgeLocation
 
-open Purelib.Riemann.Meshes.GridLiftedMesh.LiftedFaces (EdgeLocation)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedFaces (EdgeLocation)
 
 /-- Locate the original supported triangle edge in the retained lifted-face list, preserving its exact face position,
 sheet and directed edge kind. -/
@@ -199,7 +198,7 @@ sheet and directed edge kind. -/
             rw [LiftedFaces.triangleEdges_cons]
             exact Membership.mem_append.mpr (Or.inr (located.retained candidate belongs))⟩
 
-open Purelib.Riemann.Meshes.GridLiftedMesh.LiftedFaces (EdgeLocation locateEdge)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedFaces (EdgeLocation locateEdge)
 
 namespace EdgeLocation
 
@@ -217,7 +216,7 @@ theorem member (location : EdgeLocation lifts
   (location.lifted.edgeWalk location.kind).castVertices
     (congrArg OrientedEdge.start location.edge_eq) (congrArg OrientedEdge.finish location.edge_eq)
 
-open Purelib.Riemann.Meshes.GridLiftedMesh.LiftedFaces.EdgeLocation (walk)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh.LiftedFaces.EdgeLocation (walk)
 
 /-- The retained edge-location walk reads exactly the original selected rectangle detour. -/
 theorem walk_indexed (location : EdgeLocation
@@ -247,4 +246,4 @@ variable {faces : PuncturedFaces bank}
   mesh.lifts.locateEdge edge (by rw [← mesh.triangleEdges_eq]; exact member)
 
 end GridLiftedMesh.LiftedMesh
-end Purelib.Riemann.Meshes
+end Purelib.Curves.Hyperelliptic.Meshes

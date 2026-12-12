@@ -4,7 +4,7 @@ public import Purelib.Curves.Superelliptic.Infinity.CapRim.Child
 import Purelib.Curves.Superelliptic.Infinity.SourcePerimeter.RimParameters.Movement.Total
 public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.NativeSteps.Chords.Movement
 import Purelib.Data.Fin.Product.Code
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Refinement
+import Purelib.Geometry.Rectangle.Partition.ClearSheetSubdivisionRefinement
 import Purelib.Tactic.Ring
 
 /-! # The exact spatial charge over the original capped frame subdivision -/
@@ -22,7 +22,7 @@ open BranchGrid.Framed (ChartDomains)
 open BranchGrid.LiftedMeshes.VertexPreparation (Collars)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars (Caps)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps (FrameAttachment)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement
 open Exteriors.Sewing.Vertices.Meshes (Incidence)
 open Exteriors.Sewing.Vertices.Meshes.Incidence.BoundaryPreparation

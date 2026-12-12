@@ -11,7 +11,7 @@ namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
 open Purelib
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid (LiftedMeshes)

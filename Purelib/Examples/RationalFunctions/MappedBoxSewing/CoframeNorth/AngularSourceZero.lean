@@ -135,7 +135,6 @@ public def compared : NamedEquivalent output.name Physical.frame.name := wordRem
 /-- The complete physical/top-to-Trace payment keeps the actual constant-source factors and prior paid comparison. -/
 private theorem compared_original : compared = wordRemoved.symm.trans Physical.compared := by rfl
 
-
 end Coframe.North.Angular.Source.Zero
 
 end Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain

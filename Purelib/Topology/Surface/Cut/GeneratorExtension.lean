@@ -14,7 +14,7 @@ import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Surface.Word.ProjectedEdgePairs
 public import Purelib.Topology.Surface.Cut.PotentialClosed
 public import Purelib.Topology.Surface.Word.GeneratorValuations
-public import Purelib.Riemann.Periods.CutPeriodCompleteness
+public import Purelib.Topology.Surface.Cut.CutPeriodCompleteness
 import Purelib.Topology.Surface.Cut.GeneratorBounds
 
 open Purelib
@@ -23,7 +23,7 @@ open Purelib.Data
 
 open Purelib.Data.List
 
-open Purelib.Riemann.Periods.CutPeriodCompleteness
+open Purelib.Topology.Surface.Cut.CutPeriodCompleteness
 
 open Purelib.Topology.Polygon
 

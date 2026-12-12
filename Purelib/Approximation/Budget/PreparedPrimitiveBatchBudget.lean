@@ -1,16 +1,15 @@
 module
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
+public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
 public import Purelib.Approximation.Rational.Budget.Aggregate
-import Purelib.Data.Rat.Fraction.Order.Field
+public import Purelib.Data.Rat.Fraction.Order.Field
 
-public import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
 import Mathlib.Order.Defs.PartialOrder
-import Purelib.Data.Rat.Fraction
+public import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -20,8 +19,6 @@ open Purelib
 open Purelib.Approximation.Rational.Budget
 
 open Purelib.Data.Rat
-
-open Purelib.Riemann.Readings
 
 public section
 
@@ -36,11 +33,11 @@ and mass-plus-one denominators include empty and stationary paths.
 namespace Purelib.Approximation.Budget.PreparedPrimitiveBatchBudget
 
 open Purelib.Approximation.Rational.Budget.Aggregate (perTerm perTerm_positive)
-open Purelib.Riemann.Readings.PreparedPrimitiveRequests (Coordinate)
+open Purelib.Data.Rat.Fraction (Rational)
 
 /-- Defining allocation equations linking the five retained batch tolerances to the original inputs. -/
-structure BatchAllocationEquations (target : PreparedPrimitiveRequests.Coordinate) (parentCount pieceCount : Nat)
-    (mass periodTarget localTarget coefficientTarget errorBound pieceTarget : PreparedPrimitiveRequests.Coordinate) :
+structure BatchAllocationEquations (target : Rational) (parentCount pieceCount : Nat)
+    (mass periodTarget localTarget coefficientTarget errorBound pieceTarget : Rational) :
     Prop where
   /-- The period tolerance is exactly one quarter of the original target. -/
   periodTarget_eq : periodTarget = target / 4
@@ -55,7 +52,7 @@ structure BatchAllocationEquations (target : PreparedPrimitiveRequests.Coordinat
 
 /-- Positivity and comparison certificates for the five retained batch tolerances. -/
 structure BatchAllocationBounds
-    (periodTarget localTarget coefficientTarget errorBound pieceTarget : PreparedPrimitiveRequests.Coordinate) :
+    (periodTarget localTarget coefficientTarget errorBound pieceTarget : Rational) :
     Prop where
   /-- The period tolerance is strictly positive. -/
   periodTarget_positive : 0 < periodTarget
@@ -78,18 +75,18 @@ structure BatchAllocationBounds
 
 Its period, parent, coefficient and piece budgets retain the original target, both finite counts and the full
 nonnegative movement mass. -/
-structure BatchAllocation (target : PreparedPrimitiveRequests.Coordinate) (parentCount pieceCount : Nat)
-    (mass : PreparedPrimitiveRequests.Coordinate) where
+structure BatchAllocation (target : Rational) (parentCount pieceCount : Nat)
+    (mass : Rational) where
   /-- The retained total period-movement tolerance. -/
-  periodTarget : PreparedPrimitiveRequests.Coordinate
+  periodTarget : Rational
   /-- The retained tolerance allocated against the original parent count. -/
-  localTarget : PreparedPrimitiveRequests.Coordinate
+  localTarget : Rational
   /-- The retained coefficient tolerance accounting for the full movement mass. -/
-  coefficientTarget : PreparedPrimitiveRequests.Coordinate
+  coefficientTarget : Rational
   /-- The retained error allowance allocated against the original piece count. -/
-  errorBound : PreparedPrimitiveRequests.Coordinate
+  errorBound : Rational
   /-- The common target supplied to every displayed piece request. -/
-  pieceTarget : PreparedPrimitiveRequests.Coordinate
+  pieceTarget : Rational
   /-- Exact defining equations linking the five retained tolerances to the original inputs. -/
   equations : BatchAllocationEquations target parentCount pieceCount mass periodTarget localTarget
     coefficientTarget errorBound pieceTarget
@@ -101,80 +98,80 @@ constructive_injectivity BatchAllocation
 namespace BatchAllocation
 
 /-- The period tolerance is exactly one quarter of the original target. -/
-theorem periodTarget_eq {target mass : PreparedPrimitiveRequests.Coordinate} {parentCount pieceCount : Nat}
+theorem periodTarget_eq {target mass : Rational} {parentCount pieceCount : Nat}
     (allocation : BatchAllocation target parentCount pieceCount mass) :
     allocation.periodTarget = target / 4 :=
   allocation.equations.periodTarget_eq
 
 /-- The period tolerance is strictly positive. -/
-theorem periodTarget_positive {target mass : PreparedPrimitiveRequests.Coordinate} {parentCount pieceCount : Nat}
+theorem periodTarget_positive {target mass : Rational} {parentCount pieceCount : Nat}
     (allocation : BatchAllocation target parentCount pieceCount mass) :
     0 < allocation.periodTarget :=
   allocation.bounds.periodTarget_positive
 
 /-- The parent tolerance is exactly the finite per-term allocation of the period tolerance. -/
-theorem localTarget_eq {target mass : PreparedPrimitiveRequests.Coordinate} {parentCount pieceCount : Nat}
+theorem localTarget_eq {target mass : Rational} {parentCount pieceCount : Nat}
     (allocation : BatchAllocation target parentCount pieceCount mass) :
     allocation.localTarget = Aggregate.perTerm allocation.periodTarget parentCount :=
   allocation.equations.localTarget_eq
 
 /-- The parent tolerance is strictly positive. -/
-theorem localTarget_positive {target mass : PreparedPrimitiveRequests.Coordinate} {parentCount pieceCount : Nat}
+theorem localTarget_positive {target mass : Rational} {parentCount pieceCount : Nat}
     (allocation : BatchAllocation target parentCount pieceCount mass) :
     0 < allocation.localTarget :=
   allocation.bounds.localTarget_positive
 
 /-- The coefficient tolerance is exactly half the period tolerance divided by mass plus one. -/
-theorem coefficientTarget_eq {target mass : PreparedPrimitiveRequests.Coordinate} {parentCount pieceCount : Nat}
+theorem coefficientTarget_eq {target mass : Rational} {parentCount pieceCount : Nat}
     (allocation : BatchAllocation target parentCount pieceCount mass) :
     allocation.coefficientTarget = (allocation.periodTarget / 2) / (mass + 1) :=
   allocation.equations.coefficientTarget_eq
 
 /-- The coefficient tolerance is strictly positive. -/
-theorem coefficientTarget_positive {target mass : PreparedPrimitiveRequests.Coordinate} {parentCount pieceCount : Nat}
+theorem coefficientTarget_positive {target mass : Rational} {parentCount pieceCount : Nat}
     (allocation : BatchAllocation target parentCount pieceCount mass) :
     0 < allocation.coefficientTarget :=
   allocation.bounds.coefficientTarget_positive
 
 /-- The error allowance is exactly the finite per-term allocation of the period tolerance. -/
-theorem errorBound_eq {target mass : PreparedPrimitiveRequests.Coordinate} {parentCount pieceCount : Nat}
+theorem errorBound_eq {target mass : Rational} {parentCount pieceCount : Nat}
     (allocation : BatchAllocation target parentCount pieceCount mass) :
     allocation.errorBound = Aggregate.perTerm allocation.periodTarget pieceCount :=
   allocation.equations.errorBound_eq
 
 /-- The error allowance is strictly positive. -/
-theorem errorBound_positive {target mass : PreparedPrimitiveRequests.Coordinate} {parentCount pieceCount : Nat}
+theorem errorBound_positive {target mass : Rational} {parentCount pieceCount : Nat}
     (allocation : BatchAllocation target parentCount pieceCount mass) :
     0 < allocation.errorBound :=
   allocation.bounds.errorBound_positive
 
 /-- The piece target is the minimum of the error, parent and coefficient allowances. -/
-theorem pieceTarget_eq {target mass : PreparedPrimitiveRequests.Coordinate} {parentCount pieceCount : Nat}
+theorem pieceTarget_eq {target mass : Rational} {parentCount pieceCount : Nat}
     (allocation : BatchAllocation target parentCount pieceCount mass) :
     allocation.pieceTarget =
       min allocation.errorBound (min allocation.localTarget allocation.coefficientTarget) :=
   allocation.equations.pieceTarget_eq
 
 /-- The common piece target is strictly positive. -/
-theorem pieceTarget_positive {target mass : PreparedPrimitiveRequests.Coordinate} {parentCount pieceCount : Nat}
+theorem pieceTarget_positive {target mass : Rational} {parentCount pieceCount : Nat}
     (allocation : BatchAllocation target parentCount pieceCount mass) :
     0 < allocation.pieceTarget :=
   allocation.bounds.pieceTarget_positive
 
 /-- One quarter of the piece target is bounded by the retained parent tolerance. -/
-theorem piece_local_le {target mass : PreparedPrimitiveRequests.Coordinate} {parentCount pieceCount : Nat}
+theorem piece_local_le {target mass : Rational} {parentCount pieceCount : Nat}
     (allocation : BatchAllocation target parentCount pieceCount mass) :
     allocation.pieceTarget / 4 ≤ allocation.localTarget :=
   allocation.bounds.piece_local_le
 
 /-- One quarter of the piece target is bounded by the retained coefficient tolerance. -/
-theorem piece_coefficient_le {target mass : PreparedPrimitiveRequests.Coordinate} {parentCount pieceCount : Nat}
+theorem piece_coefficient_le {target mass : Rational} {parentCount pieceCount : Nat}
     (allocation : BatchAllocation target parentCount pieceCount mass) :
     allocation.pieceTarget / 4 ≤ allocation.coefficientTarget :=
   allocation.bounds.piece_coefficient_le
 
 /-- The piece target is bounded by the retained error allowance. -/
-theorem piece_error_le {target mass : PreparedPrimitiveRequests.Coordinate} {parentCount pieceCount : Nat}
+theorem piece_error_le {target mass : Rational} {parentCount pieceCount : Nat}
     (allocation : BatchAllocation target parentCount pieceCount mass) :
     allocation.pieceTarget ≤ allocation.errorBound :=
   allocation.bounds.piece_error_le
@@ -183,8 +180,8 @@ theorem piece_error_le {target mass : PreparedPrimitiveRequests.Coordinate} {par
 
 The shared piece request pays all retained parent, coefficient and aggregate error bounds, including empty or stationary
 data. -/
-@[expose] def build (target : PreparedPrimitiveRequests.Coordinate) (positive : 0 < target)
-    (parentCount pieceCount : Nat) (mass : PreparedPrimitiveRequests.Coordinate)
+@[expose] def build (target : Rational) (positive : 0 < target)
+    (parentCount pieceCount : Nat) (mass : Rational)
     (massNonnegative : 0 ≤ mass) :
     Approximation.Budget.PreparedPrimitiveBatchBudget.BatchAllocation target parentCount pieceCount mass :=
   let periodTarget := target / 4
@@ -225,10 +222,10 @@ data. -/
         piece_error_le := Fraction.Order.Basic.min_le_left _ _ } }
 
 /-- The piece-count-squared aggregate error payment is strictly below the retained period tolerance. -/
-theorem error_lt {target mass : PreparedPrimitiveRequests.Coordinate} {parentCount pieceCount : Nat}
+theorem error_lt {target mass : Rational} {parentCount pieceCount : Nat}
     (allocation : Approximation.Budget.PreparedPrimitiveBatchBudget.BatchAllocation target parentCount pieceCount mass)
       :
-    (pieceCount : PreparedPrimitiveRequests.Coordinate) * ((pieceCount : PreparedPrimitiveRequests.Coordinate) *
+    (pieceCount : Rational) * ((pieceCount : Rational) *
       allocation.errorBound) < allocation.periodTarget := by
   rw [allocation.errorBound_eq]
   exact Aggregate.count_mul_perTerm_lt allocation.periodTarget_positive pieceCount

@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Riemann.Normalization.InverseRootPolynomial
+public import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Data.Cached
 public import Purelib.Polynomial.Dense.Power
 public import Purelib.Curves.Legendre.PicardFuchs.Connection
@@ -26,7 +26,7 @@ namespace Purelib.Curves.Legendre.Periods.Jets.Models
 open Purelib
 open Purelib.Data (Cached)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Model Polynomial Box half)
+open Purelib.Approximation.InverseRootPolynomial (Model Polynomial Box half)
 open Purelib.Polynomial.Dense
 open Basic.DensePolynomial
 open Purelib.Curves.Legendre.PicardFuchs

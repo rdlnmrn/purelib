@@ -32,7 +32,6 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Integration.Program
-open Purelib.Riemann.Periods
 
 /-- Every original cell pays its own displaced polynomial throughout its unit interval. -/
 abbrev AdmitsZero (program : RefinementProgram) : Prop :=

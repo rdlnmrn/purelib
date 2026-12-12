@@ -2,11 +2,11 @@ module
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Periods.Pairing
-import Purelib.Riemann.BilinearRelations.Certificate
+import Purelib.Curves.Hyperelliptic.BilinearRelations.Certificate
 
-import Purelib.Riemann.Integration.PreparedRefinementPrograms
-public import Purelib.Riemann.Periods.CurveFirstBilinearRelation
-public import Purelib.Riemann.Periods.PeriodCurves
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementPrograms
+public import Purelib.Curves.Hyperelliptic.Periods.CurveFirstBilinearRelation
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodCurves
 import Purelib.Data.Gaussian.Basic
 
 @[expose] public section
@@ -15,15 +15,15 @@ import Purelib.Data.Gaussian.Basic
 both concrete genus-two degree shapes. No inverse or energy input is used. -/
 namespace Purelib.Examples.Curves.Hyperelliptic.Periods.FirstBilinear
 
-open Purelib.Riemann.BilinearRelations.Certificate (PreNormalizationCertificate)
+open Purelib.Curves.Hyperelliptic.BilinearRelations.Certificate (PreNormalizationCertificate)
 
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.Integration.PreparedRefinementPrograms (automaticStandardPeriodData)
-open Purelib.Riemann.Periods.CurveFirstBilinearRelation.PreparedRefinementPrograms
+open Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementPrograms (automaticStandardPeriodData)
+open Purelib.Curves.Hyperelliptic.Periods.CurveFirstBilinearRelation.PreparedRefinementPrograms
   (automaticPreNormalizationCertificate)
-open Purelib.Riemann.Periods.PeriodCurves
+open Purelib.Curves.Hyperelliptic.Periods.PeriodCurves
 
 section
 open Purelib

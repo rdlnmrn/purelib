@@ -8,15 +8,15 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
-import Purelib.Riemann.Integration.RectangularPairedPointBanks
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.Riemann.Paths.RectangularPairedSegments
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Integration.RectangularPairedPointBanks
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding
+import Purelib.Geometry.Rectangle.Partition.RectangularPairedSegments
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.TracePreparation
-import Purelib.Riemann.Paths.ClearBoxPathWinding
+import Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes
@@ -26,11 +26,15 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.ClearBoxPaths
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.Continuation.ClearBoxPaths
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Roots.Continuation.RootOwnerFrames
+
+open Purelib.Geometry.Rectangle.Partition
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Curves
 
@@ -40,9 +44,9 @@ open Purelib.Geometry
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 @[expose] public section
 
@@ -58,14 +62,14 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     bank}
   {firstModels : Face.InverseModels.BranchCellBank.FaceModels frames firstFace}
     {lastModels : Face.InverseModels.BranchCellBank.FaceModels frames lastFace}
-  {start : Gaussian.Basic.Canonical} {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
+  {start : Gaussian.Basic.Canonical} {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
   {leftEntry : Face.Entries.FaceModels.Entry firstModels start owner} {rightEntry :
     Face.Entries.FaceModels.Entry lastModels start owner}
   {leftDomain : Face.Periods.PeriodDomain firstModels leftEntry.sheet} {rightDomain :
     Face.Periods.PeriodDomain lastModels rightEntry.sheet}
   {count : Nat}
 
-variable {piece : Paths.RectangularPairedSegments.PairedSegmentPiece leftDomain.geometry rightDomain.geometry}
+variable {piece : RectangularPairedSegments.PairedSegmentPiece leftDomain.geometry rightDomain.geometry}
 
 namespace Entry
 
@@ -102,7 +106,7 @@ variable {trace : Integration.RectangularPairedPointBanks.Trace piece count}
 
 /-- Read the actual cached prefix endpoint owner at the retained trace vertex. -/
 def ownerAt (preparation : TracePreparation.PairedTracePreparation trace)
-    (vertex : Fin (count + 1)) : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval (trace.points
+    (vertex : Fin (count + 1)) : SquareRootContinuationChain.Owner (curve.polynomial.eval (trace.points
       vertex)) :=
   (preparation.prepared.get vertex).traced.finishOwner
 
@@ -126,7 +130,7 @@ def rightEntryAt (preparation : TracePreparation.PairedTracePreparation trace)
 The original face domains typecheck unchanged because both sheets are inherited. -/
 def continueAt (preparation : TracePreparation.PairedTracePreparation trace)
     (vertex : Fin (count + 1))
-    {nextPiece : Paths.RectangularPairedSegments.PairedSegmentPiece leftDomain.geometry rightDomain.geometry}
+    {nextPiece : RectangularPairedSegments.PairedSegmentPiece leftDomain.geometry rightDomain.geometry}
     {nextCount : Nat} (next : Integration.RectangularPairedPointBanks.Trace nextPiece nextCount)
     (joined : next.points 0 = trace.points vertex) :
     TracePreparation.PairedTracePreparation next

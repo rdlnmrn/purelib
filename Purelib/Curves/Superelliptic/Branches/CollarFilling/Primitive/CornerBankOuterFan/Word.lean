@@ -4,7 +4,7 @@ import Purelib.Curves.Superelliptic.Branches.CollarFilling.Primitive.CornerBank.
 public import Purelib.Curves.Superelliptic.Branches.CollarFilling.AnnularQueries.OuterFan
 public import Purelib.Curves.Superelliptic.Branches.CollarFilling.Primitive.CornerBank
 public import Purelib.Data.Vector.Dependent
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord
+public import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord
 
 /-! # Materialized branch queries on the native outer fan's directed clock word -/
 
@@ -14,7 +14,7 @@ open Purelib.Data
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 open PuncturedFaces.CellMeshes.Refinement (Exteriors)
 
@@ -24,7 +24,7 @@ namespace ParameterPath.Polygon.Collar.SeparatedBalancedPreparation.FaceQuery.Co
 open AnnularQuery (OuterFanPoint prepareOuterFan)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 section
 variable {depth : Nat}

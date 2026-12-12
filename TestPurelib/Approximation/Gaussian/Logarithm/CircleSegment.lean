@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm.Segment.Source
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm.Period
@@ -16,13 +17,14 @@ import Purelib.Integration.Program.Gaussian.Admission
 import Purelib.Integration.Program.Gaussian.Admission.Conjugate
 import Purelib.Data.Gaussian.Constants
 import Purelib.Approximation.Gaussian.Geometric
-import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Integration.Path.Primitive
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Data.Vector.Basic
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchor.Unit
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Retained signed Cayley source segments
@@ -958,7 +960,6 @@ namespace Angular
 
 open Purelib.Data.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Riemann.Periods
 
 /-- The same admitted signed real source is the imaginary coordinate of the retained circle coefficient. -/
 private theorem coefficient (time : Rational) (_lower : 0 ≤ time) (_upper : time ≤ 1) :
@@ -988,7 +989,7 @@ private def meaning := negativeWhole_admitted.imaginary_outputs_ofObservations
 /-- Keep the original anchored-word source meaning beside the genuinely derived angular projection comparison. -/
 private def original_signed_source :
     Equivalence.NamedEquivalent negativeWholeOutput.name negativeWordOutput.name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name negativeRealOutput.name :=
+      Equivalence.NamedEquivalent (geometricNamed projected).name negativeRealOutput.name :=
   ⟨negativeSourceMeaning, meaning.2⟩
 
 end Angular

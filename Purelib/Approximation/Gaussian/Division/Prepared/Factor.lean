@@ -405,7 +405,6 @@ def zero_other_factor {left : CoherentNamed} (prepared : Prepared left) (right :
   exact Cancellation.coherentMul_cancel_left prepared.denominator right (Coherence.exact 0)
     prepared.apart sameProducts
 
-
 open Purelib.Approximation.Gaussian.Geometric
 
 /-- Prepare the right factor of an operationally separated product.

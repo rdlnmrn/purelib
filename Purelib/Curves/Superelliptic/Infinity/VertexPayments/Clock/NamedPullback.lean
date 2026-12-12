@@ -1,6 +1,6 @@
 module
 
-public import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates.Value
+public import Purelib.Roots.Power.Mesh.Edges.Coordinates.Value
 
 public import Purelib.Curves.Superelliptic.Infinity.VertexPayments.Clock
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.NamedPullback
@@ -13,15 +13,15 @@ namespace Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts.ComponentCoo
 namespace BoundaryGrid.SourceVertexPayments.ScheduledPoint
 
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.QueryAt (UniformPayment)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.Coordinates.QueryAt (UniformPayment)
 open SourceComponentSampling (BranchPayments)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive (ValuePreparation)
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
   {charts : ComponentCoordinates products} {coefficients : GaussianVector curve.differentialDimension}

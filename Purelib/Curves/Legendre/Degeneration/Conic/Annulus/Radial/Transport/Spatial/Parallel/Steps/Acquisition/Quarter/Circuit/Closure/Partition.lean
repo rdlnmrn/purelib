@@ -1,12 +1,16 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Circuit.Closure.Observation
-public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Append
+public import Purelib.Roots.OwnerTracePath.Primitive.Append
 import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Algebra.Quadratic.Pair.Polynomial
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Payment
+import Purelib.Roots.OwnerTracePath
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.OwnerTracePath.Primitive.Payment
+
+open Purelib.Roots.SquareRoot
+
+open Purelib.Roots.Coherent
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Same-cache quarter observations of the actual paid closed circuit
@@ -30,11 +34,11 @@ open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Curves.Hyperelliptic.Differentials
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Roots.OwnerTracePath (OwnerPath)
 
-open Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
-open Purelib.Riemann.Paths.OwnerTraceReadings (OwnerJoin)
+open Purelib.Roots.OwnerTracePath.OwnerPath
+open Purelib.Roots.OwnerTraceReadings (OwnerJoin)
 
 variable {site : Fin 2} {parameter : Canonical}
 variable {circuit : Transport.Circuit site parameter}
@@ -79,8 +83,8 @@ by their vertex lists or winding values.
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
 /-- The three boundary split caches of one append-indexed closed observation spine. -/

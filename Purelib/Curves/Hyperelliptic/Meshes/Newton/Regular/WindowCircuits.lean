@@ -10,15 +10,15 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.CellSeparation
 import Purelib.Polynomial.Geometry.Grid.RowCircuitOrder
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
 import Purelib.Topology.Mesh.RetracingWords
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewingRetraction
-public import Purelib.Riemann.RootContinuation.NewtonOriginalRegularFaces
+public import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonOriginalRegularFaces
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits
-import Purelib.RootIsolation.SquareRoot.Grid.Inclusion.CellPolygon
+import Purelib.Roots.SquareRoot.Grid.Inclusion.CellPolygon
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Components.Basic
@@ -28,11 +28,11 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Polynomial.Geometry.Grid.WindowCircuitOrder
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridBoundary
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.Walk.ChainComparison
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridBoundary
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.Walk.ChainComparison
 
 open Purelib
 
@@ -50,9 +50,9 @@ open Purelib.Polynomial.Geometry.Grid
 
 open Purelib.Polynomial.Geometry.Grid.Walks
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 open Purelib.Topology.Mesh.RetracingWords
 
@@ -74,11 +74,11 @@ open Purelib.Topology.Mesh.RetracingWords (wordArea AreaTerm)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Sewing.SewingRetraction (wordValue)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularFace BranchHole)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces RegularFace BranchHole)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits.BranchCellBank (CircuitPartition)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
-open Purelib.Riemann.RootContinuation.NewtonOriginalRegularFaces (OriginalRegularFaces)
-open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonOriginalRegularFaces (OriginalRegularFaces)
+open Purelib.Curves.Hyperelliptic.Meshes (LiftedPuncturedGrid)
 open Purelib.Polynomial.Geometry.Grid.CellBoundary (sumValues)
 
 /-- A circuit partition containing no original branch-hole cell retains the empty branch walk. -/
@@ -100,15 +100,16 @@ private theorem kept_empty {genus : Nat} {curve : Hyperelliptic.Basic.Hyperellip
         ihLast (fun hole member => absent hole (List.mem_append_right _ member))]
       rfl
 
-variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
-  Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
-  {higher : 1 < curve.polynomial.natDegree} {original : Purelib.Curves.Hyperelliptic.Branches.BranchCellBank curve
+variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
+  Hyperelliptic.Branches.BranchIsolation.Data curve}
+  {higher : 1 < curve.polynomial.natDegree} {original : Hyperelliptic.Branches.BranchCellBank curve
     branches higher}
-  {preparation : Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonPreparation original} {target
+  {preparation : RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonPreparation original} {target
     radius : Purelib.Data.Rat.Fraction.Rational}
-  {grid : Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonGrid preparation target radius}
-    {face : Purelib.Riemann.Meshes.PuncturedGridFaces.RegularFace original}
-  {current : Purelib.Riemann.Meshes.LiftedPuncturedGrid grid.punctured}
+  {grid : Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonGrid preparation target
+    radius}
+    {face : Hyperelliptic.Meshes.PuncturedGridFaces.RegularFace original}
+  {current : Hyperelliptic.Meshes.LiftedPuncturedGrid grid.punctured}
 
 /-- A shrunken branch hole lies strictly inside its own original branch cell, so it cannot occur in the fine circuit of
 an original regular cell. -/
@@ -131,17 +132,17 @@ theorem window_hole_absent (region : NewtonOriginalRegularFaces.OriginalRegularF
 theorem fine_kept_empty (region : NewtonOriginalRegularFaces.OriginalRegularFaces grid face) {sheet : Fin 2}
     (prepared : Window.OrderedBranches grid.faces region.window current.edges current.vertices sheet) :
     prepared.partition.kept.product = Walk.nil face.cell.box.anchor := by
-  apply Curves.Hyperelliptic.Meshes.Newton.Regular.WindowCircuits.kept_empty
+  apply Hyperelliptic.Meshes.Newton.Regular.WindowCircuits.kept_empty
   intro hole member
   have same := prepared.ordered.tree_eq
-  exact Curves.Hyperelliptic.Meshes.Newton.Regular.WindowCircuits.window_hole_absent region hole (same ▸ member)
+  exact Hyperelliptic.Meshes.Newton.Regular.WindowCircuits.window_hole_absent region hole (same ▸ member)
 
 /-- This concerns the literal fine-window compiler on the retained lifted edge bank; it does not replace the ordered
 global period programs. -/
 theorem fine_compiled_word_empty (region : NewtonOriginalRegularFaces.OriginalRegularFaces grid face) {sheet : Fin 2}
     (prepared : Window.OrderedBranches grid.faces region.window current.edges current.vertices sheet) :
     prepared.compiled.word = [] := by
-  rw [prepared.compiled.word_eq, Curves.Hyperelliptic.Meshes.Newton.Regular.WindowCircuits.fine_kept_empty region
+  rw [prepared.compiled.word_eq, Hyperelliptic.Meshes.Newton.Regular.WindowCircuits.fine_kept_empty region
     prepared]
   rfl
 
@@ -156,7 +157,7 @@ theorem resplit_window_area (region : NewtonOriginalRegularFaces.OriginalRegular
       AreaTerm.total value prepared.compiled.areaTerms := by
   intro prepared
   have area := prepared.areas value anti
-  rw [Curves.Hyperelliptic.Meshes.Newton.Regular.WindowCircuits.fine_compiled_word_empty region prepared] at area
+  rw [Hyperelliptic.Meshes.Newton.Regular.WindowCircuits.fine_compiled_word_empty region prepared] at area
   have boundary := grid.shrunk.included.cell_boundary_comparison face.cell face.member region.window
     current.edges current.vertices (fun point member => (BranchCellBank.referenceAt grid.punctured.bank.toBranchCellBank
       point member).toLoop)
@@ -174,7 +175,7 @@ theorem resplit_window_value (region : NewtonOriginalRegularFaces.OriginalRegula
         prepared.compiled.regulars := by
   intro prepared
   have values := prepared.values value anti
-  rw [Curves.Hyperelliptic.Meshes.Newton.Regular.WindowCircuits.fine_compiled_word_empty region prepared] at values
+  rw [Hyperelliptic.Meshes.Newton.Regular.WindowCircuits.fine_compiled_word_empty region prepared] at values
   have boundary := grid.shrunk.included.cell_boundary_comparison face.cell face.member region.window
     current.edges current.vertices (fun point member => (BranchCellBank.referenceAt grid.punctured.bank.toBranchCellBank
       point member).toLoop)

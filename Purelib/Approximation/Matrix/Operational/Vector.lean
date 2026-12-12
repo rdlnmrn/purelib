@@ -2,7 +2,7 @@ module
 public import Purelib.Approximation.Gaussian.Vector.Operational.Basic
 public import Purelib.Approximation.Matrix.Operational.Types
 import Purelib.LinearAlgebra.Matrix.Basic
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.Vector.Basic
 
@@ -13,8 +13,6 @@ open Purelib
 open Purelib.Approximation.Gaussian.Vector
 
 open Purelib.Approximation.Matrix.Operational.Types
-
-open Purelib.Riemann.Periods
 
 section
 @[expose] public section
@@ -32,6 +30,8 @@ that stronger statement to changing-fibre continuation.
 
 namespace Purelib.Approximation.Matrix.Operational.Vector
 
+open Purelib.Approximation.Matrix.Operational
+
 /-- Repeat a period vector as both columns of a square named matrix. This lets the existing synchronized square-matrix
 algebra act on a vector without introducing a second matrix representation. -/
 def replicatedPeriods (periods :
@@ -48,7 +48,7 @@ def replicatedPeriods (periods :
 def replicatedPeriods_respects {left right :
   RawPeriodVector}
     (equivalent : Operational.Basic.VectorEquivalent left right) :
-    PeriodMatrix.MatrixEquivalent
+    Named.MatrixEquivalent
       (replicatedPeriods left)
         (replicatedPeriods right) := by
   intro row column

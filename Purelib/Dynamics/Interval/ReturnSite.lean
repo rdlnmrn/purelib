@@ -6,7 +6,7 @@ public import Purelib.Dynamics.Interval.EndpointCover
 import Purelib.Dynamics.Interval.PolyIVT
 import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealComparisonOrder
 import Purelib.Polynomial.Ascending.Rational.Iteration.Return.Zero
-public import Purelib.RootIsolation.Real.TotalBank
+public import Purelib.Roots.Real.TotalBank
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 import Purelib.Approximation.Gaussian.Name.Coherent.RealProjection
@@ -59,10 +59,10 @@ open Purelib.Approximation.Gaussian.Provenance.Algebraic (Sidecar)
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow quarterRadius_pos)
 open Purelib.Dynamics.Interval.EndpointCover
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Basic (NonzeroResult)
-open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Index.NonzeroResult (RootIndex)
-open Purelib.RootIsolation.Real (RealBank RealSite TotalRealBank TotalRealSite TotalSiteSource isolateTotal)
+open Purelib.Roots.Multiplicity.CCL.Polynomial
+open Purelib.Roots.Multiplicity.CCL.Polynomial.Basic (NonzeroResult)
+open Purelib.Roots.Multiplicity.CCL.Polynomial.Index.NonzeroResult (RootIndex)
+open Purelib.Roots.Real (RealBank RealSite TotalRealBank TotalRealSite TotalSiteSource isolateTotal)
 
 /-- Retained return-polynomial root-bank admission (1D real-axis isolation or full complex isolation). -/
 inductive ReturnAdmission {polynomial : CoefficientPolynomial} {count : Nat}
@@ -275,12 +275,12 @@ def trySelectReal {polynomial : CoefficientPolynomial} {count : Nat}
     {outerLeft outerRight : CoherentNamed} (interval : IntervalWithin outerLeft outerRight)
     (table : ReturnTable polynomial count) (tableEq : table = returnTable polynomial count) :
     Option (SelectedReturnSite polynomial count interval) :=
-  match Purelib.RootIsolation.Real.fastIntervalOfOrigin 8 interval.leftOwner.origin,
-      Purelib.RootIsolation.Real.fastIntervalOfOrigin 8 interval.rightOwner.origin with
+  match Purelib.Roots.Real.fastIntervalOfOrigin 8 interval.leftOwner.origin,
+      Purelib.Roots.Real.fastIntervalOfOrigin 8 interval.rightOwner.origin with
   | some bL, some bR =>
-    match Purelib.RootIsolation.Real.dyadicOuter bL.lower bR.upper 8 with
+    match Purelib.Roots.Real.dyadicOuter bL.lower bR.upper 8 with
     | some span =>
-      match Purelib.RootIsolation.Real.tryIsolate table.gaussian span 2000 with
+      match Purelib.Roots.Real.tryIsolate table.gaussian span 2000 with
       | none => none
       | some bank => scanRealBankAux interval table tableEq bank bank.sites.length (Nat.le_refl _)
     | none => none

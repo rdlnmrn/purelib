@@ -7,7 +7,7 @@ public import Purelib.Curves.Superelliptic.Branches.Mesh.Corners
 public import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
 import Purelib.Data.Gaussian.Basic
-import Purelib.RootIsolation.Power.Mesh.Exterior
+import Purelib.Roots.Power.Mesh.Exterior
 import Purelib.Topology.Chain.PathBoundary.Cyclic
 
 /-! # Read the original ordinary corner after a signed branch-frame walk -/
@@ -19,7 +19,7 @@ namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation.Power.Grid
+open Purelib.Roots.Power.Grid
 
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}

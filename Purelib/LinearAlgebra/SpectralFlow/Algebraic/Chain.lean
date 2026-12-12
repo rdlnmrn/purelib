@@ -3,11 +3,11 @@ module
 public import Purelib.LinearAlgebra.SpectralFlow.Algebraic.Piece
 public import Purelib.LinearAlgebra.SpectralFlow.Scalar.BoundaryAlgebraic
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Chain
-public import Purelib.RootIsolation.Sturm.Count.RationalRoot
+public import Purelib.Roots.Sturm.Count.RationalRoot
 import Purelib.LinearAlgebra.SpectralFlow.Algebraic.GapConstancy
 import Purelib.Algebra.Ring.Normalization
 import Purelib.Data.Rat.Interval.Bisection
-import Purelib.RootIsolation.Sturm.Count.Interior
+import Purelib.Roots.Sturm.Count.Interior
 import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia.Negative
 import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -22,7 +22,7 @@ open Purelib.Data.Rat
 open Fraction (Rational)
 open Purelib.LinearAlgebra.Matrix.Hermitian (SignCounts IsHermitian Diagonalization)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
-open Purelib.RootIsolation.Sturm.Count (RegularInterior regularInterior)
+open Purelib.Roots.Sturm.Count (RegularInterior regularInterior)
 
 /-- The two original boundary factors, a regular cut covering all interior roots, and its matrix events. -/
 structure FullMatrixInventory {n : Nat} (piece : RawPiece n) (h : CoefficientHermitian piece) where
@@ -143,13 +143,13 @@ theorem enter_regular_on_interval :
   · refine ⟨inv.interior.cell.interval.lower, lt_of_le_of_ne inv.interior.fits.1
       (fun eq => inv.interior.lowerClear (eq ▸ zero)), ?_⟩
     exact fun _ above below => ⟨(inv.interior.lower_gap above below.le).1, inv.enter_eq above below.le⟩
-  · obtain ⟨d, pos, noLeft, noRight⟩ := Purelib.RootIsolation.Sturm.Count.exists_punctured_radius
+  · obtain ⟨d, pos, noLeft, noRight⟩ := Purelib.Roots.Sturm.Count.exists_punctured_radius
       (detPoly p) (Purelib.Polynomial.Dense.Basic.DensePolynomial.isZero_false_of_eval_ne zero) a
     refine ⟨a + d, (add_zero a).symm.trans_lt (Fraction.Order.Arithmetic.add_lt_add_left_direct pos a), ?_⟩
     intro t above below
     have regular : (detPoly p).eval t ≠ 0 := fun z =>
       noRight ⟨Purelib.Algebra.Galois.RationalOrderedRoot.of_rational _ above below z⟩
-    have empty := (Purelib.RootIsolation.Sturm.Count.zero_iff_no_root
+    have empty := (Purelib.Roots.Sturm.Count.zero_iff_no_root
       ⟨⟨a, t, above.le⟩, above⟩ zero regular).mpr
       (fun ⟨root⟩ => noRight ⟨root.widen le_rfl below.le⟩)
     refine ⟨regular, ?_⟩
@@ -166,14 +166,14 @@ theorem leave_regular_on_interval :
   · refine ⟨inv.interior.cell.interval.upper, lt_of_le_of_ne inv.interior.fits.2
       (fun eq => inv.interior.upperClear (eq.symm ▸ zero)), ?_⟩
     exact fun _ above below => ⟨(inv.interior.upper_gap above.le below).1, inv.leave_eq above.le below⟩
-  · obtain ⟨d, pos, noLeft, noRight⟩ := Purelib.RootIsolation.Sturm.Count.exists_punctured_radius
+  · obtain ⟨d, pos, noLeft, noRight⟩ := Purelib.Roots.Sturm.Count.exists_punctured_radius
       (detPoly p) (Purelib.Polynomial.Dense.Basic.DensePolynomial.isZero_false_of_eval_ne zero) a
     refine ⟨a - d, (Fraction.Order.Arithmetic.sub_lt_sub_left_direct pos a).trans_eq
       (Purelib.Algebra.Ring.Normalization.sub_zero a), ?_⟩
     intro t above below
     have regular : (detPoly p).eval t ≠ 0 := fun z =>
       noLeft ⟨Purelib.Algebra.Galois.RationalOrderedRoot.of_rational _ above below z⟩
-    have empty := (Purelib.RootIsolation.Sturm.Count.zero_iff_no_root
+    have empty := (Purelib.Roots.Sturm.Count.zero_iff_no_root
       ⟨⟨t, a, below.le⟩, below⟩ regular zero).mpr
       (fun ⟨root⟩ => noLeft ⟨root.widen above.le le_rfl⟩)
     refine ⟨regular, ?_⟩

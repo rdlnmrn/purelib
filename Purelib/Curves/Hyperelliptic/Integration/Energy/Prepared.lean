@@ -27,13 +27,13 @@ public import Purelib.Geometry.Rational.Box.Content
 import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Integration.Energy.Cell
 import Purelib.LinearAlgebra.Gaussian.Energy
-public import Purelib.Riemann.Periods.NormalizedCoefficients
+public import Purelib.Curves.Hyperelliptic.Periods.NormalizedCoefficients
 import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.LinearAlgebra.Matrix.Rational.Budget
 import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Geometry.EvaluationLower
-import Purelib.Riemann.Periods.PeriodMatrix
-public import Purelib.Riemann.Topology.PreparedCycleModels
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+public import Purelib.Curves.Hyperelliptic.Topology.PreparedCycleModels
 public import Purelib.Topology.BranchedCover.Double.Attachment
 import Init.Data.Fin.Basic
 import Init.Prelude
@@ -110,15 +110,15 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Basic
 open _root_.Purelib.Polynomial.Dense.Basic renaming CoefficientPolynomial -> Dense
 open Purelib.Polynomial.Geometry
-open Purelib.Riemann.Periods
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Periods
+open Purelib.Curves.Hyperelliptic.Topology
 open Purelib.Topology.BranchedCover.Double
 
-open Purelib.Riemann.Periods.PeriodMatrix (geometricMatrixOfNamed sample_geometricMatrixOfNamed
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (geometricMatrixOfNamed sample_geometricMatrixOfNamed
   oneByOneEntryApproximation OneByOneEntryCandidateLowerCertificate)
 
 open Purelib.Data.Rat.Fraction renaming Rational -> Coordinate
-open Purelib.Riemann.Periods.PeriodMatrix (PeriodData sampledMatrix ScalarCandidateLowerCertificate
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (PeriodData sampledMatrix ScalarCandidateLowerCertificate
   ScalarTailSeparationCertificate canonicalScaledInverse)
 
 /-- One checked rational surface box for the algebraic differential `p(x) dx/y`.

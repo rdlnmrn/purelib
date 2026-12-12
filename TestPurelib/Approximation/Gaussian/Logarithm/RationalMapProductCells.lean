@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 
 import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
 
@@ -48,6 +49,8 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 /-!
 # Nonconstant factor and product logarithm cells
@@ -3840,12 +3843,11 @@ private def factorPeriodCompared := RefinementProgram.outputSum_equivalent_geome
   (fun entry : Fin 4 => factorCanonical.programs entry) factorQuarterHeads
   (fun entry => vectorOfFn_apply _ entry) [0, 1, 2, 3] factorPeriodFold.1 factorPeriodFold.2 rfl rfl
 
-open Purelib.Riemann.Periods
 
 /-- An endpoint fold compares its own saved output with its own saved geometry. -/
 private def factorEndpointCompared {phase : Turn.Direction (1 : Rational)}
     (actual : Endpoint.Observation factorCanonical factorPeriodFold phase) :
-    Equivalence.NamedEquivalent actual.fold.1.name (PeriodMatrix.geometricNamed actual.fold.2).name :=
+    Equivalence.NamedEquivalent actual.fold.1.name (geometricNamed actual.fold.2).name :=
   Endpoint.equivalent actual.initial.quadrant actual.initial.time actual.raw factorPeriodFold actual.fold actual.fold_eq
     (Endpoint.folds_equivalent factorCanonical actual.initial.quadrant actual.initial.program factorQuarterHeads
       actual.head (fun entry => vectorOfFn_apply _ entry) actual.head_eq actual.raw actual.raw_output
@@ -4032,7 +4034,7 @@ example : factorCanonicalScanner = Eq.mp
     factorPrefixEndpointsCtx factorPrefixRadialBank factorPrefixComparisonCtx) := rfl
 
 /-- The original integral's imaginary projection has the same factor-scan endpoint and canonical-period reading. -/
-private def factorProjectedReading : Endpoint.Reading (PeriodMatrix.geometricNamed factorProjected)
+private def factorProjectedReading : Endpoint.Reading (geometricNamed factorProjected)
     factorFirstObservation.fold.1 factorLastObservation.fold.1 factorPeriodFold.1 factorWhole.traversal.crossings :=
   factorSourceRadialMeaning.trans factorCanonicalReading
 
@@ -4475,7 +4477,7 @@ example : secondCanonicalScanner = Eq.mp
     secondPrefixEndpointsCtx secondPrefixRadialBank secondPrefixComparisonCtx) := rfl
 
 /-- The second projection reads the endpoints and crossing count of its own scan. -/
-private def secondProjectedReading : Endpoint.Reading (PeriodMatrix.geometricNamed secondProjected)
+private def secondProjectedReading : Endpoint.Reading (geometricNamed secondProjected)
     secondFirstObservation.fold.1 secondLastObservation.fold.1 factorPeriodFold.1 secondWhole.traversal.crossings :=
   secondSourceRadialMeaning.trans secondCanonicalReading
 
@@ -4918,12 +4920,12 @@ example : squareCanonicalScanner = Eq.mp
     squarePrefixEndpointsCtx squarePrefixRadialBank squarePrefixComparisonCtx) := rfl
 
 /-- The square projection reads the endpoints and crossing count of its own scan. -/
-private def squareProjectedReading : Endpoint.Reading (PeriodMatrix.geometricNamed squareProjected)
+private def squareProjectedReading : Endpoint.Reading (geometricNamed squareProjected)
     squareFirstObservation.fold.1 squareLastObservation.fold.1 factorPeriodFold.1 squareWhole.traversal.crossings :=
   squareSourceRadialMeaning.trans squareCanonicalReading
 
 /-- The product projection reads its own endpoint observations and independent whole-scan count. -/
-example : Endpoint.Reading (PeriodMatrix.geometricNamed squareProjected)
+example : Endpoint.Reading (geometricNamed squareProjected)
     squareFirstObservation.fold.1 squareLastObservation.fold.1 factorPeriodFold.1 squareWhole.traversal.crossings :=
   squareProjectedReading
 
@@ -5963,8 +5965,8 @@ private theorem squareRadiusKernelOriginal (time : Rational) (lower : 0 ≤ time
 
 /-- The product trace and endpoint programme retain their original finite comparison. -/
 private def squareRadiusCompared :
-    Equivalence.NamedEquivalent squareIntegral.output.name (PeriodMatrix.geometricNamed squareGeometric).name ×
-      Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed squareRadiusTrace).name
+    Equivalence.NamedEquivalent squareIntegral.output.name (geometricNamed squareGeometric).name ×
+      Equivalence.NamedEquivalent (geometricNamed squareRadiusTrace).name
         squareRadiusEndpointSource.program.output.name :=
   Word.Oriented.radius_interval_outputs_ofObservations squareWord
   squareConjugatedDifferential squareRadiusDifferential squareRadiusNumerator squareRadiusDenominator
@@ -6237,7 +6239,7 @@ private def factorRadiusPositiveTraceCompared :=
     factorRadiusFirstNorm.symm factorRadiusLastNorm.symm
     factorRadiusEndpointsDefined.1 factorRadiusEndpointsDefined.2
     factorRadiusPhysicalFirstPositive factorRadiusPhysicalLastPositive factorRadiusPhysical
-    (PeriodMatrix.geometricNamed factorRadiusTrace) factorRadiusDifference rfl rfl
+    (geometricNamed factorRadiusTrace) factorRadiusDifference rfl rfl
     factorRadiusPhysicalLogCompared HEq.rfl factorRadiusPositiveEndpointCompared HEq.rfl
 
 /-- The original trace and positive logarithm difference keep independent request starts. -/
@@ -6309,7 +6311,7 @@ private def squareRadiusPositiveTraceCompared :=
     squareRadiusFirstNorm.symm squareRadiusLastNorm.symm
     squareRadiusEndpointsDefined.1 squareRadiusEndpointsDefined.2
     squareRadiusPhysicalFirstPositive squareRadiusPhysicalLastPositive squareRadiusPhysical
-    (PeriodMatrix.geometricNamed squareRadiusTrace) squareRadiusDifference rfl rfl
+    (geometricNamed squareRadiusTrace) squareRadiusDifference rfl rfl
     squareRadiusPhysicalLogCompared HEq.rfl squareRadiusPositiveEndpointCompared HEq.rfl
 
 /-- The original trace and positive logarithm difference keep independent request starts. -/
@@ -6346,7 +6348,7 @@ private def factorAngularCompared :=
 
 /-- Adopt the original angular factory on the retained source, banks and scanner. -/
 private def factorAngularFactory : Equivalence.NamedEquivalent
-    (PeriodMatrix.geometricNamed factorProjected).name factorCanonicalScanOutput.name :=
+    (geometricNamed factorProjected).name factorCanonicalScanOutput.name :=
   Word.Oriented.imaginary_canonical_output_ofObservations
     (prepared := factorPrepared) (word := factorWord) (positions := factorWord.positions) (positionsOriginal := rfl)
     (partials := factorPartials) (partialsOriginal := rfl) (raw := factorRaw) (rawOriginal := rfl)
@@ -6738,7 +6740,7 @@ private def secondRadiusPositiveTraceCompared :=
     factorRadiusFirstNorm.symm factorRadiusLastNorm.symm
     factorRadiusEndpointsDefined.1 factorRadiusEndpointsDefined.2
     factorRadiusPhysicalFirstPositive factorRadiusPhysicalLastPositive factorRadiusPhysical
-    (PeriodMatrix.geometricNamed secondRadiusTrace) factorRadiusDifference rfl rfl
+    (geometricNamed secondRadiusTrace) factorRadiusDifference rfl rfl
     factorRadiusPhysicalLogCompared HEq.rfl secondRadiusPositiveEndpointCompared HEq.rfl
 
 /-- The initial potential retains the actual factor endpoint and initial scan observation. -/
@@ -6762,7 +6764,7 @@ private def secondAngularCompared :=
 
 /-- Adopt the original angular factory on the retained source, banks and scanner. -/
 private def secondAngularFactory : Equivalence.NamedEquivalent
-    (PeriodMatrix.geometricNamed secondProjected).name secondCanonicalScanOutput.name :=
+    (geometricNamed secondProjected).name secondCanonicalScanOutput.name :=
   Word.Oriented.imaginary_canonical_output_ofObservations
     (prepared := factorPrepared) (word := secondWord) (positions := secondWord.positions) (positionsOriginal := rfl)
     (partials := factorPartials) (partialsOriginal := rfl) (raw := factorRaw) (rawOriginal := rfl)
@@ -6893,7 +6895,7 @@ private def squareAngularCompared :=
 
 /-- Adopt the original angular factory on the retained source, banks and scanner. -/
 private def squareAngularFactory : Equivalence.NamedEquivalent
-    (PeriodMatrix.geometricNamed squareProjected).name squareCanonicalScanOutput.name :=
+    (geometricNamed squareProjected).name squareCanonicalScanOutput.name :=
   Word.Oriented.imaginary_canonical_output_ofObservations
     (prepared := squarePrepared) (word := squareWord) (positions := squareWord.positions) (positionsOriginal := rfl)
     (partials := squarePartials) (partialsOriginal := rfl) (raw := squareRaw) (rawOriginal := rfl)
@@ -7046,7 +7048,7 @@ private def factorFactoryReading : Endpoint.Reading factorIntegral.output factor
     (radiusFirstNormOriginal := factorRadiusFirstNorm.symm) (radiusLastNormOriginal := factorRadiusLastNorm.symm)
     (radiusFirstDefined := factorRadiusEndpointsDefined.1) (radiusLastDefined := factorRadiusEndpointsDefined.2)
     (radiusFirstPositive := factorRadiusPhysicalFirstPositive) (radiusLastPositive := factorRadiusPhysicalLastPositive)
-    (radiusPhysical := factorRadiusPhysical) (radiusTraceOutput := PeriodMatrix.geometricNamed factorRadiusTrace)
+    (radiusPhysical := factorRadiusPhysical) (radiusTraceOutput := geometricNamed factorRadiusTrace)
     (radiusDifference := factorRadiusDifference) (radiusTraceOutputOriginal := rfl) (radiusDifferenceOriginal := rfl)
     (radiusPhysicalCompared := factorRadiusPhysicalLogCompared) (radiusPhysicalComparedOriginal := HEq.rfl)
     (radiusEndpointCompared := factorRadiusPositiveEndpointCompared) (radiusEndpointComparedOriginal := HEq.rfl)
@@ -7143,7 +7145,7 @@ private theorem factorFactoryOriginal : SourceReading.Original factorIntegral fa
     (radiusFirstNormOriginal := factorRadiusFirstNorm.symm) (radiusLastNormOriginal := factorRadiusLastNorm.symm)
     (radiusFirstDefined := factorRadiusEndpointsDefined.1) (radiusLastDefined := factorRadiusEndpointsDefined.2)
     (radiusFirstPositive := factorRadiusPhysicalFirstPositive) (radiusLastPositive := factorRadiusPhysicalLastPositive)
-    (radiusPhysical := factorRadiusPhysical) (radiusTraceOutput := PeriodMatrix.geometricNamed factorRadiusTrace)
+    (radiusPhysical := factorRadiusPhysical) (radiusTraceOutput := geometricNamed factorRadiusTrace)
     (radiusDifference := factorRadiusDifference) (radiusTraceOutputOriginal := rfl) (radiusDifferenceOriginal := rfl)
     (radiusPhysicalCompared := factorRadiusPhysicalLogCompared) (radiusPhysicalComparedOriginal := HEq.rfl)
     (radiusEndpointCompared := factorRadiusPositiveEndpointCompared) (radiusEndpointComparedOriginal := HEq.rfl)
@@ -7241,7 +7243,7 @@ private def secondFactoryReading : Endpoint.Reading secondIntegral.output second
     (radiusFirstNormOriginal := factorRadiusFirstNorm.symm) (radiusLastNormOriginal := factorRadiusLastNorm.symm)
     (radiusFirstDefined := factorRadiusEndpointsDefined.1) (radiusLastDefined := factorRadiusEndpointsDefined.2)
     (radiusFirstPositive := factorRadiusPhysicalFirstPositive) (radiusLastPositive := factorRadiusPhysicalLastPositive)
-    (radiusPhysical := factorRadiusPhysical) (radiusTraceOutput := PeriodMatrix.geometricNamed secondRadiusTrace)
+    (radiusPhysical := factorRadiusPhysical) (radiusTraceOutput := geometricNamed secondRadiusTrace)
     (radiusDifference := factorRadiusDifference) (radiusTraceOutputOriginal := rfl) (radiusDifferenceOriginal := rfl)
     (radiusPhysicalCompared := factorRadiusPhysicalLogCompared) (radiusPhysicalComparedOriginal := HEq.rfl)
     (radiusEndpointCompared := secondRadiusPositiveEndpointCompared) (radiusEndpointComparedOriginal := HEq.rfl)
@@ -7338,7 +7340,7 @@ private theorem secondFactoryOriginal : SourceReading.Original secondIntegral se
     (radiusFirstNormOriginal := factorRadiusFirstNorm.symm) (radiusLastNormOriginal := factorRadiusLastNorm.symm)
     (radiusFirstDefined := factorRadiusEndpointsDefined.1) (radiusLastDefined := factorRadiusEndpointsDefined.2)
     (radiusFirstPositive := factorRadiusPhysicalFirstPositive) (radiusLastPositive := factorRadiusPhysicalLastPositive)
-    (radiusPhysical := factorRadiusPhysical) (radiusTraceOutput := PeriodMatrix.geometricNamed secondRadiusTrace)
+    (radiusPhysical := factorRadiusPhysical) (radiusTraceOutput := geometricNamed secondRadiusTrace)
     (radiusDifference := factorRadiusDifference) (radiusTraceOutputOriginal := rfl) (radiusDifferenceOriginal := rfl)
     (radiusPhysicalCompared := factorRadiusPhysicalLogCompared) (radiusPhysicalComparedOriginal := HEq.rfl)
     (radiusEndpointCompared := secondRadiusPositiveEndpointCompared) (radiusEndpointComparedOriginal := HEq.rfl)
@@ -7435,7 +7437,7 @@ private def squareFactoryReading : Endpoint.Reading squareIntegral.output square
     (radiusFirstNormOriginal := squareRadiusFirstNorm.symm) (radiusLastNormOriginal := squareRadiusLastNorm.symm)
     (radiusFirstDefined := squareRadiusEndpointsDefined.1) (radiusLastDefined := squareRadiusEndpointsDefined.2)
     (radiusFirstPositive := squareRadiusPhysicalFirstPositive) (radiusLastPositive := squareRadiusPhysicalLastPositive)
-    (radiusPhysical := squareRadiusPhysical) (radiusTraceOutput := PeriodMatrix.geometricNamed squareRadiusTrace)
+    (radiusPhysical := squareRadiusPhysical) (radiusTraceOutput := geometricNamed squareRadiusTrace)
     (radiusDifference := squareRadiusDifference) (radiusTraceOutputOriginal := rfl) (radiusDifferenceOriginal := rfl)
     (radiusPhysicalCompared := squareRadiusPhysicalLogCompared) (radiusPhysicalComparedOriginal := HEq.rfl)
     (radiusEndpointCompared := squareRadiusPositiveEndpointCompared) (radiusEndpointComparedOriginal := HEq.rfl)
@@ -7531,7 +7533,7 @@ private theorem squareFactoryOriginal : SourceReading.Original squareIntegral sq
     (radiusFirstNormOriginal := squareRadiusFirstNorm.symm) (radiusLastNormOriginal := squareRadiusLastNorm.symm)
     (radiusFirstDefined := squareRadiusEndpointsDefined.1) (radiusLastDefined := squareRadiusEndpointsDefined.2)
     (radiusFirstPositive := squareRadiusPhysicalFirstPositive) (radiusLastPositive := squareRadiusPhysicalLastPositive)
-    (radiusPhysical := squareRadiusPhysical) (radiusTraceOutput := PeriodMatrix.geometricNamed squareRadiusTrace)
+    (radiusPhysical := squareRadiusPhysical) (radiusTraceOutput := geometricNamed squareRadiusTrace)
     (radiusDifference := squareRadiusDifference) (radiusTraceOutputOriginal := rfl) (radiusDifferenceOriginal := rfl)
     (radiusPhysicalCompared := squareRadiusPhysicalLogCompared) (radiusPhysicalComparedOriginal := HEq.rfl)
     (radiusEndpointCompared := squareRadiusPositiveEndpointCompared) (radiusEndpointComparedOriginal := HEq.rfl)
@@ -7919,9 +7921,9 @@ example : factorLeaves = factorWhole.traversal.cover.leaves := factorCoverSource
 /-- The initial and terminal observations compare their own retained folds. -/
 example :
     Equivalence.NamedEquivalent factorFirstObservation.fold.1.name
-        (PeriodMatrix.geometricNamed factorFirstObservation.fold.2).name ×
+        (geometricNamed factorFirstObservation.fold.2).name ×
       Equivalence.NamedEquivalent factorLastObservation.fold.1.name
-        (PeriodMatrix.geometricNamed factorLastObservation.fold.2).name :=
+        (geometricNamed factorLastObservation.fold.2).name :=
   ⟨factorEndpointCompared factorFirstObservation, factorEndpointCompared factorLastObservation⟩
 
 /-- Construct the second original word's sequential lift from its own saved bank. -/
@@ -8018,9 +8020,9 @@ example : secondIntegral.output = (secondWord.primitiveTo secondWord.terminal rf
 /-- The second endpoint observations compare their own retained output and geometric folds. -/
 example :
     Equivalence.NamedEquivalent secondFirstObservation.fold.1.name
-        (PeriodMatrix.geometricNamed secondFirstObservation.fold.2).name ×
+        (geometricNamed secondFirstObservation.fold.2).name ×
       Equivalence.NamedEquivalent secondLastObservation.fold.1.name
-        (PeriodMatrix.geometricNamed secondLastObservation.fold.2).name :=
+        (geometricNamed secondLastObservation.fold.2).name :=
   ⟨factorEndpointCompared secondFirstObservation, factorEndpointCompared secondLastObservation⟩
 
 /-- The adopted second reading preserves both independently requested starting stages. -/
@@ -8115,9 +8117,9 @@ example : Equivalence.NamedEquivalent squareIntegral.output.name
 /-- The square endpoint observations compare their own retained output and geometric folds. -/
 example :
     Equivalence.NamedEquivalent squareFirstObservation.fold.1.name
-        (PeriodMatrix.geometricNamed squareFirstObservation.fold.2).name ×
+        (geometricNamed squareFirstObservation.fold.2).name ×
       Equivalence.NamedEquivalent squareLastObservation.fold.1.name
-        (PeriodMatrix.geometricNamed squareLastObservation.fold.2).name :=
+        (geometricNamed squareLastObservation.fold.2).name :=
   ⟨factorEndpointCompared squareFirstObservation, factorEndpointCompared squareLastObservation⟩
 
 /-- The adopted square reading preserves both independently requested starting stages. -/

@@ -5,18 +5,18 @@ import Purelib.System.FilePath
 import Purelib.Data.Json.Codec
 import Purelib.Data.String.Basic
 import scripts.checkpoint.RootRefinement
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.RootContinuation.SquareRootReconditioning
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootReconditioning
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.RootContinuation.SquareRootOwnerFamily
+import Purelib.Roots.SquareRoot.Continuation.SquareRootOwnerFamily
 
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-public import Purelib.Riemann.RootContinuation.SquareRootOwnerReplay
-public import Purelib.Riemann.RootContinuation.RootOwnerFrameReplay
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootOwnerReplay
+public import Purelib.Roots.Continuation.RootOwnerFrameReplay
 public import scripts.checkpoint.InitialExtraction
 import Batteries.Logic
 import Init.Data.List.OfFn
@@ -30,27 +30,28 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Power.Gaussian
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.RootContinuation.SquareRootDegree
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.Exact.Basic
-import Purelib.RootIsolation.Exact.LargeSquare
-import Purelib.RootIsolation.FTA.Squarefree.Input
-import Purelib.RootIsolation.FTA.Squarefree.Prepare
-import Purelib.RootIsolation.Track.Basic
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.SquareRoot.Continuation.SquareRootDegree
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.Exact.Basic
+import Purelib.Roots.Exact.LargeSquare
+import Purelib.Roots.FTA.Squarefree.Input
+import Purelib.Roots.FTA.Squarefree.Prepare
+import Purelib.Roots.Track.Basic
 import scripts.checkpoint.Integration
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib
 
 open Purelib.Polynomial.Geometry.Grid
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Continuation.RootOwnerFrameReplay
 
-open Purelib.Riemann.RootContinuation.RootOwnerFrameReplay
+open Purelib.Roots.Continuation.RootOwnerFrames
 
-open Purelib.Riemann.RootContinuation.RootOwnerFrames
-
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid
 
 open Purelib.Data (Json)
 open Purelib.Data.Json (toJson)
@@ -109,8 +110,8 @@ frame's executable classifier. -/
 
 namespace GridFrames
 
-open Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-open Purelib.Riemann
+open Purelib.Roots.SquareRoot.Grid.RootFrames
+open Purelib.Curves.Hyperelliptic
 open Purelib.Polynomial.Geometry.Grid.ClearGrid
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open Purelib.Polynomial.Geometry.Grid.ClearGrid
@@ -149,8 +150,8 @@ variable {polynomial : Purelib.Polynomial.Geometry.ClearPath.GaussianPolynomial}
 corrected periods remain separate. -/
 @[expose] def restore (control : RootRefinementCheckpoint.Control) (directory : System.FilePath)
     (grid : Polynomial.Geometry.Grid.ClearGrid polynomial ambient) : m {frames :
-      RootIsolation.SquareRoot.Grid.RootFrames grid // frames =
-        RootIsolation.SquareRoot.Grid.RootFrames.build
+      Roots.SquareRoot.Grid.RootFrames grid // frames =
+        Roots.SquareRoot.Grid.RootFrames.build
       grid} := do
   let entries ← rows control directory grid.horizontal 0 grid.vertical
   return ⟨RootFramesReplay.restore grid entries.val entries.property,

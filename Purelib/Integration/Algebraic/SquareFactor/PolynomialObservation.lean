@@ -8,7 +8,7 @@ import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Record
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Replay
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Noninterference
 
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Computation.Query.Boundary
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
@@ -108,13 +108,13 @@ variable {polynomial : Purelib.Curves.Hyperelliptic.Differentials.SquareFactor.G
     Purelib.Integration.Algebraic.SquareFactor.PathObservation.Policy} {query :
     Purelib.Integration.Algebraic.SquareFactor.PathObservation.ObservationRequest} {count : Nat}
 
-open Purelib.CCL.Progressive in
+open Purelib.Integration.CCL in
 open Purelib.Integration.Algebraic.SquareFactor in
 open Purelib.Integration.Program.Gaussian.CCL.Replay in
 /-- The retained polynomial observation's transcript replays to its exact recorded observation. -/
 theorem replay (observed : PolynomialObservation.Observation polynomial differential segment sheet domain policy query
   count) :
-    Program.Gaussian.CCL.Replay.Observation.Transcript.replay (IntegrationReplay.control (PathObservation.program
+    Program.Gaussian.CCL.Replay.Observation.Transcript.replay (Queries.control (PathObservation.program
       observed.entry.source policy))
       query count observed.recorded.trace = .ok observed.recorded.observation :=
   observed.contract.numerical.replay
@@ -155,7 +155,7 @@ theorem resume_prefix (observed : PolynomialObservation.Observation polynomial d
 
 end
 
-open Purelib.CCL.Progressive in
+open Purelib.Integration.CCL in
 open Purelib.Computation.Query in
 open Purelib.Integration.Algebraic.SquareFactor in
 open Purelib.Integration.Program.Gaussian.CCL.Replay in
@@ -165,7 +165,7 @@ theorem payload_erasure (observed : PolynomialObservation.Observation polynomial
   policy query count)
     {Payload : Type u} (payload : Payload) (outside : Payload → Nat → Basic.CachedModel) :
     (Observation.Basic.computation
-      (IntegrationReplay.control (PathObservation.program observed.entry.source policy)) query count).run
+      (Queries.control (PathObservation.program observed.entry.source policy)) query count).run
         (Boundary.Trace.overlay observed.recorded.trace (outside payload)) =
           ⟨.ok observed.recorded.observation, observed.recorded.trace⟩ := by
   rw [observed.recorded.eq_record]

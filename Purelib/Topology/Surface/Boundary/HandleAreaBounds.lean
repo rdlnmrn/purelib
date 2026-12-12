@@ -13,8 +13,8 @@ import Purelib.LinearAlgebra.Alternating.Handle.Basic
 
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Topology.Surface.Boundary.NormalFormArea
-public import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.CCL.Calculus.WeightedAggregateBudget
+public import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+import Purelib.Approximation.Rational.Budget.WeightedAggregate
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
@@ -32,7 +32,7 @@ open Purelib.Approximation
 
 open Purelib.Approximation.Rational.Budget
 
-open Purelib.CCL.Calculus
+open Purelib.Approximation.Rational.Budget
 
 open Purelib.Data
 
@@ -45,8 +45,6 @@ open Purelib.Data.List
 open Purelib.Data.Rat
 
 open Purelib.LinearAlgebra.Alternating
-
-open Purelib.Riemann.Readings
 
 open Purelib.Topology.Polygon
 
@@ -68,7 +66,7 @@ namespace Purelib.Topology.Surface.Boundary.HandleAreaBounds
 
 open Purelib.Topology.Surface.Boundary.NormalFormArea
 open _root_.Purelib.Topology.Surface.Boundary renaming NormalFormArea -> NormalFormArea
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint edgeArea)
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -214,6 +212,6 @@ theorem sampledHandleArea_accurate {count : Nat} (raw : List (PivotIndices count
   exact (PrimitivePoint.area_difference_bound nonnegative errorNonnegative small
     (bounded pair member).1 (bounded pair member).2 (accurate pair member).1 (accurate pair member).2).trans
     ((Arithmetic.mul_le_mul_of_nonneg_left_direct paid weightNonnegative).trans
-      (WeightedAggregateBudget.weighted_perTerm_le positive weightNonnegative raw.length))
+      (WeightedAggregate.weighted_perTerm_le positive weightNonnegative raw.length))
 
 end Purelib.Topology.Surface.Boundary.HandleAreaBounds

@@ -3,17 +3,22 @@ module
 import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Source.Footprint
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.SourceCorners
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Source
-public import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.OrdinaryLoss
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.OrdinaryLoss
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Payment
 import Purelib.Curves.Superelliptic.Differentials.FaceProbes.PositiveTriangle
-public import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint
 public import Purelib.Curves.Superelliptic.Differentials.FaceProbes.Protected
 public import Purelib.Curves.Superelliptic.Differentials.FacePrimitives.Energy.Leaf.DescendantPayment
 import Purelib.Curves.Superelliptic.Branches.MeshCoords.InverseModel.Coverage
 import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Uniform.AffineReferenceFootprint.ModelGap
 import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Uniform.AffineReferenceFootprint.Spatial
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.PaidReading
-import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Sheets
+import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Sheets
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Protected ordinary probe triangles in the actual signed ordinary assembly -/
 
@@ -31,11 +36,11 @@ open Purelib.Integration.Energy
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint
+open Purelib.Integration.InverseModel
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint
   (targetBox targetRow_box)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Mesh.Coordinates (ProbeQueries firstRow)
 open Purelib.Topology.Surface.Sewing
 open PrimitiveSewing (PrimitiveValues)

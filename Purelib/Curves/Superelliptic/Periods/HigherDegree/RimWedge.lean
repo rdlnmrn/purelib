@@ -5,6 +5,11 @@ import Purelib.Curves.Superelliptic.Periods.HigherDegree.OuterFanWedge
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.RimWedgeClocks
 import Purelib.Data.Fin.Cyclic.Successor
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Common existential dyadic depth for all closed-perimeter infinity-rim cross-chart wedges -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -17,9 +22,9 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Integration.InverseModel
+open Purelib.Roots
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid (LiftedMeshes)

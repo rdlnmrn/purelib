@@ -21,8 +21,8 @@ namespace Purelib.Integration.Exponential.Program.Source.Observation.Runner.Full
 
 open Purelib.Approximation
 open Purelib.Approximation.Gaussian.Exponential
-open Purelib.CCL.Progressive
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL
+open Purelib.Integration.CCL.Queries
 open Purelib.Computation.Query
 open Purelib.Data.Nat.Schedule
 open Purelib.Data.Rat
@@ -56,7 +56,7 @@ namespace Input
 @[expose] def selectedIndex {policy rightPolicy : Geometry.Policy} {schedule rightSchedule : PositiveStride}
     {extraDepth rightExtra : Nat} (input : Input policy rightPolicy schedule rightSchedule extraDepth rightExtra) :
     Nat :=
-  IntegrationReplay.selectedIndex (control input.retained.program) input.request
+  Queries.selectedIndex (control input.retained.program) input.request
 
 /-- Model receipt selection starts with the supplied bank and then reuses missing saved-stage receipts. -/
 @[expose] def receiptBank {policy rightPolicy : Geometry.Policy} {schedule rightSchedule : PositiveStride}

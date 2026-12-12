@@ -1,7 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventZeroFactor
-public import Purelib.RootIsolation.Subdivision.Raw.Step
+public import Purelib.Roots.Subdivision.Raw.Step
 public import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Stability
 public import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Refinement.Transport
 import Purelib.Polynomial.Winding.Box.Global
@@ -41,9 +41,9 @@ open Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius
 open Purelib.Polynomial.Dense.Gaussian.Coefficient
 open Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table (CoefficientTable)
 open Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Refinement.Transport (StableRefinement)
-open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial WindingOneTrack CertifiedName)
+open Purelib.Roots.Coherent.CoherentRoot (GaussianPolynomial WindingOneTrack CertifiedName)
 open Purelib.LinearAlgebra.Matrix.Determinant.Coherent (Reading)
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-- The original unresolved residual coefficients, read at their retained event channels.
 

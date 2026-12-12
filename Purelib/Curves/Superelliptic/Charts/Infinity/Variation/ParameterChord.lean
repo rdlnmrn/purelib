@@ -1,10 +1,12 @@
 module
 
-public import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Coordinates
+public import Purelib.Roots.Power.Frame.Preparation.Budget.Coordinates
 public import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Riemann.RootContinuation.CoherentRoot
+import Purelib.Roots.Coherent.CoherentRoot
+
+open Purelib.Roots.Coherent
 
 /-! # Paid parameter chord of one original infinity root move -/
 
@@ -19,9 +21,8 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
-open Purelib.RootIsolation.Power.Frame (Move)
-open Purelib.RootIsolation.Power.Frame.Preparation (Budget)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Power.Frame (Move)
+open Purelib.Roots.Power.Frame.Preparation (Budget)
 
 /-- The two finite endpoint comparisons and residual searches of one native parameter move.
 

@@ -2,8 +2,8 @@ module
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Append
 import Purelib.Data.List.OfFn.Nodup
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.List.Nodup
@@ -11,14 +11,13 @@ import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Pairwise
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
-import Purelib.Riemann.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
 import Purelib.Polynomial.Geometry.Grid.WindowSize
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -30,8 +29,8 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingConnected
@@ -54,19 +53,17 @@ open Purelib
 open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Data.List
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid
-open Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid.AmbientFrame
 open Purelib.Polynomial.Geometry.Grid.WindowSize
-open Purelib.Polynomial.Geometry.Grid.WindowSize
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Meshes.PuncturedGridFaces
-open Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-open _root_.Purelib.RootIsolation.SquareRoot.Grid renaming RootEdgeBank -> RootEdgeBank
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+open Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+open _root_.Purelib.Roots.SquareRoot.Grid renaming RootEdgeBank -> RootEdgeBank
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (BranchHole PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (BranchHole PuncturedFaces)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
 
@@ -81,26 +78,24 @@ theorem nodup_ofFn_injective {Alpha : Type u} {size : Nat}
 end
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryCounts
 
-namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
+namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces
 public section
 open Purelib
 open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Data.List
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid
-open Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid.AmbientFrame
 open Purelib.Polynomial.Geometry.Grid.WindowSize
-open Purelib.Polynomial.Geometry.Grid.WindowSize
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Meshes.PuncturedGridFaces
-open Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-open _root_.Purelib.RootIsolation.SquareRoot.Grid renaming RootEdgeBank -> RootEdgeBank
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+open Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+open _root_.Purelib.Roots.SquareRoot.Grid renaming RootEdgeBank -> RootEdgeBank
 
 variable {genus : Nat}
-  {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus}
-  {branches : Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
+  {curve : Hyperelliptic.Basic.HyperellipticCurve genus}
+  {branches : Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree}
-  {bank : Purelib.Curves.Hyperelliptic.Branches.BranchCellBank curve branches higher}
+  {bank : Hyperelliptic.Branches.BranchCellBank curve branches higher}
 
 /-- Completeness and pairwise branch separation count the actual hole list; the producer's list order and choice of
 checked grid are immaterial.
@@ -112,7 +107,7 @@ theorem holes_length (faces : PuncturedGridFaces.PuncturedFaces bank) :
   let indices := faces.holes.map BranchHole.index
   let all := List.ofFn (fun index : BranchIsolation.Data.Index branches => index)
   have unique : indices.Nodup := Pairwise.pairwise_map.mpr faces.holes_pairwise
-  have allUnique : all.Nodup := Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryCounts.nodup_ofFn_injective _ (fun _ _
+  have allUnique : all.Nodup := Hyperelliptic.Meshes.PuncturedGrid.BoundaryCounts.nodup_ofFn_injective _ (fun _ _
     same => same)
   have forward : ∀ index ∈ indices, index ∈ all := fun index _ => OfFn.Basic.mem_ofFn.mpr ⟨index, rfl⟩
   have backward : ∀ index ∈ all, index ∈ indices := by
@@ -137,7 +132,7 @@ theorem regulars_degree (faces : PuncturedGridFaces.PuncturedFaces bank) :
   exact faces.length_eq
 
 end
-end Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
+end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.PuncturedFaces
 
 namespace Purelib.Polynomial.Geometry.Grid.FramedClearGrid.AmbientFrame
 public section
@@ -145,14 +140,12 @@ open Purelib
 open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Data.List
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid
-open Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid.AmbientFrame
 open Purelib.Polynomial.Geometry.Grid.WindowSize
-open Purelib.Polynomial.Geometry.Grid.WindowSize
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Meshes.PuncturedGridFaces
-open Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-open _root_.Purelib.RootIsolation.SquareRoot.Grid renaming RootEdgeBank -> RootEdgeBank
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+open Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+open _root_.Purelib.Roots.SquareRoot.Grid renaming RootEdgeBank -> RootEdgeBank
 
 variable {polynomial : Purelib.Polynomial.Geometry.ClearPath.GaussianPolynomial}
   {ambient : Geometry.Rational.Box}
@@ -181,26 +174,24 @@ theorem boundary_edgeCount (frame : AmbientFrame grid) :
 end
 end Purelib.Polynomial.Geometry.Grid.FramedClearGrid.AmbientFrame
 
-namespace Purelib.Riemann.Meshes.LiftedPuncturedGrid
+namespace Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
 public section
 open Purelib
 open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Data.List
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid
-open Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid.AmbientFrame
 open Purelib.Polynomial.Geometry.Grid.WindowSize
-open Purelib.Polynomial.Geometry.Grid.WindowSize
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Meshes.PuncturedGridFaces
-open Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-open _root_.Purelib.RootIsolation.SquareRoot.Grid renaming RootEdgeBank -> RootEdgeBank
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+open Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+open _root_.Purelib.Roots.SquareRoot.Grid renaming RootEdgeBank -> RootEdgeBank
 
 variable {genus : Nat}
-  {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus}
-  {branches : Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
+  {curve : Hyperelliptic.Basic.HyperellipticCurve genus}
+  {branches : Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree}
-  {base : Purelib.Riemann.Meshes.FramedPuncturedGrid curve branches higher}
+  {base : Hyperelliptic.Meshes.FramedPuncturedGrid curve branches higher}
 
 /-- The actual lifted boundary-loop count equals the branch degree plus the parity-dependent exterior-loop count. -/
 theorem boundaryLoops_count (lifted : LiftedPuncturedGrid base) :
@@ -277,4 +268,4 @@ theorem cut_boundary_count (lifted : LiftedPuncturedGrid base) :
   rw [lifted.cutPolygon.boundaryCount, lifted.faceCount]
 
 end
-end Purelib.Riemann.Meshes.LiftedPuncturedGrid
+end Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid

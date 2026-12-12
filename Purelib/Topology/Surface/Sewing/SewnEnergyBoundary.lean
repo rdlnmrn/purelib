@@ -3,7 +3,7 @@ import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Basic
 import Purelib.Integration.Energy.Polygon
 
-public import Purelib.Riemann.Readings.PrimitiveAreaBounds
+public import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.PrimitiveJumps
@@ -25,7 +25,7 @@ open Purelib.Data
 
 open Purelib.Integration.Energy
 
-open Purelib.Riemann.Readings.PrimitiveAreaBounds
+open Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 open Purelib.Topology.Polygon
 

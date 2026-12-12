@@ -18,11 +18,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartPaths
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonConnectorBank
 public import Purelib.Integration.Path.IncrementAreaJoins
@@ -36,6 +35,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PathValues
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.VertexPaths
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
 
+open Purelib.Approximation
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
+
 open Purelib.Curves
 
 open Purelib.Geometry
@@ -44,7 +48,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -59,11 +63,11 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
   {parent : Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : Branches.UniformPrimitiveSheetCompatibility.PreparedPatch parent} {data :
     UniformReciprocalModels.Data patch count}
-  {edge : Branches.ClearSheetContinuation.Subdivision.ParameterEdge} {cell :
+  {edge : ClearSheetContinuation.Subdivision.ParameterEdge} {cell :
     UniformReciprocalCover.Cell data edge}
   {regular : RegularBounds.Data cap} {model :
     UniformReciprocalRootChannels.RootModel cell}
-  {parameter target sourceTarget : Normalization.InverseRootPolynomial.Coordinate} {floor sourceFloor : Nat}
+  {parameter target sourceTarget : InverseRootPolynomial.Coordinate} {floor sourceFloor : Nat}
   {covers : SourceLocations.BasisSourceCovers parent}
 
 variable {cover : UniformReciprocalCover.Cover data}
@@ -71,7 +75,7 @@ variable {cover : UniformReciprocalCover.Cover data}
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Basic.Canonical
 
-variable {depth : Nat} {allowance : Normalization.InverseRootPolynomial.Coordinate}
+variable {depth : Nat} {allowance : InverseRootPolynomial.Coordinate}
 
 variable {index minimum stage : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
@@ -87,10 +91,10 @@ variable {anchorBank : UniformReciprocalPrimitives.PrimitiveCells data index
 
 namespace Paths
 
-variable {joinTarget : Normalization.InverseRootPolynomial.Coordinate} {radialDepth : Nat}
+variable {joinTarget : InverseRootPolynomial.Coordinate} {radialDepth : Nat}
 
 /-- Insert each actual cached incoming connector before its original interval chart block, retaining interval order. -/
-@[expose] def joinedBlocks (incoming : Normalization.InverseRootPolynomial.Gaussian) :
+@[expose] def joinedBlocks (incoming : InverseRootPolynomial.Gaussian) :
     {intervals : List (CommonCover.BasisCommonInterval cover covers)} →
     {requests : CommonChartSchedule.BasisCommonChartRequests regular depth
       target allowance floor sourceFloor intervals} →
@@ -101,8 +105,8 @@ variable {joinTarget : Normalization.InverseRootPolynomial.Coordinate} {radialDe
     CommonChartPaths.BasisCommonChartRequests.Plans.Paths originals
       coefficients requests plans readings →
     CommonConnectorBank.Connectors coefficients radialDepth joinTarget
-      requests plans readings → List (Normalization.InverseRootPolynomial.Gaussian × List
-      Normalization.InverseRootPolynomial.Gaussian)
+      requests plans readings → List (InverseRootPolynomial.Gaussian × List
+      InverseRootPolynomial.Gaussian)
   | _, .nil, _, _, _, _ => []
   | _, .cons _ .nil, _, _, paths, _ => [(incoming, paths.1.paired.pairs.map Prod.snd)]
   | _, .cons _ (.cons _ _), _, _, paths, connectors =>
@@ -113,7 +117,7 @@ variable {joinTarget : Normalization.InverseRootPolynomial.Coordinate} {radialDe
 /-- Compose the complete connected parent summary from the cached interval summaries and actual incoming connectors.
 
 Each connector is prepended to its retained block and the full polygon of block totals is preserved. -/
-@[expose] def joinedSummary (incoming : Normalization.InverseRootPolynomial.Gaussian) :
+@[expose] def joinedSummary (incoming : InverseRootPolynomial.Gaussian) :
     {intervals : List (CommonCover.BasisCommonInterval cover covers)} →
     {requests : CommonChartSchedule.BasisCommonChartRequests regular depth
       target allowance floor sourceFloor intervals} →
@@ -137,7 +141,7 @@ Each connector is prepended to its retained block and the full polygon of block 
         connectors.1.increment paths.2 connectors.2)
 
 /-- Removing the incoming connectors recovers exactly the original retained chart blocks. -/
-theorem joinedBlocks_original (incoming : Normalization.InverseRootPolynomial.Gaussian) :
+theorem joinedBlocks_original (incoming : InverseRootPolynomial.Gaussian) :
     {intervals : List (CommonCover.BasisCommonInterval cover covers)} →
     {requests : CommonChartSchedule.BasisCommonChartRequests regular depth
       target allowance floor sourceFloor intervals} →
@@ -159,7 +163,7 @@ theorem joinedBlocks_original (incoming : Normalization.InverseRootPolynomial.Ga
         connectors.1.increment paths.2 connectors.2)
 
 /-- There is one connected block for each original common interval. -/
-theorem joinedBlocks_count (incoming : Normalization.InverseRootPolynomial.Gaussian)
+theorem joinedBlocks_count (incoming : InverseRootPolynomial.Gaussian)
     {intervals : List (CommonCover.BasisCommonInterval cover covers)}
     {requests : CommonChartSchedule.BasisCommonChartRequests regular depth
       target allowance floor sourceFloor intervals}

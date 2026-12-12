@@ -22,11 +22,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 public import Purelib.Integration.Path.ConjugateIncrementComparison
 import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonIncrementArea
 import Purelib.Integration.Path.DyadicConjugateIncrementComparison
 import Mathlib.Algebra.Ring.Defs
@@ -34,9 +34,12 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
@@ -45,7 +48,7 @@ open Purelib.Curves
 open Purelib.Data
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 /-! Full conjugate increment-area comparison on each owned common interval.
 The actual shared polynomial pair removes local primitive origins. -/
@@ -69,7 +72,7 @@ variable {genus count otherCount : Nat} {curve : Basic.HyperellipticCurve genus}
     UniformReciprocalCover.Cover otherData}
   {regular : RegularBounds.Data cap} {common :
     UniformReciprocalCommonCover.CommonCover firstCover secondCover}
-  {target : Normalization.InverseRootPolynomial.Coordinate} {minimum stage depth : Nat} {box otherBox :
+  {target : InverseRootPolynomial.Coordinate} {minimum stage depth : Nat} {box otherBox :
     Rational.Box}
   {sample : Cap.Primitives.Sample cap differential stage box}
   {otherSample : Cap.Primitives.Sample cap other stage otherBox}

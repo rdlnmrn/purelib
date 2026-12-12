@@ -19,15 +19,15 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
 import Purelib.Geometry.Rectangle.SourceIntervals
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularSegmentRefinement
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Geometry.Rectangle.Partition.RectangularSegmentRefinement
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.IndexedSourceSplits
-public import Purelib.Riemann.Integration.RectangularAxisParameterRange
+public import Purelib.Integration.Rectangular.RectangularAxisParameterRange
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -47,13 +47,21 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedParentSplitSelection
-import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitSelection
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+
+open Purelib.Integration.InverseModel
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -67,11 +75,11 @@ section
 
 open Purelib.Curves
 open Purelib.Geometry
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Data.Rat.Fraction.Compatibility
 variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
@@ -120,8 +128,8 @@ namespace SourceBlockParameters
 
 /-- Every retained mesh cut lies outside the interior of an original physical block in either orientation. -/
 theorem signed_outside {columns rows : Nat} {geometry : RectangularInverseModels.Geometry columns rows}
-    {cuts : Paths.RectangularSegmentSplitting.GridCuts geometry} {meshBox : Rational.Box}
-    (mesh : Meshes.RectangularObservationMesh.ObservationMesh cuts meshBox) (vertical forward : Bool)
+    {cuts : RectangularSegmentSplitting.GridCuts geometry} {meshBox : Rational.Box}
+    (mesh : RectangularObservationMesh.ObservationMesh cuts meshBox) (vertical forward : Bool)
     {physical : PreparedAxisPartitions.Interval} (member : physical ∈
       Rectangle.SourceIntervals.axisIntervals mesh vertical)
     {point : InverseRootPolynomial.Gaussian} (present : point ∈ mesh.points) :
@@ -170,7 +178,7 @@ structure SourceBlockParameters (evaluated :
     SourceBlockParameters.sourceAxisFirst evaluated index vertical forward <
     SourceBlockParameters.sourceAxisLast evaluated index vertical forward
   /-- The executable parent parameter range corresponding to the signed physical interval. -/ parameters :
-    Integration.RectangularAxisParameterRange.AxisParameterRange
+    RectangularAxisParameterRange.AxisParameterRange
     (SourceBlockParameters.sourceAxisFirst evaluated index vertical forward)
     (SourceBlockParameters.sourceAxisLast evaluated index vertical forward)
       (SourceBlockParameters.signedInterval forward physical)
@@ -212,9 +220,9 @@ Retained mesh cuts certify that both physical endpoints lie in the selected pare
     (SourceBlockParameters.signedAxis vertical forward)
     (SourceBlockParameters.blockMidpoint forward physical) lower upper
   let split := IndexedSourceSplits.sourceSplit evaluated found.index
-  have firstPoint := Paths.RectangularSegmentRefinement.coordinate_point_mem
+  have firstPoint := RectangularSegmentRefinement.coordinate_point_mem
     split.split split.split.partition.lower_mem
-  have lastPoint := Paths.RectangularSegmentRefinement.coordinate_point_mem
+  have lastPoint := RectangularSegmentRefinement.coordinate_point_mem
     split.split split.split.partition.upper_mem
   rw [PreparedSegmentCuts.point_zero] at firstPoint
   rw [PreparedSegmentCuts.point_one] at lastPoint
@@ -239,7 +247,7 @@ Retained mesh cuts certify that both physical endpoints lie in the selected pare
     · exact (not_lt_of_ge (bound.trans between.1.le) found.upper).elim
     · exact bound
   have ordered := found.lower.trans_lt found.upper
-  exact ⟨found.index, ordered, Integration.RectangularAxisParameterRange.AxisParameterRange.build _ _ _ ordered
+  exact ⟨found.index, ordered, RectangularAxisParameterRange.AxisParameterRange.build _ _ _ ordered
     ⟨firstBound, lastBound⟩⟩
 
 end SourceBlockParameters
@@ -302,7 +310,7 @@ theorem correspondence {evaluated :
     (sheet : Fin 2) (position : Fin base.faces.regulars.length)
     (present : physical ∈ Rectangle.SourceIntervals.axisIntervals ((request.entries.get sheet).meshes.entries.get
       position) vertical) :
-    Paths.RectangularSegmentRefinement.Subinterval
+    RectangularSegmentRefinement.Subinterval
       (IndexedSourceSplits.sourceSplit evaluated block.index).split
       block.parameters.range :=
   IndexedSourceSplits.locateIndexedSourceInterval selected member request

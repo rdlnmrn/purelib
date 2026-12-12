@@ -33,7 +33,7 @@ open Purelib.Curves.Legendre.Degeneration.CoordinateChannels (Profile)
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 variable {site : Fin 2} {parameter base : Canonical} {source : CoherentNamed}
   {unit : Owner ((unitPolynomial site).eval base)}

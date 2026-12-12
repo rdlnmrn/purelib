@@ -8,7 +8,7 @@ import Purelib.Polynomial.Geometry.ClearPath
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-public import Purelib.Polynomial.Geometry.Grid.FromStates
+public import Purelib.Polynomial.Geometry.Grid.Vertices
 public import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Refinement

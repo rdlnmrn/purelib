@@ -1,30 +1,29 @@
 module
 
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
+import Purelib.Roots.Power.Frame.Preparation.Budget
 import Purelib.Data.Gaussian.Power.Bounds
 import Purelib.Data.Gaussian.Power
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Geometry.Rational.Box.Bounds
 
+import Purelib.Roots.Power.Frame.Preparation.Budget.Coordinates
 
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Coordinates
-
-import Purelib.RootIsolation.Power.Frame.Preparation.Segment
+import Purelib.Roots.Power.Frame.Preparation.Segment
 
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Sewing
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Corners
-public import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
+public import Purelib.Roots.Power.Mesh.Edges.Coordinates
 import Purelib.Curves.Superelliptic.Branches.Mesh
 import Purelib.Curves.Superelliptic.Charts.Branch
 import Purelib.Curves.Superelliptic.Branches.Grid
 import Purelib.Curves.Superelliptic.Branches.Punctures
-import Purelib.RootIsolation.Power.Grid.FrameBank
-import Purelib.RootIsolation.Power.Grid.EdgeBank
-import Purelib.RootIsolation.Power.Frame.Preparation.Region
-import Purelib.RootIsolation.Power.Mesh
-import Purelib.RootIsolation.Power.Mesh.Edges
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Grid.FrameBank
+import Purelib.Roots.Power.Grid.EdgeBank
+import Purelib.Roots.Power.Frame.Preparation.Region
+import Purelib.Roots.Power.Mesh
+import Purelib.Roots.Power.Mesh.Edges
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Equivalence
@@ -40,6 +39,8 @@ import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Coherent
 
 open Purelib.Approximation.Rational
 open Purelib.Data.Rat.Fraction
@@ -58,15 +59,14 @@ public section
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors
 
 open Purelib
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ScalarBudget
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ScalarBudget
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Data.Gaussian.Norm.Basic (normSq normSq_nonneg normSq_eq_zero)
 open Purelib.Data.Gaussian.Power.Bounds
 open Purelib.Polynomial
-open Purelib.RootIsolation.Power.Frame.Preparation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank (Entry)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank (Entry)
 open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence
@@ -82,8 +82,8 @@ variable {sheets : Nat}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchGrid neighborhoods higher}
   {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : Refinement cells chosenDepth} {exteriors : Exteriors refined}
 
 namespace Occurrence
@@ -547,8 +547,8 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid.Punctur
 open Purelib
 open Purelib.Data
 open Purelib.Polynomial
-open Purelib.RootIsolation.Power.Frame.Preparation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget (Mesh)
+open Purelib.Roots.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget (Mesh)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
@@ -557,8 +557,8 @@ variable {chosenDepth sheets : Nat}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchGrid neighborhoods higher}
   {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
-  {frames : RootIsolation.Power.Grid.FrameBank bank.grid degree}
-  {edges : RootIsolation.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
+  {frames : Roots.Power.Grid.FrameBank bank.grid degree}
+  {edges : Roots.Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges}
   {refined : Refinement cells chosenDepth}
 
 /-- Actual signed endpoint programs in two retained cells agree through their original shared-corner transport.

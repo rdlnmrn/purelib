@@ -183,7 +183,6 @@ open Purelib.Data.CCL.Encoding
 open Purelib.Data.Rat
 open Purelib.Geometry.Projective
 open Purelib.Measure
-open Purelib.Riemann.Integration
 /-- The requested squared-probe block budget makes two completed-prefix realizing expectations strictly closer than
 epsilon. -/
 theorem prefixFamilySquaredProbe_expectations_pairwise_separation_lt_requested

@@ -5,7 +5,7 @@ public import Purelib.Curves.Superelliptic.Branches.BoundaryStrip.Faces.Refineme
 import Purelib.Curves.Superelliptic.Branches.CollarFilling.OuterWall.Rows
 import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision.Coordinates
 import Purelib.Data.Fin.Product.Code
-import Purelib.RootIsolation.Power.Mesh.Edges.Coordinates
+import Purelib.Roots.Power.Mesh.Edges.Coordinates
 
 /-! # Actual annular fan images along their original reversed fine-host side -/
 
@@ -17,7 +17,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Framed (ChartDomains)
 
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary.Continuations.Lift.Cycle.BranchOverlaps
@@ -27,7 +27,7 @@ namespace ParameterPath.Polygon.Collar.SeparatedBalancedPreparation.AnnularQuery
 open BoundaryCurve
 open Purelib.Data.Fin.Product
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 
 set_option cleanup.letToHave false in
 /-- Compare the two actual saved annular image channels at the exact reverse fine clock. -/

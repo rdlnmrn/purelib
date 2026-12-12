@@ -6,9 +6,11 @@ public import Purelib.Topology.Chain.PathBoundary
 public import Purelib.Topology.Polygon.Stokes
 public import Purelib.Data.Vector.Basic
 public import Purelib.Geometry.Path.Gaussian.Lifted.Basic
-public import Purelib.Riemann.RootContinuation.SquareRootSidecar
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Exact algebraic primitives and original endpoint banks
@@ -32,7 +34,6 @@ open Purelib.Topology.Chain
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedCell LiftedPath)
-open Purelib.Riemann.RootContinuation
 open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 
 /-- A cached exact differential check on two original quadratic expressions.

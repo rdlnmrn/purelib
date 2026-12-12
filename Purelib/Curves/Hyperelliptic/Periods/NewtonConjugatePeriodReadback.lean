@@ -1,0 +1,163 @@
+module
+import Purelib.Algebra.FiniteSum.Fin
+import Purelib.Curves.Hyperelliptic.Basic
+import Purelib.Curves.Hyperelliptic.Branches.Cuts
+import Purelib.Data.Gaussian.Basic
+
+import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBasedBranchTours
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+import Purelib.Polynomial.Geometry.Grid.ClearGrid
+import Purelib.Polynomial.Geometry.Grid.Extension
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+import Purelib.Topology.Surface.Sewing.SewingRetraction
+public import Purelib.Curves.Hyperelliptic.Meshes.Newton.OriginalPeriodArea
+
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices
+
+@[expose] public section
+
+/-! The extracted conjugate period term reads the actual corrected A/B
+words and agrees with the original Hermitian area on the diagonal. -/
+namespace Purelib.Curves.Hyperelliptic.Periods.NewtonConjugatePeriodReadback
+
+open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
+open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
+open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
+open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
+open Purelib.Curves.Hyperelliptic.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid (BasedBranchBank)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank (Ordered)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs.Ordered (Paired)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms (Prepared)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonGrid)
+open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
+open Purelib.Topology.Mesh.RetracingWords (wordArea AreaTerm)
+open Purelib.Topology.Polygon.Stokes (OrientedEdge)
+open Purelib.Topology.Surface.Sewing.SewingRetraction (wordValue)
+open Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples (CachedSample)
+open Purelib.Integration.Path.BoundaryRibbon (area)
+open Purelib.Algebra.FiniteSum.Fin (sumFin)
+open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
+open Purelib.Approximation.Rational.Budget.Aggregate (perTerm perTerm_positive)
+
+variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
+  Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
+  {higher : 1 < curve.polynomial.natDegree} {base : FramedPuncturedGrid curve branches higher}
+  {lifted : LiftedPuncturedGrid base} {bank :
+    BasedBranchBank lifted}
+    {sheet : Fin 2}
+  {ordered :
+    Ordered bank
+    sheet} {paired : Paired ordered}
+    (prepared : Prepared paired)
+  {fine : Polynomial.Geometry.Grid.ClearGrid curve.polynomial
+    (Curves.Hyperelliptic.Branches.Cuts.Ambient curve)}
+  (included : Polynomial.Geometry.Grid.Extension.CoordinateInclusion base.bank.grid fine)
+  {frames : Roots.SquareRoot.Grid.RootFrames fine} (edges :
+    Roots.SquareRoot.Grid.RootEdgeBank frames) (vertices :
+    Roots.SquareRoot.Grid.LiftedVertices.VertexBank fine)
+
+open Purelib.Algebra in
+open Purelib.Topology in
+open Purelib.Data in
+open Purelib.Roots in
+/-- Compute the conjugate/value A–B period pairing on the actual resplit lifted words.
+
+Conjugate only the first valuation and retain the chosen new sheet, coordinate inclusion, edge bank and vertex bank for
+both ordered words. -/
+def conjugateResplitPeriodArea (newSheet : Fin 2)
+    (first second : OrientedEdge vertices.count → Gaussian.Basic.Canonical) : Gaussian :=
+  sumFin fun cycle : Fin genus =>
+    Gaussian.Basic.conj (wordValue first (edges.indexedEdges vertices
+      (included.resplit (prepared.aWalk cycle).closed.walk (VertexBank.coordinate_onGrid
+        lifted.vertices _)) newSheet)) *
+      wordValue second (edges.indexedEdges vertices
+        (included.resplit (prepared.bWalk cycle).closed.walk
+          (VertexBank.coordinate_onGrid lifted.vertices _)) newSheet) -
+    Gaussian.Basic.conj (wordValue first (edges.indexedEdges vertices
+      (included.resplit (prepared.bWalk cycle).closed.walk (VertexBank.coordinate_onGrid
+        lifted.vertices _)) newSheet)) *
+      wordValue second (edges.indexedEdges vertices
+        (included.resplit (prepared.aWalk cycle).closed.walk
+          (VertexBank.coordinate_onGrid lifted.vertices _)) newSheet)
+
+open Purelib.Topology in
+open Purelib.Data in
+/-- Conjugating each edge value commutes with the finite ordered word sum. -/
+private theorem word_conj {count : Nat} (value : OrientedEdge count → Gaussian.Basic.Canonical) (word : List
+  (OrientedEdge count)) :
+    wordValue (fun edge => Gaussian.Basic.conj (value edge)) word =
+      Gaussian.Basic.conj (wordValue value word) := by
+  induction word with
+  | nil => rfl
+  | cons edge rest ih =>
+      change Gaussian.Basic.conj (value edge) + wordValue _ rest =
+        Gaussian.Basic.conj (value edge + wordValue value rest)
+      rw [ih, Gaussian.Basic.conj_add]
+
+open Purelib.Algebra in
+open Purelib.Curves in
+open Purelib.Integration in
+open Purelib.Topology in
+open Purelib.Data in
+open Purelib.Roots in
+/-- Bilinear polarization extracts exactly the conjugate/value pairing on the retained corrected words.
+
+The same prepared A/B walks, resplitting and lifted banks occur in the original area and extracted pairing. -/
+theorem extract_conjugate_resplit (newSheet : Fin 2)
+    (first second : OrientedEdge vertices.count → Gaussian.Basic.Canonical) :
+    BilinearPolarization.extract (fun coefficient =>
+      Hyperelliptic.Meshes.Newton.OriginalPeriodArea.resplitPeriodArea prepared included edges vertices newSheet
+      (BilinearPolarization.mix (fun edge =>
+        Gaussian.Basic.conj (first edge)) second coefficient)) =
+      conjugateResplitPeriodArea prepared included edges vertices newSheet first second := by
+  unfold Hyperelliptic.Meshes.Newton.OriginalPeriodArea.resplitPeriodArea conjugateResplitPeriodArea
+  rw [BilinearPolarization.extract_sum]
+  apply FiniteSum.Fin.sumFin_congr
+  intro cycle
+  let aWord := edges.indexedEdges vertices
+    (included.resplit (prepared.aWalk cycle).closed.walk (VertexBank.coordinate_onGrid
+      lifted.vertices _)) newSheet
+  let bWord := edges.indexedEdges vertices
+    (included.resplit (prepared.bWalk cycle).closed.walk (VertexBank.coordinate_onGrid
+      lifted.vertices _)) newSheet
+  calc
+    _ = BilinearPolarization.extract (fun coefficient =>
+      area
+        (Gaussian.Basic.conj (Gaussian.Basic.conj (wordValue first
+          aWord)) +
+          coefficient * wordValue second aWord)
+        (Gaussian.Basic.conj (Gaussian.Basic.conj (wordValue first
+          bWord)) +
+          coefficient * wordValue second bWord)) :=
+      BilinearPolarization.extract_congr (fun coefficient =>
+        by
+        rw [BilinearPolarization.word_mix,
+          BilinearPolarization.word_mix, word_conj,
+          word_conj])
+    _ = _ := BilinearPolarization.extract_area _ _ _ _
+
+open Purelib.Algebra in
+open Purelib.Curves in
+open Purelib.Data in
+/-- On equal valuations, the conjugate resplit period pairing equals the original Hermitian period area. -/
+theorem conjugateResplitPeriodArea_diagonal (newSheet : Fin 2)
+    (value : OrientedEdge vertices.count → Gaussian.Basic.Canonical) :
+    conjugateResplitPeriodArea prepared included edges vertices newSheet value value =
+      Hyperelliptic.Meshes.Newton.OriginalPeriodArea.resplitPeriodArea prepared included edges vertices newSheet value
+        := by
+  unfold conjugateResplitPeriodArea Hyperelliptic.Meshes.Newton.OriginalPeriodArea.resplitPeriodArea
+  apply FiniteSum.Fin.sumFin_congr
+  intro cycle
+  rfl
+
+end Purelib.Curves.Hyperelliptic.Periods.NewtonConjugatePeriodReadback

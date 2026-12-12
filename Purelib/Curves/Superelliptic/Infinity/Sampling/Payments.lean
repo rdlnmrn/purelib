@@ -7,7 +7,6 @@ import Purelib.Curves.Superelliptic.Infinity.Sampling
 import Purelib.Curves.Superelliptic.Infinity.Coordinates
 import Purelib.Curves.Superelliptic.Basic
 import Purelib.Curves.Superelliptic.Branches.MeshCoords
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.List.DependentProduct
 import Purelib.LinearAlgebra.Gaussian.Energy
@@ -38,7 +37,7 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (Comparison)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 namespace ComponentComparison

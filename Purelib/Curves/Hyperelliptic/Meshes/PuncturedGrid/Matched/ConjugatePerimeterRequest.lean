@@ -16,14 +16,14 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.SideArea
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.SidePreparation
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.VerticalSideAreaRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.VerticalSidePreparation
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.RectangularMatchedObservationSides
-import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Integration.Readings.RectangularMatchedObservationSides
+import Purelib.Integration.Readings.RectangularObservationAssembly
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.ConjugateRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.VerticalConjugateRequest
@@ -38,20 +38,31 @@ import Purelib.Integration.Path.JoinedTrace
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularPrimitiveGluing
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-public import Purelib.Riemann.Integration.RectangularStitchedPerimeter
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularPointReadings
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Integration.RectangularMatchedPerimeter
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Rectangular.RectangularPrimitiveGluing
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+public import Purelib.Integration.Rectangular.RectangularStitchedPerimeter
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Curves.Hyperelliptic.Integration.RectangularMatchedPerimeter
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Integration.Periods
+open Purelib.Integration.Readings
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.SquareRoot.Continuation
+
+open Purelib.Geometry.Rectangle.Partition
 
 open Purelib.Curves
 
@@ -61,9 +72,9 @@ open Purelib.Data.Rat
 
 open Purelib.Geometry
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 open Purelib
 
@@ -83,7 +94,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     bank}
   {firstModels : Face.InverseModels.BranchCellBank.FaceModels frames firstFace}
     {lastModels : Face.InverseModels.BranchCellBank.FaceModels frames lastFace}
-  {start : Gaussian.Basic.Canonical} {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
+  {start : Gaussian.Basic.Canonical} {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
   {leftEntry : Face.Entries.FaceModels.Entry firstModels start owner} {rightEntry :
     Face.Entries.FaceModels.Entry lastModels start owner}
   {leftDomain : Face.Periods.PeriodDomain firstModels leftEntry.sheet} {rightDomain :
@@ -93,15 +104,15 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 
 section
 variable {leftBox rightBox : Rational.Box}
-  {leftMesh : Meshes.RectangularObservationMesh.ObservationMesh leftDomain.cuts leftBox}
-  {rightMesh : Meshes.RectangularObservationMesh.ObservationMesh rightDomain.cuts rightBox}
+  {leftMesh : RectangularObservationMesh.ObservationMesh leftDomain.cuts leftBox}
+  {rightMesh : RectangularObservationMesh.ObservationMesh rightDomain.cuts rightBox}
   {height : Fraction.Rational}
-  {side : Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide leftMesh rightMesh
+  {side : RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide leftMesh rightMesh
     (Fin.cast leftMesh.boundaryRows_eq (Fin.last leftMesh.boundaryRows))
     (Fin.cast rightMesh.boundaryRows_eq 0) height}
   {trace : side.Trace leftMesh.depth}
   {preparation : SidePreparation.MatchedSidePreparation trace}
-  {target : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+  {target : InverseRootPolynomial.Coordinate} {floor : Nat}
 
 /-- The actual top-minus-bottom perimeter difference satisfies the conjugate comparison target with both original
 endpoint corrections retained. -/
@@ -117,20 +128,20 @@ theorem MatchedSidePreparation.AreaRequest.conjugate_top_sub_bottom_accurate
       stage)
     (secondRight : Face.PrimitiveData.DomainPrimitives rightDomain secondDifferential
       stage)
-    (left : Periods.CenteredBilinearPath.Sample (fun vertex => ⟨conj ((trace.leftReadings firstLeft.anchors
+    (left : CenteredBilinearPath.Sample (fun vertex => ⟨conj ((trace.leftReadings firstLeft.anchors
       firstLeft.offsets).values vertex),
       (trace.leftReadings secondLeft.anchors secondLeft.offsets).values vertex⟩))
-    (right : Periods.CenteredBilinearPath.Sample (fun vertex => ⟨conj ((trace.rightReadings firstRight.anchors
+    (right : CenteredBilinearPath.Sample (fun vertex => ⟨conj ((trace.rightReadings firstRight.anchors
       firstRight.offsets).values vertex),
       (trace.rightReadings secondRight.anchors secondRight.offsets).values vertex⟩))
     (depthEq : leftMesh.depth = rightMesh.depth)
     (leftEdge : height = leftMesh.partition.y.intervals[Fin.cast leftMesh.boundaryRows_eq (Fin.last
       leftMesh.boundaryRows)].upper)
     (rightEdge : height = rightMesh.partition.y.intervals[Fin.cast rightMesh.boundaryRows_eq 0].lower)
-    (leftAssembly : Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly leftMesh
+    (leftAssembly : RectangularObservationAssembly.ObservationMesh.ClippedAssembly leftMesh
       (fun column row point => ⟨conj (firstLeft.anchors.alignedValue firstLeft.offsets column row point),
         secondLeft.anchors.alignedValue secondLeft.offsets column row point⟩))
-    (rightAssembly : Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly rightMesh
+    (rightAssembly : RectangularObservationAssembly.ObservationMesh.ClippedAssembly rightMesh
       (fun column row point => ⟨conj (firstRight.anchors.alignedValue firstRight.offsets column row point),
         secondRight.anchors.alignedValue secondRight.offsets column row point⟩))
     (leftPerimeter : leftAssembly.Perimeter) (rightPerimeter : rightAssembly.Perimeter) :
@@ -152,16 +163,16 @@ end
 
 section
 variable {leftBox rightBox : Rational.Box}
-  {leftMesh : Meshes.RectangularObservationMesh.ObservationMesh leftDomain.cuts leftBox}
-  {rightMesh : Meshes.RectangularObservationMesh.ObservationMesh rightDomain.cuts rightBox}
+  {leftMesh : RectangularObservationMesh.ObservationMesh leftDomain.cuts leftBox}
+  {rightMesh : RectangularObservationMesh.ObservationMesh rightDomain.cuts rightBox}
   {horizontal : Fraction.Rational}
-  {side : Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide leftMesh rightMesh
+  {side : RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide leftMesh rightMesh
     (Fin.cast leftMesh.boundaryColumns_eq (Fin.last leftMesh.boundaryColumns))
     (Fin.cast rightMesh.boundaryColumns_eq 0) horizontal}
   {trace : side.Trace leftMesh.depth}
   {preparation : VerticalSidePreparation.MatchedVerticalSidePreparation
     trace}
-  {target : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+  {target : InverseRootPolynomial.Coordinate} {floor : Nat}
 
 /-- The actual right-minus-left perimeter difference satisfies the conjugate comparison target with both original
 endpoint corrections retained. -/
@@ -178,20 +189,20 @@ theorem MatchedVerticalSidePreparation.AreaRequest.conjugate_right_sub_left_accu
       stage)
     (secondRight : Face.PrimitiveData.DomainPrimitives rightDomain secondDifferential
       stage)
-    (left : Periods.CenteredBilinearPath.Sample (fun vertex => ⟨conj ((trace.leftReadings firstLeft.anchors
+    (left : CenteredBilinearPath.Sample (fun vertex => ⟨conj ((trace.leftReadings firstLeft.anchors
       firstLeft.offsets).values vertex),
       (trace.leftReadings secondLeft.anchors secondLeft.offsets).values vertex⟩))
-    (right : Periods.CenteredBilinearPath.Sample (fun vertex => ⟨conj ((trace.rightReadings firstRight.anchors
+    (right : CenteredBilinearPath.Sample (fun vertex => ⟨conj ((trace.rightReadings firstRight.anchors
       firstRight.offsets).values vertex),
       (trace.rightReadings secondRight.anchors secondRight.offsets).values vertex⟩))
     (depthEq : leftMesh.depth = rightMesh.depth)
     (leftEdge : horizontal = leftMesh.partition.x.intervals[Fin.cast leftMesh.boundaryColumns_eq (Fin.last
       leftMesh.boundaryColumns)].upper)
     (rightEdge : horizontal = rightMesh.partition.x.intervals[Fin.cast rightMesh.boundaryColumns_eq 0].lower)
-    (leftAssembly : Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly leftMesh
+    (leftAssembly : RectangularObservationAssembly.ObservationMesh.ClippedAssembly leftMesh
       (fun column row point => ⟨conj (firstLeft.anchors.alignedValue firstLeft.offsets column row point),
         secondLeft.anchors.alignedValue secondLeft.offsets column row point⟩))
-    (rightAssembly : Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly rightMesh
+    (rightAssembly : RectangularObservationAssembly.ObservationMesh.ClippedAssembly rightMesh
       (fun column row point => ⟨conj (firstRight.anchors.alignedValue firstRight.offsets column row point),
         secondRight.anchors.alignedValue secondRight.offsets column row point⟩))
     (leftPerimeter : leftAssembly.Perimeter) (rightPerimeter : rightAssembly.Perimeter) :

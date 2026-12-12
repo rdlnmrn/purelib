@@ -3,7 +3,7 @@ import Purelib.Data.List.OfFn.Basic
 import Purelib.Algebra.FiniteSum.Fin
 
 import Purelib.Integration.Path.JoinedTrace
-import Purelib.Riemann.Periods.CenteredBilinearPath
+import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Integration.Path.JoinedTraceIndices
 public import Purelib.Integration.Path.CenteredPathIncrements
@@ -18,11 +18,10 @@ namespace Purelib.Integration.Polynomial.Rectangle.SampleReadback
 open Purelib.Integration.Path
 open Purelib.Integration.Polynomial
 open Purelib.Topology.Polygon
-open Purelib.Riemann.Periods
 
 open Purelib.Data.List
 
-open Purelib.Riemann.Periods.CenteredBilinearPath (Sample area)
+open Purelib.Integration.Periods.CenteredBilinearPath (Sample area)
 open Purelib.Integration.Path.JoinedTrace (VertexTrace)
 
 open Purelib.Algebra in

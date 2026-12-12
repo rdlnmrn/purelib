@@ -22,7 +22,7 @@ open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic (CoefficientCache Spe
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian.Squarefree
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table (CoefficientTable)
 open Purelib.Polynomial.Approximation.Evaluation
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation

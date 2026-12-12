@@ -25,7 +25,6 @@ open BranchGrid.PuncturedFaces.CellMeshes.Refinement
 open Exteriors.Sewing.Vertices.Meshes (Incidence)
 open Exteriors.Sewing.Vertices.Meshes.Incidence.BoundaryPreparation
 
-
 variable {sheets : Nat} {curve : Curve sheets} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree}
 

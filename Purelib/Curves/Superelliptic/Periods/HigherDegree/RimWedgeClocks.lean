@@ -1,6 +1,5 @@
 module
 
-
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.RimWedgeSchedule
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.Linearity
 public import Purelib.Curves.Superelliptic.Infinity.DiskPrimitives
@@ -19,6 +18,11 @@ import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Stage-independent pre-stage schedule and single-edge dyadic wedge defect bound for infinity rims -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -36,10 +40,10 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate.DensePrimitive (dyadicEdgeWedge)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Integration.InverseModel
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge PrimitivePoint)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (Disk)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
@@ -468,6 +472,5 @@ public theorem rimEdgeMatch_exists_depth_at
     intervalsRead payments occurrence sheet host disk chart firstRim lastRim diskObsStage diskModelStage
     leftDisk rightDisk position stepScale target stepScaleNonneg targetPos hDiskStep hOrdStep hOrdL hOrdR
     hDiskModelL hDiskModelR hFirstObs hNextObs matched
-
 
 end Purelib.Curves.Superelliptic.Periods.HigherDegree

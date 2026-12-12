@@ -2,9 +2,11 @@ module
 
 import Purelib.Polynomial.Dense.Gaussian.Approximation
 import Purelib.Approximation.Gaussian.Sequence.Constant
-import Purelib.Riemann.RootContinuation.CoherentRoot
+import Purelib.Roots.Coherent.CoherentRoot
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Name.Coherent
+
+open Purelib.Roots.Coherent
 
 /-!
 # Original-index polynomial evaluation and root residual comparisons
@@ -22,7 +24,6 @@ open Purelib.Approximation.Gaussian.Sequence (ApproximationData)
 open Purelib.Approximation.Gaussian.Sequence.Constant (constantApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (Comparison Equivalent)
 open Purelib.Geometry.Rational (Box)
-open Purelib.Riemann.RootContinuation
 open Purelib.Data.Rat.Fraction (Rational)
 
 /-- A degree-seventeen input with a lower-degree cancellation at the retained sample one. -/

@@ -6,7 +6,7 @@ public import Purelib.Integration.Energy.AffineTriangle.StarSubdivision
 public import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Geometry.Rational.Box.Gaussian.Corners
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.RootIsolation.Power.MeshCoords
+import Purelib.Roots.Power.MeshCoords
 import Purelib.Topology.Mesh.IndexedQuadrilaterals.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -35,13 +35,12 @@ open Purelib.Polynomial
 open Dense.Gaussian
 open Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Primitive.Certificate (DensePrimitive)
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 open Purelib.Geometry.Rational
 open Purelib.Approximation.Rational.Geometric
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots.Power.Frame.Preparation
 open Region.Budget
 open Region.Budget.Mesh
-open Purelib.Riemann.Normalization
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector NonzeroGaussianVector)
 open Purelib.Algebra.FiniteSum.Fin
 

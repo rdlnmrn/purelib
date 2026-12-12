@@ -3,14 +3,14 @@ import Purelib.Examples.Curves.Legendre.Crossings.UpperZero
 import Purelib.Examples.Curves.Legendre.Loops.One
 public import Purelib.Examples.Curves.Legendre.PeriodTransport
 
-import Purelib.Examples.Riemann.ExplicitLegendreNormalizedAcquisition
+import Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendreNormalizedAcquisition
 public import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Curves.Legendre.Acquisition.Automatic.Periods
 public import Purelib.Curves.Legendre.Paths
 public import Purelib.Curves.Legendre.PeriodMonodromy
 import Purelib.Curves.Legendre.Periods.Fibre
-public import Purelib.Riemann.Periods.PeriodMatrix
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 public import Purelib.Topology.Knot.Braid.ThreeStrand.Word
 
 public section
@@ -24,13 +24,13 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Curves
 open Purelib.Curves.Legendre.Acquisition.Automatic
 open Purelib.Examples
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Topology.Knot.Braid
 
 /-- The normalized period owner retained at the common Legendre base frame. -/
 @[expose] def base (token : Unit) :
     Legendre.PeriodMonodromy.NormalizedData Curves.Legendre.Crossings.UpperZero.sourceFrame where
-  normalized := Riemann.ExplicitLegendreNormalizedAcquisition.normalized token
+  normalized := Curves.Hyperelliptic.ExplicitLegendreNormalizedAcquisition.normalized token
 
 /-- Normalized monodromy and raw period transport retain exactly the same original fibre data. -/
 theorem base_toFibreData (token : Unit) :
@@ -51,7 +51,7 @@ theorem base_toFibreData (token : Unit) :
 /-- Pointwise constructive positivity of the normalized period matrix at the common Legendre base frame. -/
 @[expose] def pointwisePositivity (token : Unit) :
     PeriodMatrix.PointwisePositivity (base token).normalized :=
-  Riemann.ExplicitLegendreNormalizedAcquisition.pointwisePositivity token
+  Curves.Hyperelliptic.ExplicitLegendreNormalizedAcquisition.pointwisePositivity token
 
 /-- Unconditional standard-loop denominator preparations derived from the curve theorem's period positivity. -/
 @[expose] def standardReady (token : Unit) :

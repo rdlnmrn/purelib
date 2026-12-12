@@ -13,8 +13,8 @@ import Purelib.Integration.Energy.Polygon
 import Purelib.Topology.Chain.PathBoundary
 
 import Purelib.Data.Gaussian.Norm.Sum.Prefix
-import Purelib.Integration.Path.BoundaryRibbon
-public import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
+public import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing

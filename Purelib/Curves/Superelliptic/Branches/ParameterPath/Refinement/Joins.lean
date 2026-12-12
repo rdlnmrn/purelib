@@ -8,9 +8,9 @@ import Purelib.Curves.Superelliptic.Branches.Mesh.Corners
 import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
 import Purelib.Curves.Superelliptic.Branches.Mesh.Refinement.Occurrences
 import Purelib.Curves.Superelliptic.Branches.Mesh.Refinement.Occurrences.Coordinates
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
-import Purelib.RootIsolation.Power.Mesh.Edges
-import Purelib.RootIsolation.Power.Mesh.Exterior.Hosts
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Mesh.Edges
+import Purelib.Roots.Power.Mesh.Exterior.Hosts
 import Purelib.Topology.Chain.PathBoundary.Cyclic
 import Purelib.Data.Fin.Bijection.Path
 import Purelib.Data.Fin.Cyclic.Successor
@@ -27,8 +27,8 @@ namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
 open Purelib
 open Purelib.Data
 open Purelib.Polynomial
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Data.Fin.Cyclic
@@ -203,7 +203,7 @@ end RetainedEndpoints
 section SourceWords
 
 open Purelib.Geometry.Rational
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 open Framed (ChartDomains)
 
 variable {original : BranchGrid neighborhoods higher} {domains : ChartDomains original}

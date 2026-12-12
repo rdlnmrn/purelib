@@ -19,8 +19,8 @@ import Purelib.Data.List.Map
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Algebra.Field.Squares
 import Purelib.Algebra.Ring.Multiplication
-import Purelib.RootIsolation.Sturm.Count.Comparison
-import Purelib.RootIsolation.Sturm.Count.Interior
+import Purelib.Roots.Sturm.Count.Comparison
+import Purelib.Roots.Sturm.Count.Interior
 
 /-! The Hermitian form comparing two vertical charts related by a lower shear. -/
 
@@ -40,7 +40,7 @@ open Determinant.Laplace
 open Hermitian Hermitian.Path
 open Purelib.LinearAlgebra.PolynomialMatrix
 open Purelib.LinearAlgebra.Symplectic
-open Purelib.RootIsolation.Sturm.Count
+open Purelib.Roots.Sturm.Count
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 
 variable {n : Nat}

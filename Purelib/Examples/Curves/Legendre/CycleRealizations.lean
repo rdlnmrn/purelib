@@ -2,7 +2,7 @@ module
 public import Purelib.Examples.Curves.Legendre.Prepared.RealMinusOne
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
-import Purelib.Riemann.Topology.PreparedCycleModels
+import Purelib.Curves.Hyperelliptic.Topology.PreparedCycleModels
 import Purelib.Geometry.Path.Gaussian.Lifted.Family
 import Purelib.Geometry.Path.Gaussian.Lifted.Refinement
 
@@ -12,7 +12,7 @@ namespace Purelib.Examples.Curves.Legendre.CycleRealizations
 
 open Purelib.Curves
 open Purelib.Examples
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Examples.Curves.Legendre.Prepared
 

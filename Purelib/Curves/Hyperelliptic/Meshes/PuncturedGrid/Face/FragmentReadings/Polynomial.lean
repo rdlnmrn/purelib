@@ -1,19 +1,21 @@
 module
 
-import Purelib.Riemann.Branches.ContainedPreparedPolynomialSheets
+import Purelib.Curves.Hyperelliptic.Branches.ContainedPreparedPolynomialSheets
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentAccuracy
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Riemann.Comparison.RectangularSharedPrimitiveComparison
+import Purelib.Curves.Hyperelliptic.Comparison.RectangularSharedPrimitiveComparison
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
-import Purelib.Riemann.Paths.PreparedPathTrace
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Integration.RectangularSharedPrimitives
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Rectangular
 
 /-! # Full-polynomial comparison on the original entered split pieces
 
@@ -41,24 +43,26 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction
 open Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
 open Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment (FragmentAccuracy)
-open Purelib.Riemann.Branches.RectangularSheetGauge
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Comparison.PrimitiveEdgeComparison (PrimitiveOverlapBounds)
-open Purelib.Riemann.Integration.PreparedParentSplitting (PreparedSplitMesh)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Integration.RectangularPrimitiveModels (Primitives)
-open Purelib.Riemann.Integration.RectangularPrimitiveGluing (PrimitiveAnchors)
-open Purelib.Riemann.Integration.RectangularSharedPrimitives (SharedPrimitiveValues)
-open Purelib.Riemann.Integration.RectangularSharedPrimitives.GridPrimitiveAccuracy (shared_local_increment_bound)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
-open Purelib.Riemann.Meshes.RectangularFaceModels (RectangularPatch)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Model)
-open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
-open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry)
-open Purelib.Riemann.Paths.RectangularSegmentSplitting (SegmentPiece SegmentSplit GridCuts)
-open Purelib.Riemann.Integration.RectangularSharedPrimitives.SharedPrimitiveValues (atPoint atPoint_coordinate)
-open Purelib.RootIsolation.SquareRoot.Grid (RootFrames)
+open Purelib.Integration.Rectangular.RectangularSheetGauge
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Integration.Rectangular.PrimitiveEdgeComparison (PrimitiveOverlapBounds)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting (PreparedSplitMesh)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Integration.Rectangular.RectangularPrimitiveModels (Primitives)
+open Purelib.Integration.Rectangular.RectangularPrimitiveGluing (PrimitiveAnchors)
+open Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives (SharedPrimitiveValues)
+open Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives.GridPrimitiveAccuracy (
+  shared_local_increment_bound)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels (RectangularPatch)
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Approximation.InverseRootPolynomial (Model)
+open Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive (PrimitiveModel)
+open Purelib.Integration.InverseModel.RectangularInverseModels (Geometry)
+open Purelib.Integration.Rectangular.RectangularSegmentSplitting (SegmentPiece SegmentSplit GridCuts)
+open Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives.SharedPrimitiveValues (atPoint
+  atPoint_coordinate)
+open Purelib.Roots.SquareRoot.Grid (RootFrames)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 
 variable {genus columns rows : Nat} {curve : HyperellipticCurve genus} {branches : BranchIsolation.Data curve}
@@ -77,7 +81,7 @@ include finishInside in
 /-- The SAME original covering patch contains every admitted rational point of its original parent. -/
 private theorem patch_contains (fraction : Rational) (inside : 0 ≤ fraction ∧ fraction ≤ 1) :
     (sourcePatch.neighborhood count).box.Contains (parent.edge.point fraction) := by
-  rewrite [Riemann.Integration.PreparedParentSplitting.prepared_point_eq parent fraction, point_eq_line]
+  rewrite [Curves.Hyperelliptic.Integration.PreparedParentSplitting.prepared_point_eq parent fraction, point_eq_line]
   exact Purelib.Geometry.Rational.Box.contains_line (sourcePatch.start_inside count) finishInside inside
 
 include finishInside in
@@ -93,9 +97,9 @@ theorem polynomial_increment_le (piece : SegmentPiece geometry (parent.edge.poin
       bounds.residualCharge piece
         (quarterRadius (sourcePatch.neighborhood count).base.model.bound sourceIndex) index := by
   have firstEq : piece.firstPoint = parent.edge.point piece.interval.lower :=
-    piece.first_eq.trans (Riemann.Integration.PreparedParentSplitting.prepared_point_eq parent _).symm
+    piece.first_eq.trans (Curves.Hyperelliptic.Integration.PreparedParentSplitting.prepared_point_eq parent _).symm
   have lastEq : piece.lastPoint = parent.edge.point piece.interval.upper :=
-    piece.last_eq.trans (Riemann.Integration.PreparedParentSplitting.prepared_point_eq parent _).symm
+    piece.last_eq.trans (Curves.Hyperelliptic.Integration.PreparedParentSplitting.prepared_point_eq parent _).symm
   have firstInside : 0 ≤ piece.interval.lower ∧ piece.interval.lower ≤ 1 :=
     ⟨piece.within.1, piece.interval.ordered.le.trans piece.within.2⟩
   have lastInside : 0 ≤ piece.interval.upper ∧ piece.interval.upper ≤ 1 :=
@@ -107,7 +111,7 @@ theorem polynomial_increment_le (piece : SegmentPiece geometry (parent.edge.poin
     (by
       intro otherCount otherPatch otherInside otherSample roots otherIndex
       exact (patch.transported.cell piece.column piece.row).prepared_query_aligned
-        (entered := Riemann.Paths.PreparedPathTrace.TracedPath.build
+        (entered := Curves.Hyperelliptic.Paths.PreparedPathTrace.TracedPath.build
           (Polynomial.Geometry.ClearPath.nil (polynomial := curve.polynomial)
             (ambient := face.cell.box) face.cell.box.anchor) (.nil face.cell.box.anchor) _)
         face.cell.box.contains_anchor differential (BranchIsolation.degreePositive curve)
@@ -116,7 +120,7 @@ theorem polynomial_increment_le (piece : SegmentPiece geometry (parent.edge.poin
         otherPatch otherInside otherSample roots otherIndex)
     (primitives.dense piece.column piece.row)
     (patch.primitive_coefficient_eq (pairs := 0)
-      (entered := Riemann.Paths.PreparedPathTrace.TracedPath.build
+      (entered := Curves.Hyperelliptic.Paths.PreparedPathTrace.TracedPath.build
         (Polynomial.Geometry.ClearPath.nil (polynomial := curve.polynomial)
           (ambient := face.cell.box) face.cell.box.anchor) (.nil face.cell.box.anchor) _)
       face.cell.box.contains_anchor differential (BranchIsolation.degreePositive curve)
@@ -128,14 +132,14 @@ theorem polynomial_increment_le (piece : SegmentPiece geometry (parent.edge.poin
   rewrite [PrimitiveOverlapBounds.weight_zero, ← firstEq, ← lastEq] at original
   exact original.trans_eq (by
     rewrite [Model.refine_bound,
-      Riemann.Normalization.OwnerSeededInverseRoot.SeededNeighborhood.refine, Model.refine_bound]
+      Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot.SeededNeighborhood.refine, Model.refine_bound]
     rfl)
 
 include finishInside in
 /-- The actual shared mesh value and genuine polynomial source primitive obey the retained grid-plus-model charge. -/
 theorem shared_polynomial_increment_le
     {globalBounds : PrimitiveOverlapBounds face.clearance numerator} {tolerance : Rational}
-    (accuracy : Riemann.Integration.RectangularPrimitiveAccuracy.GridPrimitiveAccuracy globalBounds columns tolerance)
+    (accuracy : RectangularPrimitiveAccuracy.GridPrimitiveAccuracy globalBounds columns tolerance)
     {primitives : Primitives (Transitions.oriented (patch.sheets.refine accuracy.index).transitions
       (patch.sheets.refine accuracy.index).gauge) numerator}
     {anchors : PrimitiveAnchors primitives} {offsets : LinearAlgebra.Grid.Offsets anchors.edges}
@@ -143,7 +147,7 @@ theorem shared_polynomial_increment_le
     {mesh : PreparedSplitMesh cuts parents extra}
     (readings : SharedPrimitiveValues anchors offsets mesh.mesh.surface)
     {split : SegmentSplit cuts (parent.edge.point 0) (parent.edge.point 1)}
-    (member : Riemann.Integration.PreparedParentSplitting.ParentSplits.Member split mesh.splits)
+    (member : Curves.Hyperelliptic.Integration.PreparedParentSplitting.ParentSplits.Member split mesh.splits)
     (piece : SegmentPiece geometry (parent.edge.point 0) (parent.edge.point 1)) (present : piece ∈ split.pieces)
     (reached : ParentReached face.cell.box (models.frame.owners sheet) parent) :
     normSq (((atPoint readings) piece.lastPoint - (atPoint readings) piece.firstPoint) -

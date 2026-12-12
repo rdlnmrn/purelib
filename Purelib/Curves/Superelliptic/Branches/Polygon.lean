@@ -67,7 +67,7 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate (coordinatePolynomial coordinatePolynomial_eval)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Topology.Chain

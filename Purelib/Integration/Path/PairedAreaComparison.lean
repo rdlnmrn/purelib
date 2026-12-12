@@ -5,11 +5,11 @@ import Purelib.Data.List.Map
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 
 import Purelib.Integration.Path.PairedAreaBlocks
-import Purelib.Integration.Path.PairedIncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 public import Purelib.Integration.Path.PairedIncrementComparison
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -43,7 +43,7 @@ open Purelib.Data.Rat.Fraction (Rational)
   Prod.snd
 section
 open Purelib.Data.Rat
-open Purelib.Riemann.Readings
+open Purelib.Topology.Surface.Boundary
 /-- Every original pair's two-coordinate difference satisfies the common squared-norm error bound. -/
 @[reducible, expose] def PairErrors (pairs : Pairs) (error : Fraction.Rational) : Prop :=
   ∀ pair ∈ pairs, PrimitiveAreaBounds.PrimitivePoint.Bounded (pair.1.sub pair.2) error

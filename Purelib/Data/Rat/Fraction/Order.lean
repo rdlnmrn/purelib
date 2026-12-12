@@ -357,8 +357,8 @@ end PointwiseEnclosureProcess
 
 end Purelib.Measure
 
-section Purelib.Riemann.Integration.Positivity
+section Purelib.Curves.Hyperelliptic.Integration.Positivity
 
-end Purelib.Riemann.Integration.Positivity
+end Purelib.Curves.Hyperelliptic.Integration.Positivity
 
 end

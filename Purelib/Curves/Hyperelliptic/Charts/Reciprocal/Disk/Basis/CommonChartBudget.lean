@@ -27,18 +27,20 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartArea
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPrimitiveRequest
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Tactic.Ring
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -54,7 +56,7 @@ open Purelib.Geometry
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -69,11 +71,11 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
   {parent : Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : Branches.UniformPrimitiveSheetCompatibility.PreparedPatch parent} {data :
     UniformReciprocalModels.Data patch count}
-  {edge : Branches.ClearSheetContinuation.Subdivision.ParameterEdge} {cell :
+  {edge : ClearSheetContinuation.Subdivision.ParameterEdge} {cell :
     UniformReciprocalCover.Cell data edge}
   {regular : RegularBounds.Data cap} {model :
     UniformReciprocalRootChannels.RootModel cell}
-  {parameter target sourceTarget : Normalization.InverseRootPolynomial.Coordinate} {floor sourceFloor : Nat}
+  {parameter target sourceTarget : InverseRootPolynomial.Coordinate} {floor sourceFloor : Nat}
   {covers : SourceLocations.BasisSourceCovers parent}
 
 variable {cover : UniformReciprocalCover.Cover data}
@@ -81,7 +83,7 @@ variable {cover : UniformReciprocalCover.Cover data}
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Basic.Canonical
 
-variable {depth : Nat} {allowance : Normalization.InverseRootPolynomial.Coordinate}
+variable {depth : Nat} {allowance : InverseRootPolynomial.Coordinate}
 
 variable {minimum : Nat} {common : CommonCover.BasisCommonCover cover covers
   minimum}
@@ -93,15 +95,15 @@ local allowance. -/
 structure BasisCommonChartBudget (common : CommonCover.BasisCommonCover cover
   covers minimum)
     (regular : RegularBounds.Data cap) (depth : Nat) (target allowance :
-      Normalization.InverseRootPolynomial.Coordinate) (floor sourceFloor : Nat) where
+      InverseRootPolynomial.Coordinate) (floor sourceFloor : Nat) where
   /-- The cached weight for all original interval and joining-polygon errors. -/ weight :
-    Normalization.InverseRootPolynomial.Coordinate
+    InverseRootPolynomial.Coordinate
   /-- The weight uses the original interval count and retained primitive slope. -/ weight_eq : weight = 2 *
-    (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2 +
-    64 * (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate)^4 * (2 *
+    (common.intervals.length : InverseRootPolynomial.Coordinate)^2 +
+    64 * (common.intervals.length : InverseRootPolynomial.Coordinate)^4 * (2 *
       (CommonPrimitiveBounds.BasisSourceCovers.primitiveSlope covers + 1) +
       1)
-  /-- The retained common local chart allowance. -/ localAllowance : Normalization.InverseRootPolynomial.Coordinate
+  /-- The retained common local chart allowance. -/ localAllowance : InverseRootPolynomial.Coordinate
   /-- The local allowance is the minimum of one and the weighted allowance for the squared parent target. -/ local_eq :
     localAllowance = min 1 (Rational.Budget.Weighted.allowance (allowance^2) weight)
   /-- The common local allowance is positive. -/ local_positive : 0 < localAllowance
@@ -109,8 +111,8 @@ structure BasisCommonChartBudget (common : CommonCover.BasisCommonCover cover
     CommonChartSchedule.BasisCommonChartRequests regular depth target
     localAllowance floor sourceFloor common.intervals
   /-- The complete interval and joining-polygon bound is paid by the squared parent allowance. -/ paid : 2 *
-    (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2 * localAllowance^2 +
-    64 * (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate)^4 * localAllowance^2 *
+    (common.intervals.length : InverseRootPolynomial.Coordinate)^2 * localAllowance^2 +
+    64 * (common.intervals.length : InverseRootPolynomial.Coordinate)^4 * localAllowance^2 *
       (2 * (CommonPrimitiveBounds.BasisSourceCovers.primitiveSlope covers +
         1) + localAllowance^2) ≤ allowance^2
 
@@ -122,12 +124,12 @@ namespace BasisCommonChartBudget
 numerical readings. -/
 @[expose] def build (common : CommonCover.BasisCommonCover cover covers
   minimum) (regular : RegularBounds.Data cap)
-    (depth : Nat) (target allowance : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < target)
+    (depth : Nat) (target allowance : InverseRootPolynomial.Coordinate) (positive : 0 < target)
       (allowancePositive : 0 < allowance)
     (floor sourceFloor : Nat) : BasisCommonChartBudget
       common regular depth target allowance floor sourceFloor := by
-  let first := 2 * (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate)^2
-  let last := 64 * (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate)^4
+  let first := 2 * (common.intervals.length : InverseRootPolynomial.Coordinate)^2
+  let last := 64 * (common.intervals.length : InverseRootPolynomial.Coordinate)^4
   let slope := 2 * (CommonPrimitiveBounds.BasisSourceCovers.primitiveSlope
     covers + 1)
   have firstNonnegative : 0 ≤ first := Arithmetic.mul_nonneg_direct (by decide)
@@ -175,7 +177,7 @@ variable {index readingMinimum stage : Nat} {box : Rational.Box}
     {originals : CommonPrimitiveSamples.BasisSourceLocations.PrimitiveBank
     covers index}
   {coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus}
-  {primitiveTarget : Normalization.InverseRootPolynomial.Coordinate} {primitiveFloor : Nat}
+  {primitiveTarget : InverseRootPolynomial.Coordinate} {primitiveFloor : Nat}
 
 /-- The error is for the complete parent path, including the polygon of totals. -/
 theorem bounded (budget : BasisCommonChartBudget common
@@ -208,7 +210,7 @@ theorem acquisition_bounded (budget :
       anchorBank bank stage budget.requests plans}
     (paths : CommonChartPaths.BasisCommonChartRequests.Plans.Paths originals
       coefficients budget.requests plans readings)
-    {areaAllowance : Normalization.InverseRootPolynomial.Coordinate} {request :
+    {areaAllowance : InverseRootPolynomial.Coordinate} {request :
       CommonPrimitiveRequest regular common
       areaAllowance primitiveFloor}
     (acquired : request.Acquisition polynomials originals bank coefficients depth) :

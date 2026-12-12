@@ -17,6 +17,8 @@ import Purelib.Polynomial.Dense.Bivariate.Resultant.Squarefree
 import Purelib.Polynomial.Dense.Bivariate.Specialization
 import TestPurelib.Curves.Hyperelliptic.Family
 
+open Purelib.Roots
+
 /-! # Regressions for Stage 4 Gauss–Manin connection (Legendre and arbitrary genus, both parities) -/
 
 namespace TestPurelib.Curves.Hyperelliptic.GaussManinConnection
@@ -173,11 +175,11 @@ example (row : Fin 4) :
 /-- Returning-path primitive observations preserve per-row indexing on `ConnectionBank`. -/
 example {family : RegularHyperellipticFamily} {point : Canonical} (inside : family.region point)
     {base : Canonical}
-    {start finish : Purelib.Riemann.Paths.OwnerTraceReadings.Owner
+    {start finish : OwnerTraceReadings.Owner
       (((gaussManinConnectionTheorem family).atPoint point inside).fibre.val.polynomial.eval base)}
-    (path : Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
+    (path : OwnerTracePath.OwnerPath
       ((gaussManinConnectionTheorem family).atPoint point inside).fibre.val.polynomial base start base finish)
-    (join : Purelib.Riemann.Paths.OwnerTraceReadings.OwnerJoin finish start)
+    (join : OwnerTraceReadings.OwnerJoin finish start)
     (request : Fin (2 * family.genus) → Purelib.Data.Rat.AccuracyRequest)
     (row : Fin (2 * family.genus)) :=
   (((gaussManinConnectionTheorem family).atPoint point inside).bank.observePrimitives_get path join request row)

@@ -5,7 +5,7 @@ import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Basic
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Record
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Resume
 
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Contract
 
 /-! Regression checks for the retained integration program gaussian ccl replay observation contracts. -/

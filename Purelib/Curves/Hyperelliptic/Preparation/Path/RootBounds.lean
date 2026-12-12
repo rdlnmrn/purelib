@@ -16,7 +16,7 @@ import Purelib.Polynomial.Dense.Bivariate.Specialization
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Polynomial.Dense.Gaussian.Path.Bounds.Basic
-import Purelib.RootIsolation.Residual.Global.Bounds
+import Purelib.Roots.Residual.Global.Bounds
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -45,7 +45,7 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 open Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius
 open Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box (largeSquareBox)
 open Purelib.Polynomial.Dense.Gaussian.Evaluation.Norm.Weighted (weightedNormSum)
-open Purelib.RootIsolation.Residual.Global.Bounds
+open Purelib.Roots.Residual.Global.Bounds
 
 variable {family : Bivariate.Basic.DenseBivariate Canonical} {origin direction : Canonical}
   {interval : Interval.Bounds}

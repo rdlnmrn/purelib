@@ -11,7 +11,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat (Interval)
 open Purelib.Geometry.Rational
 open Purelib.Polynomial.Dense.Bivariate.Basic (DenseBivariate)
-open Purelib.RootIsolation.Owner.Family.Basic (OwnerFamily)
+open Purelib.Roots.Owner.Family.Basic (OwnerFamily)
 open RootHinge (WordComparison appendWords RefinedNormalization)
 open RootFamilyTrace (Projected)
 open RootFamilyTrace.Projected (PhaseTransport)

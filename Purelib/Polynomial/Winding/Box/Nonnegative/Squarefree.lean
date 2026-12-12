@@ -5,9 +5,9 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 public import Purelib.Polynomial.Elimination.Axis.Certificate
 public import Purelib.Polynomial.Winding.Box.Basic
-import Purelib.RootIsolation.Nonnegativity.Sequence
-import Purelib.RootIsolation.State.Negative
-import Purelib.RootIsolation.Track.Packing
+import Purelib.Roots.Nonnegativity.Sequence
+import Purelib.Roots.State.Negative
+import Purelib.Roots.Track.Packing
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Basic
@@ -45,16 +45,16 @@ public theorem quadrupledBoxWinding_nonnegative
   · exact nonnegative
   · have negative : Winding.Box.Basic.quadrupledBoxWinding p box < 0 :=
       Data.Int.Order.lt_of_not_le nonnegative
-    let initial : RootIsolation.State.Negative.NegativeState p ambient :=
+    let initial : Roots.State.Negative.NegativeState p ambient :=
       { box := box
         refinesAmbient := refines
         proper := proper
         clearance := clearance
         rawWinding_neg := negative }
-    let bound := RootIsolation.Track.Packing.packingBound squarefree ambient
-    let sequence := RootIsolation.Nonnegativity.Sequence.iterate degreeAtLeastTwo squarefree elimination
+    let bound := Roots.Track.Packing.packingBound squarefree ambient
+    let sequence := Roots.Nonnegativity.Sequence.iterate degreeAtLeastTwo squarefree elimination
       (bound + 1) initial
-    have packed := RootIsolation.Track.Packing.family_card_le_packingBound
+    have packed := Roots.Track.Packing.family_card_le_packingBound
       ((show (0 : Nat) < 2 by decide).trans_le degreeAtLeastTwo)
       squarefree sequence.tracks (fun i => (sequence.tracks i).initial)
       sequence.pairwise

@@ -10,9 +10,9 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
-import Purelib.Integration.Path.BoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.BoundaryRibbon
 import Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 public import Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -120,7 +120,6 @@ private theorem count_cancel (slope : Fraction.Rational) (depth : Nat) :
 
 end
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Geometry.Rectangle.Partition in
@@ -152,7 +151,6 @@ theorem dyadicIncrements_bounded (value : Fraction.Rational → Basic.Canonical)
       · exact (ih middleInside lastInside between.2 increment member).trans_eq (by
           rw [(half_widths first last).2, half_square])
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
@@ -189,7 +187,6 @@ theorem dyadicArea_chord_bound (value : Fraction.Rational → Basic.Canonical) {
       ring1
     _ = _ := by rw [count_cancel]; ring1
 
-open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Geometry.Rectangle.Partition in

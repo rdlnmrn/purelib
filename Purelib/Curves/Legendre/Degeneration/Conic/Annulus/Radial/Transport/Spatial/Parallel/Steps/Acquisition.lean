@@ -1,19 +1,23 @@
 module
 
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Owner.Transport
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Spine
-import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Riemann.RootContinuation.ClearBoxRootTransport
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Roots.OwnerTracePath
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+import Purelib.Roots.Continuation.ClearBoxRootTransport
+import Purelib.Roots.Continuation.RootOwnerFrames
 import Purelib.Polynomial.Winding.Polygon.Basic
-import Purelib.Riemann.Paths.ClearBoxPathWinding
+import Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
 import Purelib.Polynomial.Clearance.Box.Region
 import Purelib.Data.List.DependentProduct
 import Purelib.Polynomial.Geometry.Grid.Walks
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Readbacks and final returns on retained paid acquisition spines
 
@@ -34,16 +38,15 @@ open Purelib
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
   (ownerRootName ownerRootName_castOwnerParameter)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint finalTarget)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.RootIsolation.SquareRoot
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
-open Purelib.Riemann.Paths.ClearBoxPathWinding.ClearBoxPaths (windingPotential)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint finalTarget)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Roots.SquareRoot
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding.ClearBoxPaths (windingPotential)
 open Purelib.Polynomial.Winding.Polygon.Basic (chainRaw)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
 
@@ -51,7 +54,7 @@ variable {site : Fin 2} {parameter : Canonical} {unitQuarter : UnitCircuitQuarte
 variable {positive : (0 : Data.Rat.Fraction.Rational) < 2}
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 namespace Steps.Acquisition
 
@@ -222,8 +225,8 @@ end CachedReadbacks
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
@@ -240,7 +243,7 @@ structure LastReturn (finish : Endpoint) where
   last_eq : last = Parallel.Geometry.move elimination regular
     (Transport.Spatial.coordinate site parameter 2 unitQuarter positive finish.parameter)
   /-- The literal cached terminal middle Owner at the moved finish coordinate. -/
-  middle : Riemann.Topology.SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval last)
+  middle : SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval last)
   /-- The literal cached returned Owner at the original finish coordinate. -/
   returned : OwnerAt site parameter unitQuarter positive finish
   /-- The actual saved return owner path from the moved middle Owner back to the original finish coordinate. -/
@@ -251,9 +254,9 @@ end
 
 namespace LastReturn
 
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.RootContinuation.RootOwnerFrames (OwnerFrame OwnerSelection NameSelection)
-open Purelib.RootIsolation.SquareRoot.Owner.Transport (castOwnerParameter castOwnerParameter_heq)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Roots.Continuation.RootOwnerFrames (OwnerFrame OwnerSelection NameSelection)
+open Purelib.Roots.SquareRoot.Owner.Transport (castOwnerParameter castOwnerParameter_heq)
 
 /-- Reindex the same retained return at a geometrically equal endpoint and its identical transported owner.
 
@@ -624,7 +627,7 @@ excludes the empty branch.
     (nonempty : targets ≠ []) →
     let source := Geometry.Lines.Bank.head
       (elimination := elimination) (clearances := clearances) (regular := regular) lines
-    Riemann.Topology.SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval source.point)
+    SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval source.point)
   | [] => fun _current _reading _originalOwner _original _sourceOwner _agreement
       _paid _lines _onGrid _cached _supplied _prepared nonempty => False.elim (nonempty rfl)
   | _target :: _targets => fun _current _reading _originalOwner _original _sourceOwner _agreement
@@ -653,7 +656,7 @@ the empty branch is excluded by the actual target-list witness.
     (prepared : DetourSpine elimination clearances grid reference targets current reading originalOwner original
       sourceOwner agreement paid lines onGrid cached supplied) →
     (nonempty : targets ≠ []) →
-    Riemann.Topology.SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval
+    SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval
       (Geometry.move elimination regular (coordinate site parameter 2 unitQuarter positive current.parameter)))
   | [] => fun _current _reading _originalOwner _original _sourceOwner _agreement
       _paid _lines _onGrid _cached _supplied _prepared nonempty => False.elim (nonempty rfl)
@@ -661,7 +664,7 @@ the empty branch is excluded by the actual target-list witness.
       _paid lines _onGrid _cached _supplied prepared _nonempty =>
       let source := Geometry.Lines.Bank.head
         (elimination := elimination) (clearances := clearances) (regular := regular) lines
-      RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter
+      Roots.SquareRoot.Owner.Transport.castOwnerParameter
         (congrArg (Paths.polynomial parameter).eval source.point_eq) (entryOwner (actual := actual) (regular := regular)
           elimination clearances grid reference (_target :: _targets) _current _reading _originalOwner _original
           _sourceOwner _agreement _paid lines _onGrid _cached _supplied prepared _nonempty)

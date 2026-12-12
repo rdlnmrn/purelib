@@ -21,10 +21,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormPeriods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormSamples
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
 import Purelib.Topology.Surface.Boundary.DualCoordinateBounds
 import Purelib.Topology.Surface.Boundary.HandleAreaBounds
 import Purelib.Topology.Surface.Cut.BoundaryWord
@@ -42,11 +42,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PeriodPrimitiveComp
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Periods.WeightedPeriods
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Approximation.Budget.WeightedPeriods
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.HandleAreaBudgets
 import Purelib.Topology.Surface.Cut.Patch
@@ -54,6 +54,10 @@ import Purelib.Topology.Surface.Sewing.CutCycleChains
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Sewing.VertexSewing
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves
 
@@ -63,7 +67,7 @@ open Purelib
 
 open Purelib.LinearAlgebra.Alternating
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -86,7 +90,7 @@ theorem period_formula_accurate
       Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {original : Branches.BranchCellBank curve branches higher}
   {preparation : RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonPreparation original} {target radius :
-    Normalization.InverseRootPolynomial.Coordinate}
+    InverseRootPolynomial.Coordinate}
   {newton : NewtonRequest preparation target radius}
   {lifted : Meshes.LiftedPuncturedGrid (NewtonBase newton)}
   {source : Differentials.Basic.Differential genus}
@@ -120,7 +124,7 @@ theorem period_formula_accurate
   {prepared : Preparations excision}
   (holes : HoleComparison prepared differential
     comparison.domains)
-  {targets : Data.Vector Normalization.InverseRootPolynomial.Coordinate wordData.alphabet.count}
+  {targets : Data.Vector InverseRootPolynomial.Coordinate wordData.alphabet.count}
   (dual : Topology.Surface.Boundary.DualCoordinateBounds.DualMagnitude normal.reduction)
   (handle : NormalFormPeriodArea.NormalFormAreaRequest.HandleBudget (reference :=
     reference) dual (target / 4))

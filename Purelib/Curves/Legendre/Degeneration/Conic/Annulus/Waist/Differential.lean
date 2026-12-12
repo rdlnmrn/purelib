@@ -41,7 +41,7 @@ open Purelib.Approximation.Gaussian.Arithmetic
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Geometry.Gaussian.UnitCircle
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 open Purelib.Algebra.Quadratic (Pair)
 

@@ -35,7 +35,6 @@ private def originalReply := Observation.originalReply prepared
 private def changedReply (_ : Unit) (entry : Observation.Entry prepared) :=
   (originalReply entry).refine ⟨1, by decide⟩
 
-
 /-- A nonempty actual integration history and a later refinement. -/
 private def process := integrationProcess
 private def saved := process.request process.initial firstRequest.tolerance firstRequest.positive
@@ -60,7 +59,6 @@ private def gaussianReplyData (reply : Reply) :
       | .refine previous target positive => (point.val, .refine previous target positive, .inl value.val)
       | .ball state => (point.val, .ball state, .inr value.val)
 
-
 /-- An actual exponential point state and its paired original Gaussian coordinate state. -/
 private def pointState := (Real.source (1 / 2)).request (Real.source (1 / 2)).initial 2 (by decide)
 private def otherPointState := (Real.source (1 / 2)).request (Real.source (1 / 2)).initial 1 (by decide)
@@ -82,13 +80,11 @@ private def gaussianPrevious := Real.originalState (1 / 2) pointUnit pointState
   @decide (left = right) (@Coordinate.Observation.instDecidableEqRequest
     (Observation.process point).State (processStateDecidableEq point) left right)
 
-
 /-- A first observation and the two actual cache decisions at its original rational tag. -/
 private def retainedPoint := NumericalPoint.observe Real.source ⟨0, 1⟩ (1 / 2) (by decide) (by decide)
   (Real.source (1 / 2)).initial firstRequest
 private def cachedSelection := NumericalPoint.selectBank Real.source [retainedPoint] (1 / 2) firstRequest
 private def freshSelection := NumericalPoint.selectBank Real.source [] (1 / 2) firstRequest
-
 
 /-- The actual selected source predecessor, or no request for an adequate retained point. -/
 private def selectedPredecessor (point : Point) (request : AccuracyRequest)

@@ -26,10 +26,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormPeriods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormSamples
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
 import Purelib.Topology.Surface.Boundary.DualCoordinateBounds
 import Purelib.Topology.Surface.Boundary.HandleAreaBounds
 import Purelib.Topology.Surface.Cut.BoundaryWord
@@ -60,16 +60,16 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Surface.Sewn.Selection.Basic
 import Purelib.LinearAlgebra.Alternating.Reduction.CycleRows
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.Periods.CorrectedPeriodArea
-import Purelib.Riemann.Periods.WeightedPeriods
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.Riemann.RootContinuation.NewtonPathBudget
-import Purelib.Riemann.Topology.NewtonSewnExcision
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Integration.Periods.CorrectedPeriodArea
+import Purelib.Approximation.Budget.WeightedPeriods
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+import Purelib.Roots.Newton.NewtonPathBudget
+import Purelib.Curves.Hyperelliptic.Topology.NewtonSewnExcision
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.HandleAreaBudgets
 import Purelib.Topology.Surface.Cut.Patch
@@ -83,6 +83,8 @@ import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Surface.Word.NormalFormBudgets
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.PrimitiveComparison.NewtonPreparation.FamilyAreaRequest
 
@@ -100,7 +102,7 @@ open Purelib.Integration
 
 open Purelib.LinearAlgebra.Alternating
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -126,11 +128,11 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {original : Branches.BranchCellBank curve branches higher}
   {preparation : RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonPreparation original} {target radius :
-    Normalization.InverseRootPolynomial.Coordinate}
+    InverseRootPolynomial.Coordinate}
 
 /-- The original all-hole area request allocated one quarter of the supplied period target at the retained radius. -/
 @[expose] def NewtonRequest (preparation : RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonPreparation
-  original) (target radius : Normalization.InverseRootPolynomial.Coordinate) :=
+  original) (target radius : InverseRootPolynomial.Coordinate) :=
   Newton.AllHoles.PrimitiveComparison.NewtonPreparation.FamilyAreaRequest preparation (target / 4)
     radius
 
@@ -224,7 +226,7 @@ variable {excision : Excision
   prepared differential comparison.domains) (floor : Nat) :=
   max floor holes.index
 
-variable {targets : Data.Vector Normalization.InverseRootPolynomial.Coordinate wordData.alphabet.count}
+variable {targets : Data.Vector InverseRootPolynomial.Coordinate wordData.alphabet.count}
   (dual : Topology.Surface.Boundary.DualCoordinateBounds.DualMagnitude normal.reduction)
   (handle : NormalFormPeriodArea.NormalFormAreaRequest.HandleBudget (reference :=
     reference) dual (target / 4))
@@ -263,7 +265,7 @@ section
 variable {dual handle allocation area movement holes}
 
 /-- Every original component target agrees with the common retained allocation. -/
-@[expose] def TargetsAligned (targets : Data.Vector Normalization.InverseRootPolynomial.Coordinate
+@[expose] def TargetsAligned (targets : Data.Vector InverseRootPolynomial.Coordinate
   wordData.alphabet.count)
     (allocation : NormalFormPeriodArea.NormalFormAreaRequest.Allocation (reference :=
       reference) (boundary := boundary) profile handle) : Prop :=
@@ -359,7 +361,7 @@ actual annular correction. -/
 @[expose] def RetainedAccurate (corrected :
   NormalFormPeriodArea.NormalFormAreaRequest.CorrectedSample cycles rows)
     (annular : AnnularSample annularSource) (error
-      : Normalization.InverseRootPolynomial.Coordinate) : Prop :=
+      : InverseRootPolynomial.Coordinate) : Prop :=
   Gaussian.Norm.Basic.normSq (annular.retained.remaining.area - ((2 * corrected.area +
     Topology.Surface.Word.Pairing.contract (fun row column => integral.remaining row column) word.values) -
       annular.correction)) < error
@@ -372,7 +374,7 @@ matrix and annular correction retained. -/
       (common : CommonReadings components
       requested sampleFloor)
     (annular : AnnularSample annularSource) (error
-      : Normalization.InverseRootPolynomial.Coordinate) : Prop :=
+      : InverseRootPolynomial.Coordinate) : Prop :=
   Gaussian.Norm.Basic.normSq (annular.retained.remaining.area - ((2 *
     Topology.Surface.Boundary.HandleAreaBounds.sampledHandleArea raw
     (fun pair => Energy.Polygon.energyPrimitivePoint
@@ -392,7 +394,7 @@ theorem period_area_accurate
       Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {original : Branches.BranchCellBank curve branches higher}
   {preparation : RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonPreparation original} {target radius :
-    Normalization.InverseRootPolynomial.Coordinate}
+    InverseRootPolynomial.Coordinate}
   {newton : NewtonRequest preparation target radius}
   {lifted : Meshes.LiftedPuncturedGrid (NewtonBase newton)}
   {source : Differentials.Basic.Differential genus}
@@ -426,7 +428,7 @@ theorem period_area_accurate
   {prepared : Preparations excision}
   (holes : HoleComparison prepared differential
     comparison.domains)
-  {targets : Data.Vector Normalization.InverseRootPolynomial.Coordinate wordData.alphabet.count}
+  {targets : Data.Vector InverseRootPolynomial.Coordinate wordData.alphabet.count}
   (dual : Topology.Surface.Boundary.DualCoordinateBounds.DualMagnitude normal.reduction)
   (handle : NormalFormPeriodArea.NormalFormAreaRequest.HandleBudget (reference :=
     reference) dual (target / 4))

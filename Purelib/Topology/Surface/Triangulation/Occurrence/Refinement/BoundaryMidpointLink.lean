@@ -166,7 +166,6 @@ theorem boundaryMidpoint_successor (checked : OccurrenceIncidence gluing)
   change some ((targetIncidence checked).corner (.interior cell true)).next = _
   rw [← second, (targetIncidence checked).corner_slot, Corner.next_previous]
 
-
 /-- The incoming edge at the first corner is the first half of the original boundary cell. -/
 theorem boundaryMidpointFirst_previous_slot (checked : OccurrenceIncidence gluing)
     (index : Fin owner.boundary.length) :

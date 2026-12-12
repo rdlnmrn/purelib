@@ -6,13 +6,15 @@ public import Purelib.Data.Rat.List.Minimum
 import Purelib.Data.List.OfFn.Basic
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ScalarBudgets
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.ScalarBudgets
-public import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-public import Purelib.Riemann.Integration.PreparedRefinementMovement
+public import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+public import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementMovement
 public import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 
 import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Face.Integral.Decomposition
+
+open Purelib.Roots.Coherent
 
 /-! # Per-crop value-zero charges, tolerances, and fresh preparation -/
 
@@ -38,11 +40,11 @@ open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonne
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Integration.RectangularSharedPrimitives.SharedPrimitiveValues (atPoint)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces)
-open Purelib.Riemann.Readings.UniformPreparedRequests (RequestedParents)
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.RectangularSharedPrimitives.SharedPrimitiveValues (atPoint)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (PuncturedFaces)
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (RequestedParents)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {count floor : Nat} {sheet : Fin 2}
@@ -52,7 +54,7 @@ variable {sourceStage : Nat} {sourceTargets : CellEndpoints.Targets original sou
 variable {branches : BranchIsolation.Data (Fibre.frameCurve frame)}
 variable {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
 variable {bank : BranchCellBank (Fibre.frameCurve frame) branches higher} {faces : PuncturedFaces bank}
-variable {frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
+variable {frames : Roots.SquareRoot.Grid.RootFrames bank.grid} {axes : PrimitiveAxes bank.grid}
 variable {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)} {splits : PrimitiveSplits axes parents}
 variable {located : LocatedPrimitiveSplits axes splits}
 variable {classified : LocatedPrimitiveSplits.Classifications faces located}
@@ -69,9 +71,9 @@ variable (tolerance : Rational) (positive : 0 < tolerance)
 
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_add sumFin_congr)
 open Purelib.Approximation.Rational.Budget
-open Purelib.Riemann.Integration.PreparedDyadicRefinements (AllParentsProper)
-open Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests (ControlledParents)
-open Purelib.Riemann.Integration.PreparedRefinementMovement (movementSum movementSum_nonnegative)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDyadicRefinements (AllParentsProper)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests (ControlledParents)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementMovement (movementSum movementSum_nonnegative)
 
 namespace FaceBank
 
@@ -91,8 +93,9 @@ variable (zero : basis.exponent = 0)
   let request := requests.get index
   let source := prepared.entry index
   let primitive := Eq.mp (congrArg (fun patch =>
-    Purelib.Riemann.Normalization.InverseRootPrimitive.PrimitiveModel (patch.neighborhood localCount)
-      request.request.index (Purelib.Riemann.Readings.PreparedPrimitiveSamples.differentialNumerator basis))
+    Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive.PrimitiveModel (patch.neighborhood localCount)
+      request.request.index (Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples.differentialNumerator
+        basis))
     (same index)) request.patchPrimitive
   let face := bank.entry kept budgets tolerance positive index position
   2 * (2 * (face.jumps.bound + tolerance) +
@@ -109,8 +112,9 @@ theorem valueZeroSourceBound_eq (index : Fin parents.length) :
     let request := requests.get index
     let source := prepared.entry index
     let primitive := Eq.mp (congrArg (fun patch =>
-      Purelib.Riemann.Normalization.InverseRootPrimitive.PrimitiveModel (patch.neighborhood localCount)
-        request.request.index (Purelib.Riemann.Readings.PreparedPrimitiveSamples.differentialNumerator basis))
+      Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive.PrimitiveModel (patch.neighborhood localCount)
+        request.request.index (Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples.differentialNumerator
+          basis))
       (same index)) request.patchPrimitive
     (source.preparation.query.valueZero_primitiveComparison frame basis zero
       (source.primitiveView primitive)).bound =
@@ -123,7 +127,7 @@ theorem valueZeroSourceBound_eq (index : Fin parents.length) :
   have allowanceEq := (prepared.entry index).preparation.cell.models.valueZero.allowance_eq.trans
     (prepared.entry index).allowance_eq
   have scaleEq := congrArg (fun owner : (size : Nat) ×
-    Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood (Paths.polynomial parameter) size =>
+    Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood (Paths.polynomial parameter) size =>
       owner.2.inverseErrorScale) (prepared.entry index).queryPatch_eq
   have requestScale := congrArg (fun neighborhood => neighborhood.inverseErrorScale)
     (requests.get index).neighborhood_eq
@@ -227,7 +231,7 @@ theorem sourceDisplacement_le (index : Fin parents.length) :
   have same : Norm.Basic.normSq (prepared.entry index).preparation.cell.models.valueZero.model.displacement =
       (parents[index.val]'index.isLt).edge.pointMovement := by
     rw [displacement]
-    unfold Riemann.Integration.PreparedConstantModels.PreparedEdge.pointMovement
+    unfold Curves.Hyperelliptic.Integration.PreparedConstantModels.PreparedEdge.pointMovement
     rw [(parents[index.val]'index.isLt).edge.point_one, (parents[index.val]'index.isLt).edge.point_zero]
   rw [same]
   have bound := Arithmetic.add_le_add_direct (movement_get_le (parents := parents) index)
@@ -308,8 +312,8 @@ theorem valueZeroSourceBound_controlled_lt (requested : Rational) (requestedPosi
     let request := requests.get index
     let entry := source.entry index
     let primitive := Eq.mp (congrArg (fun patch =>
-      Riemann.Normalization.InverseRootPrimitive.PrimitiveModel (patch.neighborhood localCount)
-        request.request.index (Riemann.Readings.PreparedPrimitiveSamples.differentialNumerator basis))
+      Curves.Hyperelliptic.Normalization.InverseRootPrimitive.PrimitiveModel (patch.neighborhood localCount)
+        request.request.index (Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples.differentialNumerator basis))
       (same index)) request.patchPrimitive
     (entry.preparation.query.valueZero_primitiveComparison frame basis zero
       (entry.primitiveView primitive)).bound < valueZeroFaceTolerance (splits := splits) requested / 2 := by
@@ -404,12 +408,12 @@ actual crops built from those same requests and face domains.
 section
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Coherent.CoherentRoot.StateCache (Entry)
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 attribute [local irreducible]
   Purelib.Curves.Legendre.Paths.polynomial
-  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Curves.Hyperelliptic.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
   Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add

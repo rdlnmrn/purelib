@@ -181,27 +181,27 @@
    ["Purelib/RationalFunctions/Curve/Logarithm/Source/Reading.lean" "IntegralTransferWitness"] 10
    ["Purelib/RationalFunctions/Curve/Logarithm/Source/Reading.lean" "LoopSumWitness"] 10
    ["Purelib/RationalFunctions/Curve/Turning/HalfPlane.lean" "SegmentOccurrenceCharts"] 10
-   ["Purelib/Riemann/Branches/NewtonCutPrimitiveArea.lean" "CutComparison"] 10
-   ["Purelib/Riemann/Integration/PreparedDirectDyadicRefinements/Blocks.lean" "LocalBlock"] 10
-   ["Purelib/Riemann/Meshes/RectangularObservationMesh.lean" "ObservationMesh"] 10
-   ["Purelib/Riemann/Normalization/ContinuedInverseRoot/Primitive/Comparison.lean" "Comparison"] 10
-   ["Purelib/Riemann/Paths/OwnerTracePath/Between/Readings.lean" "Read"] 10
-   ["Purelib/Riemann/Paths/RectangularSegmentSplitting.lean" "SegmentPiece"] 10
-   ["Purelib/Riemann/Readings/CurveRawRequest.lean" "AutomaticOddRaw"] 10
-   ["Purelib/Riemann/RootContinuation/CoherentRoot.lean" "CertifiedName"] 10
-   ["Purelib/Riemann/RootContinuation/CoherentRoot/Chamber/Interior.lean" "InteriorStep"] 10
-   ["Purelib/Riemann/RootContinuation/CoherentRoot/PairSeparation.lean" "SeparationSide"] 10
-   ["Purelib/Riemann/RootContinuation/CoherentRoot/Refinement.lean" "Refinement"] 10
-   ["Purelib/Riemann/RootContinuation/NewtonAutomaticRegularRaw.lean" "AutomaticRegularRaw"] 10
-   ["Purelib/Riemann/RootContinuation/PreparedNewtonBandSamples.lean" "PreparedBandSelection"] 10
-   ["Purelib/Riemann/Topology/NewtonPhysicalSurfaceSchedule.lean" "PhysicalSurfaceSchedule"] 10
-   ["Purelib/RootIsolation/Exact/Basic.lean" "Output"] 10
-   ["Purelib/RootIsolation/Multiplicity/Circle/Roots/Reading/Modes.lean" "Modes"] 10
-   ["Purelib/RootIsolation/Newton/Search/Trace.lean" "Rejected"] 10
-   ["Purelib/RootIsolation/Progressive/Braid/Projected/DirectionChange/Triple.lean" "TripleTie"] 10
-   ["Purelib/RootIsolation/SquareRoot/Replay/BoundedPreparedSourceReplay.lean" "PendingMoves"] 10
-   ["Purelib/RootIsolation/Track/CCL/Sample/Basic.lean" "Request"] 10
-   ["Purelib/RootIsolation/Track/Inverse/Target.lean" "TargetJet"] 10
+   ["Purelib/Curves/Hyperelliptic/Branches/NewtonCutPrimitiveArea.lean" "CutComparison"] 10
+   ["Purelib/Curves/Hyperelliptic/Integration/PreparedDirectDyadicRefinements/Blocks.lean" "LocalBlock"] 10
+   ["Purelib/Geometry/Rectangle/Partition/RectangularObservationMesh.lean" "ObservationMesh"] 10
+   ["Purelib/Curves/Hyperelliptic/Normalization/ContinuedInverseRoot/Primitive/Comparison.lean" "Comparison"] 10
+   ["Purelib/Roots/OwnerTracePath/Between/Readings.lean" "Read"] 10
+   ["Purelib/Integration/Rectangular/RectangularSegmentSplitting.lean" "SegmentPiece"] 10
+   ["Purelib/Curves/Hyperelliptic/Readings/CurveRawRequest.lean" "AutomaticOddRaw"] 10
+   ["Purelib/Roots/Coherent/CoherentRoot.lean" "CertifiedName"] 10
+   ["Purelib/Roots/Coherent/CoherentRoot/Chamber/Interior.lean" "InteriorStep"] 10
+   ["Purelib/Roots/Coherent/CoherentRoot/PairSeparation.lean" "SeparationSide"] 10
+   ["Purelib/Roots/Coherent/CoherentRoot/Refinement.lean" "Refinement"] 10
+   ["Purelib/Curves/Hyperelliptic/RootContinuation/NewtonAutomaticRegularRaw.lean" "AutomaticRegularRaw"] 10
+   ["Purelib/Curves/Hyperelliptic/RootContinuation/PreparedNewtonBandSamples.lean" "PreparedBandSelection"] 10
+   ["Purelib/Curves/Hyperelliptic/Topology/NewtonPhysicalSurfaceSchedule.lean" "PhysicalSurfaceSchedule"] 10
+   ["Purelib/Roots/Exact/Basic.lean" "Output"] 10
+   ["Purelib/Roots/Multiplicity/Circle/Radial/Reading/Modes.lean" "Modes"] 10
+   ["Purelib/Roots/Newton/Search/Trace.lean" "Rejected"] 10
+   ["Purelib/Roots/Progressive/Braid/Projected/DirectionChange/Triple.lean" "TripleTie"] 10
+   ["Purelib/Roots/SquareRoot/Replay/BoundedPreparedSourceReplay.lean" "PendingMoves"] 10
+   ["Purelib/Roots/Track/CCL/Sample/Basic.lean" "Request"] 10
+   ["Purelib/Roots/Track/Inverse/Target.lean" "TargetJet"] 10
    ["Purelib/Topology/Knot/Invariants/KauffmanBracket/Orbits.lean" "OrbitBridge"] 10
    ["Purelib/Topology/Surface/Boundary/BoundaryContraction.lean" "BoundaryContraction"] 10
    ["Purelib/Topology/Surface/Cut/ClosedCycles/Spanning/Routes.lean" "WalkSpan"] 10
@@ -413,34 +413,34 @@
    ["Purelib/RationalFunctions/Curve/Turning/HalfPlane/Canonical.lean" "WordFoldOutputs"] 9
    ["Purelib/RationalFunctions/Curve/Turning/HalfPlane/Sources.lean" "Laws"] 9
    ["Purelib/RationalFunctions/Curve/Turning/HalfPlane/Sources/Cover/Chords.lean" "Chords"] 9
-   ["Purelib/Riemann/Branches/NewtonPairedCutRequests.lean" "PairedCutRequest"] 9
-   ["Purelib/Riemann/Integration/PreparedRefinementProgramCore.lean" "Schedule"] 9
-   ["Purelib/Riemann/Normalization/ContinuedInverseRoot/Primitive/Request.lean" "PrimitiveRootLaws"] 9
-   ["Purelib/Riemann/Normalization/OwnerSeededInverseRoot.lean" "SeededNeighborhood"] 9
-   ["Purelib/Riemann/Normalization/ReciprocalDiskCommonSourceCharts.lean" "Evaluation.RestoredChart"] 9
-   ["Purelib/Riemann/Paths/OwnerTracePath/Primitive/Payment/Retained.lean" "Payment"] 9
-   ["Purelib/Riemann/Paths/OwnerTraceReadings.lean" "ApproximationTail"] 9
-   ["Purelib/Riemann/Paths/PreparedPathTrace.lean" "TracedSegment"] 9
-   ["Purelib/Riemann/Periods/FastStandardCycles.lean" "CertifiedOmegaBall"] 9
-   ["Purelib/Riemann/Periods/FastStandardCycles.lean" "TourBankCert"] 9
-   ["Purelib/Riemann/Periods/NewtonRequestedPairedPeriods.lean" "NewtonPeriodRequest"] 9
-   ["Purelib/Riemann/Readings/PreparedPrimitiveRequests.lean" "Request"] 9
-   ["Purelib/Riemann/Readings/PrimitiveTriangleEnergy.lean" "TriangleProductBudget"] 9
-   ["Purelib/Riemann/RootContinuation/CoherentRoot/Chamber/Interior.lean" "Handoffs"] 9
-   ["Purelib/Riemann/RootContinuation/CoherentRoot/FactorRegion/Assignment.lean" "Assignment"] 9
-   ["Purelib/Riemann/RootContinuation/CoherentRoot/Localization.lean" "Preparation"] 9
-   ["Purelib/Riemann/RootContinuation/FixedRootBoxPath/Preparation.lean" "Step"] 9
-   ["Purelib/Riemann/RootContinuation/NewtonCanonicalMatrixRequest.lean" "CanonicalMatrixEntry"] 9
-   ["Purelib/Riemann/RootContinuation/PreparedNewtonBandSamples.lean" "PreparedBandRequest"] 9
-   ["Purelib/Riemann/RootContinuation/RootRadialEnergy.lean" "PolynomialSample"] 9
-   ["Purelib/Riemann/Topology/PreparedCycleBankReplay.lean" "BridgeInput"] 9
-   ["Purelib/RootIsolation/Multiplicity/Circle/Roots/Reading/Exact.lean" "ExactLaws"] 9
-   ["Purelib/RootIsolation/Newton/Restart/Seed/Basic.lean" "Seed"] 9
-   ["Purelib/RootIsolation/Power/Mesh.lean" "Mesh"] 9
-   ["Purelib/RootIsolation/Progressive/Braid/Projected/DirectionChange/Collar/Exchange/Rank.lean" "Ranked"] 9
-   ["Purelib/RootIsolation/Progressive/Braid/Projected/DirectionChange/Triple/Collar.lean" "FrameTriple.PhaseResolution"] 9
-   ["Purelib/RootIsolation/Progressive/Power/Traversal/Head.lean" "PointNeighborStarts"] 9
-   ["Purelib/RootIsolation/Roots/CCL/Terminal/Basic.lean" "NonzeroTerminal"] 9
+   ["Purelib/Curves/Hyperelliptic/Branches/NewtonPairedCutRequests.lean" "PairedCutRequest"] 9
+   ["Purelib/Curves/Hyperelliptic/Integration/PreparedRefinementProgramCore.lean" "Schedule"] 9
+   ["Purelib/Curves/Hyperelliptic/Normalization/ContinuedInverseRoot/Primitive/Request.lean" "PrimitiveRootLaws"] 9
+   ["Purelib/Curves/Hyperelliptic/Normalization/OwnerSeededInverseRoot.lean" "SeededNeighborhood"] 9
+   ["Purelib/Curves/Hyperelliptic/Normalization/ReciprocalDiskCommonSourceCharts.lean" "Evaluation.RestoredChart"] 9
+   ["Purelib/Roots/OwnerTracePath/Primitive/Payment/Retained.lean" "Payment"] 9
+   ["Purelib/Roots/OwnerTraceReadings.lean" "ApproximationTail"] 9
+   ["Purelib/Curves/Hyperelliptic/Paths/PreparedPathTrace.lean" "TracedSegment"] 9
+   ["Purelib/Curves/Hyperelliptic/Periods/FastStandardCycles.lean" "CertifiedOmegaBall"] 9
+   ["Purelib/Curves/Hyperelliptic/Periods/FastStandardCycles.lean" "TourBankCert"] 9
+   ["Purelib/Curves/Hyperelliptic/Periods/NewtonRequestedPairedPeriods.lean" "NewtonPeriodRequest"] 9
+   ["Purelib/Integration/Readings/PreparedPrimitiveRequests.lean" "Request"] 9
+   ["Purelib/Curves/Hyperelliptic/Readings/PrimitiveTriangleEnergy.lean" "TriangleProductBudget"] 9
+   ["Purelib/Roots/Coherent/CoherentRoot/Chamber/Interior.lean" "Handoffs"] 9
+   ["Purelib/Roots/Coherent/CoherentRoot/FactorRegion/Assignment.lean" "Assignment"] 9
+   ["Purelib/Roots/Coherent/CoherentRoot/Localization.lean" "Preparation"] 9
+   ["Purelib/Roots/Continuation/FixedRootBoxPath/Preparation.lean" "Step"] 9
+   ["Purelib/Curves/Hyperelliptic/RootContinuation/NewtonCanonicalMatrixRequest.lean" "CanonicalMatrixEntry"] 9
+   ["Purelib/Curves/Hyperelliptic/RootContinuation/PreparedNewtonBandSamples.lean" "PreparedBandRequest"] 9
+   ["Purelib/Curves/Hyperelliptic/RootContinuation/RootRadialEnergy.lean" "PolynomialSample"] 9
+   ["Purelib/Curves/Hyperelliptic/Topology/PreparedCycleBankReplay.lean" "BridgeInput"] 9
+   ["Purelib/Roots/Multiplicity/Circle/Radial/Reading/Exact.lean" "ExactLaws"] 9
+   ["Purelib/Roots/Newton/Restart/Seed/Basic.lean" "Seed"] 9
+   ["Purelib/Roots/Power/Mesh.lean" "Mesh"] 9
+   ["Purelib/Roots/Progressive/Braid/Projected/DirectionChange/Collar/ExchangeRank.lean" "Ranked"] 9
+   ["Purelib/Roots/Progressive/Braid/Projected/DirectionChange/Triple/Collar.lean" "FrameTriple.PhaseResolution"] 9
+   ["Purelib/Roots/Progressive/Power/Traversal/Head.lean" "PointNeighborStarts"] 9
+   ["Purelib/Roots/CCL/Terminal/Basic.lean" "NonzeroTerminal"] 9
    ["Purelib/Topology/Chern/BulkBoundary/HalfPlaneFlow.lean" "HalfPlaneZeroMode"] 9
    ["Purelib/Topology/Knot/Diagram/Reidemeister.lean" "R3ConfigLaws"] 9
    ["Purelib/Topology/Knot/Invariants/KauffmanBracket/LocalTangle.lean" "LocalTangleCert"] 9

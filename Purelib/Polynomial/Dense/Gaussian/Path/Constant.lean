@@ -26,14 +26,14 @@ first layer computes the winding of the coordinate polynomial symbolically;
 later layers transfer that value to a general positive-degree polynomial.
 -/
 
-namespace Purelib.RootIsolation.Winding.Global
+namespace Purelib.Roots.Winding.Global
 
-end Purelib.RootIsolation.Winding.Global
+end Purelib.Roots.Winding.Global
 
 section
 namespace Purelib.Polynomial.Dense.Gaussian.Path.Constant
 
-open _root_.Purelib.RootIsolation.Winding.Global
+open _root_.Purelib.Roots.Winding.Global
 /-- Affine substitution preserves the normalized singleton representation of a nonzero Gaussian constant. -/
 private theorem composeLine_gaussianConstant_of_ne
     (c origin direction : Gaussian.Basic.Canonical) (nonzero : c ≠ 0) :
@@ -63,8 +63,8 @@ public theorem gaussianConstant_pathImag
 end Purelib.Polynomial.Dense.Gaussian.Path.Constant
 end
 
-namespace Purelib.RootIsolation.Winding.Global
+namespace Purelib.Roots.Winding.Global
 
-end Purelib.RootIsolation.Winding.Global
+end Purelib.Roots.Winding.Global
 
 end

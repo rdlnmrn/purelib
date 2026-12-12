@@ -2,8 +2,12 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Payment.Fold
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Entry
-public import Purelib.RootIsolation.SquareRoot.Preparation.Terminal.Width.Acquisition
+public import Purelib.Roots.SquareRoot.Preparation.Terminal.Width.Acquisition
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Initial attachment and paid actual full-cubic subdivision agreement
 
@@ -28,12 +32,11 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Paths.PreparedClearPathModels (zeroEndpoint ownerAtStart CompleteSegment)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (PrimitiveTraceBudget)
-open Purelib.RootIsolation.SquareRoot.Preparation.Terminal.AcquiredDyadic (WidthAcquisition)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels (zeroEndpoint ownerAtStart CompleteSegment)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (PrimitiveTraceBudget)
+open Purelib.Roots.SquareRoot.Preparation.Terminal.AcquiredDyadic (WidthAcquisition)
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}
@@ -76,7 +79,7 @@ namespace Initial
 
 -- These exact coordinates and root names are nominal indices of the retained caches.
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 variable (suppliedOwner : Owner ((Paths.polynomial parameter).eval
   (Spatial.coordinate site parameter 2 quarter positive reference)))
@@ -131,8 +134,8 @@ theorem widths : Widths (anchor := anchor) suppliedPaid.acquired.prepared.subdiv
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
@@ -244,8 +247,8 @@ end Initial
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 

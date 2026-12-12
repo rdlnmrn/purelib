@@ -1,24 +1,26 @@
 module
-public import Purelib.Riemann.Paths.ClearBoxPathWinding
+public import Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding
 import Purelib.Geometry.Rational.Box.Point
 import Purelib.Geometry.Rational.Box.Hull
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Route.Acquisition.Comparison.Initial.Endpoint
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps
-public import Purelib.Riemann.RootContinuation.ClearBoxRootTransport
-public import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-public import Purelib.Riemann.RootContinuation.RootPathTransport
-public import Purelib.Riemann.RootContinuation.RootOwnerFrames
-public import Purelib.Riemann.Paths.PreparedPathTrace
-import Purelib.Riemann.Paths.PreparedPathClosure
-public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
-import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Blocks
-public import Purelib.Riemann.Paths.OwnerLoopMonodromy
-public import Purelib.Riemann.Paths.OwnerTraceReadings
-public import Purelib.Riemann.Paths.OwnerTracePath
-import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
+public import Purelib.Roots.Continuation.ClearBoxRootTransport
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+public import Purelib.Roots.Continuation.RootPathTransport
+public import Purelib.Roots.Continuation.RootOwnerFrames
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.Blocks
+public import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+public import Purelib.Roots.OwnerTraceReadings
+public import Purelib.Roots.OwnerTracePath
 public import Purelib.Polynomial.Geometry.Grid.Winding
 public import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # One paid spatial block on an unchanged original-quarter query pair
@@ -34,7 +36,7 @@ public section
 
 namespace Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
 
-open Purelib.Riemann.Paths.PreparedPathWinding.PreparedClearPathModels
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathWinding.PreparedClearPathModels
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Route.Acquisition.Comparison
 
 namespace Steps.Acquisition
@@ -44,9 +46,8 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Route.Acquisition
 
 variable {site : Fin 2} {parameter : Canonical} {unitQuarter : UnitCircuitQuarter}
@@ -71,7 +72,7 @@ variable (sourceOwner : OwnerAt site parameter unitQuarter positive current)
 variable (sourceAgreement : InitialAgreement current reading sourceOwner)
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 /-- The exact retained original source Anchor is constructed on the unchanged supplied Reading's Lift. -/
 @[irreducible, expose] def AnchorCache (anchor : Parameter.Anchor reading.lift) : Prop :=
@@ -116,8 +117,8 @@ attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEq
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
@@ -307,14 +308,14 @@ open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Winding.Polygon.Basic (chainRaw)
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
 open Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider (AxisClearances)
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 open Purelib.Curves.Hyperelliptic.Branches
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.Paths.ClearBoxPathWinding.ClearBoxPaths (windingPotential)
-open Purelib.Riemann.RootContinuation.RootOwnerFrames (OwnerFrame OwnerSelection)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Curves.Hyperelliptic.Paths.ClearBoxPathWinding.ClearBoxPaths (windingPotential)
+open Purelib.Roots.Continuation.RootOwnerFrames (OwnerFrame OwnerSelection)
 
 /-- An actual alternative initial Owner and its retained comparison to the original paid start.
 
@@ -759,7 +760,7 @@ cached middle. Both signed-spine families use this readback without
 unfolding the three-cover factory or constructing another continuation.
 -/
 @[expose] def entryOwner (cached : DetourCache block source targetLines reference walk supplied) :
-    Riemann.Topology.SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval source.point) :=
+    SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval source.point) :=
   cached.val.1.val.traced.finishOwner
 
 /-- Read the actual retained entry path from the supplied start to its literal cached middle Owner.

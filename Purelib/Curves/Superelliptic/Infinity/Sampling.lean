@@ -1,12 +1,12 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.Boundary
-public import Purelib.Riemann.Branches.ClearSheetContinuation
+public import Purelib.Polynomial.ClearSheetContinuation
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Frame
 import Purelib.Curves.Superelliptic.Branches.MeshCoords
 import Purelib.Curves.Superelliptic.Infinity.Coordinates
 import Purelib.Curves.Superelliptic.Basic
-import Purelib.RootIsolation.Exact.Separation
+import Purelib.Roots.Exact.Separation
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Geometric.QuarterRadius
@@ -50,7 +50,7 @@ open Purelib.Geometry.Rational
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
-open Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates (Progressive)
+open Purelib.Roots.Power.Track.Neighborhood.Coordinates (Progressive)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison (PowerRealization)
@@ -59,7 +59,7 @@ open Purelib.Approximation.Gaussian.Equivalence (Equivalent NamedEquivalent Comp
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Data.Rat.Geometric.QuarterRadius
   (quarterRadius quarterRadius_antitone quarterRadius_eq_mul_pow)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}

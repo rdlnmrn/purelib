@@ -23,7 +23,7 @@ open Purelib.Integration.Program.Gaussian.CCL
 open Purelib.Integration.Program.Gaussian.CCL.Replay
 open Purelib.Integration.Program.Gaussian.CCL.Replay.Observation
 open Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Receipt
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 
 /-- A returned original model together with its exact retained program and requested index. -/
 structure Receipt {policy : Geometry.Policy} {schedule : PositiveStride} {extraDepth : Nat}

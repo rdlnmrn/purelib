@@ -16,7 +16,7 @@ open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
   {charts : ComponentCoordinates products} {coefficients : GaussianVector curve.differentialDimension}
@@ -28,7 +28,6 @@ variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
   {coordinates : Occurrence.Coordinates (saved.occurrences.get source)} {sheet : Fin sheets}
   {initial requested : Nat} {branch : BranchPayments retained saved.radius}
   {bank : Fibres.ParameterBank saved requested}
-
 
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)

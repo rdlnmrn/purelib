@@ -5,6 +5,8 @@ public import Purelib.Approximation.Gaussian.Acquisition.Expression.Realization
 public import Purelib.Approximation.Gaussian.Provenance.Quadratic
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Roots.SquareRoot.Continuation
+
 /-!
 # Admission and pair inspection at original expression bindings
 
@@ -23,7 +25,6 @@ open Purelib.Approximation.Gaussian.Provenance
 open Purelib.Approximation.Gaussian.Provenance.Rational.Basic (RationalSidecar)
 open Purelib.Algebra.Quadratic.Pair.Gaussian (Realization)
 open Purelib.Polynomial.Multivariate
-open Purelib.Riemann.RootContinuation
 
 variable {arity : Nat} {environment : Fin arity → Annotated} {expression : Expr arity}
 

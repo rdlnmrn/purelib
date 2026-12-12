@@ -3,11 +3,16 @@ module
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Payment
 import Purelib.Curves.Superelliptic.Differentials.FacePrimitives.Energy.LeafDescendantPayment.Bounds
 public import Purelib.Curves.Superelliptic.Differentials.FacePrimitives.Energy.Leaf.DescendantPayment
-public import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Sheets
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Sheets
 import Purelib.Curves.Superelliptic.Branches.MeshCoords.InverseModel.Coverage
 import Purelib.Curves.Superelliptic.Branches.MeshCoords.InverseModel.SourceComparison
-import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Query
+import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.Query
 import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.Comparison
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Compare both retained ordinary models on the original footprint sheet -/
 
@@ -25,12 +30,11 @@ open Purelib.Geometry.Rational.Box.Gaussian.Corners (lowerLeft)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Curve.RowPolynomials.FaceEvaluation.AlignedInversePreparation.CanonicalPrimitive (LeafTriangle)
 open Curve.RowPolynomials.FaceEvaluation.AlignedInversePreparation.CanonicalPrimitive.LeafTriangle (DescendantPayment)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.PreparedTriangle.DescendantFootprint
   (targetRow targetMove targetPointQuery targetPointQuery_same_sheet)
 open Mesh.Coordinates (FaceIndex)
 

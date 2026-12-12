@@ -7,7 +7,7 @@ import Purelib.Data.List.DependentProduct
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Integration.Program.Comparison.Add
 import Purelib.Approximation.Gaussian.Arithmetic.Add
@@ -27,6 +27,8 @@ public section
 
 namespace Purelib.RationalFunctions.Curve.Canonical.Circle.Integral
 
+open Purelib.Approximation.Matrix.Operational
+
 open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.List (DependentProduct)
@@ -35,7 +37,7 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Integration.Path.Primitive
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Geometry.Gaussian.UnitCircle
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
@@ -58,13 +60,13 @@ theorem reciprocalBox_quarterBase (base : Canonical) (nonzero : base ≠ 0)
 @[expose] def Entries.primitiveStart {base : Canonical} {nonzero : base ≠ 0}
     (entries : Entries base nonzero) (primitive : Canonical → Canonical) (index : Fin quarters.length) :
     CoherentNamed :=
-  PeriodMatrix.geometricNamed (GeometricApproximation.exact (primitive ((entries.get index).1.val.point 0)))
+  Named.geometricNamed (GeometricApproximation.exact (primitive ((entries.get index).1.val.point 0)))
 
 /-- Read the exact primitive at the original finishing point of a retained quarter curve. -/
 @[expose] def Entries.primitiveFinish {base : Canonical} {nonzero : base ≠ 0}
     (entries : Entries base nonzero) (primitive : Canonical → Canonical) (index : Fin quarters.length) :
     CoherentNamed :=
-  PeriodMatrix.geometricNamed (GeometricApproximation.exact (primitive ((entries.get index).1.val.point 1)))
+  Named.geometricNamed (GeometricApproximation.exact (primitive ((entries.get index).1.val.point 1)))
 
 /-- The paid original primitive edges at all four original bounded curve occurrences.
 
@@ -200,13 +202,13 @@ joins and closure supply the same-cache operational boundary.
   let fourthStart := entries.primitiveStart primitive ⟨3, by decide +kernel⟩
   let fourthFinish := entries.primitiveFinish primitive ⟨3, by decide +kernel⟩
   have firstJoin : firstFinish = secondStart := congrArg
-    (fun point => PeriodMatrix.geometricNamed (GeometricApproximation.exact (primitive point)))
+    (fun point => Named.geometricNamed (GeometricApproximation.exact (primitive point)))
     (entries.join ⟨0, by decide +kernel⟩)
   have secondJoin : secondFinish = thirdStart := congrArg
-    (fun point => PeriodMatrix.geometricNamed (GeometricApproximation.exact (primitive point)))
+    (fun point => Named.geometricNamed (GeometricApproximation.exact (primitive point)))
     (entries.join ⟨1, by decide +kernel⟩)
   have thirdJoin : thirdFinish = fourthStart := congrArg
-    (fun point => PeriodMatrix.geometricNamed (GeometricApproximation.exact (primitive point)))
+    (fun point => Named.geometricNamed (GeometricApproximation.exact (primitive point)))
     (entries.join ⟨2, by decide +kernel⟩)
   let firstShared := NamedEquivalent.transport (congrArg CoherentNamed.name firstJoin.symm) rfl
     (NamedEquivalent.refl secondStart.name)
@@ -223,7 +225,7 @@ joins and closure supply the same-cache operational boundary.
   let firstPath : PrimitivePath firstStart fourthFinish :=
     .overlap (edges.get ⟨0, by decide +kernel⟩) secondPath firstShared
   have closed : fourthFinish = firstStart := congrArg
-    (fun point => PeriodMatrix.geometricNamed (GeometricApproximation.exact (primitive point))) entries.closed
+    (fun point => Named.geometricNamed (GeometricApproximation.exact (primitive point))) entries.closed
   { start := firstStart
     finish := fourthFinish
     path := firstPath

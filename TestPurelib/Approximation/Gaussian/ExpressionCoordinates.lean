@@ -2,7 +2,9 @@ module
 
 import Purelib.Approximation.Gaussian.Acquisition.Expression.Coordinates
 import Purelib.Approximation.Gaussian.Acquisition.Annotated.Basic
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Pair coordinates retain the original expression and root owner
@@ -19,7 +21,6 @@ open Purelib.Approximation.Gaussian.Acquisition.Expression.Basic
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Multivariate
-open Purelib.Riemann.RootContinuation
 open Purelib.Approximation.Gaussian.Acquisition
 
 -- Keep the certified cache boundary opaque while computing only coefficient data.

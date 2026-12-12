@@ -15,21 +15,23 @@ import Purelib.Curves.Superelliptic.Charts.Infinity.Injectivity
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
-import Purelib.RootIsolation.Power.Localization
-import Purelib.RootIsolation.Progressive.Power.Frame.Basic
-import Purelib.RootIsolation.Power.Isolation.Track
-import Purelib.RootIsolation.Owner.Family.Transport
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Localization
+import Purelib.Roots.Progressive.Power.Frame.Basic
+import Purelib.Roots.Power.Isolation.Track
+import Purelib.Roots.Owner.Family.Transport
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
-import Purelib.RootIsolation.Track.Transport
-import Purelib.RootIsolation.Track.Transport.Named
-import Purelib.RootIsolation.Track.Comparison.Refinement
-import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
+import Purelib.Roots.Track.Transport
+import Purelib.Roots.Track.Transport.Named
+import Purelib.Roots.Track.Comparison.Refinement
+import Purelib.Roots.Coherent.CoherentRoot.Polynomial
 import Purelib.Tactic.Ring
 
-open Purelib.RootIsolation.Power.Track
+open Purelib.Roots.Coherent
 
-open Purelib.RootIsolation.Power
+open Purelib.Roots.Power.Track
+
+open Purelib.Roots.Power
 
 /-!
 # Original inverse coordinates at saved infinity-component roots
@@ -51,13 +53,13 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 open Purelib.Calculus.Jet.Progressive.Quadratic (Trace)
 
 namespace RootProducts.ComponentCoordinates
@@ -331,7 +333,7 @@ theorem realization_infinity_source_box {prepared : RootProducts curve}
       (congrArg (fun track => track.initial.box) (prepared.frame.track owner).property)
   have transported := Owner.Family.Transport.castOwnerFamilyFull_owner_box_target
     curve.infinityFrame_polynomial curve.infinityFrame_degree curve.infinityFrame.chamber.owners owner
-  have restored := RootIsolation.Progressive.Power.Frame.Basic.chamberFrame_owner_box
+  have restored := Roots.Progressive.Power.Frame.Basic.chamberFrame_owner_box
     nonzero curve.rootDegree curve.sheetsAtLeastTwo owner
   have infinityBox : (curve.infinityNeighborhoods owner).2.1.initial.box = original.initial.box := by
     change ((Owner.Family.Transport.castOwnerFamilyFull
@@ -353,7 +355,7 @@ def origin_infinity_source_equivalent {prepared : RootProducts curve}
     (source : {value : curve.InfinityNeighborhood //
       value = curve.infinityNeighborhoods (baseOwner prepared component)}) :
     NamedEquivalent (charts.origin component).value.name
-      (Riemann.RootContinuation.CoherentRoot.named source.val.2.1).name := by
+      (CoherentRoot.named source.val.2.1).name := by
   let owner := baseOwner prepared component
   let track := source.val.2.1
   let leadingAmbient := prepared.leadingAmbient
@@ -376,11 +378,11 @@ def origin_infinity_source_equivalent {prepared : RootProducts curve}
   have nested : moved.initial.box.Refines frameTrack.initial.box := by
     rewrite [← movedBox]
     exact Box.refines_refl moved.initial.box
-  let compared := RootIsolation.Track.Comparison.namedEquivalent_of_initial_refines
+  let compared := Roots.Track.Comparison.namedEquivalent_of_initial_refines
     prepared.frame.input prepared.frame.elimination (.canonical prepared.frame.elimination) frameTrack moved nested
   have sourceName := Track.Transport.castWindingOneTrack_named polynomialEq rfl track
-  have frameToSource : NamedEquivalent (Riemann.RootContinuation.CoherentRoot.named frameTrack).name
-      (Riemann.RootContinuation.CoherentRoot.named track).name :=
+  have frameToSource : NamedEquivalent (CoherentRoot.named frameTrack).name
+      (CoherentRoot.named track).name :=
     compared.transport rfl (congrArg CoherentNamed.name sourceName)
   let certificate := prepared.frame.root prepared.roots owner
   let output := prepared.outputs.get owner
@@ -389,7 +391,7 @@ def origin_infinity_source_equivalent {prepared : RootProducts curve}
   have frameName := Track.Transport.castWindingOneTrack_named rfl leadingAmbient.property.symm
     originalFrameTrack
   have outputToFrame : NamedEquivalent output.val.toApproximation.toNamed
-      (Riemann.RootContinuation.CoherentRoot.named frameTrack).name :=
+      (CoherentRoot.named frameTrack).name :=
     certified.symm.transport rfl
       ((congrArg CoherentNamed.name certificate.value_eq).trans (congrArg CoherentNamed.name frameName).symm)
   have productToOutput := prepared.reading_equivalent (baseLabel prepared component)

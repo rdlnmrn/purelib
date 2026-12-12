@@ -15,7 +15,7 @@ public import Purelib.Curves.Legendre.PeriodMonodromy
 public import Purelib.Data.Gaussian.Basic
 public import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Multiplication
-public import Purelib.Riemann.Periods.PeriodMatrix
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 public import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Dual
 public import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Homology
 public import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Words
@@ -60,7 +60,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational.Affine
 open Purelib.LinearAlgebra.Matrix
 open Purelib.LinearAlgebra.Matrix.Integral
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Purelib.Topology.Knot
 open Purelib.Topology.Knot.Braid
 open Purelib.Topology.Knot.Braid.ThreeStrand.Integral

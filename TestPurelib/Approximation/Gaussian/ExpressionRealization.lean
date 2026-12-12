@@ -2,13 +2,15 @@ module
 
 import Purelib.Approximation.Gaussian.Acquisition.Expression.Compile
 import Purelib.Approximation.Gaussian.Acquisition.Expression.Realization
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 meta import Purelib.Approximation.Gaussian.Acquisition.Expression.Compile
 meta import Purelib.Approximation.Gaussian.Acquisition.Expression.Realization
 meta import Purelib.Approximation.Gaussian.Acquisition.Annotated.Basic
 meta import Purelib.Approximation.Gaussian.Name.Coherent
-meta import Purelib.Riemann.RootContinuation.SquareRootSidecar
+meta import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
 meta import Purelib.Data.Gaussian.Cast
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Acquisition from original composite coordinate bindings
@@ -25,7 +27,6 @@ open Purelib.Approximation.Gaussian.Acquisition (Annotated)
 open Purelib.Approximation.Gaussian.Acquisition.Expression.Basic
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Data.Gaussian
-open Purelib.Riemann.RootContinuation
 
 /-- Exercise owner-preserving composite inference and both kinds of unresolved original condition. -/
 private meta def checkComposite : IO Unit := do

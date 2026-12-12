@@ -4,12 +4,14 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Transport
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Comparison
 public import Purelib.RationalFunctions.Curve.Canonical.Circle.Integral.Primitive
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Bounds
+public import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Bounds
 public import Purelib.Data.List.DependentProduct
 import Purelib.Integration.Polynomial.Gaussian.Cell.Allowance
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Bounds
 import Purelib.Polynomial.Ascending.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
+
+open Purelib.Integration.InverseModel
 
 /-! # Retained whole-form observations on the original rational circle
 
@@ -35,12 +37,12 @@ open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferen
 open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.RationalFunctions.Curve.Canonical.Circle
 open Purelib.RationalFunctions.Curve.Canonical.Circle.Integral
-open Purelib.Riemann.Branches.ClearSheetContinuation
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision
+open Purelib.Polynomial.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Geometry.Rational.Box.Square.Centered
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Normalization.InverseModelRootChannels
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Integration.InverseModel.InverseModelRootChannels
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Equivalence
 

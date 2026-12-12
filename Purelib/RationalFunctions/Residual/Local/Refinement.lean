@@ -9,8 +9,8 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RationalFunctions.Residual.Basic
 import Purelib.RationalFunctions.Residual.Local.Basic
-public import Purelib.RootIsolation.Isolation.Coprime.UniformResidual
-import Purelib.RootIsolation.State.WindingOne.Basic
+public import Purelib.Roots.Isolation.Coprime.UniformResidual
+import Purelib.Roots.State.WindingOne.Basic
 public import Purelib.RationalFunctions.Residual.Local.Prepare
 import Purelib.RationalFunctions.Residual.Local.Bounds
 import Purelib.Tactic.Ring
@@ -40,7 +40,7 @@ variable {source opposite : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficient
 /-! ## Constructed epsilon residual states and pole blow-up -/
 
 open Purelib.Data in
-open Purelib.RootIsolation in
+open Purelib.Roots in
 open Purelib.RationalFunctions in
 /-- Refine the protected winding-one state to a uniformly small quotient-residual box.
 
@@ -66,7 +66,7 @@ theorem epsilonResidualState_refines
   exact context.track.nested context.protectedState _ _
 
 open Purelib.Data in
-open Purelib.RootIsolation in
+open Purelib.Roots in
 open Purelib.RationalFunctions in
 /-- Every sample in the epsilon residual box has quotient quadrance strictly below epsilon squared.
 

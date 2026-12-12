@@ -1,13 +1,13 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.MeshBoundary.FibreGrid.Moves
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.EndpointWord
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
-import Purelib.RootIsolation.Power.Frame.Move
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.EndpointWord
+import Purelib.Roots.Power.Frame.Preparation.Budget
+import Purelib.Roots.Power.Frame.Move
 import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rectangle.Partition.Transport.Rows
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary.Walk
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Coordinates
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Coordinates
 import Purelib.Data.Fin.Bijection.Path
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Nat.Subtraction
@@ -34,9 +34,8 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame)
 open Purelib.Data.Gaussian.Components.Basic (point)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame
-open Purelib.Riemann.Branches
+open Purelib.Roots
+open Purelib.Roots.Power.Frame
 open Purelib.Topology.Surface.Sewing
 
 variable {chosenDepth : Nat} {sheets : Nat}

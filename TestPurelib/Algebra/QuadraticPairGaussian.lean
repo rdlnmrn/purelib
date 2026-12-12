@@ -3,7 +3,9 @@ module
 import Purelib.Algebra.Quadratic.Pair.Gaussian.Rational
 import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
 import Purelib.Approximation.Gaussian.Provenance.Power
-import Purelib.Riemann.RootContinuation.SquareRootSidecar
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSidecar
+
+open Purelib.Roots.SquareRoot.Continuation
 
 /-!
 # Original pair coordinates and independently retained root sheets
@@ -23,7 +25,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 open Purelib.Approximation.Gaussian.Provenance.Rational.Basic (RationalSidecar)
-open Purelib.Riemann.RootContinuation
 
 /-- The coordinates of the positive unit shift of the retained generator. -/
 private def left : Pair Rational (-2) := ⟨1, 1⟩

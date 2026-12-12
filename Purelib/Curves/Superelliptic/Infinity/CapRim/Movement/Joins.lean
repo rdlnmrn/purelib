@@ -29,7 +29,7 @@ open BranchGrid.Framed (ChartDomains)
 open BranchGrid.LiftedMeshes.VertexPreparation (Collars)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars (Caps)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps (FrameAttachment)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Fin.Cyclic.Successor (cyclicSuccessor)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps.FrameAttachment.Perimeter
@@ -119,7 +119,6 @@ public def prepareChildJoinMovement (payments : SourcePayments grid (Nat.max sou
     perimeter component left right step intervals intervalsRead finishStart nextStart
     target targetPositive finish following finishRead followingRead
   exact prepareJoinMovement positive paid
-
 
 /-- Read both selected native programs at one actual original capped rim occurrence. -/
 public abbrev RimObservationPrograms (perimeter : attached.Perimeter) : Type :=

@@ -2,7 +2,7 @@ module
 
 import Purelib.Curves.Superelliptic.Infinity.SuffixTraversal.FirstChordMove.InitialName.Reference
 public import Purelib.Curves.Superelliptic.Infinity.SuffixTraversal.FirstChordMove
-public import Purelib.RootIsolation.Progressive.Power.Traversal.TerminalProduct.Moving.Edge
+public import Purelib.Roots.Progressive.Power.Traversal.TerminalProduct.Moving.Edge
 public import Purelib.Curves.Superelliptic.Infinity.SourcePerimeter.QMatching.IndexSpine
 import Purelib.Curves.Superelliptic.Infinity.SuffixTraversal.FirstChordMove.InitialColumnPreparedName.Equality
 public import Purelib.Curves.Superelliptic.Infinity.SuffixTraversal.FirstChordMove.InitialColumn.PreparedName
@@ -17,7 +17,7 @@ open Purelib.Data
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Unit.Chain.Basic.UnitChain (EdgeEntries)
+open Purelib.Roots.Power.Unit.Chain.Basic.UnitChain (EdgeEntries)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 open BoundaryPreparation.FrameSources

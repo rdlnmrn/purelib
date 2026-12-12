@@ -3,8 +3,8 @@ module
 import Purelib.Curves.Superelliptic.Infinity.Parameters.Bounds.ComponentRoot
 public import Purelib.Curves.Superelliptic.Infinity.Parameters.Roots
 public import Purelib.Geometry.Rational.Box.Neighborhood.Reciprocal
-public import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates
-import Purelib.RootIsolation.Track.Rebase
+public import Purelib.Roots.Power.Track.Neighborhood.Coordinates
+import Purelib.Roots.Track.Rebase
 import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
 import Purelib.Data.Gaussian.Field
 
@@ -21,9 +21,8 @@ open Purelib.Polynomial
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate (coordinatePolynomial coordinatePolynomial_eval)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box (largeSquareBox)
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
-open Purelib.Riemann.RootContinuation
-open Purelib.RootIsolation
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
+open Purelib.Roots
 
 variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
   {charts : ComponentCoordinates products} {coefficients : GaussianVector curve.differentialDimension}

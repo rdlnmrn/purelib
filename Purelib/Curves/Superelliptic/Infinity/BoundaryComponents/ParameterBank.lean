@@ -6,9 +6,9 @@ public import Purelib.Curves.Superelliptic.Infinity.Parameters.Realization.Recip
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Frame
 import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Parameters
 import Purelib.Curves.Superelliptic.Infinity.Parameters
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget
-import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Linear
-import Purelib.RootIsolation.Power.Frame
+import Purelib.Roots.Power.Frame.Preparation.Budget
+import Purelib.Roots.Power.Frame.Preparation.Budget.Linear
+import Purelib.Roots.Power.Frame
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
@@ -42,8 +42,8 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Geometry.Rational
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
-open Purelib.RootIsolation.Power.Frame.Preparation renaming Budget -> ParameterBudget
-open Purelib.RootIsolation.Power (Frame)
+open Purelib.Roots.Power.Frame.Preparation renaming Budget -> ParameterBudget
+open Purelib.Roots.Power (Frame)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
 section GlobalParameterBank

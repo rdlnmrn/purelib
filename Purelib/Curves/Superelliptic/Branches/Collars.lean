@@ -38,7 +38,7 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Topology.Polygon
 open Framed (ChartDomains)
 open PuncturedFaces
@@ -107,7 +107,6 @@ structure CollarPreparation (boundary : exteriors.HoleBoundary neighbors hole)
   hosts : DependentVector (fun index : Fin packet.2.edges.length => (packet.2.source index).Host)
 
 section
-
 
 constructive_injectivity CollarPreparation
 

@@ -16,7 +16,7 @@ open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)
 open Purelib.Integration.Energy.Polygon (energyPrimitivePoint)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation
+open Purelib.Roots
 open Primitive.Certificate (DensePrimitive)
 open Purelib.Integration.Energy.AffineTriangle
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)

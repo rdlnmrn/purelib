@@ -1,13 +1,15 @@
 module
 
-public import Purelib.RootIsolation.Residual.Multiplicity
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Multiplicity
+public import Purelib.Roots.Residual.Multiplicity
+public import Purelib.Roots.Coherent.CoherentRoot.Multiplicity
 public import Purelib.Approximation.Gaussian.Geometric
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Compute
 import Purelib.Polynomial.Dense.Gaussian.Degree
 import Purelib.Polynomial.Dense.Evaluation
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.Coherent
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -33,8 +35,7 @@ open Purelib.Approximation.Rational.Geometric
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
-open Purelib.RootIsolation.Residual
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Residual
 
 /-- A retained original sample program with its computed coefficient-localization data and residual scale.
 

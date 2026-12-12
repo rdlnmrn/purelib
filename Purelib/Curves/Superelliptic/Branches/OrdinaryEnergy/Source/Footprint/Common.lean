@@ -2,13 +2,18 @@ module
 
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryEnergy.Source
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Payment
-public import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.OrdinaryLoss
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.Footprint.OrdinaryLoss
 import Purelib.Approximation.Rational.Geometric.Search.FirstAccepted
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # One original spatial and loss request for a common ordinary footprint floor -/
 
@@ -30,9 +35,9 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Dense.Gaussian.Primitive.Certificate (DensePrimitive)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy (PreparedTriangle)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy (PreparedTriangle)
+open Purelib.Integration.InverseModel
+open Purelib.Roots
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve degree.value DegreeShape} {neighborhoods : Neighborhoods curve}
@@ -162,7 +167,7 @@ end InverseSources.EnergyPayments
 
 namespace Refinement.Coordinates
 
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Dense.Gaussian.Bounds.Box (denseLipschitzBound denseLipschitzBound_pos)
 
 variable {depth : Nat} {coarse : Refinement cells depth} {coordinates : Coordinates coarse}

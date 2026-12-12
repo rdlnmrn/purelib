@@ -19,21 +19,21 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TraceContactBanks
 import Purelib.Integration.Polynomial.Rectangle.Accuracy.FragmentIndex
-import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularMatchedObservationSides
-public import Purelib.Riemann.Readings.RectangularSeamBounds
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+import Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Integration.Readings.RectangularMatchedObservationSides
+public import Purelib.Integration.Readings.RectangularSeamBounds
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.VerticalSidePreparation
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.TraceRequest
-import Purelib.Riemann.Integration.RectangularWholeVerticalSideMagnitude
+import Purelib.Curves.Hyperelliptic.Integration.RectangularWholeVerticalSideMagnitude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -51,16 +51,26 @@ import Purelib.LinearAlgebra.Grid.Offsets
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.RectangularPrimitiveGluing
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Riemann.Readings.RectangularPointReadings
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Integration.Rectangular.RectangularPrimitiveGluing
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Integration.Readings.RectangularObservationAssembly
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
+import Purelib.Roots.Continuation.RootOwnerFrames
+
+open Purelib.Integration.Periods
+open Purelib.Integration.Readings
+open Purelib.Integration.Rectangular
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.SquareRoot.Continuation
+
+open Purelib.Geometry.Rectangle.Partition
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -76,13 +86,13 @@ open Purelib.Curves
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry
-open Purelib.Riemann
-open Purelib.RootIsolation
+open Purelib.Curves.Hyperelliptic
+open Purelib.Roots
 open Purelib
 
 attribute [local congr] FiniteSum.Fin.sumFin_congr
 
-open Purelib.Riemann.Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide
+open Purelib.Integration.Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -92,7 +102,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     bank}
   {firstModels : Face.InverseModels.BranchCellBank.FaceModels frames firstFace}
     {lastModels : Face.InverseModels.BranchCellBank.FaceModels frames lastFace}
-  {start : Gaussian.Basic.Canonical} {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
+  {start : Gaussian.Basic.Canonical} {owner : SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
   {leftEntry : Face.Entries.FaceModels.Entry firstModels start owner} {rightEntry :
     Face.Entries.FaceModels.Entry lastModels start owner}
   {leftDomain : Face.Periods.PeriodDomain firstModels leftEntry.sheet} {rightDomain :
@@ -101,11 +111,11 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     : Fin 2}
 
 variable {leftBox rightBox : Rational.Box}
-  {leftMesh : Meshes.RectangularObservationMesh.ObservationMesh leftDomain.cuts leftBox}
-  {rightMesh : Meshes.RectangularObservationMesh.ObservationMesh rightDomain.cuts rightBox}
+  {leftMesh : RectangularObservationMesh.ObservationMesh leftDomain.cuts leftBox}
+  {rightMesh : RectangularObservationMesh.ObservationMesh rightDomain.cuts rightBox}
   {leftColumn : Fin leftMesh.partition.x.intervals.length} {rightColumn : Fin rightMesh.partition.x.intervals.length}
   {horizontal : Fraction.Rational} {depth : Nat}
-  {side : Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide leftMesh rightMesh leftColumn
+  {side : RectangularMatchedObservationSides.ObservationMesh.MatchedVerticalSide leftMesh rightMesh leftColumn
     rightColumn horizontal}
   {trace : side.Trace depth}
 
@@ -119,10 +129,10 @@ namespace MatchedVerticalSidePreparation
 structure AreaRequestSide (preparation : VerticalSidePreparation.MatchedVerticalSidePreparation trace)
     (differential : Differentials.Basic.Differential genus) (sheet : Fin 2) where
   /-- The differential's original primitive-overlap bounds. -/
-  bounds : Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds lastFace.clearance
+  bounds : PrimitiveEdgeComparison.PrimitiveOverlapBounds lastFace.clearance
     (Readings.PreparedPrimitiveSamples.differentialNumerator differential)
   /-- The original grid accuracy request for the retained right domain. -/
-  grid : Integration.RectangularPrimitiveAccuracy.GridPrimitiveAccuracy bounds rightDomain.steps 1
+  grid : RectangularPrimitiveAccuracy.GridPrimitiveAccuracy bounds rightDomain.steps 1
   /-- The differential's actual original trace-contact bank. -/
   bank : TraceContactBanks.TraceContactBank leftEntry rightEntry leftDomain rightDomain
     (fun vertex => trace.point (trace.vertices.indexed vertex)) differential sheet
@@ -132,14 +142,14 @@ structure AreaRequestSide (preparation : VerticalSidePreparation.MatchedVertical
 /-- Stage-readiness laws for `AreaRequest`. -/
 structure AreaRequestLaws {preparation : VerticalSidePreparation.MatchedVerticalSidePreparation trace}
     {firstDifferential secondDifferential : Differentials.Basic.Differential genus}
-    {firstSheet secondSheet : Fin 2} {target : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+    {firstSheet secondSheet : Fin 2} {target : InverseRootPolynomial.Coordinate} {floor : Nat}
     (first : AreaRequestSide preparation firstDifferential firstSheet)
     (second : AreaRequestSide preparation secondDifferential secondSheet)
     (request : Paired.TraceRequest.PairedTraceRequest first.bank second.bank
       (max (MatchedVerticalSidePreparation.wholeMagnitude leftMesh.boundaryRows
-          (Readings.RectangularSeamBounds.boundarySlope first.bounds))
+          (RectangularSeamBounds.boundarySlope first.bounds))
         (MatchedVerticalSidePreparation.wholeMagnitude leftMesh.boundaryRows
-          (Readings.RectangularSeamBounds.boundarySlope second.bounds))) target floor)
+          (RectangularSeamBounds.boundarySlope second.bounds))) target floor)
     (index : Nat) : Prop where
   /-- The original paired request is ready by the retained common stage. -/
   request_le : request.index ≤ index
@@ -156,7 +166,7 @@ structure AreaRequest
     (preparation : VerticalSidePreparation.MatchedVerticalSidePreparation trace)
     (firstDifferential secondDifferential : Differentials.Basic.Differential genus)
     (firstSheet secondSheet : Fin 2)
-    (target : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) where
+    (target : InverseRootPolynomial.Coordinate) (floor : Nat) where
   /-- Retained bounds, grid accuracy request, and contact bank for the first differential. -/
   first : AreaRequestSide preparation firstDifferential firstSheet
   /-- Retained bounds, grid accuracy request, and contact bank for the second differential. -/
@@ -164,9 +174,9 @@ structure AreaRequest
   /-- The paid paired-trace request using both original banks and their common magnitude bound. -/
   request : Paired.TraceRequest.PairedTraceRequest first.bank second.bank
     (max (MatchedVerticalSidePreparation.wholeMagnitude leftMesh.boundaryRows
-        (Readings.RectangularSeamBounds.boundarySlope first.bounds))
+        (RectangularSeamBounds.boundarySlope first.bounds))
       (MatchedVerticalSidePreparation.wholeMagnitude leftMesh.boundaryRows
-        (Readings.RectangularSeamBounds.boundarySlope second.bounds))) target floor
+        (RectangularSeamBounds.boundarySlope second.bounds))) target floor
   /-- The common sufficient stage for all original bounds and contact requests. -/
   index : Nat
   /-- Stage-readiness laws for the paired request and both grid accuracy requests. -/
@@ -179,32 +189,32 @@ namespace AreaRequest
 variable {preparation :
   VerticalSidePreparation.MatchedVerticalSidePreparation
   trace}
-  {target : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+  {target : InverseRootPolynomial.Coordinate} {floor : Nat}
 
 /-- The first differential's original primitive-overlap bounds. -/
 abbrev firstBounds (assembled : AreaRequest preparation firstDifferential secondDifferential
     firstSheet secondSheet target floor) :
-    Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds lastFace.clearance
+    PrimitiveEdgeComparison.PrimitiveOverlapBounds lastFace.clearance
       (Readings.PreparedPrimitiveSamples.differentialNumerator firstDifferential) :=
   assembled.first.bounds
 
 /-- The second differential's original primitive-overlap bounds. -/
 abbrev secondBounds (assembled : AreaRequest preparation firstDifferential secondDifferential
     firstSheet secondSheet target floor) :
-    Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds lastFace.clearance
+    PrimitiveEdgeComparison.PrimitiveOverlapBounds lastFace.clearance
       (Readings.PreparedPrimitiveSamples.differentialNumerator secondDifferential) :=
   assembled.second.bounds
 
 /-- The first original grid accuracy request for the retained right domain. -/
 abbrev firstGrid (assembled : AreaRequest preparation firstDifferential secondDifferential
     firstSheet secondSheet target floor) :
-    Integration.RectangularPrimitiveAccuracy.GridPrimitiveAccuracy assembled.firstBounds rightDomain.steps 1 :=
+    RectangularPrimitiveAccuracy.GridPrimitiveAccuracy assembled.firstBounds rightDomain.steps 1 :=
   assembled.first.grid
 
 /-- The second original grid accuracy request for the retained right domain. -/
 abbrev secondGrid (assembled : AreaRequest preparation firstDifferential secondDifferential
     firstSheet secondSheet target floor) :
-    Integration.RectangularPrimitiveAccuracy.GridPrimitiveAccuracy assembled.secondBounds rightDomain.steps 1 :=
+    RectangularPrimitiveAccuracy.GridPrimitiveAccuracy assembled.secondBounds rightDomain.steps 1 :=
   assembled.second.grid
 
 /-- The first differential's actual original trace-contact bank. -/
@@ -258,26 +268,26 @@ sufficient stage. -/
   trace)
     (firstDifferential secondDifferential : Differentials.Basic.Differential genus) (firstSheet
       secondSheet : Fin 2)
-    (target : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < target) (floor : Nat) :
+    (target : InverseRootPolynomial.Coordinate) (positive : 0 < target) (floor : Nat) :
     AreaRequest
       preparation firstDifferential secondDifferential firstSheet secondSheet target floor := by
-  let firstBounds := Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds.build lastFace.clearance
+  let firstBounds := PrimitiveEdgeComparison.PrimitiveOverlapBounds.build lastFace.clearance
     (Readings.PreparedPrimitiveSamples.differentialNumerator firstDifferential)
-  let secondBounds := Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds.build lastFace.clearance
+  let secondBounds := PrimitiveEdgeComparison.PrimitiveOverlapBounds.build lastFace.clearance
     (Readings.PreparedPrimitiveSamples.differentialNumerator secondDifferential)
   let firstBank := preparation.contacts firstDifferential firstSheet
   let secondBank := preparation.contacts secondDifferential secondSheet
-  have nonnegative : 0 ≤ Readings.RectangularSeamBounds.boundarySlope firstBounds :=
+  have nonnegative : 0 ≤ RectangularSeamBounds.boundarySlope firstBounds :=
     Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct (by decide)
       (Arithmetic.mul_nonneg_direct firstBounds.numeratorUpper_nonnegative
       firstBounds.inverseUpper_positive.le)) lastFace.cell.box.diagonalSq_nonneg
-  let firstGrid := Integration.RectangularPrimitiveAccuracy.GridPrimitiveAccuracy.build firstBounds rightDomain.steps 1
+  let firstGrid := RectangularPrimitiveAccuracy.GridPrimitiveAccuracy.build firstBounds rightDomain.steps 1
     (by decide)
-  let secondGrid := Integration.RectangularPrimitiveAccuracy.GridPrimitiveAccuracy.build secondBounds rightDomain.steps
+  let secondGrid := RectangularPrimitiveAccuracy.GridPrimitiveAccuracy.build secondBounds rightDomain.steps
     1 (by decide)
   have magnitudeNonnegative : 0 ≤
     MatchedVerticalSidePreparation.wholeMagnitude
-    leftMesh.boundaryRows (Readings.RectangularSeamBounds.boundarySlope firstBounds) :=
+    leftMesh.boundaryRows (RectangularSeamBounds.boundarySlope firstBounds) :=
     Arithmetic.mul_nonneg_direct (by decide) (add_nonneg nonnegative
       (Arithmetic.mul_nonneg_direct
       (Arithmetic.sq_nonneg_direct _) (Arithmetic.mul_nonneg_direct (by decide)
@@ -286,7 +296,7 @@ sufficient stage. -/
     target
     (magnitudeNonnegative.trans (Basic.le_max_left _
       (MatchedVerticalSidePreparation.wholeMagnitude
-      leftMesh.boundaryRows (Readings.RectangularSeamBounds.boundarySlope secondBounds)))) positive floor
+      leftMesh.boundaryRows (RectangularSeamBounds.boundarySlope secondBounds)))) positive floor
   exact ⟨⟨firstBounds, firstGrid, firstBank, rfl⟩, ⟨secondBounds, secondGrid, secondBank, rfl⟩,
     request, max request.index (max firstGrid.index secondGrid.index),
     ⟨Nat.Order.le_max_left _ _,
@@ -307,10 +317,10 @@ theorem accurate (assembled :
       stage)
     (secondRight : Face.PrimitiveData.DomainPrimitives rightDomain secondDifferential
       stage)
-    (left : Periods.CenteredBilinearPath.Sample (fun vertex => ⟨(trace.leftReadings firstLeft.anchors
+    (left : CenteredBilinearPath.Sample (fun vertex => ⟨(trace.leftReadings firstLeft.anchors
       firstLeft.offsets).values vertex,
       (trace.leftReadings secondLeft.anchors secondLeft.offsets).values vertex⟩))
-    (right : Periods.CenteredBilinearPath.Sample (fun vertex => ⟨(trace.rightReadings firstRight.anchors
+    (right : CenteredBilinearPath.Sample (fun vertex => ⟨(trace.rightReadings firstRight.anchors
       firstRight.offsets).values vertex,
       (trace.rightReadings secondRight.anchors secondRight.offsets).values vertex⟩)) :
     Gaussian.Norm.Basic.normSq ((left.originalArea - right.originalArea) - (left.endpoint - right.endpoint)) <
@@ -350,10 +360,10 @@ theorem boundary_accurate (assembled :
       stage)
     (secondRight : Face.PrimitiveData.DomainPrimitives rightDomain secondDifferential
       stage)
-    (left : Periods.CenteredBilinearPath.Sample (fun vertex => ⟨(trace.leftReadings firstLeft.anchors
+    (left : CenteredBilinearPath.Sample (fun vertex => ⟨(trace.leftReadings firstLeft.anchors
       firstLeft.offsets).values vertex,
       (trace.leftReadings secondLeft.anchors secondLeft.offsets).values vertex⟩))
-    (right : Periods.CenteredBilinearPath.Sample (fun vertex => ⟨(trace.rightReadings firstRight.anchors
+    (right : CenteredBilinearPath.Sample (fun vertex => ⟨(trace.rightReadings firstRight.anchors
       firstRight.offsets).values vertex,
       (trace.rightReadings secondRight.anchors secondRight.offsets).values vertex⟩)) :
     let leftValue := fun column row point => (⟨firstLeft.anchors.alignedValue firstLeft.offsets column row point,
@@ -366,13 +376,13 @@ theorem boundary_accurate (assembled :
   have leftArea : left.originalArea = side.leftArea leftValue depth + side.leftJoins leftValue := by
     rw [left.originalArea_eq]
     have equal := trace.left_area leftValue
-    unfold Periods.CenteredBilinearPath.area at equal ⊢
+    unfold CenteredBilinearPath.area at equal ⊢
     simp only [trace.leftReadings_value]
     exact equal
   have rightArea : right.originalArea = side.rightArea rightValue depth + side.rightJoins rightValue := by
     rw [right.originalArea_eq]
     have equal := trace.right_area rightValue
-    unfold Periods.CenteredBilinearPath.area at equal ⊢
+    unfold CenteredBilinearPath.area at equal ⊢
     simp only [trace.rightReadings_value]
     exact equal
   have estimate := assembled.accurate later firstLeft firstRight secondLeft secondRight left right

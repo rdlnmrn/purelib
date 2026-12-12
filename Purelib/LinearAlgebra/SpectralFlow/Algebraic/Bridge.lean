@@ -5,7 +5,7 @@ public import Purelib.LinearAlgebra.SpectralFlow.Clusters.SturmMesh.Path
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.SturmMesh.EventCount
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.SturmMesh.Peeling
 import Purelib.Tactic.QuotientFreeOmega
-import Purelib.RootIsolation.Sturm.Count.Comparison
+import Purelib.Roots.Sturm.Count.Comparison
 import Purelib.Polynomial.Dense.Rational.Divisibility
 import Purelib.Polynomial.Dense.Rational.Nonzero.Witness
 
@@ -47,9 +47,9 @@ theorem realEventPolynomial_degree {n : Nat} (piece : RawPiece n) (h : Coefficie
 theorem detPoly_count_eq_realEventPolynomial {n : Nat} (p : RawPiece n) (h : CoefficientHermitian p)
     (c : Purelib.Data.Rat.Interval.Proper.Cell) (lo : (detPoly p).eval c.interval.lower ≠ 0)
     (hi : (detPoly p).eval c.interval.upper ≠ 0) :
-    Purelib.RootIsolation.Sturm.Count.Basic.cellCount2 (detPoly p) c =
-      Purelib.RootIsolation.Sturm.Count.Basic.cellCount2 (realEventPolynomial p) c :=
-  Purelib.RootIsolation.Sturm.Count.count_eq_of_eval_square (realEventPolynomial_eq_square_eval p h) c lo hi
+    Purelib.Roots.Sturm.Count.Basic.cellCount2 (detPoly p) c =
+      Purelib.Roots.Sturm.Count.Basic.cellCount2 (realEventPolynomial p) c :=
+  Purelib.Roots.Sturm.Count.count_eq_of_eval_square (realEventPolynomial_eq_square_eval p h) c lo hi
 
 /-- On a regular subinterval the algebraic event sum agrees with the isolated Sturm mesh segment. -/
 theorem matrixInventory_signedFlow_eq_segmentOn {n budget : Nat} {p : RawPiece n} {h : CoefficientHermitian p}
@@ -109,7 +109,7 @@ theorem chainMatrixTotal_eq_prepareInventory {n : Nat} {p : RawPiece n} {tail : 
 
 open Purelib.Algebra.Galois
 open Purelib.Data.Rat
-open Purelib.RootIsolation.Sturm.Count.Basic (cellCount2)
+open Purelib.Roots.Sturm.Count.Basic (cellCount2)
 open Clusters.SturmMesh (prepareInventoryFrom segmentOn)
 
 /-- The same ordered point realizes the mesh determinant quadrance when it realizes the signed determinant. -/

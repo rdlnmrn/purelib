@@ -27,7 +27,7 @@ open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Dense.Gaussian.Bounds.Coefficients (Envelope)
 open Dense.Gaussian.Substitution.Composition (compose)
 open Purelib.Geometry.Rational (Box)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Owner.Local.Fibre.Neighborhood (Coordinate)
 open Track.Inverse.Neighborhood (FixedSlopeAnchor)
 

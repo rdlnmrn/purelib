@@ -15,15 +15,15 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Integration.Path.IncrementArea
+import Purelib.Geometry.Path.Gaussian.IncrementArea
 import Purelib.Integration.Path.PairedAreaBlocks
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Periods.DyadicBilinearBoundaryRibbon
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedPreparation
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularUniform
@@ -51,12 +51,18 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedRefinementMovement
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementMovement
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+
+open Purelib.Integration.Periods
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Integration.Path.Dyadic
 
@@ -70,7 +76,7 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib
 
@@ -81,7 +87,7 @@ banks have the same original parameterized geometry. These are unsigned
 polynomial paths; root-sign and approximation comparisons remain separate. -/
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentJoins.SideBank
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {source :
   Differentials.Basic.Differential genus}
@@ -142,7 +148,7 @@ theorem pairedUniformPaths_areas (left right : InverseRootPolynomial.Polynomial)
       parents.map (fun parent =>
         let values := fun parameter => (⟨left.eval ((parent.edge.point parameter)⁻¹),
           right.eval ((parent.edge.point parameter)⁻¹)⟩ : Topology.Polygon.Stokes.PrimitivePoint)
-        Periods.DyadicBilinearBoundaryRibbon.dyadicArea values depth 0 1 -
+        DyadicBilinearBoundaryRibbon.dyadicArea values depth 0 1 -
           Topology.Polygon.Stokes.edgeArea (values 0) (values 1)) := by
   induction bank with
   | nil => rfl
@@ -162,7 +168,7 @@ theorem pairedUniformPaths_area (left right : InverseRootPolynomial.Polynomial) 
       Gaussian.Norm.Sum.Basic.gaussianSum (parents.map (fun parent =>
         let values := fun parameter => (⟨left.eval ((parent.edge.point parameter)⁻¹),
           right.eval ((parent.edge.point parameter)⁻¹)⟩ : Topology.Polygon.Stokes.PrimitivePoint)
-        Periods.DyadicBilinearBoundaryRibbon.dyadicArea values depth 0 1 -
+        DyadicBilinearBoundaryRibbon.dyadicArea values depth 0 1 -
           Topology.Polygon.Stokes.edgeArea (values 0) (values 1))) +
       Path.PairedIncrementArea.area ((bank.pairedUniformPaths left right depth).map Path.PairedIncrementArea.total) :=
         by
@@ -196,7 +202,7 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccu
 namespace ExteriorProgram
 namespace SurfaceOccurrence
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram
   (AllSurfacePreparation SurfaceOccurrence)
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :

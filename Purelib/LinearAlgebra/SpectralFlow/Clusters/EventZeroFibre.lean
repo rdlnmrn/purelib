@@ -15,7 +15,7 @@ open Purelib.Approximation.Gaussian
 open Purelib.LinearAlgebra.Matrix.Determinant.Coherent (Reading)
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 open Purelib.Polynomial.Approximation.CoherentEvaluation
-open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
+open Purelib.Roots.Coherent.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
 
 /-- The first uncertified coefficient, evaluated through its retained exact remainder.
 

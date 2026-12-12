@@ -39,7 +39,7 @@ open Purelib.Curves.Hyperelliptic.Integration.Algebraic.Path
 open Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period.Jets (CertifiedPeriodProgram)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic
 open Purelib.Integration.Polynomial.Gaussian.Cell
-open Purelib.Riemann.Normalization.ContinuedInverseRoot
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
 open ContinuedNeighborhood (UniformBounds)
 open Purelib.Approximation.Rational
 

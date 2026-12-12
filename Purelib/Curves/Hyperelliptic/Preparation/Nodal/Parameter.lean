@@ -5,6 +5,8 @@ public import Purelib.Polynomial.Dense.Bivariate.Derivative
 import Purelib.Polynomial.Dense.Gaussian.GCD
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Roots.Coherent
+
 /-! # Local node conditions at an original named parameter and exact spatial point
 
 Specializing the original spatial coordinate gives four finite parameter
@@ -25,8 +27,7 @@ open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Bivariate
 open Purelib.Polynomial.Dense.Bivariate.Basic (GaussianBivariate)
-open Purelib.Riemann.RootContinuation
-open Purelib.RootIsolation.FTA.Positive.Input (PositiveInput)
+open Purelib.Roots.FTA.Positive.Input (PositiveInput)
 
 /-- Actual coefficient sections through one original exact spatial point.
 

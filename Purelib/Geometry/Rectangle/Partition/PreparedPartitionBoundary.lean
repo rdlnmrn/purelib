@@ -39,7 +39,7 @@ open Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions (Gaussian Box)
 
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary (horizontalBoundary verticalBoundary rectangleBoundary)
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 open Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 open Purelib.Polynomial.Geometry.Grid.AxisWalks (IncreasingWalk)
 open Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts (rectangles intervalBox)

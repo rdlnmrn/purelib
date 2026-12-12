@@ -1,12 +1,14 @@
 module
 
 public import Purelib.Approximation.Gaussian.Acquisition.Annotated.Arithmetic
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Reconditioning.Algebraic
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Accelerated
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Chamber.Algebraic
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Chamber.Arithmetic
+public import Purelib.Roots.Coherent.CoherentRoot.Reconditioning.Algebraic
+public import Purelib.Roots.Coherent.CoherentRoot.Accelerated
+public import Purelib.Roots.Coherent.CoherentRoot.Chamber.Algebraic
+public import Purelib.Roots.Coherent.CoherentRoot.Chamber.Arithmetic
 public import Purelib.Approximation.Gaussian.Acquisition.Expression.Checked.Construction
 import Purelib.Approximation.Gaussian.Provenance.PolynomialRoot
+
+open Purelib.Roots.Coherent
 
 /-!
 # Production annotations on original continued and restarted root caches
@@ -20,10 +22,9 @@ public section
 
 namespace Purelib.Approximation.Gaussian.Acquisition.Annotated
 
-open Purelib.Riemann.RootContinuation
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Progressive.Chamber.Frame (ChamberFrame)
-open Purelib.RootIsolation.Progressive.Chamber.Path.Basic (ChamberPath)
+open Purelib.Roots
+open Purelib.Roots.Progressive.Chamber.Frame (ChamberFrame)
+open Purelib.Roots.Progressive.Chamber.Path.Basic (ChamberPath)
 open CoherentRoot.Chamber (Root Trace)
 open Purelib.Polynomial.Dense.Companion (Operation)
 open Purelib.Polynomial.Approximation.Gaussian renaming Arithmetic -> PolynomialArithmetic

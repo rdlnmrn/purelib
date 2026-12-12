@@ -7,7 +7,7 @@ public import Purelib.Topology.Mesh.CornerWalks
 public import Purelib.Curves.Superelliptic.Branches.OrdinarySeams
 import Purelib.Curves.Superelliptic.Branches.MeshCoords.SourceEdges
 import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices.Fibres.Contacts
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
 import Purelib.Topology.Mesh.CornerWalks.Blocks
 
 /-! # The original fixed-vertex walks of the entire retained ordinary fine mesh -/
@@ -17,7 +17,7 @@ namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.
 
 open Purelib.Data
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Power.Frame.Preparation.Region.Budget
 open Power.Frame.Preparation.Region.Budget.Mesh.Coordinates
 open Purelib.Topology.Mesh

@@ -6,9 +6,14 @@ public import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Riemann.Readings.PrimitiveTriangleEnergy
+import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Face energy certificates on the original common-stage ordinary primitive table -/
 
@@ -22,9 +27,9 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 open PrimitiveSewing (PrimitiveValues)
@@ -57,7 +62,7 @@ open Rat.Fraction.Order
 open Purelib.Integration.Energy
 open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open AffineTriangle (AffineTriangleErrorCertificate primitiveTriangleEnergy)
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy (TriangleProductBudget)
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy (TriangleProductBudget)
 
 namespace LeafPrimitives
 

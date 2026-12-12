@@ -36,7 +36,6 @@ section
 
 namespace Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain
 
-
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
@@ -117,7 +116,6 @@ private def period_from_reading : NamedEquivalent output.name Radial.Canonical.p
   exact period_multiple.trans multiple
 
 end Jacobian.Boundary.SurfaceReference.Triangle.Intrinsic
-
 
 end Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain
 

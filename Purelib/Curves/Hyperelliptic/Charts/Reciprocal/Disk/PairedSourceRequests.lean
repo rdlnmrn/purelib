@@ -13,16 +13,16 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Riemann.Comparison.PreparedNestedPrimitiveComparison
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
-import Purelib.Riemann.Integration.PreparedRefinementMovement
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
-import Purelib.Riemann.Readings.UniformPreparedRequests
+import Purelib.Curves.Hyperelliptic.Comparison.PreparedNestedPrimitiveComparison
+import Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedRefinementMovement
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveChargeBounds
+import Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest
-public import Purelib.Riemann.Readings.PreparedPrimitiveRequestWeakening
+public import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveRequestWeakening
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -34,11 +34,15 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Integration.Path.PairedIncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Execution
-import Purelib.Riemann.Readings.PreparedPrimitiveRequests
+import Purelib.Integration.Readings.PreparedPrimitiveRequests
 import Purelib.Topology.Polygon.Stokes
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 section
 
@@ -60,13 +64,13 @@ open Purelib.Data.Rat
 
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic
 
-open Purelib.Riemann.Comparison.PreparedNestedPrimitiveComparison
+open Purelib.Curves.Hyperelliptic.Comparison.PreparedNestedPrimitiveComparison
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
 
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
 public section
 
@@ -76,14 +80,14 @@ existing summaries rather than evaluating the primitive polynomials again. -/
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedSourceRequests
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Integration.PreparedEdgeRecasting (recastCenteredEdge)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Readings.UniformPreparedRequests (RequestedParents PrimitiveSumRequest)
-open Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds (coefficientMaximum)
-open Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests (ControlledLocalRequest ControlledSumRequest
-  IndicesAbove)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedEdgeRecasting (recastCenteredEdge)
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Readings.UniformPreparedRequests (RequestedParents PrimitiveSumRequest)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveChargeBounds (coefficientMaximum)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedControlledPrimitiveRequests
+  (ControlledLocalRequest ControlledSumRequest IndicesAbove)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest (Request Plan)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedParentRequest.Request (Entry Evaluation)
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
@@ -223,7 +227,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential other :
     Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse.Data curve collar}
   {regular : Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds.Data cap} {parents : List
     (CenteredEdge curve differential)}
-  {target : Purelib.Riemann.Normalization.InverseRootPolynomial.Coordinate} {minimum stage fine : Nat} {box otherBox :
+  {target : InverseRootPolynomial.Coordinate} {minimum stage fine : Nat} {box otherBox :
     Purelib.Geometry.Rational.Box}
   {sample : Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Sample cap differential stage box}
   {otherSample : Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Sample cap other stage otherBox}

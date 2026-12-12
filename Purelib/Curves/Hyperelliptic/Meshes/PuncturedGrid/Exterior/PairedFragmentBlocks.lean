@@ -30,25 +30,25 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Integration.Path.NoisyPathArea
-import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Integration.RectangularPairedPointBanks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularPairedSegments
-import Purelib.Riemann.Paths.RectangularSegmentRefinement
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
-import Purelib.Riemann.Readings.RectangularPointReadings
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Curves.Hyperelliptic.Integration.RectangularPairedPointBanks
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Geometry.Rectangle.Partition.RectangularPairedSegments
+import Purelib.Geometry.Rectangle.Partition.RectangularSegmentRefinement
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedOwnedFragments
 public import Purelib.Integration.Path.CenteredPathIncrements
 import Purelib.Integration.Path.PairedBlockComparison
 public import Purelib.Geometry.Rectangle.SourceIntervals
-public import Purelib.Riemann.Paths.RectangularTraceParameterReadings
+public import Purelib.Curves.Hyperelliptic.Paths.RectangularTraceParameterReadings
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -72,22 +72,32 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
 
-open Purelib.Riemann.Readings
+open Purelib.Integration.InverseModel
+open Purelib.Integration.Periods
 
+open Purelib.Integration.Rectangular
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Geometry.Rectangle.Partition
+
+open Purelib.Curves.Hyperelliptic.Readings
+
+open Purelib.Topology.Surface.Boundary
 open Purelib.Integration.Path.CenteredPathIncrements
 
 open Purelib.Data.Rat.Fraction.Order
@@ -101,19 +111,19 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib
 
 /-! Compose retained owner-aware fragments without discarding the polygon
 of fragment totals. All analytic bounds come from the actual source entries. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentBlocks
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate Gaussian)
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentValues
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentArea
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 
 open Purelib.Data.Rat.Fraction.Compatibility
@@ -180,9 +190,9 @@ structure OwnedFragmentReadings
   /-- The actual recast second-differential readings at those same parameters. -/
   second : PairedOwnedFragments.SecondReadings geometry.entry otherData geometry.parameters
   /-- The cached sample of the original paired point-owner values. -/
-  owned : Periods.CenteredBilinearPath.Sample (PairedOwnedFragments.ownedValues first second)
+  owned : CenteredBilinearPath.Sample (PairedOwnedFragments.ownedValues first second)
   /-- The cached sample of the original paired source primitive values. -/
-  source : Periods.CenteredBilinearPath.Sample
+  source : CenteredBilinearPath.Sample
     (fun vertex => PairedFragmentValues.sourceValues geometry.entry (geometry.parameters vertex))
 
 /-- Geometry and cached readings of one retained fragment. No analytic
@@ -354,13 +364,13 @@ abbrev second (fragment : OwnedFragment evaluated data otherData) :
 
 /-- The cached sample of the original paired point-owner values. -/
 abbrev owned (fragment : OwnedFragment evaluated data otherData) :
-    Periods.CenteredBilinearPath.Sample
+    CenteredBilinearPath.Sample
       (PairedOwnedFragments.ownedValues fragment.first fragment.second) :=
   fragment.readings.owned
 
 /-- The cached sample of the original paired source primitive values. -/
 abbrev source (fragment : OwnedFragment evaluated data otherData) :
-    Periods.CenteredBilinearPath.Sample
+    CenteredBilinearPath.Sample
       (fun vertex => PairedFragmentValues.sourceValues fragment.entry (fragment.parameters vertex)) :=
   fragment.readings.source
 
@@ -369,15 +379,15 @@ the certified parent parameters. The location may come from a different
 shared mesh geometry; neither primitive bank is evaluated by this adapter. -/
 @[expose] def ofTrace (entry : PairedFragmentQueries.SourceEntry plan sample
   otherSample fine) (member : entry ∈ evaluated.retained)
-    {cuts : Paths.RectangularSegmentSplitting.GridCuts occurrence.compared.entered.domain.geometry}
-    {split : Paths.RectangularSegmentSplitting.SegmentSplit cuts (entry.plan.parent.edge.point 0)
+    {cuts : RectangularSegmentSplitting.GridCuts occurrence.compared.entered.domain.geometry}
+    {split : RectangularSegmentSplitting.SegmentSplit cuts (entry.plan.parent.edge.point 0)
       (entry.plan.parent.edge.point 1)}
     {interval : Rectangle.Partition.PreparedAxisPartitions.Interval} (located :
-      Paths.RectangularSegmentRefinement.Subinterval split interval)
+      RectangularSegmentRefinement.Subinterval split interval)
     {leftColumns leftRows rightColumns rightRows count : Nat}
     {leftGeometry : RectangularInverseModels.Geometry leftColumns leftRows}
     {rightGeometry : RectangularInverseModels.Geometry rightColumns rightRows}
-    {physical : Paths.RectangularPairedSegments.PairedSegmentPiece leftGeometry rightGeometry}
+    {physical : RectangularPairedSegments.PairedSegmentPiece leftGeometry rightGeometry}
     {trace : Integration.RectangularPairedPointBanks.Trace physical count}
     (forward : Bool)
     (transport : Paths.RectangularTraceParameterReadings.ParentParameters trace entry.plan.parent
@@ -391,9 +401,9 @@ shared mesh geometry; neither primitive bank is evaluated by this adapter. -/
       vertex))
     (second : RectangularPointReadings.PointReadings otherData.anchors otherData.offsets (fun vertex =>
       trace.points vertex))
-    (owned : Periods.CenteredBilinearPath.Sample (fun vertex => (⟨first.values vertex, second.values vertex⟩ :
+    (owned : CenteredBilinearPath.Sample (fun vertex => (⟨first.values vertex, second.values vertex⟩ :
       PrimitivePoint)))
-    (source : Periods.CenteredBilinearPath.Sample (fun vertex =>
+    (source : CenteredBilinearPath.Sample (fun vertex =>
       PairedFragmentValues.sourceValues entry (transport.parameters
       vertex))) :
     OwnedFragment evaluated data otherData :=
@@ -429,10 +439,10 @@ shared mesh geometry; neither primitive bank is evaluated by this adapter. -/
 The supplied point readings and both area samples are reused unchanged. -/
 @[expose] def ofMesh (entry : PairedFragmentQueries.SourceEntry plan sample
   otherSample fine) (member : entry ∈ evaluated.retained)
-    {cuts : Paths.RectangularSegmentSplitting.GridCuts occurrence.compared.entered.domain.geometry}
-    (split : Paths.RectangularSegmentSplitting.SegmentSplit cuts (entry.plan.parent.edge.point 0)
+    {cuts : RectangularSegmentSplitting.GridCuts occurrence.compared.entered.domain.geometry}
+    (split : RectangularSegmentSplitting.SegmentSplit cuts (entry.plan.parent.edge.point 0)
       (entry.plan.parent.edge.point 1))
-    {meshBox : Rational.Box} (mesh : Meshes.RectangularObservationMesh.ObservationMesh cuts meshBox)
+    {meshBox : Rational.Box} (mesh : RectangularObservationMesh.ObservationMesh cuts meshBox)
     (retained : ∀ point ∈ split.points, point ∈ mesh.points)
     (vertical : Bool) (physical : Rectangle.Partition.PreparedAxisPartitions.Interval) (present : physical ∈
       Rectangle.SourceIntervals.axisIntervals mesh vertical)
@@ -449,9 +459,9 @@ The supplied point readings and both area samples are reused unchanged. -/
     (first : PairedOwnedFragments.FirstReadings entry data parameters)
       (second : PairedOwnedFragments.SecondReadings entry otherData
       parameters)
-    (owned : Periods.CenteredBilinearPath.Sample
+    (owned : CenteredBilinearPath.Sample
       (PairedOwnedFragments.ownedValues first second))
-    (source : Periods.CenteredBilinearPath.Sample (fun vertex =>
+    (source : CenteredBilinearPath.Sample (fun vertex =>
       PairedFragmentValues.sourceValues entry (parameters vertex))) :
       OwnedFragment evaluated data otherData :=
   let located := Rectangle.SourceIntervals.locateSourceInterval mesh split retained vertical physical present interval
@@ -480,8 +490,8 @@ The supplied point readings and both area samples are reused unchanged. -/
 both cached readings and the intervening increment; no owner equality is used. -/
 @[expose] def atJunction (entry : PairedFragmentQueries.SourceEntry plan
   sample otherSample fine) (member : entry ∈ evaluated.retained)
-    {cuts : Paths.RectangularSegmentSplitting.GridCuts occurrence.compared.entered.domain.geometry}
-    (split : Paths.RectangularSegmentSplitting.SegmentSplit cuts (entry.plan.parent.edge.point 0)
+    {cuts : RectangularSegmentSplitting.GridCuts occurrence.compared.entered.domain.geometry}
+    (split : RectangularSegmentSplitting.SegmentSplit cuts (entry.plan.parent.edge.point 0)
       (entry.plan.parent.edge.point 1))
     (parameter : Coordinate) (inside : 0 ≤ parameter ∧ parameter ≤ 1)
     {allowance : Coordinate} (budget : Path.NoisyPathArea.LengthErrorBudget 1
@@ -492,9 +502,9 @@ both cached readings and the intervening increment; no owner equality is used. -
       parameter))
     (second : PairedOwnedFragments.SecondReadings entry otherData (fun _ :
       Fin 2 => parameter))
-    (owned : Periods.CenteredBilinearPath.Sample
+    (owned : CenteredBilinearPath.Sample
       (PairedOwnedFragments.ownedValues first second))
-    (source : Periods.CenteredBilinearPath.Sample (fun _ : Fin 2 =>
+    (source : CenteredBilinearPath.Sample (fun _ : Fin 2 =>
       PairedFragmentValues.sourceValues entry parameter)) :
       OwnedFragment evaluated data otherData :=
   let located := split.locate parameter inside

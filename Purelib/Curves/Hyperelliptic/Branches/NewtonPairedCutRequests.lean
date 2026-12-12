@@ -1,0 +1,248 @@
+module
+import Purelib.Data.Nat.Order
+meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Rat.Fraction
+import Purelib.Curves.Hyperelliptic.Basic
+import Purelib.Data.List.Map
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
+
+import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
+import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
+import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.Faces
+import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.LiftedBoundary
+import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.PrimitiveComparison
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ContactBanks
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
+public import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Topology.Surface.Sewing.SewnPathAreaRequests
+import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
+import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
+public import Purelib.Curves.Hyperelliptic.Branches.NewtonCutPrimitiveArea
+import Purelib.Topology.Surface.Sewing.SewnPairedPathRequests
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NewtonPathComparison
+import Purelib.Curves.Hyperelliptic.Branches.NewtonCutPrimitiveSources
+import Purelib.Topology.Surface.Cut.Patch
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Data.Rat.Fraction.Arithmetic
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Data.Vector.Basic
+import Purelib.Curves.Hyperelliptic.Branches.Cuts
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover
+import Purelib.Data.Gaussian.Components.Basic
+import Purelib.Curves.Hyperelliptic.RootContinuation.PreparedNewtonBandFamilies
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Topology.Surface.Sewing.PrimitiveSewing
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Data.Rat.Fraction.Field
+import Purelib.Topology.Polygon.Stokes
+import Purelib.Roots.State.Raw
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
+import Purelib.Geometry.Rational.Box.Basic
+import Purelib.Roots.State.WindingOne.Basic
+import Purelib.Data.Vector.Dependent
+import Purelib.Topology.Surface.Sewing.SewnPathRequests
+import Purelib.Polynomial.Geometry.Grid.Walks
+import Purelib.Roots.Newton.NewtonBandDifferentials
+import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
+import Purelib.Polynomial.Dense.Basic
+import Purelib.Data.Gaussian.Basic
+import Purelib.Roots.State.WindingOne.Raw
+import Purelib.Topology.Surface.Sewing.SewingTree
+import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
+import Purelib.Data.Rat.Fraction.Order.Basic
+import Purelib.Topology.Surface.Sewing.SewingConnected
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Mathlib.Order.Basic
+import Mathlib.Data.Nat.Basic
+
+open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
+
+public section
+
+/-! One path-area tolerance and two actual contact preparations pay the
+paired annular cut-path sewing error at a cached common stage. -/
+
+namespace Purelib.Curves.Hyperelliptic.Branches.NewtonPairedCutRequests
+
+open Purelib.Data
+
+open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
+open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
+open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
+open Purelib.Curves.Hyperelliptic.Meshes (LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.Faces (AnnularFaces)
+open Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.LiftedBoundary (Lifted)
+open Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.PrimitiveComparison.Lifted (OuterPreparation)
+open Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.PrimitiveComparison.Lifted.OuterPreparation (Comparison)
+open Purelib.Curves.Hyperelliptic.Branches.NewtonCutPrimitiveArea.OuterPreparation (CutComparison)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ContactBanks (ContactPreparations)
+open Purelib.Topology.Surface.Sewing.SewnPathAreaRequests (PathAreaRequest)
+open Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples (CachedSample)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData (FacePrimitiveBank)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings (TriangleReadings)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (standardDifferential)
+open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
+variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
+  Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
+  {higher : 1 < curve.polynomial.natDegree} {original : BranchCellBank curve
+    branches higher}
+  {preparation : NewtonPreparation original} {target radius : Rational}
+  {grid : NewtonGrid preparation target radius} {index :
+    Curves.Hyperelliptic.Branches.BranchIsolation.Data.Index branches}
+  {annulus : AnnularFaces grid index} {lifted :
+    LiftedPuncturedGrid grid.punctured} {region :
+    Lifted annulus lifted}
+  {prepared : OuterPreparation region}
+    {differential : Fin genus}
+  {domains : FaceDomainBank lifted.frames
+    grid.faces.regulars} {tolerance : Rational} {other : Fin genus}
+
+open Purelib.Curves.Hyperelliptic in
+open Purelib.Data.Rat in
+open Purelib.Topology.Surface in
+/-- Two original differential comparisons with one paid paired-area budget and a common contact stage.
+
+Both retained cut comparisons preserve their original inputs; their contact requests share the exact path tolerance and
+both reference floors. -/
+structure PairedCutRequest (left : Comparison prepared
+  differential domains tolerance)
+    (right : Comparison prepared other domains
+      tolerance) (error : Rational) (floor : Nat) where
+  /-- The retained cut comparison for the first original differential comparison. -/ first : CutComparison prepared
+    differential domains tolerance
+  /-- The retained cut comparison for the second original differential comparison. -/ second : CutComparison prepared
+    other domains tolerance
+  /-- The first retained comparison preserves its exact original input. -/ first_eq : first.original = left
+  /-- The second retained comparison preserves its exact original input. -/ second_eq : second.original = right
+  /-- The shared paired-area budget for the original outer-boundary count and scalar bound. -/ budget :
+    PathAreaRequest lifted.cutPolygon.patch.assembly region.outer.length
+    (3 * tolerance + 4 * (target / 16)) error
+  /-- The first retained contact request at the shared tolerance and combined reference floor. -/ firstContact :
+    ContactPreparations.Request first.covered budget.path.tolerance
+    (max floor (max left.reference.index right.reference.index))
+  /-- The second retained contact request at the shared tolerance and combined reference floor. -/ secondContact :
+    ContactPreparations.Request second.covered budget.path.tolerance
+    (max floor (max left.reference.index right.reference.index))
+  /-- The retained common contact stage. -/ stage : Nat
+  /-- The common stage is exactly the maximum of the two retained contact indices. -/ stage_eq : stage = max
+    firstContact.index secondContact.index
+
+constructive_injectivity PairedCutRequest
+
+namespace PairedCutRequest
+
+variable {left :
+  Comparison prepared
+  differential domains tolerance}
+  {right : Comparison
+    prepared other domains tolerance} {error : Rational} {floor : Nat}
+
+open Purelib.Curves.Hyperelliptic in
+open Purelib.Data.Rat in
+open Purelib.Topology.Surface in
+/-- Prepare both original differential comparisons under one paired-area budget and common stage floor.
+
+The final stage is the maximum of the two retained contact indices, preserving both original reference stages and source
+owners. -/
+@[expose] def build (left : Comparison prepared
+  differential domains tolerance)
+    (right : Comparison prepared other domains
+      tolerance) (error : Rational) (positive : 0 < error) (floor : Nat) :
+    PairedCutRequest left right error floor :=
+  let first := CutComparison.ofComparison left
+  let second := CutComparison.ofComparison right
+  let budget := PathAreaRequest.ofProfile first.profile first.profile_eq region.outer.length
+    (3 * tolerance + 4 * (target / 16)) error left.reference.bound_nonnegative positive
+  let firstContact := ContactPreparations.Request.build first.covered
+    budget.path.tolerance
+    budget.path.tolerance_positive (max floor (max left.reference.index right.reference.index))
+  let secondContact := ContactPreparations.Request.build second.covered
+    budget.path.tolerance
+    budget.path.tolerance_positive (max floor (max left.reference.index right.reference.index))
+  ⟨first, second, rfl, rfl, budget, firstContact, secondContact,
+    max firstContact.index secondContact.index, rfl⟩
+
+/-- A stage meeting the common request meets the first retained contact request. -/
+theorem first_later (request : PairedCutRequest left right error floor) {stage : Nat}
+    (later : request.stage ≤ stage) : request.firstContact.index ≤ stage :=
+  (Nat.Order.le_max_left _ _).trans (request.stage_eq ▸ later)
+
+/-- A stage meeting the common request meets the second retained contact request. -/
+theorem second_later (request : PairedCutRequest left right error floor) {stage : Nat}
+    (later : request.stage ≤ stage) : request.secondContact.index ≤ stage :=
+  (Nat.Order.le_max_right _ _).trans (request.stage_eq ▸ later)
+
+/-- A stage meeting the common request meets both original comparison reference stages. -/
+theorem references_later (request : PairedCutRequest left right error floor) {stage : Nat}
+    (later : request.stage ≤ stage) : left.reference.index ≤ stage ∧ right.reference.index ≤ stage := by
+  have common := (Nat.Order.le_max_right floor _).trans
+    (request.firstContact.floor_le.trans (request.first_later later))
+  exact ⟨(Nat.Order.le_max_left _ _).trans common, (Nat.Order.le_max_right _ _).trans common⟩
+
+open Purelib.Curves.Hyperelliptic in
+open Purelib.Data.Gaussian in
+open Purelib.Data.List in
+open Purelib.Integration.Path in
+open Purelib.Curves.Hyperelliptic.Readings in
+open Purelib.Topology.Surface.Boundary in
+open Purelib.Topology.Surface in
+/-- The retained paired request bounds the difference between sewn and original paired increment areas.
+
+Both readings use the same original source word, while separate contact accuracy and scalar magnitude bounds supply the
+shared paired-area estimate. -/
+theorem accurate (request : PairedCutRequest left right error floor) {stage : Nat}
+    (later : request.stage ≤ stage)
+    {firstBank : FacePrimitiveBank (standardDifferential differential) stage
+      domains}
+    {secondBank : FacePrimitiveBank (standardDifferential other) stage domains}
+    (firstReadings : TriangleReadings firstBank lifted.mesh)
+    (secondReadings : TriangleReadings secondBank lifted.mesh)
+    (firstSurface : CachedSample lifted.cutPolygon.patch firstReadings.values)
+    (secondSurface : CachedSample lifted.cutPolygon.patch secondReadings.values) :
+    normSq (PairedIncrementArea.area (request.first.word.edges.map (fun edge =>
+      (⟨firstSurface.sewn.values edge.finish - firstSurface.sewn.values edge.start,
+        secondSurface.sewn.values edge.finish - secondSurface.sewn.values edge.start⟩ : PrimitivePoint))) -
+      PairedIncrementArea.area (prepared.sources.map (fun source =>
+        (⟨SourceEdge.increment source firstReadings.values,
+          SourceEdge.increment source secondReadings.values⟩ : PrimitivePoint)))) < error
+          := by
+  have firstAccurate := request.firstContact.localAccuracy_of_coverage
+    (fun _ member => request.first.contacts.entries_eq.symm ▸ member) le_rfl
+    (request.first_later later) firstReadings firstSurface.sewn.readings
+  have secondAccurate := request.secondContact.localAccuracy_of_coverage
+    (fun _ member => request.second.contacts.entries_eq.symm ▸ member) le_rfl
+    (request.second_later later) secondReadings secondSurface.sewn.readings
+  have references := request.references_later later
+  have bounded : ∀ source ∈ request.first.word.sources.sources,
+      PrimitiveAreaBounds.PrimitivePoint.Bounded
+        (⟨SourceEdge.increment source firstReadings.values,
+          SourceEdge.increment source secondReadings.values⟩ : PrimitivePoint)
+        (3 * tolerance + 4 * (target / 16)) := by
+    intro source member
+    rw [request.first.word.sources_eq, prepared.sources_eq] at member
+    have firstScalar := left.reference.source_bound left.shared references.1 firstReadings
+      (SourceEdge.increment source firstReadings.values)
+      (Map.mem_map_of_mem member)
+    have secondScalar := right.reference.source_bound right.shared references.2 secondReadings
+      (SourceEdge.increment source secondReadings.values)
+      (Map.mem_map_of_mem member)
+    rw [Norm.Basic.normSq_eq_canonical] at firstScalar secondScalar
+    exact ⟨firstScalar, secondScalar⟩
+  have estimate := Sewing.SewnPairedPathRequests.paired_cached_accurate request.budget firstSurface secondSurface
+    firstAccurate secondAccurate request.first.word.sources
+    (request.first.word_count.trans request.first.count_eq) bounded
+  rw [request.first.word.sources_eq] at estimate
+  exact estimate
+
+end PairedCutRequest
+end Purelib.Curves.Hyperelliptic.Branches.NewtonPairedCutRequests

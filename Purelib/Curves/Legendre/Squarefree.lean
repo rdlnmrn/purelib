@@ -141,7 +141,7 @@ def bezoutRightAt (lambda : Data.Gaussian.Basic.Canonical) :
 
 end Purelib.Curves.Legendre.Squarefree
 
-namespace Purelib.Examples.Riemann.ExplicitLegendreFrame
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendreFrame
 
 /-- The automatic derivative of the displayed Legendre cubic evaluates to its explicit quadratic. -/
 theorem derivative_eval (lambda point :
@@ -171,7 +171,7 @@ theorem bezout_identity (lambda point :
   simp only [List.foldl_cons, List.foldl_nil]
   ring1
 
-end Purelib.Examples.Riemann.ExplicitLegendreFrame
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendreFrame
 
 namespace Purelib.Curves.Legendre.Squarefree
 
@@ -183,7 +183,7 @@ def squarefreeAt (lambda : Data.Gaussian.Basic.Canonical)
     (Paths.polynomial lambda) (Paths.polynomial_isZero lambda)
     (lambda ^ 2 * (lambda - 1) ^ 2) unitNonzero
     (bezoutLeftAt lambda) (bezoutRightAt lambda)
-      (Purelib.Examples.Riemann.ExplicitLegendreFrame.bezout_identity lambda)
+      (Purelib.Examples.Curves.Hyperelliptic.ExplicitLegendreFrame.bezout_identity lambda)
 
 end Purelib.Curves.Legendre.Squarefree
 

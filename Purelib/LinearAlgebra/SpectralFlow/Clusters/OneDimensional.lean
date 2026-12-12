@@ -25,7 +25,7 @@ open Purelib.Polynomial.Approximation.Evaluation
 open Purelib.Polynomial.Approximation.CoherentEvaluation
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.RootIsolation
+open Purelib.Roots
 
 /-- A one-dimensional determinant reads the only original matrix entry. -/
 theorem determinant_one (matrix : SquareMatrix Canonical 1) : scalarDeterminant 1 matrix = matrix 0 0 :=

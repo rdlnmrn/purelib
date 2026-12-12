@@ -1,15 +1,17 @@
 module
 
 public import Purelib.Polynomial.Approximation.Gaussian.Localization.Coverage
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Multiplicity.Separation
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Multiplicity.Decision
+public import Purelib.Roots.Coherent.CoherentRoot.Multiplicity.Separation
+public import Purelib.Roots.Coherent.CoherentRoot.Multiplicity.Decision
 import Purelib.Approximation.Gaussian.Division.Prepared.Equivalence
-import Purelib.Riemann.RootContinuation.CoherentRoot.Multiplicity
+import Purelib.Roots.Coherent.CoherentRoot.Multiplicity
 import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Decomposition
 import Purelib.Approximation.Gaussian.Sequence.Selection
 import Purelib.Approximation.Gaussian.Sequence.Selection.Separation
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Roots.Coherent
 
 /-!
 # Stable selection of original multiplicity root candidates
@@ -30,7 +32,6 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.RootContinuation
 
 variable {polynomial : CoefficientPolynomial} {original : GeometricApproximation}
 

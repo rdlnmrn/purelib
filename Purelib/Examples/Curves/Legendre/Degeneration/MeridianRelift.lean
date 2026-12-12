@@ -7,13 +7,13 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.Rat.Fraction
 import Purelib.System.IO
 import Purelib.Curves.Legendre.Degeneration.UnitRoot.Stream
-import Purelib.Riemann.RootContinuation.FixedRootBoxBudget.Stream
+import Purelib.Roots.Continuation.FixedRootBoxBudget.Stream
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Power.Gaussian
-import Purelib.Riemann.RootContinuation.CoherentRoot
+import Purelib.Roots.Coherent.CoherentRoot
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
@@ -22,27 +22,31 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Residual
 import Purelib.Polynomial.Winding.Box.Residual
-import Purelib.Riemann.RootContinuation.CoherentRoot.Comparison
-import Purelib.Riemann.RootContinuation.SquareRootReconditioning
-import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.Newton.Search.Dyadic
-import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticAxisElimination
-import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticLineClearance
-import Purelib.RootIsolation.Track.Transport
+import Purelib.Roots.Coherent.CoherentRoot.Comparison
+import Purelib.Roots.SquareRoot.Continuation.SquareRootReconditioning
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
+import Purelib.Roots.Newton.Search.Dyadic
+import Purelib.Roots.SquareRoot.Clearance.QuadraticAxisElimination
+import Purelib.Roots.SquareRoot.Clearance.QuadraticLineClearance
+import Purelib.Roots.Track.Transport
 import Purelib.Tactic.Ring
 import Purelib.Approximation.Gaussian.Process.Apart.Preparation
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Clearance.Factors
 import Purelib.Data.Gaussian.Norm.SquareResidual
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Geometry.Rational.Box.Bounds
 
 -- Reduce the original query only to identify its whole retained owner and selection.
-import Purelib.Riemann.RootContinuation.FixedRootBoxBudget.Query
+import Purelib.Roots.Continuation.FixedRootBoxBudget.Query
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Checked cubic readings of the original named and exact meridian lifts -/
 
@@ -59,16 +63,15 @@ open Purelib.Curves.Legendre.Degeneration
 open Purelib.Curves.Legendre.Degeneration.Conic
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Meridian
-open Purelib.Riemann.RootContinuation
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow quarterRadius_pos)
 open Purelib.Approximation.Rational.Geometric.Search (Selection)
 open Purelib.Data.Rat.Bounds.AccuracyRadius (accuracyRadius accuracyRadius_sq_lt)
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
   (add_le_add_direct mul_le_mul_direct mul_le_mul_of_nonneg_left_direct)
 open Purelib.Polynomial
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.SquareRoot.Clearance
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Roots
+open Purelib.Roots.SquareRoot.Clearance
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 
 /-- The original nonzero-ordinate point on the outer annulus boundary is rational and exact. -/

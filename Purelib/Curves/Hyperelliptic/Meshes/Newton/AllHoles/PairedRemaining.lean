@@ -19,10 +19,10 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Integration.Surface.Sewn.Selection.Basic
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.Topology.NewtonSewnExcision
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Topology.NewtonSewnExcision
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.WordArea
@@ -30,8 +30,8 @@ public import Purelib.Topology.Surface.Sewing.Bilinear.Samples
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 import Purelib.Topology.Surface.Word.Pairing
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.AllHoles.PairedAnnuli
-import Purelib.Riemann.Topology.NewtonPairedSewnExcision
-import Purelib.Riemann.Periods.BilinearBoundaryReadback
+import Purelib.Curves.Hyperelliptic.Topology.NewtonPairedSewnExcision
+import Purelib.Integration.Periods.BilinearBoundaryReadback
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -42,17 +42,19 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.RootContinuation.NewtonPathBudget
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Roots.Newton.NewtonPathBudget
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
 
 open Purelib.Topology
 
@@ -68,7 +70,7 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Integration
 open Purelib.Polynomial
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 open Purelib
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
@@ -231,7 +233,7 @@ theorem boundary_eq_bilinear (cached :
   sample)
     (bilinear : Surface.Sewing.Bilinear.Samples firstSurface secondSurface) :
     cached.boundaryArea = bilinear.boundaryArea :=
-  cached.boundaryArea_eq.trans (Periods.BilinearBoundaryReadback.boundary_eq_raw bilinear).symm
+  cached.boundaryArea_eq.trans (BilinearBoundaryReadback.boundary_eq_raw bilinear).symm
 
 /-- The remaining area is within the original target of the corrected bilinear boundary area. -/
 theorem remaining_bilinear_accurate (cached :
@@ -267,7 +269,7 @@ theorem remaining_eq_bilinear (cached :
     (bilinear : Surface.Sewing.Bilinear.Samples firstSurface secondSurface) :
     cached.remainingArea = Polygon.Stokes.edgeListArea bilinear.values
       (cached.retained.remaining.triangles.flatMap Polygon.Stokes.OrientedTriangle.boundary) :=
-  cached.remainingArea_eq.trans (Periods.BilinearBoundaryReadback.triangles_eq_raw bilinear _).symm
+  cached.remainingArea_eq.trans (BilinearBoundaryReadback.triangles_eq_raw bilinear _).symm
 
 /-- Both remaining triangles and the boundary formula use the same centered
 bilinear bank; all cut-word and annular corrections remain visible. -/

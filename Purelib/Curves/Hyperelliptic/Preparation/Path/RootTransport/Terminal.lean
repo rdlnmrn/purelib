@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Leg
-public import Purelib.RootIsolation.Exact.Ownership.Endpoint.Matching
+public import Purelib.Roots.Exact.Ownership.Endpoint.Matching
 
 /-! # Match the terminal affine owner frame to an independent original isolation
 
@@ -17,7 +17,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Bivariate
-open Purelib.RootIsolation
+open Purelib.Roots
 open Exact.Ownership.Endpoint (Matching)
 open Track.Basic (WindingOneTrack)
 

@@ -26,7 +26,7 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (SourceEdge)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Integration.Energy
 open Purelib.Topology.Polygon
 open Purelib.Topology.Mesh

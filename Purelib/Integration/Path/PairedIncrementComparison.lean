@@ -11,8 +11,8 @@ import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-public import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+public import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Integration.Path.PairedAreaBlocks
 import Purelib.Data.Rat.Fraction.Field
@@ -92,7 +92,7 @@ private theorem differenceTerms_sum (pairs : List (Stokes.PrimitivePoint × Stok
     ring1
 
 open Purelib.Integration.Path in
-open Purelib.Riemann.Readings in
+open Purelib.Topology.Surface.Boundary in
 open Purelib.Topology.Polygon in
 /-- A pointwise bound and length capacity bound a mapped paired total by count squared times the allowance.
 
@@ -114,7 +114,7 @@ private theorem total_map_bound {pairs : List (Stokes.PrimitivePoint × Stokes.P
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Readings in
+open Purelib.Topology.Surface.Boundary in
 open Purelib.Topology.Polygon in
 /-- Each retained area-difference term obeys the count-squared error-times-magnitude estimate.
 
@@ -160,7 +160,7 @@ private theorem differenceTerms_bounded {pairs : List (Stokes.PrimitivePoint × 
 
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Readings in
+open Purelib.Topology.Surface.Boundary in
 open Purelib.Topology.Polygon in
 /-- The original paired path-area difference has squared norm at most sixteen times count to the fourth power times
 error and magnitude.
@@ -187,7 +187,7 @@ open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Readings in
+open Purelib.Topology.Surface.Boundary in
 open Purelib.Topology.Polygon in
 /-- Dyadically scaled paired errors and magnitudes give a depth-independent area-difference estimate.
 

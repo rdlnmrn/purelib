@@ -5,13 +5,13 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-public import Purelib.Riemann.Paths.RectangularHorizontalTraceLengths
-public import Purelib.Riemann.Paths.RectangularPerimeterTraces
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-public import Purelib.Riemann.Paths.RectangularVerticalTraceLengths
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+public import Purelib.Curves.Hyperelliptic.Paths.RectangularHorizontalTraceLengths
+public import Purelib.Curves.Hyperelliptic.Paths.RectangularPerimeterTraces
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+public import Purelib.Curves.Hyperelliptic.Paths.RectangularVerticalTraceLengths
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SidePreparation
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
@@ -23,15 +23,19 @@ import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
 import Purelib.Integration.Path.JoinedTrace
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Readings.RectangularObservationAssembly
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Integration.Readings.RectangularObservationAssembly
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Geometry.Rectangle.Partition
 
 open Purelib.Curves
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 @[expose] public section
 
@@ -40,8 +44,8 @@ local owner supplies containment; each side's coordinate identity supplies
 its straight segments, including all coincident junctions. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SidePreparation
 
-open Purelib.Riemann.Paths.RectangularHorizontalTraceLengths
-open Purelib.Riemann.Paths.RectangularVerticalTraceLengths
+open Purelib.Curves.Hyperelliptic.Paths.RectangularHorizontalTraceLengths
+open Purelib.Curves.Hyperelliptic.Paths.RectangularVerticalTraceLengths
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -50,8 +54,8 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
       {models
     : InverseModels.BranchCellBank.FaceModels frames face}
   {sheet : Fin 2} (domain : Periods.PeriodDomain models sheet)
-  {cuts : Paths.RectangularSegmentSplitting.GridCuts domain.geometry}
-  {mesh : Meshes.RectangularObservationMesh.ObservationMesh cuts face.cell.box}
+  {cuts : RectangularSegmentSplitting.GridCuts domain.geometry}
+  {mesh : RectangularObservationMesh.ObservationMesh cuts face.cell.box}
 
 namespace SideGeometry
 

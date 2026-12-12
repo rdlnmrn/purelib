@@ -20,25 +20,25 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Integration.Path.Dyadic.DyadicTrace
 import Purelib.Integration.Path.NoisyPathArea
-import Purelib.Riemann.Integration.RectangularPairedPointBanks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
-import Purelib.Riemann.Paths.RectangularPairedSegments
-import Purelib.Riemann.Paths.RectangularSegmentRefinement
-import Purelib.Riemann.Paths.RectangularSegmentSplitting
-import Purelib.Riemann.Paths.RectangularTraceParameterReadings
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.RectangularMatchedObservationSides
-import Purelib.Riemann.Readings.RectangularPointReadings
+import Purelib.Curves.Hyperelliptic.Integration.RectangularPairedPointBanks
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace
+import Purelib.Geometry.Rectangle.Partition.RectangularPairedSegments
+import Purelib.Geometry.Rectangle.Partition.RectangularSegmentRefinement
+import Purelib.Integration.Rectangular.RectangularSegmentSplitting
+import Purelib.Curves.Hyperelliptic.Paths.RectangularTraceParameterReadings
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Integration.Readings.RectangularMatchedObservationSides
+import Purelib.Curves.Hyperelliptic.Readings.RectangularPointReadings
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceBlockPoints
-public import Purelib.Riemann.Paths.RectangularTraceIncrementBlocks
+public import Purelib.Curves.Hyperelliptic.Paths.RectangularTraceIncrementBlocks
 import Purelib.Integration.Path.TraceLengths
-import Purelib.Riemann.Readings.RectangularSideReadingReadback
+import Purelib.Curves.Hyperelliptic.Readings.RectangularSideReadingReadback
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -67,26 +67,35 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Branches.RectangularSheetGauge
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedParentSplitSelection
-import Purelib.Riemann.Integration.PreparedParentSplitting
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Integration.RectangularAxisParameterRange
-import Purelib.Riemann.Integration.RectangularRefinementSigns
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.RectangularFaceModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Paths.RectangularMatchedSideTrace
-import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Integration.Rectangular.RectangularSheetGauge
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitSelection
+import Purelib.Curves.Hyperelliptic.Integration.PreparedParentSplitting
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Integration.Rectangular.RectangularAxisParameterRange
+import Purelib.Integration.Rectangular.RectangularRefinementSigns
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.RectangularFaceModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedSideTrace
+import Purelib.Curves.Hyperelliptic.Paths.RectangularMatchedVerticalSideTrace
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Integration.Readings.RectangularObservationAssembly
+import Purelib.Roots.Continuation.RootOwnerFrames
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 
-open Purelib.Riemann.Readings.RectangularMatchedObservationSides
+open Purelib.Integration.InverseModel
+open Purelib.Integration.Periods
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Integration.Readings.RectangularMatchedObservationSides
 
 open Purelib.Curves
 
@@ -96,15 +105,16 @@ open Purelib.Geometry
 
 open Purelib.Integration
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
 /-! Actual matched side pieces discharge their own endpoint geometry and
 dyadic ordering when entering the source-fragment comparison. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.MatchedSourceFragments
+open Purelib.Geometry.Rectangle.Partition
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -126,14 +136,14 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     sample otherSample fine}
   {lc lr rc rr : Nat} {lg : RectangularInverseModels.Geometry lc lr} {rg :
     RectangularInverseModels.Geometry rc rr}
-  {leftCuts : Paths.RectangularSegmentSplitting.GridCuts lg} {rightCuts : Paths.RectangularSegmentSplitting.GridCuts rg}
+  {leftCuts : RectangularSegmentSplitting.GridCuts lg} {rightCuts : RectangularSegmentSplitting.GridCuts rg}
     {leftBox rightBox : Rational.Box}
-  {left : Meshes.RectangularObservationMesh.ObservationMesh leftCuts leftBox} {right :
-    Meshes.RectangularObservationMesh.ObservationMesh rightCuts rightBox}
+  {left : RectangularObservationMesh.ObservationMesh leftCuts leftBox} {right :
+    RectangularObservationMesh.ObservationMesh rightCuts rightBox}
   {depth : Nat} {forward : Bool}
 
 /-- Consecutive parameters in the original paired dyadic trace are nondecreasing. -/
-private theorem dyadic_ordered (piece : Paths.RectangularPairedSegments.PairedSegmentPiece lg rg) (depth : Nat)
+private theorem dyadic_ordered (piece : RectangularPairedSegments.PairedSegmentPiece lg rg) (depth : Nat)
     (edge : Fin (Paths.RectangularDyadicPairedTrace.dyadicCount depth)) :
     (Paths.RectangularDyadicPairedTrace.dyadic piece depth).parameters edge.castSucc ≤
       (Paths.RectangularDyadicPairedTrace.dyadic piece depth).parameters edge.succ := by
@@ -174,7 +184,7 @@ samples. -/
 def horizontalFragment (trace : side.Trace depth) (column : Fin left.partition.x.intervals.length)
     (block : SourceBlockParameters evaluated false
       forward (left.partition.x.intervals[column.val]'column.isLt))
-    (located : Paths.RectangularSegmentRefinement.Subinterval
+    (located : RectangularSegmentRefinement.Subinterval
       (IndexedSourceSplits.sourceSplit evaluated block.index).split
       block.parameters.range)
     (sourceFirst : occurrence.start.im = height) (sourceLast : occurrence.finish.im = height)
@@ -196,9 +206,9 @@ def horizontalFragment (trace : side.Trace depth) (column : Fin left.partition.x
   let transport :=
     SourceBlockParameters.horizontalParameters trace
     column block sourceFirst sourceLast
-  let owned := Periods.CenteredBilinearPath.Sample.build (fun vertex => (⟨first.values vertex, second.values vertex⟩ :
+  let owned := CenteredBilinearPath.Sample.build (fun vertex => (⟨first.values vertex, second.values vertex⟩ :
     Topology.Polygon.Stokes.PrimitivePoint))
-  let source := Periods.CenteredBilinearPath.Sample.build (fun vertex =>
+  let source := CenteredBilinearPath.Sample.build (fun vertex =>
     PairedFragmentValues.sourceValues
     (IndexedSourceSplits.indexedEntry evaluated block.index)
     (transport.parameters vertex))
@@ -215,7 +225,7 @@ def horizontalFragment (trace : side.Trace depth) (column : Fin left.partition.x
 theorem horizontalFragment_values (trace : side.Trace depth) (column : Fin left.partition.x.intervals.length)
     (block : SourceBlockParameters evaluated false
       forward (left.partition.x.intervals[column.val]'column.isLt))
-    (located : Paths.RectangularSegmentRefinement.Subinterval
+    (located : RectangularSegmentRefinement.Subinterval
       (IndexedSourceSplits.sourceSplit evaluated block.index).split
       block.parameters.range)
     (sourceFirst : occurrence.start.im = height) (sourceLast : occurrence.finish.im = height)
@@ -277,7 +287,7 @@ samples. -/
 def verticalFragment (trace : side.Trace depth) (row : Fin left.partition.y.intervals.length)
     (block : SourceBlockParameters evaluated true
       forward (left.partition.y.intervals[row.val]'row.isLt))
-    (located : Paths.RectangularSegmentRefinement.Subinterval
+    (located : RectangularSegmentRefinement.Subinterval
       (IndexedSourceSplits.sourceSplit evaluated block.index).split
       block.parameters.range)
     (sourceFirst : occurrence.start.re = horizontal) (sourceLast : occurrence.finish.re = horizontal)
@@ -299,9 +309,9 @@ def verticalFragment (trace : side.Trace depth) (row : Fin left.partition.y.inte
   let transport :=
     SourceBlockParameters.verticalParameters trace
     row block sourceFirst sourceLast
-  let owned := Periods.CenteredBilinearPath.Sample.build (fun vertex => (⟨first.values vertex, second.values vertex⟩ :
+  let owned := CenteredBilinearPath.Sample.build (fun vertex => (⟨first.values vertex, second.values vertex⟩ :
     Topology.Polygon.Stokes.PrimitivePoint))
-  let source := Periods.CenteredBilinearPath.Sample.build (fun vertex =>
+  let source := CenteredBilinearPath.Sample.build (fun vertex =>
     PairedFragmentValues.sourceValues
     (IndexedSourceSplits.indexedEntry evaluated block.index)
     (transport.parameters vertex))
@@ -318,7 +328,7 @@ def verticalFragment (trace : side.Trace depth) (row : Fin left.partition.y.inte
 theorem verticalFragment_values (trace : side.Trace depth) (row : Fin left.partition.y.intervals.length)
     (block : SourceBlockParameters evaluated true
       forward (left.partition.y.intervals[row.val]'row.isLt))
-    (located : Paths.RectangularSegmentRefinement.Subinterval
+    (located : RectangularSegmentRefinement.Subinterval
       (IndexedSourceSplits.sourceSplit evaluated block.index).split
       block.parameters.range)
     (sourceFirst : occurrence.start.re = horizontal) (sourceLast : occurrence.finish.re = horizontal)

@@ -1,13 +1,19 @@
 module
 import Purelib.Data.Nat.Order
 
-import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Integration.RectangularPrimitiveAccuracy
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Integration.Rectangular.PrimitiveEdgeComparison
+import Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
+
+open Purelib.Integration.Rectangular
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 @[expose] public section
 
@@ -21,23 +27,22 @@ index across independently budgeted segment occurrences.
 
 section
 
-open Purelib.Riemann.Integration.RectangularPrimitiveAccuracy (GridPrimitiveAccuracy)
+open Purelib.Integration.Rectangular.RectangularPrimitiveAccuracy (GridPrimitiveAccuracy)
 open Purelib.Integration.Polynomial.Rectangle.Accuracy.Fragment (FragmentAccuracy)
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial
+open Purelib.Approximation.InverseRootPolynomial
 
-variable {polynomial numerator : Purelib.Riemann.Normalization.InverseRootPolynomial.Polynomial} {ambient :
-  Purelib.Riemann.Normalization.InverseRootPolynomial.Box} {clearance :
-  Purelib.Riemann.Comparison.PrimitiveEdgeComparison.RegionClearance polynomial ambient}
-  {bounds : Purelib.Riemann.Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds clearance numerator} {columns
-    fragments pairs : Nat} {target : Purelib.Riemann.Normalization.InverseRootPolynomial.Coordinate}
+variable {polynomial numerator : InverseRootPolynomial.Polynomial} {ambient :
+  InverseRootPolynomial.Box} {clearance :
+  PrimitiveEdgeComparison.RegionClearance polynomial ambient}
+  {bounds : PrimitiveEdgeComparison.PrimitiveOverlapBounds clearance numerator} {columns
+    fragments pairs : Nat} {target : InverseRootPolynomial.Coordinate}
 
 section
 
 namespace Purelib.Integration.Polynomial.Rectangle.Accuracy.FragmentIndex.GridPrimitiveAccuracy
 
 open Purelib.Integration.Polynomial.Rectangle in
-open Purelib.Riemann.Integration in
 open Purelib.Data.Nat in
 /-- Raise the grid request to the supplied index known to be at least its original index.
 
@@ -63,7 +68,6 @@ def atIndex (request : RectangularPrimitiveAccuracy.GridPrimitiveAccuracy bounds
                     accurate := raised.accurate } }
 
 open Purelib.Integration.Polynomial.Rectangle in
-open Purelib.Riemann.Integration in
 /-- The refined grid request has exactly the supplied index. -/
 theorem atIndex_index (request : RectangularPrimitiveAccuracy.GridPrimitiveAccuracy bounds columns target pairs)
     (index : Nat) (later : request.index ≤ index) :

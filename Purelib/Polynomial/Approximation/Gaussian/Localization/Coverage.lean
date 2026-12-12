@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Polynomial.Approximation.Gaussian.Localization
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Multiplicity.Localization
+public import Purelib.Roots.Coherent.CoherentRoot.Multiplicity.Localization
 -- Public request readbacks retain this exact original localization-radius procedure.
 public import Purelib.Approximation.Rational.SquareRoot.Radius.Dyadic
 import Purelib.Approximation.Rational.Geometric.Search

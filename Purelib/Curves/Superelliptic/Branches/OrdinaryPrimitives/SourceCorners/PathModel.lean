@@ -7,6 +7,11 @@ import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Data.Rat.Fraction.Field
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Exact ordered polynomial cells from the original ordinary source corners -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -20,9 +25,8 @@ open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Topology.Surface.Sewing
 open SewnPrimitiveContacts (SourceEdge)
 open SewnPrimitiveFaces (corner)

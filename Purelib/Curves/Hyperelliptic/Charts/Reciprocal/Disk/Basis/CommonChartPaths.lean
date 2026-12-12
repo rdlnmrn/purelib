@@ -18,11 +18,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalRootChannels
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Integration.Path.IncrementArea
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Geometry.Path.Gaussian.IncrementArea
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartReadings
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPrimitiveAcquisition
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.IntervalChartPath
@@ -34,6 +33,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PathValues
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.VertexPaths
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
 
+open Purelib.Approximation
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
+
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartReadings.BasisCommonChartRequests
 
 open Purelib.Curves
@@ -44,7 +48,7 @@ open Purelib.Integration
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -59,11 +63,11 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
   {parent : Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : Branches.UniformPrimitiveSheetCompatibility.PreparedPatch parent} {data :
     UniformReciprocalModels.Data patch count}
-  {edge : Branches.ClearSheetContinuation.Subdivision.ParameterEdge} {cell :
+  {edge : ClearSheetContinuation.Subdivision.ParameterEdge} {cell :
     UniformReciprocalCover.Cell data edge}
   {regular : RegularBounds.Data cap} {model :
     UniformReciprocalRootChannels.RootModel cell}
-  {parameter target sourceTarget : Normalization.InverseRootPolynomial.Coordinate} {floor sourceFloor : Nat}
+  {parameter target sourceTarget : InverseRootPolynomial.Coordinate} {floor sourceFloor : Nat}
   {covers : SourceLocations.BasisSourceCovers parent}
 
 variable {cover : UniformReciprocalCover.Cover data}
@@ -71,7 +75,7 @@ variable {cover : UniformReciprocalCover.Cover data}
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Basic.Canonical
 
-variable {depth : Nat} {allowance : Normalization.InverseRootPolynomial.Coordinate}
+variable {depth : Nat} {allowance : InverseRootPolynomial.Coordinate}
 
 variable {index minimum stage : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
@@ -138,8 +142,8 @@ namespace Paths
       Plans.Readings anchorBank
       bank stage requests plans} →
     Paths originals
-      coefficients requests plans readings → List (List Normalization.InverseRootPolynomial.Gaussian × List
-      Normalization.InverseRootPolynomial.Gaussian)
+      coefficients requests plans readings → List (List InverseRootPolynomial.Gaussian × List
+      InverseRootPolynomial.Gaussian)
   | _, .nil, _, _, _ => []
   | _, .cons _ _, _, _, paths => (paths.1.paired.pairs.map Prod.fst, paths.1.paired.pairs.map Prod.snd) ::
     pairs
@@ -189,7 +193,7 @@ theorem count_eq : {intervals : List (CommonCover.BasisCommonInterval cover
 
 /-- Exact agreement with the common primitive acquisition, block by block in
 original interval order. No independent origins or endpoint totals are identified. -/
-theorem source_paths {primitiveTarget : Normalization.InverseRootPolynomial.Coordinate} {primitiveFloor : Nat} :
+theorem source_paths {primitiveTarget : InverseRootPolynomial.Coordinate} {primitiveFloor : Nat} :
     {intervals : List (CommonCover.BasisCommonInterval cover covers)} →
     {requests : CommonChartSchedule.BasisCommonChartRequests regular depth
       target allowance floor sourceFloor intervals} →

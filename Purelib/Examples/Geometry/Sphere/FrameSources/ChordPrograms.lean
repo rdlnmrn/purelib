@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Matrix.Operational.Named
 
 public import Purelib.Examples.Geometry.Sphere.FrameSources
 
@@ -58,7 +59,6 @@ import Purelib.Data.List.Flatten
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Data.List.Path
 import Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
@@ -89,6 +89,8 @@ import Purelib.RationalFunctions.Ascending.Rational.Evaluation
 
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Turning.Composition
 
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
+
 /-!
 # FrameSources on the original stereographic sphere
 
@@ -97,7 +99,6 @@ parents of these constructions and their exact geometric/source readbacks.
 -/
 
 open Purelib.Data.Rat.Fraction.Cast.Order (natCast_pos_direct)
-
 
 namespace Purelib.Examples.Geometry.Sphere.QuotientTrace.Sources.ChordPrograms
 
@@ -1656,7 +1657,7 @@ public def endpointCompared {phase : Direction (1 : Rational)}
 @[expose] public def ComparedEndpoint {phase : Direction (1 : Rational)}
     (actual : Endpoint.Observation Realized.Canonical.canonical Realized.Canonical.canonicalFolds phase) :=
   {head : CoherentNamed // head = actual.fold.1} × Equivalence.NamedEquivalent actual.fold.1.name
-    (Purelib.Riemann.Periods.PeriodMatrix.geometricNamed actual.fold.2).name
+    (geometricNamed actual.fold.2).name
 
 /-- Complete the missing endpoint controller before retaining it beside its exact original saved head. -/
 public def compareEndpoint {phase : Direction (1 : Rational)}

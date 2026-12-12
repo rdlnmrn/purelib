@@ -38,7 +38,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruenc
 import Purelib.Integration.Program.Comparison
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Interval
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
@@ -718,7 +718,7 @@ namespace Normalized
 
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 open Purelib.Approximation.Gaussian.Arithmetic.Mul (scaleName)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 /-- Retain the actual original signed parameter-twenty numerator once. -/
 private def sourceSigned := (twentySource.programs 0).scale (-1)

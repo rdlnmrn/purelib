@@ -8,6 +8,11 @@ public import Purelib.Curves.Superelliptic.Periods.HigherDegree.OuterFanRequirem
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.OuterFanWedgeEndStage
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Single-pass stage-independent pre-stage schedule for fixed-slope outer-fan dyadic wedges -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -19,8 +24,8 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Integration.InverseModel
+open Purelib.Roots
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid

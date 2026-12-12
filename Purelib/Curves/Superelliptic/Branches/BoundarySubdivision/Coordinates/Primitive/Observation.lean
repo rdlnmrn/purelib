@@ -3,7 +3,11 @@ module
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Host.Observation
 public import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision.Coordinates.HostImages
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Riemann.Branches.ClearSheetContinuation
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Compare the original fine subdivision host primitive to its same-sheet parameter -/
 
@@ -14,12 +18,11 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Roots
+open Purelib.Polynomial.ClearSheetContinuation
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Purelib.Geometry.Rational
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)

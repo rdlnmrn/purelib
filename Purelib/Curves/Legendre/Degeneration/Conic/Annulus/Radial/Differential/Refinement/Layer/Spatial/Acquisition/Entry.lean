@@ -2,8 +2,10 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial.Acquisition
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Reading.Time
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+import Purelib.Roots.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # A supplied original source Owner entering the SAME actual finer numerical layer
@@ -29,8 +31,8 @@ open Purelib.Integration.Partition
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
 open Transport.Spatial
 open Transport.Spatial.Parallel
 
@@ -43,7 +45,7 @@ variable {initial : Piece data actual accuracy} {depth : Nat} (layer : Layer ini
 
 attribute [local irreducible] Transport.Spatial.coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 /-- A retained original Layer factory receipt transports erased source-query proofs, keeping the actual old cache. -/
 theorem queried_of_factory (factory : layer = initial.layerAt depth) (queried : initial.Queried) :
@@ -134,7 +136,7 @@ variable (sourceOwner : OwnerAt site parameter quarter positive initial.lowerEnd
 /-- Reindex the SAME supplied original initial Owner onto the identical actual cached first physical point. -/
 @[expose] def startOwner (factory : layer = initial.layerAt depth) :
     OwnerAt site parameter quarter positive parts.first.lowerEndpoint :=
-  RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter
+  Roots.SquareRoot.Owner.Transport.castOwnerParameter
     (congrArg (fun time : Fraction.Rational => (Paths.polynomial parameter).eval
       (Transport.Spatial.coordinate site parameter 2 quarter positive time))
         (parts.start_time factory).symm) sourceOwner
@@ -142,7 +144,7 @@ variable (sourceOwner : OwnerAt site parameter quarter positive initial.lowerEnd
 /-- Exact first-point reindexing preserves the complete SAME original initial Owner/track and clearance data. -/
 theorem startOwner_heq (factory : layer = initial.layerAt depth) :
     HEq (parts.startOwner sourceOwner factory) sourceOwner :=
-  RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter_heq _ sourceOwner
+  Roots.SquareRoot.Owner.Transport.castOwnerParameter_heq _ sourceOwner
 
 /-- Exact first-point reindexing preserves the SAME supplied initial Owner's actual root name. -/
 theorem startOwner_name (factory : layer = initial.layerAt depth) :

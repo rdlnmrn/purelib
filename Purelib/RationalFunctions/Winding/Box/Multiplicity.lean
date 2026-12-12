@@ -2,10 +2,10 @@ module
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RationalFunctions.Winding.Box.Basic
 import Purelib.RationalFunctions.Winding.Box.Quotient
-import Purelib.RootIsolation.Multiplicity.Site.Basic
+import Purelib.Roots.Multiplicity.Site.Basic
 
-public import Purelib.RootIsolation.Multiplicity.Site.Winding
-import Purelib.RootIsolation.Multiplicity.Site.Protection
+public import Purelib.Roots.Multiplicity.Site.Winding
+import Purelib.Roots.Multiplicity.Site.Protection
 import Purelib.Tactic.Ring
 
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
@@ -23,12 +23,12 @@ rational-function cofactor.  One minimum of two positive rational requests
 provides both protections simultaneously.
 -/
 
-namespace Purelib.RootIsolation.Multiplicity.Site.Basic
+namespace Purelib.Roots.Multiplicity.Site.Basic
 namespace TrackSiteInput
 
 section
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.RationalFunctions
 /-- The protected weighted source quotient has quadrupled winding four times the retained multiplicity.
 
@@ -88,6 +88,6 @@ end
 
 end TrackSiteInput
 
-end Purelib.RootIsolation.Multiplicity.Site.Basic
+end Purelib.Roots.Multiplicity.Site.Basic
 
 end

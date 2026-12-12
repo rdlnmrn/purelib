@@ -82,7 +82,6 @@ public theorem refinedTangentCut_eq :
 
 end Purelib.Geometry.Surfaces.Implicit.Graph.ContactArcSchedule
 
-
 namespace Purelib.Geometry.Surfaces.Implicit.Graph.ContactLoop
 
 open Purelib.Data.Gaussian.Basic (Canonical)

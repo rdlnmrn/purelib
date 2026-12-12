@@ -3,7 +3,7 @@ module
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Boundary.Angular
 public import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm.Quarter
 public import Purelib.Integration.Polynomial.Gaussian.Cell.Primitive
-public import Purelib.Riemann.Periods.PeriodMatrix
+public import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Parameter.Primitive
 import Purelib.Polynomial.Ascending.Gaussian.Dense.Evaluation
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
@@ -30,6 +30,8 @@ public section
 
 namespace Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Boundary
 
+open Purelib.Approximation.Matrix.Operational
+
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
@@ -49,7 +51,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Integration.Program
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 /-- The original outward unit source cell has its actual increasing-parameter displacement one. -/
 theorem right_displacement (stage : Nat) (boundary : Model stage) :
@@ -336,7 +338,7 @@ def quarter_geometric_equivalent (family : Integral.ModelFamily)
     (outerSamples : ∀ stage, outer.sample stage = (family stage).rightSource.integralSample)
     (turningSamples : ∀ stage, turning.sample stage = programs.foldr (fun program total =>
       ((program.scale (⟨0, -1⟩ : Canonical)).model stage).integralSample + total) 0) :
-    Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed outer).name (PeriodMatrix.geometricNamed turning).name :=
+    Equivalence.NamedEquivalent (Named.geometricNamed outer).name (Named.geometricNamed turning).name :=
   Comparison.geometricNamed_equivalent_of_samples_close outer turning (quarterScale programs)
     (quarterScale_nonnegative programs) (by
       intro stage

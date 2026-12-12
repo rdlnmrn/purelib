@@ -21,11 +21,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalRootChannels
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.EndpointComparison
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
@@ -50,13 +49,13 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootRequests
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootRequests
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
 public import Purelib.Algebra.FiniteSum.Fin.Rational
 import Purelib.LinearAlgebra.Gaussian.Energy
@@ -64,13 +63,17 @@ import Purelib.Algebra.FiniteSum.Fin
 public import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Data.Rat.Fraction.Cast.Order
-import Purelib.Riemann.Readings.AffineBasisEnergy
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.Readings.AffineBasisEnergy
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartReadings
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Basic
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
+
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.SquareRoot.Continuation
 
 section
 
@@ -86,7 +89,7 @@ open Purelib
 
 open Purelib.Geometry
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -106,7 +109,7 @@ open Purelib.Data.Rat.Fraction.Compatibility
 variable {genus index : Nat} {curve : Basic.HyperellipticCurve genus}
   {collar : ReciprocalExteriorCollar.Data curve} {cap :
     ReciprocalInnerInverse.Data curve collar}
-  {point : Normalization.InverseRootPolynomial.Gaussian} {owner : Topology.SquareRootContinuationChain.Owner
+  {point : InverseRootPolynomial.Gaussian} {owner : SquareRootContinuationChain.Owner
     ((HyperellipticReciprocal.polynomial curve).eval point)}
   {overlap : Coordinates.Overlap cap point owner} {box :
     Rational.Box}
@@ -116,7 +119,7 @@ variable {genus index : Nat} {curve : Basic.HyperellipticCurve genus}
 Both entries retain the same root overlap, original basis sample and positive chart-reading target. -/
 structure BasisChartEntry (overlap : Coordinates.Overlap cap point owner)
     (sample : Cap.Primitives.Sample cap differential index box) (target :
-      Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) where
+      InverseRootPolynomial.Coordinate) (floor : Nat) where
   /-- The original basis endpoint on the same retained root overlap. -/ endpoint :
     Coordinates.Overlap.Endpoint overlap sample
   /-- The actual chart request for that exact retained endpoint. -/ request :
@@ -127,7 +130,7 @@ constructive_injectivity BasisChartEntry
 /-- The actual retained chart requests for every original basis polynomial on one shared root overlap. -/
 @[expose] def BasisChartEntries (overlap : Coordinates.Overlap cap point owner)
     (polynomials : RegularBasisPolynomials cap index box)
-      (target : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) :=
+      (target : InverseRootPolynomial.Coordinate) (floor : Nat) :=
   Data.Vector.DependentVector (fun row : Fin genus =>
     BasisChartEntry overlap (polynomials.get row) target floor)
 
@@ -138,10 +141,10 @@ The individual original endpoint requests share the retained per-term allowance 
 supplied floor. -/
 structure BasisChartRequest (overlap : Coordinates.Overlap cap point owner)
     (polynomials : RegularBasisPolynomials cap index box)
-      (target : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) where
+      (target : InverseRootPolynomial.Coordinate) (floor : Nat) where
   /-- The original coefficient-independent target is positive. -/ positive : 0 < target
   /-- The retained local allowance for each original basis polynomial. -/ tolerance :
-    Normalization.InverseRootPolynomial.Coordinate
+    InverseRootPolynomial.Coordinate
   /-- The local tolerance is the original aggregate allocation over the genus. -/ tolerance_eq : tolerance =
     perTerm target genus
   /-- The actual chart requests on the same retained overlap and original basis polynomials. -/ entries :
@@ -155,12 +158,12 @@ constructive_injectivity BasisChartRequest
 namespace BasisChartRequest
 
 variable {polynomials : RegularBasisPolynomials cap index
-  box} {target : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+  box} {target : InverseRootPolynomial.Coordinate} {floor : Nat}
 
 /-- Prepare every original basis endpoint on the same root overlap and cache their maximum sufficient stage. -/
 @[expose] def build (overlap : Coordinates.Overlap cap point owner) (polynomials :
   RegularBasisPolynomials cap index box)
-    (target : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < target) (floor : Nat) :
+    (target : InverseRootPolynomial.Coordinate) (positive : 0 < target) (floor : Nat) :
       BasisChartRequest overlap polynomials target floor :=
   let tolerance := perTerm target genus
   let entries : BasisChartEntries overlap polynomials tolerance
@@ -186,17 +189,17 @@ Direct values, chart values and their discrepancies are cached at the same retai
 coefficient-independent paid weighted budget. -/
 structure Evaluation (request : BasisChartRequest overlap
   polynomials target floor)
-    (coordinate : Normalization.InverseRootPolynomial.Gaussian) (stage : Nat) where
+    (coordinate : InverseRootPolynomial.Gaussian) (stage : Nat) where
   /-- The cached direct endpoint values on the shared original root coordinate. -/ direct : Data.Vector
-    Normalization.InverseRootPolynomial.Gaussian genus
+    InverseRootPolynomial.Gaussian genus
   /-- Each direct value is the original endpoint approximation at the retained stage. -/ direct_eq : ∀ row, direct row =
     ((request.entries.get row).endpoint.approximation).sample stage
   /-- The cached original basis polynomial values at the same root coordinate. -/ chart : Data.Vector
-    Normalization.InverseRootPolynomial.Gaussian genus
+    InverseRootPolynomial.Gaussian genus
   /-- Each chart value is the corresponding original polynomial evaluation. -/ chart_eq : ∀ row, chart row =
     (polynomials.get row).primitive.value.eval coordinate
   /-- The cached direct-minus-chart discrepancies for the original basis entries. -/ discrepancies :
-    Data.Vector Normalization.InverseRootPolynomial.Gaussian genus
+    Data.Vector InverseRootPolynomial.Gaussian genus
   /-- Each cached discrepancy is exactly the original direct value minus its chart value. -/ discrepancies_eq : ∀ row,
     discrepancies row = direct row - chart row
   /-- The coefficient-independent weighted-norm budget on the actual retained discrepancies. -/ budget :
@@ -257,7 +260,7 @@ cached discrepancy budget. -/
 /-- Homogeneous endpoint comparison, including the zero coefficient vector. -/
 theorem Evaluation.accurate {request : BasisChartRequest
   overlap polynomials target floor}
-    {coordinate : Normalization.InverseRootPolynomial.Gaussian} {stage : Nat} (evaluated :
+    {coordinate : InverseRootPolynomial.Gaussian} {stage : Nat} (evaluated :
       Evaluation request coordinate stage)
     (coefficients : GaussianVector genus) :
     Gaussian.Norm.Basic.normSq (FiniteSum.Fin.sumFin (fun row => coefficients row * evaluated.direct row) -
@@ -274,7 +277,7 @@ theorem Evaluation.accurate {request : BasisChartRequest
     ring1
   have nonnegative : 0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
     FiniteSum.Fin.sumFin_zero.symm.trans_le
-    (FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ => (0 : Normalization.InverseRootPolynomial.Coordinate)) _
+    (FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ => (0 : InverseRootPolynomial.Coordinate)) _
       (fun row => normSq_nonneg (coefficients row)))
   rw [readback]
   exact (evaluated.budget.bound coefficients).trans
@@ -283,9 +286,9 @@ theorem Evaluation.accurate {request : BasisChartRequest
 /-- Owner transport alone controls the retained direct endpoint values. -/
 theorem Evaluation.source_direct_accurate {request :
   BasisChartRequest overlap polynomials target floor}
-    {coordinate : Normalization.InverseRootPolynomial.Gaussian} {stage : Nat} (evaluated :
+    {coordinate : InverseRootPolynomial.Gaussian} {stage : Nat} (evaluated :
       Evaluation request coordinate stage)
-    (source : Data.Vector Normalization.InverseRootPolynomial.Gaussian genus)
+    (source : Data.Vector InverseRootPolynomial.Gaussian genus)
     (bounded : ∀ row, Gaussian.Norm.Basic.normSq (source row - evaluated.direct row) ≤ 4 * request.tolerance)
     (coefficients : GaussianVector genus) :
     Gaussian.Norm.Basic.normSq (FiniteSum.Fin.sumFin (fun row => coefficients row * source row) -
@@ -301,12 +304,12 @@ theorem Evaluation.source_direct_accurate {request :
     rw [FiniteSum.Fin.Rational.sum_constant] at bound
     have paid := Arithmetic.mul_le_mul_of_nonneg_left_direct
       (count_mul_perTerm_lt request.positive genus).le (by
-          decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 4)
+          decide : (0 : InverseRootPolynomial.Coordinate) ≤ 4)
     rw [← request.tolerance_eq] at paid
-    exact bound.trans ((show (genus : Normalization.InverseRootPolynomial.Coordinate) * ((genus :
-      Normalization.InverseRootPolynomial.Coordinate) * (4 * request.tolerance)) =
-      4 * ((genus : Normalization.InverseRootPolynomial.Coordinate) * ((genus :
-        Normalization.InverseRootPolynomial.Coordinate) * request.tolerance)) by ring1).trans_le paid)
+    exact bound.trans ((show (genus : InverseRootPolynomial.Coordinate) * ((genus :
+      InverseRootPolynomial.Coordinate) * (4 * request.tolerance)) =
+      4 * ((genus : InverseRootPolynomial.Coordinate) * ((genus :
+        InverseRootPolynomial.Coordinate) * request.tolerance)) by ring1).trans_le paid)
   have readback : FiniteSum.Fin.sumFin (fun row => coefficients row * source row) -
       FiniteSum.Fin.sumFin (fun row => coefficients row * evaluated.direct row) = FiniteSum.Fin.sumFin (fun row =>
         coefficients row * errors row) := by
@@ -314,7 +317,7 @@ theorem Evaluation.source_direct_accurate {request :
     exact FiniteSum.Fin.sumFin_congr (fun row => by dsimp only [errors]; ring1)
   have nonnegative : 0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
     FiniteSum.Fin.sumFin_zero.symm.trans_le
-    (FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ => (0 : Normalization.InverseRootPolynomial.Coordinate)) _
+    (FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ => (0 : InverseRootPolynomial.Coordinate)) _
       (fun row => normSq_nonneg (coefficients row)))
   rw [readback]
   exact (budget.bound coefficients).trans
@@ -324,9 +327,9 @@ theorem Evaluation.source_direct_accurate {request :
 with the cached chart comparison. The tolerance is fixed before coefficients. -/
 theorem Evaluation.source_accurate {request : BasisChartRequest
   overlap polynomials target floor}
-    {coordinate : Normalization.InverseRootPolynomial.Gaussian} {stage : Nat} (evaluated :
+    {coordinate : InverseRootPolynomial.Gaussian} {stage : Nat} (evaluated :
       Evaluation request coordinate stage)
-    (source : Data.Vector Normalization.InverseRootPolynomial.Gaussian genus)
+    (source : Data.Vector InverseRootPolynomial.Gaussian genus)
     (bounded : ∀ row, Gaussian.Norm.Basic.normSq (source row - evaluated.direct row) ≤ 4 * request.tolerance)
     (coefficients : GaussianVector genus) :
     Gaussian.Norm.Basic.normSq (FiniteSum.Fin.sumFin (fun row => coefficients row * source row) -
@@ -336,7 +339,7 @@ theorem Evaluation.source_accurate {request : BasisChartRequest
   exact (Gaussian.Norm.Bounds.normSq_sub_le_via _ _ _).trans
     ((Arithmetic.mul_le_mul_of_nonneg_left_direct (Arithmetic.add_le_add_direct
       sourceClose (evaluated.accurate coefficients))
-      (by decide : (0 : Normalization.InverseRootPolynomial.Coordinate) ≤ 2)).trans_eq (by ring1))
+      (by decide : (0 : InverseRootPolynomial.Coordinate) ≤ 2)).trans_eq (by ring1))
 
 end BasisChartRequest
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.ChartReadings
@@ -353,7 +356,7 @@ open Purelib.Data
 
 open Purelib.Geometry
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -375,17 +378,17 @@ variable {genus count otherCount index : Nat} {curve : Basic.HyperellipticCurve 
   {otherPatch : Branches.UniformPrimitiveSheetCompatibility.PreparedPatch otherParent}
   {data : UniformReciprocalModels.Data patch count} {otherData :
     UniformReciprocalModels.Data otherPatch otherCount}
-  {edge otherEdge : Branches.ClearSheetContinuation.Subdivision.ParameterEdge}
+  {edge otherEdge : ClearSheetContinuation.Subdivision.ParameterEdge}
   {cell : UniformReciprocalCover.Cell data edge} {otherCell :
     UniformReciprocalCover.Cell otherData otherEdge}
   {model : UniformReciprocalRootChannels.RootModel cell} {otherModel :
     UniformReciprocalRootChannels.RootModel otherCell} {parameter otherParameter :
-    Normalization.InverseRootPolynomial.Coordinate}
+    InverseRootPolynomial.Coordinate}
   {anchor : ArcOwners.Point cap model parameter} {source :
     ArcOwners.Point cap otherModel otherParameter}
   {regular : RegularBounds.Data cap}
   {bounds : EndpointComparison.Data regular source}
-  {target : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat} {box : Rational.Box}
+  {target : InverseRootPolynomial.Coordinate} {floor : Nat} {box : Rational.Box}
   {sample : Cap.Primitives.Sample cap other index box}
 
 /-- The source request precedes polynomial selection. Only owner transport
@@ -439,7 +442,7 @@ theorem accurate (transport : SourceEndpointTransport
     ((Data.Nat.Order.le_max_right _ _).trans transportIndices)
   exact (Gaussian.Norm.Bounds.normSq_sub_le_via _ _ _).trans_lt
     ((Fraction.Order.Arithmetic.mul_lt_mul_of_pos_left_direct (by
-        decide : (0 : Normalization.InverseRootPolynomial.Coordinate) < 2)
+        decide : (0 : InverseRootPolynomial.Coordinate) < 2)
       (Fraction.Order.Arithmetic.add_lt_add_direct originalClose transported)).trans_eq (by ring1))
 
 end SourceEndpointTransport
@@ -459,7 +462,7 @@ theorem basis_source_accurate
       ArcOwners.Join anchor source)
     {bounds : EndpointComparison.Data regular source}
     {polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
-    {basisTarget : Normalization.InverseRootPolynomial.Coordinate} {basisFloor : Nat}
+    {basisTarget : InverseRootPolynomial.Coordinate} {basisFloor : Nat}
     {basis : Basis.ChartReadings.BasisChartRequest anchor.coordinates polynomials
       basisTarget basisFloor}
     {request : EndpointComparison.Request bounds target floor}
@@ -467,7 +470,7 @@ theorem basis_source_accurate
       (basis.entries.get row).endpoint)
     {comparison : ArcSamples.Data regular otherCell}
     (retained : ArcSamples.Sample comparison (polynomials.get row))
-    {coordinate : Normalization.InverseRootPolynomial.Gaussian} {stage : Nat} (evaluated : basis.Evaluation coordinate
+    {coordinate : InverseRootPolynomial.Gaussian} {stage : Nat} (evaluated : basis.Evaluation coordinate
       stage)
     (modelLater : request.index ≤ index) (later : transport.stage ≤ stage) :
     Gaussian.Norm.Basic.normSq (retained.pullback.value.eval (otherParent.edge.point otherParameter)⁻¹ -
@@ -495,7 +498,7 @@ open Purelib
 
 open Purelib.Geometry
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -504,7 +507,7 @@ The source polynomial threshold is selected before sampling; root-owner
 transport selects a later reading threshold on the same polynomial bank. -/
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceRequests
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Data.Gaussian.Basic.Canonical
 
@@ -517,7 +520,7 @@ variable {genus anchorCount : Nat} {curve : Basic.HyperellipticCurve genus} {dif
   {anchorParent : Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {anchorPatch : Branches.UniformPrimitiveSheetCompatibility.PreparedPatch anchorParent} {anchorData :
     UniformReciprocalModels.Data anchorPatch anchorCount}
-  {anchorEdge : Branches.ClearSheetContinuation.Subdivision.ParameterEdge} {anchorCell :
+  {anchorEdge : ClearSheetContinuation.Subdivision.ParameterEdge} {anchorCell :
     UniformReciprocalCover.Cell anchorData anchorEdge}
   {model : UniformReciprocalRootChannels.RootModel anchorCell} {parameter :
     InverseRootPolynomial.Coordinate} {anchor : ArcOwners.Point cap
@@ -536,7 +539,7 @@ structure BasisSourceCell (curve : Basic.HyperellipticCurve genus) (row : Fin ge
   /-- The source data on that same original parent. -/
   data : UniformReciprocalModels.Data patch count
   /-- The actual retained source edge. -/
-  edge : Branches.ClearSheetContinuation.Subdivision.ParameterEdge
+  edge : ClearSheetContinuation.Subdivision.ParameterEdge
   /-- The retained edge cell. -/
   cell : UniformReciprocalCover.Cell data edge
 
@@ -583,7 +586,7 @@ abbrev BasisSourceOwner.data {row : Fin genus} (owner : BasisSourceOwner regular
 
 /-- The actual retained source edge. -/
 abbrev BasisSourceOwner.edge {row : Fin genus} (owner : BasisSourceOwner regular anchor row) :
-    Branches.ClearSheetContinuation.Subdivision.ParameterEdge :=
+    ClearSheetContinuation.Subdivision.ParameterEdge :=
   owner.source.edge
 
 /-- The retained edge cell. -/
@@ -597,7 +600,7 @@ abbrev BasisSourceOwner.cell {row : Fin genus} (owner : BasisSourceOwner regular
       (Periods.PeriodMatrix.standardDifferential row)}
     {sourcePatch : Branches.UniformPrimitiveSheetCompatibility.PreparedPatch sourceParent} {sourceCount : Nat}
     {sourceData : UniformReciprocalModels.Data sourcePatch sourceCount}
-    {sourceEdge : Branches.ClearSheetContinuation.Subdivision.ParameterEdge} {sourceCell :
+    {sourceEdge : ClearSheetContinuation.Subdivision.ParameterEdge} {sourceCell :
       UniformReciprocalCover.Cell sourceData sourceEdge}
     {sourceModel : UniformReciprocalRootChannels.RootModel sourceCell} {sourceParameter
       : InverseRootPolynomial.Coordinate}

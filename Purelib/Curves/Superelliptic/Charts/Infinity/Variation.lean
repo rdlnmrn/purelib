@@ -1,11 +1,11 @@
 module
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Variation.ParameterChord
-public import Purelib.RootIsolation.Power.Frame.Preparation.Budget.Coordinates
-import Purelib.RootIsolation.Track.Inverse.CoordinateSamples
+public import Purelib.Roots.Power.Frame.Preparation.Budget.Coordinates
+import Purelib.Roots.Track.Inverse.CoordinateSamples
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.RootIsolation.Power.Frame.Move
-import Purelib.RootIsolation.Power.Track.Value
-import Purelib.Riemann.RootContinuation.CoherentRoot
+import Purelib.Roots.Power.Frame.Move
+import Purelib.Roots.Power.Track.Value
+import Purelib.Roots.Coherent.CoherentRoot
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Approximation.Gaussian.Geometric.Equivalence
 import Purelib.Approximation.Gaussian.Geometric.Tail
@@ -20,15 +20,17 @@ public import Purelib.Curves.Superelliptic.Charts.Infinity.Map
 import Purelib.Data.Gaussian.Power.Bounds
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
 import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Tactic.Ring
 
+open Purelib.Roots.Coherent
+
 open Purelib.Approximation.Rational
 open Purelib.Data.Rat.Fraction
 open Purelib.Polynomial.Dense.Gaussian
-open Purelib.RootIsolation.Power
+open Purelib.Roots.Power
 
 /-!
 # Uniform variation of original affine infinity samples
@@ -48,8 +50,8 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
-open Purelib.RootIsolation
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
+open Purelib.Roots
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric
@@ -60,8 +62,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseLipschitzBound)
-open Purelib.RootIsolation.Power.Frame.Preparation
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.Power.Frame.Preparation
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonneg)
 open Purelib.Approximation.Rational.Geometric.Search (Selection)
 
@@ -182,7 +183,7 @@ theorem value_bound_at (coordinates : Track.Neighborhood.Coordinates neighborhoo
     (coordinates.box.normSq_le_normSqBound pointInside) (inputLower index) pointLower
   have inverseNonnegative := Gaussian.Power.Bounds.inverseSlope_nonnegative
     coordinates.box.normSqBound_nonneg positive curve.infinityRootPower
-  have units := RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.readings_bound
+  have units := Roots.Power.Track.Neighborhood.Coordinates.Progressive.readings_bound
     coordinate pointCoordinate index index
   rw [GeometricApproximation.exact_sample] at units
   have unitsAt : Gaussian.Norm.Basic.normSq (first - second) ≤
@@ -272,7 +273,7 @@ theorem value_readings_bound_at (coordinates : Track.Neighborhood.Coordinates ne
     (coordinates.box.normSq_le_normSqBound (lastInside lastIndex)) (firstLower firstIndex) (lastLower lastIndex)
   have inverseNonnegative := Gaussian.Power.Bounds.inverseSlope_nonnegative
     coordinates.box.normSqBound_nonneg positive curve.infinityRootPower
-  have units := RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.readings_bound
+  have units := Roots.Power.Track.Neighborhood.Coordinates.Progressive.readings_bound
     firstOutput lastOutput firstIndex lastIndex
   have unitsAt : Gaussian.Norm.Basic.normSq (first - last) ≤
       16 * (polynomialSlope * displacement + firstResidual + lastResidual) / margin := by

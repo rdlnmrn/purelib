@@ -13,7 +13,7 @@ import Purelib.LinearAlgebra.Matrix.Shear.Integral.Basic
 import Purelib.LinearAlgebra.Vector.Update
 import Purelib.LinearAlgebra.Vector.Weighted
 
-public import Purelib.Riemann.Periods.WeightedPeriods
+public import Purelib.Approximation.Budget.WeightedPeriods
 import Purelib.LinearAlgebra.Alternating.UnitPivot
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction
@@ -41,9 +41,7 @@ open Purelib.LinearAlgebra.Matrix
 
 open Purelib.LinearAlgebra.Vector
 
-open Purelib.Riemann.Periods
-
-open Purelib.Riemann.Periods.WeightedPeriods
+open Purelib.Approximation.Budget.WeightedPeriods
 
 @[expose] public section
 
@@ -66,7 +64,7 @@ open Purelib.LinearAlgebra.Matrix.Integral (Shear)
 open Purelib.LinearAlgebra.Vector.Weighted (weighted)
 open Purelib.LinearAlgebra.Vector.Update (bump)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
-open Purelib.Riemann.Periods.WeightedPeriods (Coefficients Coordinate Gaussian)
+open Purelib.Approximation.Budget.WeightedPeriods (Coefficients Coordinate Gaussian)
 
 variable {count : Nat}
 

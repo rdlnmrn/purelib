@@ -6,10 +6,10 @@ import Purelib.Approximation.Gaussian.Division.Obstruction.Zero
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Approximation.Gaussian.Division.Prepared.Equivalence
-import Purelib.Riemann.RootContinuation.CoherentRoot.CommonSource
-import Purelib.Riemann.RootContinuation.CoherentRoot.PairSeparation
-import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
-import Purelib.Approximation.Gaussian.Provenance.PolynomialRoot
+public import Purelib.Roots.Coherent.CoherentRoot.CommonSource
+import Purelib.Roots.Coherent.CoherentRoot.PairSeparation
+import Purelib.Roots.Coherent.CoherentRoot.Polynomial
+public import Purelib.Approximation.Gaussian.Provenance.PolynomialRoot
 import Init.Core
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -28,8 +28,7 @@ namespace Purelib.Approximation.Gaussian.Provenance.Algebraic
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence (NamedComparison NamedEquivalent)
 open Purelib.Polynomial.Approximation
-open Purelib.Riemann.RootContinuation
-open CoherentRoot (CertifiedName CommonSource WindingOneState)
+open Purelib.Roots.Coherent.CoherentRoot (CertifiedName CommonSource WindingOneState)
 
 namespace Sidecar
 

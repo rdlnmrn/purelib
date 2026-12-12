@@ -27,10 +27,9 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -52,15 +51,18 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Normalization.InverseModelRootChannels
-import Purelib.Riemann.Normalization.InverseModelRootSamples
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Integration.InverseModel.InverseModelRootChannels
+import Purelib.Integration.InverseModel.InverseModelRootSamples
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Integration.Rectangular.RootRadialGeometry
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 section
 
@@ -74,7 +76,7 @@ open Purelib.Geometry
 
 open Purelib
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 @[expose] public section
 
@@ -82,7 +84,7 @@ open Purelib.Riemann
 arc readback. The parent sum consumes these cached samples once. -/
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonEnergySamples
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
   Differentials.Basic.Differential genus}
@@ -95,20 +97,20 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
     SourceLocations.BasisSourceCovers parent}
   {regular : RegularBounds.Data cap} {bounds :
     ReciprocalPaddedInverse.UniformBounds regular.padded}
-  {depth floor sourceFloor : Nat} {target sourceTarget : Normalization.InverseRootPolynomial.Coordinate}
+  {depth floor sourceFloor : Nat} {target sourceTarget : InverseRootPolynomial.Coordinate}
   {index minimum stage : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
   {polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
   {anchorBank : UniformReciprocalPrimitives.PrimitiveCells data index cover.mesh.edges}
   {bank : SourceLocations.BasisSourceLocations.SampleBank covers index}
   {basis : ReciprocalPaddedBasisBounds.BasisBounds bounds}
-  {joinTarget : Normalization.InverseRootPolynomial.Coordinate} {joinFloor : Nat}
+  {joinTarget : InverseRootPolynomial.Coordinate} {joinFloor : Nat}
 
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 
-variable {energyTarget : Normalization.InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
+variable {energyTarget : InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
 
 /-- The dependent bank of acquired interval fan samples for one retained coefficient vector.
 
@@ -167,7 +169,7 @@ def areas : {intervals : List (CommonCover.BasisCommonInterval cover covers)}
     {energies : CommonChartEnergy.Energies energyTarget energyFloor
       energyDepth requests plans readings} →
     EnergySamples coefficients requests plans readings
-      energies → List Normalization.InverseRootPolynomial.Gaussian
+      energies → List InverseRootPolynomial.Gaussian
   | _, .nil, _, _, _, _ => []
   | _, .cons _ _, _, _, _, samples => samples.1.area ::
     EnergySamples.areas samples.2
@@ -176,7 +178,7 @@ def areas : {intervals : List (CommonCover.BasisCommonInterval cover covers)}
 private theorem norm_nonnegative : 0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients := open
   Purelib.Algebra in FiniteSum.Fin.sumFin_zero.symm.trans_le
   (FiniteSum.Rational.Order.Positivity.sumFin_mono (fun _ : Fin genus => (0 :
-    Normalization.InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg (coefficients
+    InverseRootPolynomial.Coordinate)) _ (fun row => normSq_nonneg (coefficients
     row)))
 
 /-- The cached fan area sum has the lower bound paid by the coefficient norm, actual interval count and common energy
@@ -194,7 +196,7 @@ theorem lower : {intervals : List (CommonCover.BasisCommonInterval cover
     (samples : EnergySamples coefficients requests plans
       readings energies) →
     -(Readings.PreparedObservationCoercivity.coefficientNormSq coefficients * ((intervals.length :
-      Normalization.InverseRootPolynomial.Coordinate) * energyTarget)) ≤
+      InverseRootPolynomial.Coordinate) * energyTarget)) ≤
       (Gaussian.Norm.Sum.Basic.gaussianSum samples.areas).im / 4
   | _, .nil, _, _, _, _ => by
       change -(Readings.PreparedObservationCoercivity.coefficientNormSq coefficients * (0 * energyTarget)) ≤ 0 / 4
@@ -208,7 +210,7 @@ theorem lower : {intervals : List (CommonCover.BasisCommonInterval cover
       have combined := Fraction.Order.Arithmetic.add_le_add_direct head
         (EnergySamples.lower samples.2)
       change -(Readings.PreparedObservationCoercivity.coefficientNormSq coefficients * (((_ + 1 : Nat) :
-        Normalization.InverseRootPolynomial.Coordinate) * energyTarget)) ≤
+        InverseRootPolynomial.Coordinate) * energyTarget)) ≤
         (samples.1.area + Gaussian.Norm.Sum.Basic.gaussianSum samples.2.areas).im / 4
       rw [Algebra.NatCast.add, Nat.cast_one, Gaussian.Basic.add_im]
       exact (show -(Readings.PreparedObservationCoercivity.coefficientNormSq coefficients * ((_ + 1) * energyTarget)) =
@@ -234,12 +236,12 @@ structure SampledEnergy (energies : CommonChartEnergy.Energies energyTarget
   /-- The acquired fan samples on the original interval list. -/ samples :
     EnergySamples coefficients requests plans readings
     energies
-  /-- The cached sum of those fan areas. -/ area : Normalization.InverseRootPolynomial.Gaussian
+  /-- The cached sum of those fan areas. -/ area : InverseRootPolynomial.Gaussian
   /-- The cached parent area is exactly the sum of its retained interval samples. -/ area_eq : area =
     Gaussian.Norm.Sum.Basic.gaussianSum samples.areas
   /-- The coefficient norm and actual interval count pay the parent lower bound. -/ lower :
     -(Readings.PreparedObservationCoercivity.coefficientNormSq coefficients * ((intervals.length :
-    Normalization.InverseRootPolynomial.Coordinate) * energyTarget)) ≤ area.im / 4
+    InverseRootPolynomial.Coordinate) * energyTarget)) ≤ area.im / 4
 
 constructive_injectivity SampledEnergy
 
@@ -264,7 +266,7 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartReadin
 open Purelib.Curves
 open Purelib.Geometry
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus}
   {differential : Differentials.Basic.Differential genus}
@@ -274,13 +276,13 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus}
   {data : UniformReciprocalModels.Data patch count}
   {cover : UniformReciprocalCover.Cover data} {covers : SourceLocations.BasisSourceCovers parent}
   {regular : RegularBounds.Data cap}
-  {depth floor sourceFloor : Nat} {target sourceTarget : Normalization.InverseRootPolynomial.Coordinate}
+  {depth floor sourceFloor : Nat} {target sourceTarget : InverseRootPolynomial.Coordinate}
   {index minimum stage : Nat} {box : Rational.Box}
   {capSample : Cap.Primitives.Sample cap differential index box}
   {polynomials : Meshes.PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap index box}
   {anchorBank : UniformReciprocalPrimitives.PrimitiveCells data index cover.mesh.edges}
   {bank : SourceLocations.BasisSourceLocations.SampleBank covers index}
-  {energyTarget : Normalization.InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
+  {energyTarget : InverseRootPolynomial.Coordinate} {energyFloor energyDepth : Nat}
   {coefficients : GaussianVector genus}
 
 namespace Readings
@@ -293,7 +295,7 @@ namespace Readings
     {plans : CommonChartSchedule.BasisCommonChartRequests.Plans capSample
       polynomials minimum requests} →
       Plans.Readings anchorBank
-      bank stage requests plans → Normalization.InverseRootPolynomial.Gaussian
+      bank stage requests plans → InverseRootPolynomial.Gaussian
   | _, .nil, _, _ => 0
   | _, .cons _ _, _, readings => polynomials.value coefficients readings.1.evaluated.first.root.coordinate
 
@@ -306,7 +308,7 @@ list. -/
     {plans : CommonChartSchedule.BasisCommonChartRequests.Plans capSample
       polynomials minimum requests} →
       Plans.Readings anchorBank
-      bank stage requests plans → Normalization.InverseRootPolynomial.Gaussian
+      bank stage requests plans → InverseRootPolynomial.Gaussian
   | _, .nil, _, _ => 0
   | _, .cons _ .nil, _, readings => polynomials.value coefficients readings.1.evaluated.last.root.coordinate
   | _, .cons _ (.cons next remaining), _, readings =>
@@ -329,7 +331,7 @@ namespace EnergySamples
     {energies : CommonChartEnergy.Energies energyTarget energyFloor
       energyDepth requests plans readings} →
     CommonEnergySamples.EnergySamples coefficients requests plans readings
-      energies → Normalization.InverseRootPolynomial.Gaussian
+      energies → InverseRootPolynomial.Gaussian
   | _, .nil, _, _, _, _ => 0
   | _, .cons _ _, _, _, _, samples => samples.1.firstPotential
 
@@ -345,7 +347,7 @@ namespace EnergySamples
     {energies : CommonChartEnergy.Energies energyTarget energyFloor
       energyDepth requests plans readings} →
     CommonEnergySamples.EnergySamples coefficients requests plans readings
-      energies → Normalization.InverseRootPolynomial.Gaussian
+      energies → InverseRootPolynomial.Gaussian
   | _, .nil, _, _, _, _ => 0
   | _, .cons _ .nil, _, _, _, samples => samples.1.lastPotential
   | _, .cons _ (.cons next remaining), _, _, _, samples =>

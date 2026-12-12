@@ -7,7 +7,7 @@ import Purelib.Integration.Partition.Unit.Basic
 
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.NatCast
-import Purelib.CCL.Progressive.IntegrationPrograms
+import Purelib.Integration.CCL.Programs
 public import Purelib.Integration.Partition.Uniform.Grid
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -64,9 +64,9 @@ open Purelib.Data.Rat in
 open Purelib.Integration.Partition in
 /-- The exact normalized uniform unit partition has quadratic amplification equal to one. -/
 theorem uniform_amplification (extra : Nat) :
-    QuadraticWeight.amplification (Unit.Normalized.ofRequest (CCL.Progressive.IntegrationPrograms.uniformCuts
+    QuadraticWeight.amplification (Unit.Normalized.ofRequest (Integration.CCL.Programs.uniformCuts
       extra)) = 1 := by
-  have intervals : (Unit.Normalized.ofRequest (CCL.Progressive.IntegrationPrograms.uniformCuts extra)).intervals =
+  have intervals : (Unit.Normalized.ofRequest (Integration.CCL.Programs.uniformCuts extra)).intervals =
       Interval.intervalsBetween (Grid.Uniform.point (extra + 1) 0) (Grid.Uniform.point (extra + 1) (0 + extra + 1))
         (Grid.Uniform.nodes (extra + 1) 0 extra) := Uniform.Grid.uniform_intervals extra
   unfold QuadraticWeight.amplification

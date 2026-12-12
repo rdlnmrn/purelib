@@ -4,15 +4,15 @@ import Purelib.Curves.Hyperelliptic.Differentials.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.WalkCancellation
-public import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedBoundaryLoops
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -22,16 +22,20 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.PuncturedGridBoundary
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridBoundary
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 import Purelib.Data.List.Map
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
 open Purelib.Curves
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 @[expose] public section
 
@@ -61,7 +65,7 @@ def cancellationRequest (hole : Meshes.PuncturedGridFaces.BranchHole base.bank.t
     (mesh : Meshes.GridLiftedMesh.LiftedMesh vertices edges base.faces) (domains :
       Face.DomainBanks.FaceDomainBank frames base.faces.regulars)
     (differential : Differentials.Basic.Differential genus) (target :
-      Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < target) :
+      InverseRootPolynomial.Coordinate) (positive : 0 < target) :
     Paired.WalkCancellation.PairedWalkRequest (mesh := mesh) domains differential
       hole.inwardBoundary target :=
   Paired.WalkCancellation.PairedWalkRequest.build mesh domains differential
@@ -69,7 +73,7 @@ def cancellationRequest (hole : Meshes.PuncturedGridFaces.BranchHole base.bank.t
 
 variable {domains : Face.DomainBanks.FaceDomainBank frames base.faces.regulars}
   {differential : Differentials.Basic.Differential genus} {target :
-  Normalization.InverseRootPolynomial.Coordinate}
+  InverseRootPolynomial.Coordinate}
 
 /-- Literal projection to the retained root-closed two-lap tour. Equality
 of the planar coordinates alone would not establish this source identity. -/

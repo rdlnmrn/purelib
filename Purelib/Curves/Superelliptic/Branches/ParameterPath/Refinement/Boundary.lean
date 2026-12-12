@@ -6,10 +6,10 @@ import Purelib.Curves.Superelliptic.Branches.Holes
 import Purelib.Curves.Superelliptic.Branches.Mesh.Sewing
 import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices
 import Purelib.Curves.Superelliptic.Branches.Mesh.Refinement.Occurrences
-import Purelib.RootIsolation.Power.Mesh.Exterior.Words.Prefix
-import Purelib.RootIsolation.Power.Mesh.Exterior.Hosts
-import Purelib.RootIsolation.Power.Mesh.Exterior
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Mesh.Exterior.Words.Prefix
+import Purelib.Roots.Power.Mesh.Exterior.Hosts
+import Purelib.Roots.Power.Mesh.Exterior
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary.Walk.Subdivision
 import Purelib.Data.Fin.Bijection.Path
 import Purelib.Data.List.Map
@@ -30,16 +30,16 @@ open Purelib.Data.List
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Geometry.Rational
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 open Framed (ChartDomains)
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh (EdgeBank)
 open PuncturedFaces.CellMeshes.Refinement (Exteriors)
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget.Mesh.EdgeBank.Exterior (LiftedWord)
 
 variable {sheets : Nat}
   {DegreeShape : CoefficientPolynomial → Type}

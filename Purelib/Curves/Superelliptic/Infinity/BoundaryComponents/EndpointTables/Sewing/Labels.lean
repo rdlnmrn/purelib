@@ -7,7 +7,7 @@ public import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.Rat.Fraction
 public import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.RootIsolation.Residual.Global.Stability
+import Purelib.Roots.Residual.Global.Stability
 import Purelib.Approximation.Gaussian.Geometric.Equivalence
 
 /-!
@@ -24,7 +24,7 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.RootIsolation.Residual.Global.Assignment.Preparation (RootSelection)
+open Purelib.Roots.Residual.Global.Assignment.Preparation (RootSelection)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Basic (Named)

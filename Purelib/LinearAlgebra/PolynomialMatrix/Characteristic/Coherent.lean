@@ -22,7 +22,8 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian.Roots.Certificate (ExactRoot)
-open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
+open Purelib.Roots.Coherent.CoherentRoot
+  (GaussianPolynomial Box WindingOneTrack CertifiedName PointComparison)
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 open Purelib.LinearAlgebra renaming Matrix → SquareMatrix
 open Purelib.LinearAlgebra.Matrix.Determinant
@@ -317,7 +318,7 @@ def ExactRootJoin.track_spectral? {n : Nat} {polynomial : GaussianPolynomial}
     {pieces : List (RawPiece n)} {chain : Matrix.Hermitian.Path.Chain pieces}
     (location : Matrix.Hermitian.Path.ExactRootJoin candidate chain)
     {ambient : Box} {track : WindingOneTrack polynomial ambient} {root : CertifiedName track} {start : Nat}
-    (comparison : Riemann.RootContinuation.CoherentRoot.PointComparison root
+    (comparison : PointComparison root
       ⟨(pieces.get location.leftIndex).stop, 0⟩ start) (z : Canonical) :
     let left := prepareSpectralSlice (prepareCoefficients (pieces.get location.leftIndex)) z
     let right := prepareSpectralSlice (prepareCoefficients (pieces.get location.rightIndex)) z
@@ -343,7 +344,7 @@ theorem ExactRootJoin.track_spectral?_isSome {n : Nat} {polynomial : GaussianPol
     {pieces : List (RawPiece n)} {chain : Matrix.Hermitian.Path.Chain pieces}
     (location : Matrix.Hermitian.Path.ExactRootJoin candidate chain)
     {ambient : Box} {track : WindingOneTrack polynomial ambient} {root : CertifiedName track} {start : Nat}
-    (comparison : Riemann.RootContinuation.CoherentRoot.PointComparison root
+    (comparison : PointComparison root
       ⟨(pieces.get location.leftIndex).stop, 0⟩ start) (z : Canonical) :
     (ExactRootJoin.track_spectral? location comparison z).isSome = comparison.scalar?.isSome := by
   cases comparison with
@@ -359,7 +360,7 @@ def ExactRootJoin.track_pencil? {n : Nat} {polynomial : GaussianPolynomial}
     {pieces : List (RawPiece n)} {chain : Matrix.Hermitian.Path.Chain pieces}
     (location : Matrix.Hermitian.Path.ExactRootJoin candidate chain)
     {ambient : Box} {track : WindingOneTrack polynomial ambient} {root : CertifiedName track} {start : Nat}
-    (comparison : Riemann.RootContinuation.CoherentRoot.PointComparison root
+    (comparison : PointComparison root
       ⟨(pieces.get location.leftIndex).stop, 0⟩ start) (z : Canonical)
     (source : Geometric.GeometricApproximation)
     (agreement : Equivalence.NamedEquivalent root.value.name source.toApproximation.toNamed) :
@@ -380,7 +381,7 @@ theorem ExactRootJoin.track_pencil?_isSome {n : Nat} {polynomial : GaussianPolyn
     {pieces : List (RawPiece n)} {chain : Matrix.Hermitian.Path.Chain pieces}
     (location : Matrix.Hermitian.Path.ExactRootJoin candidate chain)
     {ambient : Box} {track : WindingOneTrack polynomial ambient} {root : CertifiedName track} {start : Nat}
-    (comparison : Riemann.RootContinuation.CoherentRoot.PointComparison root
+    (comparison : PointComparison root
       ⟨(pieces.get location.leftIndex).stop, 0⟩ start) (z : Canonical)
     (source : Geometric.GeometricApproximation)
     (agreement : Equivalence.NamedEquivalent root.value.name source.toApproximation.toNamed) :

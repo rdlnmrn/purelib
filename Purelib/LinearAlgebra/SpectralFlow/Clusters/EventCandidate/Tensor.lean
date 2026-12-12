@@ -24,7 +24,7 @@ open Purelib.LinearAlgebra.PolynomialMatrix
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense (Companion)
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial)
+open Purelib.Roots.Coherent.CoherentRoot (GaussianPolynomial)
 open Purelib.Algebra.FiniteSum.Fin
 
 /-- Evaluate a separated polynomial term on the two original companion matrices. -/

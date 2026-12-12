@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Superelliptic.Infinity.VertexPayments.Clock
 public import Purelib.Curves.Superelliptic.Infinity.PaidVertices.Points
 import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.EndpointWord
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Targets.Order
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Targets.Order
 import Purelib.Data.List.Search
 import Purelib.Data.List.GetD
 
@@ -20,7 +20,7 @@ open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors (Occurrence)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open SourceComponentSampling (BranchPayments)
 
 variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
@@ -38,7 +38,7 @@ namespace SourceVertexPayments
 variable {branch : BranchPayments retained saved.radius} {bank : Fibres.ParameterBank saved requested}
 
 open ComponentSampling (PaidVertices)
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint)
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint)
 
 variable (payments : SourceVertexPayments saved branch source coordinates sheet initial requested bank)
 

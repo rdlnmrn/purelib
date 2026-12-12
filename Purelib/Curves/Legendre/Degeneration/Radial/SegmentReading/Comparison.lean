@@ -1,14 +1,17 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Movement
-public import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Riemann.RootContinuation.FixedRootBoxBudget
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
+public import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+import Purelib.Roots.Continuation.FixedRootBoxBudget
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+
+open Purelib.Roots.Continuation
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # Original physical factor readings at the same spatial point
 
@@ -34,8 +37,7 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
 variable {positive : (0 : Fraction.Rational) < 2}
@@ -180,7 +182,7 @@ def agree_across {first : Reading firstCompleted firstTime firstInside}
   let normalCompared := SquareRootChannelOwnership.equivalent_of_sum_lower first.values.normalRoot.square
     normalSquare ((1 / 4096) * Norm.Basic.normSq (halfGap site parameter))
     (Fraction.Order.Arithmetic.mul_pos_direct
-      Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.relativeRootError_base_positive
+      Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.relativeRootError_base_positive
       anchor.gapNorm_positive) 0 0
     (fun firstIndex otherIndex _firstLater _otherLater => by
       have firstPossible := Process.Sampling.witnessAt_possible first.values.normalRoot.value.name.process

@@ -2,9 +2,14 @@ module
 
 public import Purelib.Curves.Superelliptic.Branches.MeshCoords.InverseModel
 public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.Energy.Source
-public import Purelib.RootIsolation.Power.Mesh.EnergyLoss
-public import Purelib.Riemann.Readings.PrimitiveTriangleEnergy.Triangle.LossAllocation
+public import Purelib.Roots.Power.Mesh.EnergyLoss
+public import Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy.Triangle.LossAllocation
 import Purelib.Data.Vector.Dependent
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! # Ordinary energy loss payments on the original source bank before meshing -/
 
@@ -22,10 +27,10 @@ open Dense.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 open Purelib.Geometry.Rational (Box)
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Readings.PrimitiveTriangleEnergy (PreparedTriangle)
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Power.Frame.Preparation.Region.Budget
+open Purelib.Integration.InverseModel
+open Purelib.Curves.Hyperelliptic.Readings.PrimitiveTriangleEnergy (PreparedTriangle)
+open Purelib.Roots
+open Purelib.Roots.Power.Frame.Preparation.Region.Budget
 open Curve.RowPolynomials (BoundaryPrimitive)
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}

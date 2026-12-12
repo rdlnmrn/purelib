@@ -17,7 +17,7 @@ open Rat.Interval.ConvexCombination
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Rational.Box (coordinate_between)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
+open Purelib.Roots
 
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.ContactAt
 

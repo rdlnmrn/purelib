@@ -9,7 +9,7 @@ public section
 
 namespace Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Receipt
 
-open Purelib.CCL.Progressive.IntegrationReplay
+open Purelib.Integration.CCL.Queries
 open Purelib.Computation.Query
 open Purelib.Integration.CertifiedProgram (Request)
 

@@ -18,7 +18,7 @@ namespace Purelib.LinearAlgebra.SpectralFlow.Algebraic
 open Purelib.Data.Rat.Interval.Proper (Cell)
 open Purelib.LinearAlgebra.Matrix.Hermitian (SignCounts)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
-open Purelib.RootIsolation.Sturm.Count.Basic (cellCount2)
+open Purelib.Roots.Sturm.Count.Basic (cellCount2)
 
 /-- A determinant cut and the computed matrix negative inertias at its regular endpoints. -/
 structure MatrixEvent {n : Nat} (piece : RawPiece n) (h : CoefficientHermitian piece) where
@@ -101,7 +101,7 @@ theorem counts_on_subcell (other : Scalar.AlgebraicEvent (detPoly piece))
     e.lowerNeg = (piece.prepareAt h other.cell.interval.lower).diagonalization.signCounts.negative ∧
     e.upperNeg = (piece.prepareAt h other.cell.interval.upper).diagonalization.signCounts.negative := by
   obtain ⟨root⟩ := other.inhabited
-  obtain ⟨_, _, _, left, right⟩ := Purelib.RootIsolation.Sturm.Count.singleton_subcell e.detEvent.singleton
+  obtain ⟨_, _, _, left, right⟩ := Purelib.Roots.Sturm.Count.singleton_subcell e.detEvent.singleton
     (.inl e.detEvent.lowerClear) fits root
   refine ⟨e.lowerNeg_eq.trans ?_, e.upperNeg_eq.trans ?_⟩
   · exact congrArg SignCounts.negative

@@ -15,8 +15,8 @@ open Purelib.Data.List
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
-open Purelib.RootIsolation.Power.Grid (EdgeBank FrameBank)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Roots.Power.Grid (EdgeBank FrameBank)
 
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary
 

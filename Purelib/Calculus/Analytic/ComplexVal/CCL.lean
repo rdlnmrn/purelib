@@ -156,7 +156,6 @@ private def sampledChannel_ofChannel (channel : CoherentNamed) (bits : Nat) :
     _ = portion * 8 := by ring1
     _ = target := Fraction.Field.div_mul_cancel_of_ne _ _ (by decide)
 
-
 /-- A sharp tolerance sampler and its retained native source agree at independently refined states. -/
 def sampledChannel_equivalent (x : ComplexVal) :
     Equivalence.NamedEquivalent x.sampledChannel.name x.toChannel.name := by

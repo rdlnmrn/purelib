@@ -9,6 +9,8 @@ import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Tactic.Ring
 
+open Purelib.Approximation
+
 /-! # The measured subinterval of a fixed branch primitive and its original ordinary model -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.Cap.FixedSlopeSupport
@@ -30,7 +32,6 @@ open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseEvalNormBound denseLipsc
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor (denseTaylorRemainderBound)
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 open Purelib.Polynomial.Power.Gaussian (rootPolynomial)
-open Purelib.Riemann.Normalization
 open Curve.RowPolynomials.BoundaryPrimitive (ReciprocalObservation)
 
 variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial → Type}

@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Riemann.Periods.BilinearCombination
+import Purelib.Topology.Surface.Sewing.BilinearCombination
 
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Topology.Polygon.Stokes
@@ -19,7 +19,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometr
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 
 open Purelib.Data.Gaussian.Basic (conj)
-open Purelib.Riemann.Periods.BilinearCombination (sumFin_pair_add sumFin_pair_zero)
+open Purelib.Topology.Surface.Sewing.BilinearCombination (sumFin_pair_add sumFin_pair_zero)
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry in
 open Purelib.Algebra in

@@ -1,6 +1,7 @@
 module
 
-import Purelib.Tactic.OperationalEquivalence
+import Purelib.Approximation.Gaussian.Arithmetic.Add
+import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 
 public import Purelib.Data.Cached
 public import Purelib.Approximation.Gaussian.Name.Coherent.Law.Basic
@@ -128,7 +129,8 @@ private def doubleComparison (circle period : CoherentNamed)
     Equivalence.NamedEquivalent (CoherentNamed.add circle circle).name (intMultiple 2 period).name := by
   change Equivalence.NamedEquivalent (CoherentNamed.add circle circle).name
     (CoherentNamed.add period (CoherentNamed.add period (CoherentNamed.Coherence.exact 0))).name
-  ccl_equiv [same]
+  exact Name.Coherent.Arithmetic.Sum.Congruence.coherentAdd_respects _ _ _ _ same
+    (same.trans (Arithmetic.Add.coherentAdd_zero_right period).symm)
 
 section
 

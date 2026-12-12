@@ -11,7 +11,7 @@ public import Purelib.Approximation.Matrix.Operational.Integral.Multiplication
 public import Purelib.Approximation.Matrix.Operational.Vector
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Multiplication
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Approximation.Matrix.Operational.Named
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Matrix.Operational.Types
 import Purelib.Data.Gaussian.Basic
@@ -33,8 +33,7 @@ open Purelib.Approximation.Matrix.Operational
 open Purelib.Approximation.Matrix.Operational.Integral
 open Purelib.Approximation.Matrix.Operational.Integral.Identity
 open Purelib.LinearAlgebra.Matrix
-open Purelib.Riemann.Periods
-open Purelib.Riemann.Periods.PeriodMatrix
+open Purelib.Approximation.Matrix.Operational.Named
 
 public section
 
@@ -56,7 +55,7 @@ vector. -/
 @[expose] def matrixAction (matrix : Basic.IntegralMatrix)
     (periods : Operational.Basic.RawPeriodVector) :
     Operational.Basic.RawPeriodVector := fun row =>
-  PeriodMatrix.matrixMul
+  Named.matrixMul
     (Basic.integralNamedMatrix matrix) (Operational.Vector.replicatedPeriods periods) row 0
 
 /-- Integral matrix action respects pointwise operational equality. -/
@@ -64,7 +63,7 @@ vector. -/
     {left right : Operational.Basic.RawPeriodVector} (equivalent : Operational.Basic.VectorEquivalent left right) :
     Operational.Basic.VectorEquivalent (matrixAction matrix left)
       (matrixAction matrix right) := by
-  let matrixEquivalent := PeriodMatrix.matrixMul_respects
+  let matrixEquivalent := Named.matrixMul_respects
     (Basic.integralNamedMatrix matrix) (Basic.integralNamedMatrix matrix)
     (Operational.Vector.replicatedPeriods left) (Operational.Vector.replicatedPeriods right)
     (MatrixEquivalent.refl
@@ -80,13 +79,13 @@ product. -/
     MatrixEquivalent
       (Operational.Vector.replicatedPeriods (matrixAction
         matrix periods))
-      (PeriodMatrix.matrixMul
+      (Named.matrixMul
         (Basic.integralNamedMatrix matrix) (Operational.Vector.replicatedPeriods periods)) := by
   intro row column
   rw [Operational.Vector.replicatedPeriods_apply]
   unfold matrixAction
-  rw [PeriodMatrix.matrixMul_apply,
-    PeriodMatrix.matrixMul_apply]
+  rw [Named.matrixMul_apply,
+    Named.matrixMul_apply]
   apply sumNamed_respects
   intro middle
   rw [Operational.Vector.replicatedPeriods_apply, Operational.Vector.replicatedPeriods_apply]
@@ -105,24 +104,24 @@ product. -/
   let productNamed := Basic.integralNamedMatrix
     (Multiplication.mul left right)
   have exposeProduct : MatrixEquivalent
-      (PeriodMatrix.matrixMul productNamed raw)
-      (PeriodMatrix.matrixMul
-        (PeriodMatrix.matrixMul leftNamed rightNamed) raw) :=
-    PeriodMatrix.matrixMul_respects productNamed
-      (PeriodMatrix.matrixMul leftNamed rightNamed) raw raw
+      (Named.matrixMul productNamed raw)
+      (Named.matrixMul
+        (Named.matrixMul leftNamed rightNamed) raw) :=
+    Named.matrixMul_respects productNamed
+      (Named.matrixMul leftNamed rightNamed) raw raw
       (MatrixEquivalent.symm
         (Multiplication.integralNamedMatrix_mul left right))
       (MatrixEquivalent.refl raw)
   have associate := ScaledInverseCertificate.matrixMul_assoc
     leftNamed rightNamed raw
   have replaceRight : MatrixEquivalent
-      (PeriodMatrix.matrixMul leftNamed
-        (PeriodMatrix.matrixMul rightNamed raw))
-      (PeriodMatrix.matrixMul leftNamed
+      (Named.matrixMul leftNamed
+        (Named.matrixMul rightNamed raw))
+      (Named.matrixMul leftNamed
         (Operational.Vector.replicatedPeriods (matrixAction right
           periods))) :=
-    PeriodMatrix.matrixMul_respects leftNamed leftNamed
-      (PeriodMatrix.matrixMul rightNamed raw)
+    Named.matrixMul_respects leftNamed leftNamed
+      (Named.matrixMul rightNamed raw)
       (Operational.Vector.replicatedPeriods (matrixAction right
         periods))
       (MatrixEquivalent.refl leftNamed)
@@ -141,13 +140,13 @@ product. -/
   let raw := Operational.Vector.replicatedPeriods periods
   let one := Coherence.exact 1
   have replaceIdentity : MatrixEquivalent
-      (PeriodMatrix.matrixMul
+      (Named.matrixMul
         (Basic.integralNamedMatrix Multiplication.identity) raw)
-      (PeriodMatrix.matrixMul
-        (PeriodMatrix.scaleIdentity one) raw) :=
-    PeriodMatrix.matrixMul_respects
+      (Named.matrixMul
+        (Named.scaleIdentity one) raw) :=
+    Named.matrixMul_respects
       (Basic.integralNamedMatrix Multiplication.identity)
-      (PeriodMatrix.scaleIdentity one) raw raw
+      (Named.scaleIdentity one) raw raw
       Identity.integralNamedMatrix_identity_scaleIdentity
       (MatrixEquivalent.refl raw)
   have exposeScalar :=

@@ -1,4 +1,5 @@
 module
+public import Purelib.Approximation.Matrix.Operational.Named
 
 public import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Coframe.Triangle.Raw
 public import Purelib.Examples.RationalFunctions.MappedBoxSewing.CoframeTriangle.RawNormalized
@@ -50,6 +51,8 @@ The retained scalar, map and frame caches are built once outside readers.
 -/
 open Purelib.Data.Rat.Fraction.Cast.Order (natCast_pos_direct)
 
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
+
 namespace Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain
 
 namespace Coframe.Triangle.Raw.Radial.Canonical
@@ -73,7 +76,7 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Coherent.Additive
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 open Jacobian.Boundary
 open Traces.Sources
 
@@ -206,7 +209,7 @@ public theorem geometric_original : folds.2 = RefinementProgram.geometricSum (ce
   exact rows cells
 
 /-- The missing whole-cell factor consumes the exact saved individual observation controllers. -/
-@[expose] public def foldCompared : NamedEquivalent folds.1.name (PeriodMatrix.geometricNamed folds.2).name :=
+@[expose] public def foldCompared : NamedEquivalent folds.1.name (geometricNamed folds.2).name :=
   Sum.equivalent_geometric_ofHeadComparisons head view
     (fun cell => ((observations.get cell.1).get cell.2).comparison) cells folds.1 folds.2 rfl rfl
 

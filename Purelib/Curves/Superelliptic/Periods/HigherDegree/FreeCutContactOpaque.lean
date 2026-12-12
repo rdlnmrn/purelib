@@ -11,6 +11,11 @@ public import Purelib.Curves.Superelliptic.Periods.HigherDegree.AssemblyClocks
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.FreeCutSources
 import Purelib.Curves.Superelliptic.Periods.HigherDegree.SplitAssemble
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Opaque-clock wrapper for `freeCut_contactProofs` -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -20,7 +25,7 @@ section
 open Purelib
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_pos)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Topology.Surface.Boundary.BoundaryContactSources (BoundaryContactBank)
 open Purelib.Topology.Surface.Sewing (SewingForest)
 open Purelib.Topology.Surface.Sewing.SewingConnected.SewingForest (SinglePolygon)
@@ -102,10 +107,10 @@ set_option cleanup.letToHave false in
     (radiusBound : FixedSlopeSupportRadii frame collars)
     {fine : collars.Refinement}
     {poly : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
-    {consts : Riemann.Normalization.InverseRootComparison.Power.MismatchConstants
+    {consts : InverseRootComparison.Power.MismatchConstants
       ⟨sheets, neighborhoods.sheetsPositive⟩}
     {ceil : {v : Rational //
-      v = Riemann.Normalization.InverseRootPolynomial.Power.threshold
+      v = InverseRootPolynomial.Power.threshold
         ⟨sheets, neighborhoods.sheetsPositive⟩ ∧ 0 < v}}
     {sources : InverseSources prepared.cells poly consts ceil}
     (fineOrdered : sources.depth ≤ prepared.cells.depth + fine.1)
@@ -251,7 +256,7 @@ section
 open Purelib
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
 open Purelib.Topology.Surface.Boundary.BoundaryContactSources (BoundaryContactBank)
 open Purelib.Topology.Surface.Cut.BoundaryWord (ClosedCutWord)
 open Purelib.Topology.Surface.Sewing (SewingForest)

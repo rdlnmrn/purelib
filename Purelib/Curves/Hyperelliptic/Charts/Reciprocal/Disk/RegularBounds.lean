@@ -25,10 +25,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Parity
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedDisk
-public import Purelib.Riemann.Normalization.InverseModelDifferentialResidual
-import Purelib.Riemann.Normalization.InverseRootComparison
+public import Purelib.Integration.InverseModel.InverseModelDifferentialResidual
+import Purelib.Approximation.InverseRootPolynomial.Comparison
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -40,6 +40,8 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Continuation
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -57,7 +59,6 @@ The factor ceiling follows by finite radial integration within that disk.
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 
 open Purelib
-
 
 open Purelib.Curves.Hyperelliptic
 
@@ -90,14 +91,14 @@ open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Polynomial.Dense.Gaussian.Primitive
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
-open Purelib.Riemann.Normalization.InverseModelDifferentialResidual
+open Purelib.Integration.InverseModel.InverseModelDifferentialResidual
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseModelDifferentialResidual (differentialResidual DifferentialResidualBounds)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate Polynomial Model)
+open Purelib.Integration.InverseModel.InverseModelDifferentialResidual (differentialResidual DifferentialResidualBounds)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate Polynomial Model)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Gaussian.Cast.Path (ofCoordinate)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)

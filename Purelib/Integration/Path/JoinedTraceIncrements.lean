@@ -4,17 +4,18 @@ import Purelib.Data.List.Append
 import Purelib.Data.List.OfFn.Basic
 
 import Purelib.Integration.Path.Dyadic.DyadicTrace
-import Purelib.Riemann.Periods.CenteredBilinearPath
+import Purelib.Integration.Periods.CenteredBilinearPath
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Integration.Path.JoinedTrace
 public import Purelib.Integration.Path.CenteredPathIncrements
+
+open Purelib.Integration.Periods
 
 public section
 
 /-! Exact increment blocks of a joined trace, including one separate block
 for every joining edge. Executable extraction reads cached increments only. -/
 namespace Purelib.Integration.Path.JoinedTraceIncrements
-open Purelib.Riemann.Periods
 open Purelib.Integration.Path
 open Purelib.Topology.Polygon
 

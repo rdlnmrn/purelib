@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Infinity.Radial.BottomQuarter.HeldStripMovingStart.Parameter
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Interpolation
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Interpolation
 import Purelib.Tactic.Ring
 
 /-! # The stationary native and moving circuit readings at the same original clocks -/
@@ -18,9 +18,9 @@ open Purelib.Geometry.Gaussian.UnitCircle
 open Purelib.Geometry.Rational
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Progressive.Power.Unit.Circuit
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 open BoundaryPreparation.FrameSources
 open SourceOccurrences.ReciprocalChordSampling.HomotopyPayment

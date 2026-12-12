@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Charts.Infinity
-import Purelib.Riemann.Branches.SquareRootSheets
+import Purelib.Roots.SquareRoot.Continuation.SquareRootSheets
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Equivalence
@@ -27,10 +27,10 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedExteriorReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalSamples
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
 import Purelib.Curves.Hyperelliptic.Differentials.PreparedModels
-import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.InverseModelOverlap
+import Purelib.Curves.Hyperelliptic.Integration.PreparedConstantModels
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Approximation.InverseModelOverlap
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalPrimitives
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInverseModelOverlap
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
@@ -47,17 +47,17 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Branches.PreparedPrimitiveSheets
-import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.PreparedBoundarySegments
-import Purelib.Riemann.Paths.TracedPrimitiveNeighborhood
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.SquareRootChannelOwnership
-import Purelib.Riemann.Topology.SquareRootContinuationChain
+import Purelib.Curves.Hyperelliptic.Branches.PreparedPrimitiveSheets
+import Purelib.Roots.PreparedSheetContinuationCore
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Paths.PreparedBoundarySegments
+import Purelib.Curves.Hyperelliptic.Paths.TracedPrimitiveNeighborhood
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Roots.SquareRoot.Continuation.SquareRootChannelOwnership
+import Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 import Purelib.Tactic.Ring
 import Purelib.Algebra.Semiring.Normalization
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
@@ -68,13 +68,17 @@ import Purelib.Data.Gaussian.Power
 import Purelib.Geometry.Rational.Box.Boundary
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Riemann.Normalization.InverseRootPrimitive
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Riemann.Readings.SeededPrimitiveBounds
+import Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples
+import Purelib.Curves.Hyperelliptic.Readings.SeededPrimitiveBounds
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
-import Purelib.Riemann.Normalization.InverseModelDerivativeBounds
+import Purelib.Integration.InverseModel.InverseModelDerivativeBounds
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -96,8 +100,8 @@ open Purelib.Geometry.Rational
 open Purelib.Geometry.Rational.Box.Square
 open Purelib.Polynomial.Geometry.ClearPath
 open _root_.Purelib.Polynomial.Geometry renaming ClearPath -> ClearPath
-open Purelib.Riemann.Normalization.ContinuedInverseRoot
-open Purelib.Riemann.Normalization.InverseModelOverlap
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+open Purelib.Approximation.InverseModelOverlap
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name
 
@@ -113,19 +117,19 @@ The source and reciprocal refinement indices are independent.
 
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalSheets
 
-open Purelib.Riemann.Curves
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Curves
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open PreparedBoundarySegments (ParentOnBoundary)
 open PreparedPrimitiveSheets (CompatiblePatch)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalPrimitives (Patch)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalSamples (Attachment)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization.InverseModelOverlap (SignAlignment)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Approximation.InverseModelOverlap (SignAlignment)
 open Purelib.Curves.Hyperelliptic.Branches.Cuts (Ambient)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
@@ -376,7 +380,7 @@ namespace Purelib.Curves.Hyperelliptic.Charts.Infinity
 
 open Purelib.Curves.Hyperelliptic
 open Purelib.Polynomial.Ascending.Gaussian
-open Purelib.Riemann.Branches
+open Purelib.Curves.Hyperelliptic.Branches
 
 /-- Either square-root sheet of the transformed nonzero radicand at the chart origin is immediately available to the
 finite root machinery. -/
@@ -407,10 +411,10 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Rational.Box
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Primitive
-open Purelib.Riemann.Branches
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Normalization.InverseRootPrimitive
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive
 
 /-!
 # Finite primitive substitution on a sheet-matched reciprocal arc
@@ -423,18 +427,18 @@ remain; no prepared-center allowance or fixed error floor is introduced.
 
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalPrimitiveGlue
 
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Readings
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open PreparedBoundarySegments (ParentOnBoundary)
-open Purelib.Riemann.Branches.PreparedPrimitiveSheets (CompatiblePatch)
+open Purelib.Curves.Hyperelliptic.Branches.PreparedPrimitiveSheets (CompatiblePatch)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalPrimitives (Patch)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalSamples (Attachment)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalSheets (CommonPrefix)
 open PreparedPrimitiveSamples (differentialNumerator)
-open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
+open Purelib.Curves.Hyperelliptic.Normalization.InverseRootPrimitive (PrimitiveModel)
 open Purelib.Curves.Hyperelliptic.Branches.Cuts (Ambient)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Data.Rat.Fraction (Rational)

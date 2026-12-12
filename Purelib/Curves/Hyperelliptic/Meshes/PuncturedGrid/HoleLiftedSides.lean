@@ -12,14 +12,14 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-public import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps
+public import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleAdjacentFaces
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingSheetPermutation
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -27,12 +27,12 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideNeighborConsistency
 import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedFaceLocations
-import Purelib.Riemann.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaceLocations
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
-import Purelib.RootIsolation.SquareRoot.Grid.EdgeCoherence
+import Purelib.Roots.SquareRoot.Grid.EdgeCoherence
 
 open Purelib.Algebra
 
@@ -44,9 +44,9 @@ open Purelib.Geometry
 
 open Purelib.Polynomial
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
-open Purelib.RootIsolation
+open Purelib.Roots
 
 public section
 
@@ -55,8 +55,8 @@ requested root sheet, even when their clearance payloads differ. -/
 
 section
 
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (BranchHole)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (BranchHole)
 
 section
 
@@ -88,14 +88,14 @@ end
 
 end
 
-open Purelib.Riemann.Meshes.GridLiftedDualSteps (GridSide)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (BranchHole)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedDualSteps (GridSide)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (BranchHole)
 
 variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {branches :
   Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : Hyperelliptic.Branches.BranchCellBank curve branches higher}
 
-namespace Purelib.Riemann.Meshes.PuncturedGridFaces.BranchHole
+namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.BranchHole
 
 /-- The actual original grid edge traversing the specified side of a retained branch hole. -/
 @[expose] def side (hole : BranchHole bank) : (side :
@@ -106,11 +106,11 @@ namespace Purelib.Riemann.Meshes.PuncturedGridFaces.BranchHole
   | .top => hole.cell.topSide hole.member
   | .left => hole.cell.leftSide hole.member
 
-end Purelib.Riemann.Meshes.PuncturedGridFaces.BranchHole
+end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces.BranchHole
 
 section
 
-namespace Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+namespace Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 /-- Two original grid edges with equal endpoints have the same indexed lift at the requested start sheet.
 
@@ -130,7 +130,7 @@ public theorem same_endpoints {polynomial : Geometry.ClearPath.GaussianPolynomia
   cases finishEq
   exact edges.indexedEdge_eq vertices last first firstReference lastReference sheet
 
-end Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+end Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 end
 

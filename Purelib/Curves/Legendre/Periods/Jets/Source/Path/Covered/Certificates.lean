@@ -5,7 +5,7 @@ import Purelib.Curves.Legendre.Periods.Jets.Source.Observations
 public import Purelib.Curves.Legendre.Periods.Jets.Specification.Table
 import Purelib.Curves.Legendre.Periods.Fibre
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Path
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-! # Uniform certificates for the six retained prepared-parent source lists
@@ -33,9 +33,9 @@ open Purelib.Curves.Hyperelliptic.Integration.Algebraic.Path.Jets (UniformPathCe
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
 
 variable {parameter : Canonical} (frame : Paths.Frame parameter) {basis : Differential 1} {count floor : Nat}
 variable {baseStart baseFinish : LiftedPoint 2} {original : LiftedPath 2 baseStart baseFinish} {stage : Nat}

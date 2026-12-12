@@ -1,5 +1,5 @@
 module
-import Purelib.CCL.Progressive.IntegrationPrograms
+import Purelib.Integration.CCL.Programs
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.CCL.Transducer.Initial.Observation
 import Purelib.Data.CCL.Transducer.Machine.Advance
@@ -24,34 +24,33 @@ namespace Purelib.Examples.Integration.Program.Gaussian.Polynomial.CCL.Output
 open Purelib.Examples.Integration.Polynomial.Gaussian
 open Purelib.Data.CCL.Transducer
 
-open Purelib.CCL
 open Purelib
 open Purelib.Examples
 
 /-- The cached repeated-path polynomial integration program actually emits true as its first bit. -/
 theorem actual_first_bit :
     (Machine.Advance.advance
-      (Progressive.IntegrationPrograms.polynomialProgram
+      (Integration.CCL.Programs.polynomialProgram
         Partition.WorkedExamples.repeatedPath
         Partition.WorkedExamples.alternatingPolicy).output.name.machine 1).emitted =
         [true] := open Purelib.Data in open Purelib.Data.Rat in by
   apply Data.CCL.Transducer.Initial.Observation.advance_one_large
   change (13 / 6 : Fraction.Rational) < Data.Gaussian.Norm.Basic.normSq
-    ((Progressive.IntegrationPrograms.polynomialProgram
+    ((Integration.CCL.Programs.polynomialProgram
       Partition.WorkedExamples.repeatedPath
       Partition.WorkedExamples.alternatingPolicy).approximation.sample _)
-  erw [Progressive.IntegrationPrograms.polynomialProgram_sample]
+  erw [Integration.CCL.Programs.polynomialProgram_sample]
   decide
 
 /-- The retained polynomial integration cursor emits exactly the requested finite number of bits. -/
 theorem actual_output_productive (count :
   Nat) :
     (Machine.Advance.advance
-      (Progressive.IntegrationPrograms.polynomialProgram
+      (Integration.CCL.Programs.polynomialProgram
         Partition.WorkedExamples.repeatedPath
         Partition.WorkedExamples.alternatingPolicy).output.name.machine
         count).emitted.length = count :=
-  ((Progressive.IntegrationPrograms.polynomialProgram
+  ((Integration.CCL.Programs.polynomialProgram
     Partition.WorkedExamples.repeatedPath
     Partition.WorkedExamples.alternatingPolicy).output.name.productive count).2
 

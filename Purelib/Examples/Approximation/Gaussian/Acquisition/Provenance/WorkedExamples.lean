@@ -5,7 +5,7 @@ import Purelib.Approximation.Gaussian.Equivalence.Zero
 
 public import Purelib.Approximation.Gaussian.Acquisition.Provenance
 import Purelib.Examples.Approximation.Gaussian.Provenance.Rational.Cancellation
-public import Purelib.Examples.RootIsolation.SquareRoot.Provenance
+public import Purelib.Examples.Roots.SquareRoot.Provenance
 import Purelib.Approximation.Gaussian.Division.Prepared.Decision.Laws
 
 @[expose] public section
@@ -16,7 +16,7 @@ Rational and square-root provenance for the same exact cancellation channel.
 
 namespace Purelib.Examples.Approximation.Gaussian.Acquisition.Provenance.WorkedExamples
 
-open Purelib.Examples.RootIsolation.SquareRoot.Provenance (cancellationSidecar)
+open Purelib.Examples.Roots.SquareRoot.Provenance (cancellationSidecar)
 
 open Purelib.Approximation.Gaussian.Acquisition
 open Purelib.Examples.Approximation.Gaussian

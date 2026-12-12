@@ -217,7 +217,6 @@ theorem product_target_remainder_le
 
 section ParameterPayments
 
-
 /-- Pay the complete product-parameter error by a domain-only quadratic factor.
 
 The original inverse and rational-target errors remain separate arguments.

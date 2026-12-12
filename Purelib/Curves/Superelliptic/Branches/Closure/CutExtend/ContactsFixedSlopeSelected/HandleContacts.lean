@@ -3,6 +3,11 @@ module
 public import Purelib.Curves.Superelliptic.Branches.Closure.CutExtend.ContactsFixedSlopeSelected.ContactTarget
 public import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples.ClosedWord.Requests
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Pay both handle contact requests on the original selected closed cut -/
 
 namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
@@ -11,8 +16,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)

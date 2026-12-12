@@ -14,11 +14,11 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedDisk
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.RootContinuation.RootRadialGeometry
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.Rectangular.RootRadialGeometry
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedRadialRibbon
-public import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon
+public import Purelib.Integration.Periods.DyadicBilinearBoundaryRibbon
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -33,6 +33,9 @@ import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Tactic.Ring
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedRootGeometry
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedArcArea
+
+open Purelib.Integration.Periods
+open Purelib.Integration.Rectangular
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -50,9 +53,9 @@ open Purelib.Data.Rat
 
 open Purelib.Geometry
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.RootContinuation
 
 open Purelib.Topology.Polygon
 
@@ -62,25 +65,25 @@ public section
 
 /-! Paired radial connectors retain their endpoint wedge. The estimate is
 uniform in the polynomial stage and in the radial subdivision depth. -/
-namespace Purelib.Riemann.RootContinuation.RootRadialGeometry.Bilinear
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian)
+namespace Purelib.Integration.Rectangular.RootRadialGeometry.Bilinear
+open Purelib.Approximation.InverseRootPolynomial (Gaussian)
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint edgeArea)
 
 /-- The finite bilinear dyadic area of the supplied original paired values along one radial root-coordinate path. -/
 @[expose] def radialArea (values : Gaussian → PrimitivePoint) (depth : Nat) (point : Gaussian) : Gaussian :=
   DyadicBilinearBoundaryRibbon.dyadicArea (fun parameter => values (Scale.scale parameter point)) depth 0 1
 
-end Purelib.Riemann.RootContinuation.RootRadialGeometry.Bilinear
+end Purelib.Integration.Rectangular.RootRadialGeometry.Bilinear
 
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse.UniformBounds
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Gaussian Coordinate)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedDisk (Data)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse (UniformBounds)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 open Purelib.Data.Gaussian.Scale (scale normSq_scale)
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint edgeArea)
 variable {genus : Nat} {curve : HyperellipticCurve genus}

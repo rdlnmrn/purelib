@@ -5,7 +5,7 @@ public import Purelib.Integration.Polynomial.Gaussian.Segment.Rational
 import Purelib.Integration.Polynomial.Gaussian.Partition.Source
 import Purelib.Integration.Polynomial.Gaussian.Cell.Bounds
 import Purelib.Integration.Polynomial.Gaussian.Segment.Basic
-public import Purelib.CCL.Progressive.IntegrationPrograms
+public import Purelib.Integration.CCL.Programs
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Polynomial.Ascending.Rational.GaussianEvaluation
 import Purelib.Polynomial.Multivariate.Evaluation
@@ -36,7 +36,7 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Ascending.Gaussian
 open Purelib.Integration.Polynomial.Gaussian
 open Purelib.Integration.Polynomial.Gaussian.Segment.Basic (PolynomialSegment)
-open Purelib.CCL.Progressive
+open Purelib.Integration.CCL
 
 variable {box : Box} {horizontal vertical : Sparse Rational 2}
 
@@ -107,15 +107,15 @@ theorem source_sample (boundary : PolynomialBoundary box horizontal vertical) :
 
 /-- Compile a supplied original partition policy against those same actual cached side sources. -/
 @[expose] def program (boundary : PolynomialBoundary box horizontal vertical)
-    (policy : IntegrationPrograms.PartitionPolicy boundary.source) :=
+    (policy : Programs.PartitionPolicy boundary.source) :=
   let original := boundary.source
-  IntegrationPrograms.polynomialProgram original policy
+  Programs.polynomialProgram original policy
 
 /-- Every actual stage of the original source program samples the same original oriented Green boundary integral. -/
 theorem program_sample (boundary : PolynomialBoundary box horizontal vertical)
-    (policy : IntegrationPrograms.PartitionPolicy boundary.source) (stage : Nat) :
+    (policy : Programs.PartitionPolicy boundary.source) (stage : Nat) :
     (boundary.program policy).approximation.sample stage = boundary.integral :=
-  (IntegrationPrograms.polynomialProgram_sample boundary.source policy stage).trans boundary.source_sample
+  (Programs.polynomialProgram_sample boundary.source policy stage).trans boundary.source_sample
 
 /-- The same actual finite source program samples the exact original polynomial curl moment on its retained box.
 
@@ -124,7 +124,7 @@ supply its samples. Original coefficient Green, rather than a winding or
 Euler assignment, identifies that sample with the displayed curl moment.
 -/
 theorem program_green (boundary : PolynomialBoundary box horizontal vertical)
-    (policy : IntegrationPrograms.PartitionPolicy boundary.source) (stage : Nat) :
+    (policy : Programs.PartitionPolicy boundary.source) (stage : Nat) :
     (boundary.program policy).approximation.sample stage =
       (⟨Sparse.rectangleIntegral box
         (Sparse.sub (Sparse.derivative 0 vertical) (Sparse.derivative 1 horizontal)), 0⟩ : Canonical) :=

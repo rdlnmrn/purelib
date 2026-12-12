@@ -5,15 +5,17 @@ public import Purelib.Curves.Superelliptic.Monodromy
 public import Purelib.Data.Fin.Bijection.Power
 public import Purelib.Approximation.Gaussian.Name.Coherent.Division.Power
 import Purelib.Approximation.Gaussian.Name.Coherent.Power.Unit
-public import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Preparation
-import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
-import Purelib.RootIsolation.Power.Unit.Circuit.Chain
-import Purelib.RootIsolation.Power.Unit.Circuit.Point
+public import Purelib.Roots.Progressive.Power.Unit.Circuit.Loop.Preparation
+import Purelib.Roots.Coherent.CoherentRoot.Polynomial
+import Purelib.Roots.Power.Unit.Circuit.Chain
+import Purelib.Roots.Power.Unit.Circuit.Point
 import Purelib.Data.Fin.Bijection.Cycle
 import Purelib.Data.Fin.Bijection.Basic
-import Purelib.RootIsolation.Power.Track.Value
+import Purelib.Roots.Power.Track.Value
 
-open Purelib.RootIsolation.Progressive.Power.Unit
+open Purelib.Roots.Coherent
+
+open Purelib.Roots.Progressive.Power.Unit
 
 /-!
 # Actual unit-owner readings under the original circuit action
@@ -31,11 +33,10 @@ namespace Purelib.Curves.Superelliptic.Charts.Infinity.Deck.Orbit.PhaseOwners
 
 open Purelib
 open Purelib.Data
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence
-open Purelib.Riemann.RootContinuation
 open Purelib.Data.Fin
 open Purelib.Data.Fin.Cyclic.Successor
 

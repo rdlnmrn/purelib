@@ -1841,69 +1841,69 @@ end
 
 section
 @[expose] public section
-namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedCertificates
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedCertificates
 
 open Purelib.Data.Gaussian.Basic in
 /-- The original canonical Gaussian carrier, retained as an exact reducible alias. -/
 private abbrev Gaussian := Canonical
 
-end Purelib.Examples.Riemann.ExplicitQuarticPreparedCertificates
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedCertificates
 end
 
 section
 @[expose] public section
-namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedCertificates
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedCertificates
 
 /-- The displayed Gaussian pair has the supplied imaginary coordinate. -/
 @[simp] private theorem pointImaginary (x y : Fraction.Rational) : (Gaussian.Basic.point x y).im = y := rfl
 
-end Purelib.Examples.Riemann.ExplicitQuarticPreparedCertificates
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedCertificates
 end
 
 section
 @[expose] public section
-namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedCertificates
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedCertificates
 
 /-- The displayed Gaussian pair has the supplied real coordinate. -/
 @[simp] private theorem pointReal (x y : Fraction.Rational) : (Gaussian.Basic.point x y).re = x := rfl
 
-end Purelib.Examples.Riemann.ExplicitQuarticPreparedCertificates
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedCertificates
 end
 
 section
 @[expose] public section
-namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedHorizontalCells
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedHorizontalCells
 
 open Purelib.Data.Gaussian.Basic in
 /-- The original canonical Gaussian carrier, retained as an exact reducible alias. -/
 private abbrev Gaussian := Canonical
 
-end Purelib.Examples.Riemann.ExplicitQuarticPreparedHorizontalCells
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedHorizontalCells
 end
 
 section
 @[expose] public section
-namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedSecondCell
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedSecondCell
 
 /-- The displayed Gaussian pair has the supplied imaginary coordinate. -/
 @[simp] private theorem pointImaginary (x y : Fraction.Rational) : (Gaussian.Basic.point x y).im = y := rfl
 
-end Purelib.Examples.Riemann.ExplicitQuarticPreparedSecondCell
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedSecondCell
 end
 
 section
 @[expose] public section
-namespace Purelib.Examples.Riemann.ExplicitQuarticPreparedSecondCell
+namespace Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedSecondCell
 
 /-- The displayed Gaussian pair has the supplied real coordinate. -/
 @[simp] private theorem pointReal (x y : Fraction.Rational) : (Gaussian.Basic.point x y).re = x := rfl
 
-end Purelib.Examples.Riemann.ExplicitQuarticPreparedSecondCell
+end Purelib.Examples.Curves.Hyperelliptic.ExplicitQuarticPreparedSecondCell
 end
 
 section
 @[expose] public section
-namespace Purelib.Examples.Riemann.QuarticPrepared.Generated
+namespace Purelib.Examples.Curves.Hyperelliptic.QuarticPrepared.Generated
 
 open Purelib.Data.Gaussian.Basic
 
@@ -2019,7 +2019,7 @@ private abbrev
   := Canonical
 
 end ExplicitQuarticPreparedARightSampleCertificatesPart7
-end Purelib.Examples.Riemann.QuarticPrepared.Generated
+end Purelib.Examples.Curves.Hyperelliptic.QuarticPrepared.Generated
 end
 
 public section

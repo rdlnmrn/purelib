@@ -12,19 +12,18 @@ import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Pairwise
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-public import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedFaces
-public import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Paths.OwnerLoopMonodromy
+public import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+public import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SkeletonFaceAssignments
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryCounts
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Init.Data.List.OfFn
@@ -67,13 +66,13 @@ open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 
 open Purelib.Polynomial.Geometry.Grid.FromStates
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.RootIsolation.SquareRoot.Grid
+open Purelib.Roots.SquareRoot.Grid
 
-open Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+open Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 open Purelib.Topology.Polygon
 
@@ -84,8 +83,8 @@ open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (Interval)
 open Purelib.Polynomial.Geometry.Grid.ClearGrid.Interval
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryCounts (nodup_ofFn_injective)
-open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices (VertexBank)
-open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedMesh)
+open Purelib.Roots.SquareRoot.Grid.LiftedVertices (VertexBank)
+open Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh (LiftedMesh)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open _root_.Purelib.Polynomial.Geometry.Grid.ClearGrid (Interval VerticalLine HorizontalLine)
 open Purelib.Polynomial.Geometry.Grid.Walks (Edge)
@@ -159,7 +158,7 @@ abbrev VerticalSlot (grid : ClearGrid polynomial ambient) := (Fin grid.yInterval
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SkeletonEdges
 
-namespace Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+namespace Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 /-- Read the actual retained root transport edge selected by the original horizontal interval, line and sheet. -/
 @[expose] def horizontalEdge (edges :
@@ -203,11 +202,11 @@ theorem verticalEdge_coordinates (edges :
     simp only [verticalEdge, RootEdgeBank.indexedEdge,
       vertices.coordinate_index, -eq_self, -iff_self] <;> rfl
 
-end Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+end Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 section
 
-namespace Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+namespace Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 /-- The actual lifted horizontal edge determines its original interval, line and source sheet. -/
 theorem horizontalEdge_injective (edges :
@@ -247,13 +246,13 @@ theorem verticalEdge_injective (edges :
     vertices.sheet_index] at sheets
   exact Prod.ext (Prod.ext intervals lines) sheets
 
-end Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+end Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 end
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SkeletonEdges
 
-open Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank in
+open Purelib.Roots.SquareRoot.Grid.RootEdgeBank in
 /-- Positive coordinate direction is independent of the arbitrary cache's integer ordering and is incompatible with the
 reverse of another such edge. -/
 @[expose] def PositiveAxis (vertices : VertexBank grid) (edge : OrientedEdge vertices.count) :
@@ -265,7 +264,7 @@ reverse of another such edge. -/
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SkeletonEdges
 
-namespace Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+namespace Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 /-- Every enumerated horizontal lifted edge points in the original positive coordinate direction. -/
 theorem horizontalEdge_positive (edges :
@@ -307,11 +306,11 @@ theorem skeleton_length (edges :
     Map.length_map, SkeletonEdges.slots_length,
     SkeletonEdges.slots_length, Nat.mul_add]
 
-end Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+end Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 section
 
-namespace Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+namespace Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 /-- A retained skeleton edge is exactly a horizontal or vertical original slot occurrence. -/
 theorem skeleton_mem (edges :
@@ -359,14 +358,14 @@ theorem skeleton_nodup (edges :
     (edges.verticalEdge_coordinates vertices lastSlot).1, (edges.verticalEdge_coordinates vertices lastSlot).2] at x
   exact ne_of_lt grid.xIntervals[firstSlot.1.1.val].ordered ((congrArg Prod.fst x).trans (congrArg Prod.snd x).symm)
 
-end Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+end Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 end
 
 section
 open Purelib.Polynomial.Geometry.Grid.ClearGrid.Interval
 
-namespace Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+namespace Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 /-- Every original positive horizontal grid edge on either retained sheet occurs in the skeleton. -/
 theorem horizontal_mem_skeleton (edges :
@@ -392,11 +391,11 @@ theorem vertical_mem_skeleton (edges :
   obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp member
   exact (edges.skeleton_mem vertices _).mpr (Or.inr ⟨((⟨i, hi⟩, ⟨j, hj⟩), sheet), rfl⟩)
 
-end Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+end Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 end
 
-namespace Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+namespace Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 /-- Arbitrary reversals select the appropriate source sheet using the proved inverse of the same retained root-edge
 transport. -/
@@ -422,7 +421,7 @@ theorem indexedEdge_skeleton (edges :
       rw [reversed, OrientedEdge.reverse_reverse]
       exact (edges.indexedEdge_skeleton vertices reference original (connection.backward.target sheet)).symm
 
-end Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
+end Purelib.Roots.SquareRoot.Grid.RootEdgeBank
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
@@ -433,7 +432,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 namespace Purelib.Curves.Hyperelliptic.Branches.BranchCellBank.LiftedMesh
 
-open Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank in
+open Purelib.Roots.SquareRoot.Grid.RootEdgeBank in
 /-- Every retained skeleton edge belongs to an original lifted triangle, up to reversal. -/
 theorem skeleton_supported (mesh :
   GridLiftedMesh.LiftedMesh vertices edges base.faces) {edge : OrientedEdge vertices.count}

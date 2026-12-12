@@ -1,6 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
@@ -90,15 +90,15 @@ open Purelib.Polynomial.Clearance.Box
 
 open Purelib.Polynomial.Geometry
 
-open Purelib.Riemann.Paths
+open Purelib.Curves.Hyperelliptic.Paths
 
-open Purelib.Riemann.Paths.PreparedClearPathModels
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
 
-open Purelib.Riemann.Topology
+open Purelib.Curves.Hyperelliptic.Topology
 
-open Purelib.Riemann.Topology.SquareRootContinuationChain
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain
 
-open Purelib.RootIsolation.SquareRoot.Preparation.Bank
+open Purelib.Roots.SquareRoot.Preparation.Bank
 
 open Purelib.Topology.Polygon
 
@@ -117,7 +117,7 @@ namespace Purelib.Curves.Hyperelliptic.Integration.Surface.Energy
 -/
 
 open Purelib.Data.Gaussian.Norm.Basic (normSq_eq_canonical)
-open Purelib.Riemann.Periods.PeriodMatrix (PeriodData sampledMatrix sampledMatrix_apply)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix (PeriodData sampledMatrix sampledMatrix_apply)
 
 /-- One completely finite cut-surface energy sample. Faces and surface cells share an index, so every checked local
 lower contribution is assigned to an actual oriented triangle. -/

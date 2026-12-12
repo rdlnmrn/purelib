@@ -7,12 +7,12 @@ public import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Chain
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.RootLocation
 public import Purelib.Polynomial.Power.Gaussian
-public import Purelib.Riemann.RootContinuation.CoherentRoot
-public import Purelib.Riemann.RootContinuation.CoherentRoot.PointComparison
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Refinement
-public import Purelib.RootIsolation.FTA.Squarefree.Input
-public import Purelib.RootIsolation.FTA.Squarefree.Prepare
-public import Purelib.RootIsolation.Track.Refinement
+public import Purelib.Roots.Coherent.CoherentRoot
+public import Purelib.Roots.Coherent.CoherentRoot.PointComparison
+public import Purelib.Roots.Coherent.CoherentRoot.Refinement
+public import Purelib.Roots.FTA.Squarefree.Input
+public import Purelib.Roots.FTA.Squarefree.Prepare
+public import Purelib.Roots.Track.Refinement
 public import TestPurelib.LinearAlgebra.Matrix.HermitianInertia.Basic
 
 import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia.Congruence
@@ -43,9 +43,9 @@ import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Selection
 import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Coverage
 import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Coherent
 import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Spectrum
-public import Purelib.RootIsolation.Subdivision.WindingOne
+public import Purelib.Roots.Subdivision.WindingOne
 import Purelib.NumberTheory.SquareClass.Gaussian.Nonsquare
-public import TestPurelib.RootIsolation.Power
+public import TestPurelib.Roots.Power
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.GaussianColumn
@@ -66,6 +66,8 @@ import Purelib.Approximation.Gaussian.Sequence.Constant
 import Purelib.Geometry.Rational.Box.Point
 import Purelib.Tactic.Ring
 import Purelib.Algebra.FiniteSum.Fin
+
+open Purelib.Roots.Coherent
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! Exact inertia of a nondiagonal matrix and its sheared congruence. -/
@@ -91,14 +93,14 @@ open Purelib.Approximation
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Multiplicity
-open Purelib.Riemann
-open Purelib.Riemann.RootContinuation.CoherentRoot (PointComparison PointSeparation)
+open Purelib.Roots
+open Purelib.Roots.Multiplicity
+open Purelib.Curves.Hyperelliptic
+open Purelib.Roots.Coherent.CoherentRoot (PointComparison PointSeparation)
 open Purelib.Data.Gaussian.Components
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
-open TestPurelib.RootIsolation.Power (squarePolynomial ambient powerInput squareInitial)
+open TestPurelib.Roots.Power (squarePolynomial ambient powerInput squareInitial)
 open Purelib.LinearAlgebra.Matrix.Determinant.Laplace (scalarDeterminant)
 open Purelib.LinearAlgebra.Matrix.Multiplication (mul)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply vector_ext)
@@ -111,16 +113,16 @@ open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 namespace TestPurelib.LinearAlgebra.Matrix.HermitianInertia
 
 /-- Shared Hermitian inertia test fixture `squareParameterTrack`. -/
-@[expose] public def squareParameterTrack : Purelib.RootIsolation.Track.Basic.WindingOneTrack
+@[expose] public def squareParameterTrack : Purelib.Roots.Track.Basic.WindingOneTrack
     squarePolynomial ambient :=
   let input := powerInput ⟨2, by decide⟩ (by decide)
-  Purelib.RootIsolation.Subdivision.WindingOne.ofInitial input input.elimination
+  Purelib.Roots.Subdivision.WindingOne.ofInitial input input.elimination
     squareInitial
 
 /-- Shared Hermitian inertia test fixture `squareParameter`. -/
-@[expose] public def squareParameter : RootContinuation.CoherentRoot.CertifiedName squareParameterTrack :=
+@[expose] public def squareParameter : CoherentRoot.CertifiedName squareParameterTrack :=
   let input := powerInput ⟨2, by decide⟩ (by decide)
-  RootContinuation.CoherentRoot.certifiedName squareParameterTrack input.degreePositive
+  CoherentRoot.certifiedName squareParameterTrack input.degreePositive
 
 /-- The original square-root track is not equivalent to any exact Gaussian rational. -/
 private theorem squareParameter_not_exact (point : Canonical) :
@@ -162,7 +164,7 @@ private theorem squareParameter_not_exact (point : Canonical) :
 public theorem squareParameter_projection_bound (index : Nat) :
     normSq (squareParameter.geometric.sample index - squareParameterReal.sample index) ≤
       quarterRadius
-        (RootContinuation.CoherentRoot.residualScale squarePolynomial ambient squareParameterTrack) index := by
+        (CoherentRoot.residualScale squarePolynomial ambient squareParameterTrack) index := by
   let z := squareParameter.geometric.sample index
   have inside := squareParameter.sample_inside index
   have xlarge : (1 : Rational) ≤ z.re := inside.1
@@ -206,12 +208,12 @@ public theorem squareParameter_projection_bound (index : Nat) :
   exact pointwise.trans residual
 
 /-- The original name agrees with its real projection using the same cached samples. -/
-@[expose] public def squareParameter_real_agrees :
+public def squareParameter_real_agrees :
     Equivalence.NamedEquivalent squareParameter.value.name squareParameterReal.toApproximation.toNamed :=
   squareParameter.geometric_agrees.trans
     ((squareParameter.geometric.equivalentOfSamplesClose squareParameterReal
-      (RootContinuation.CoherentRoot.residualScale squarePolynomial ambient squareParameterTrack)
-      (RootContinuation.CoherentRoot.residualScale_nonneg squarePolynomial ambient squareParameterTrack)
+      (CoherentRoot.residualScale squarePolynomial ambient squareParameterTrack)
+      (CoherentRoot.residualScale_nonneg squarePolynomial ambient squareParameterTrack)
       squareParameter_projection_bound).toNamed)
 
 example (index : Nat) : (squareParameterReal.sample index).im = 0 := rfl
@@ -234,7 +236,7 @@ public theorem squareParameter_sample_bounds (index : Nat) :
     (fun _ _ => rfl) (.single (by decide +kernel) secondHermitian)
 
 /-- The original exact linear root used to test a join. -/
-private def exactJoinPolynomial : RootContinuation.CoherentRoot.GaussianPolynomial := ⟨[1, -1]⟩
+private def exactJoinPolynomial : CoherentRoot.GaussianPolynomial := ⟨[1, -1]⟩
 
 /-- The same exact polynomial owner and its checked root at the displayed join. -/
 private def exactJoinRoot : Gaussian.Roots.Certificate.ExactRoot exactJoinPolynomial :=
@@ -268,7 +270,7 @@ private def exactJoinPencilComparison (z : Canonical) :=
   Characteristic.ExactRootJoin.pencil_agrees exactJoinLocation z source agreement
 
 /-- A different exact polynomial root is checked against the same original join. -/
-private def offJoinPolynomial : RootContinuation.CoherentRoot.GaussianPolynomial := ⟨[1, -2]⟩
+private def offJoinPolynomial : CoherentRoot.GaussianPolynomial := ⟨[1, -2]⟩
 
 /-- The retained exact root of the off-join polynomial. -/
 private def offJoinRoot : Gaussian.Roots.Certificate.ExactRoot offJoinPolynomial :=
@@ -277,7 +279,7 @@ private def offJoinRoot : Gaussian.Roots.Certificate.ExactRoot offJoinPolynomial
 example : (nondiagonalChain.locateExactRootJoin offJoinRoot).location.isSome = false := by decide +kernel
 
 /-- The squarefree original polynomial for a track around the rational join. -/
-@[expose] public def joinTrackPolynomial : RootContinuation.CoherentRoot.GaussianPolynomial :=
+@[expose] public def joinTrackPolynomial : CoherentRoot.GaussianPolynomial :=
   Power.Gaussian.rootPolynomial 1 ⟨2, by decide⟩
 
 /-- The original squarefree input used by the join track. -/
@@ -288,7 +290,7 @@ example : (nondiagonalChain.locateExactRootJoin offJoinRoot).location.isSome = f
     rw [Power.Gaussian.rootPolynomial_degree]
 
 /-- The original local box enclosing the positive root at the path join. -/
-@[expose] public def joinTrackBox : RootContinuation.CoherentRoot.Box :=
+@[expose] public def joinTrackBox : CoherentRoot.Box :=
   ⟨1 / 2, 3 / 2, -1 / 4, 1 / 4, by decide, by decide⟩
 
 /-- The original winding-one state and its four checked ambient lines. -/
@@ -329,8 +331,8 @@ example : (nondiagonalChain.locateExactRootJoin offJoinRoot).location.isSome = f
   Subdivision.WindingOne.ofInitial joinTrackInput joinTrackInput.elimination joinTrackInitial
 
 /-- Cache the original join track's coherent root. -/
-@[expose] public def joinTrackRoot : RootContinuation.CoherentRoot.CertifiedName joinTrack :=
-  RootContinuation.CoherentRoot.certifiedName joinTrack joinTrackInput.degreePositive
+@[expose] public def joinTrackRoot : CoherentRoot.CertifiedName joinTrack :=
+  CoherentRoot.certifiedName joinTrack joinTrackInput.degreePositive
 
 /-- The exact candidate remains indexed by the same polynomial as the original track. -/
 @[expose] public def joinTrackExactRoot : Gaussian.Roots.Certificate.ExactRoot joinTrackPolynomial :=
@@ -352,7 +354,7 @@ example : (nondiagonalChain.locateExactRootJoin offJoinRoot).location.isSome = f
 public theorem joinTrack_sample_close (index : Nat) :
     normSq (joinTrackRoot.approximation.sample index - 1) ≤
       quarterRadius
-        (RootContinuation.CoherentRoot.residualScale joinTrackPolynomial joinTrackBox joinTrack) index := by
+        (CoherentRoot.residualScale joinTrackPolynomial joinTrackBox joinTrack) index := by
   let z := joinTrackRoot.approximation.sample index
   have inside := joinTrackRoot.sample_inside index
   have nonnegative : (0 : Rational) ≤ z.re := (by decide : (0 : Rational) ≤ 1 / 2).trans inside.1
@@ -390,15 +392,15 @@ public theorem joinTrack_sample_close (index : Nat) :
 @[expose] public def joinTrackApproxEquivalent : Equivalence.Equivalent joinTrackRoot.approximation
     (Sequence.Constant.constantApproximation 1) :=
   Sequence.Equivalence.equivalent_constant joinTrackRoot.approximation 1
-    (RootContinuation.CoherentRoot.residualScale joinTrackPolynomial joinTrackBox joinTrack)
-    (RootContinuation.CoherentRoot.residualScale_nonneg joinTrackPolynomial joinTrackBox joinTrack)
+    (CoherentRoot.residualScale joinTrackPolynomial joinTrackBox joinTrack)
+    (CoherentRoot.residualScale_nonneg joinTrackPolynomial joinTrackBox joinTrack)
     joinTrack_sample_close
 
 /-- A retained point comparison must take its equality branch when the original samples agree with that root. -/
-public theorem pointComparison_hasScalar {polynomial : RootContinuation.CoherentRoot.GaussianPolynomial}
-    {ambient : RootContinuation.CoherentRoot.Box}
-    {track : RootContinuation.CoherentRoot.WindingOneTrack polynomial ambient}
-    {root : RootContinuation.CoherentRoot.CertifiedName track} {point : Canonical} {start : Nat}
+public theorem pointComparison_hasScalar {polynomial : CoherentRoot.GaussianPolynomial}
+    {ambient : CoherentRoot.Box}
+    {track : CoherentRoot.WindingOneTrack polynomial ambient}
+    {root : CoherentRoot.CertifiedName track} {point : Canonical} {start : Nat}
     (comparison : PointComparison root point start)
     (zero : polynomial.eval point = 0)
     (equivalent : Equivalence.Equivalent root.approximation (Sequence.Constant.constantApproximation point)) :
@@ -450,7 +452,7 @@ public theorem joinTrackComparison_hasScalar : joinTrackComparison.scalar?.isSom
 
 /-- The retained positive-root ambient box excludes the negative root at every paid stage. -/
 public theorem negativeJoin_outside
-    (refinement : RootContinuation.CoherentRoot.Refinement joinTrackRoot 0) :
+    (refinement : CoherentRoot.Refinement joinTrackRoot 0) :
     ¬ refinement.current.box.Contains (-1) := by
   intro inside
   have ambientInside := refinement.current.refinesAmbient.contains inside
@@ -834,11 +836,11 @@ private def squareParameterSeparatedLocation :
   apply RootLocation.Attempt.locationOfRealSeparations
     (squareParameterAttempt 0 (squareParameterSeparationStage + 1)) ⟨1, by decide⟩
     squareParameterLeftSeparation.index squareParameterRightSeparation.index left right
-    (scale := RootContinuation.CoherentRoot.residualScale squarePolynomial ambient squareParameterTrack)
+    (scale := CoherentRoot.residualScale squarePolynomial ambient squareParameterTrack)
   · change squareParameterSeparationStage < 0 + (squareParameterSeparationStage + 1)
     rw [Nat.zero_add]
     exact Nat.lt_succ_self squareParameterSeparationStage
-  · exact RootContinuation.CoherentRoot.residualScale_nonneg squarePolynomial ambient squareParameterTrack
+  · exact CoherentRoot.residualScale_nonneg squarePolynomial ambient squareParameterTrack
   · exact squareParameter_projection_bound
   · exact squareParameter_sample_bounds squareParameterSeparationStage
 
@@ -872,7 +874,7 @@ example : ((findBoxPiece [nondiagonalFirst, nondiagonalSecond] ambient).map
 public theorem squareParameter_initial_box : (squareParameter.stateAt 0).box = ambient := by
   rw [squareParameter.stateAt_eq]
   change squareInitial.box = ambient
-  exact TestPurelib.RootIsolation.Power.squareInitial_box
+  exact TestPurelib.Roots.Power.squareInitial_box
 
 /-- The existing irrational track supplies its own checked quadratic region. -/
 private def squareParameterQuadraticRegion :=
@@ -1030,7 +1032,7 @@ example : (squareParameterAttempt 0 1).spent = 1 := by
       cases rest
       rfl
 
-private def secondInteriorBox : RootContinuation.CoherentRoot.Box :=
+private def secondInteriorBox : CoherentRoot.Box :=
   ⟨5 / 4, 3 / 2, -1 / 16, 1 / 16, by decide +kernel, by decide +kernel⟩
 
 example : ((findBoxPiece [nondiagonalFirst, nondiagonalSecond] secondInteriorBox).map
@@ -1058,7 +1060,7 @@ example (z : Canonical) : squareParameterAttemptComparison z 0 = none := rfl
 /-- The residual scale determines a stage where the original root sample has residual below one half. -/
 private def squareParameterFitStage : Nat :=
   Rational.Geometric.Search.firstQuarterBelow
-    (RootContinuation.CoherentRoot.residualScale squarePolynomial ambient squareParameterTrack) 0 (1 / 2)
+    (CoherentRoot.residualScale squarePolynomial ambient squareParameterTrack) 0 (1 / 2)
 
 /-- A small original residual puts the cached box strictly right of the piece endpoint. -/
 private theorem squareParameter_fit_lower_of_residual (stage : Nat)
@@ -1111,8 +1113,8 @@ private theorem squareParameter_fit_residual :
     normSq (squarePolynomial.eval (squareParameter.approximation.sample squareParameterFitStage)) <
       (1 / 2 : Rational) := by
   have smallRadius := Rational.Geometric.Search.firstQuarterBelow_accurate
-    (RootContinuation.CoherentRoot.residualScale squarePolynomial ambient squareParameterTrack)
-    (RootContinuation.CoherentRoot.residualScale_nonneg squarePolynomial ambient squareParameterTrack)
+    (CoherentRoot.residualScale squarePolynomial ambient squareParameterTrack)
+    (CoherentRoot.residualScale_nonneg squarePolynomial ambient squareParameterTrack)
     0 (1 / 2) (by decide)
   have residual := squareParameter.residual squareParameterFitStage
   rw [← squareParameter.approximation_eq] at residual
@@ -1121,7 +1123,7 @@ private theorem squareParameter_fit_residual :
 /-- The same cached box remains inside the original ambient box. -/
 public theorem squareParameter_fit_upper (stage : Nat) :
     (squareParameter.stateAt stage).box.xUpper < nondiagonalSecond.stop := by
-  have nested := (RootContinuation.CoherentRoot.state squareParameterTrack stage).refinesAmbient
+  have nested := (CoherentRoot.state squareParameterTrack stage).refinesAmbient
   rw [← squareParameter.stateAt_eq stage] at nested
   change (squareParameter.stateAt stage).box.xUpper < (2 : Rational)
   exact nested.2.1.trans_lt (by decide)

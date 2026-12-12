@@ -403,8 +403,8 @@ The \emph{coefficient isolation square} of $f$ is the rational box
 \]
 \end{definition}
 
-\leanref{Purelib.RootIsolation.Winding.Global.denseLargeSquareRadius;
-Purelib.RootIsolation.Winding.Global.largeSquareBox}
+\leanref{Purelib.Roots.Winding.Global.denseLargeSquareRadius;
+Purelib.Roots.Winding.Global.largeSquareBox}
 
 \begin{definition}[ambient box]
 \label{def:ambient-box}
@@ -492,7 +492,7 @@ No winding is assigned without the required boundary-clearance certificates.
 
 \leanref{Purelib.RationalFunctions.Winding.rationalQuadrupledWinding;
 Purelib.RationalFunctions.Winding.rationalBoxWinding;
-Purelib.RootIsolation.Winding.quadrupledBoxWinding; Purelib.RootIsolation.Winding.boxWinding}
+Purelib.Roots.Winding.quadrupledBoxWinding; Purelib.Roots.Winding.boxWinding}
 
 \begin{definition}[winding-one certificate]
 \label{def:winding-one-certificate}
@@ -505,8 +505,8 @@ A finite root state also carries the clearance certificate of
 \cref{def:boundary-clearance}.
 \end{definition}
 
-\leanref{Purelib.RootIsolation.Isolation.ShrinkingTrack.WindingOneState;
-Purelib.RootIsolation.Winding.quadrupledBoxWinding}
+\leanref{Purelib.Roots.Isolation.ShrinkingTrack.WindingOneState;
+Purelib.Roots.Winding.quadrupledBoxWinding}
 
 \begin{definition}[finite root state]
 \label{def:finite-root-state}
@@ -521,7 +521,7 @@ Its displayed sample is the anchor $q_B$ of
 $q_B\in B$.
 \end{definition}
 
-\leanref{Purelib.RootIsolation.Isolation.ShrinkingTrack.WindingOneState}
+\leanref{Purelib.Roots.Isolation.ShrinkingTrack.WindingOneState}
 
 \begin{definition}[refinement of root states]
 \label{def:root-state-refinement}
@@ -552,8 +552,8 @@ satisfies
 \]
 \end{definition}
 
-\leanref{Purelib.RootIsolation.Isolation.ShrinkingTrack.WindingOneTrack;
-Purelib.RootIsolation.Isolation.ShrinkingTrack.ofInitial}
+\leanref{Purelib.Roots.Isolation.ShrinkingTrack.WindingOneTrack;
+Purelib.Roots.Isolation.ShrinkingTrack.ofInitial}
 
 \begin{definition}[finite observations and separation]
 \label{def:finite-observation-separation}
@@ -638,7 +638,7 @@ The algorithm uses only finite arithmetic, bounded searches over displayed
 finite lists, and recursion on natural numbers.
 \end{theorem}
 
-\leanref{Purelib.RootIsolation.Isolation.BoxFTA.provePositive; Purelib.Papers.RFAP.Paper.isolateByBoxes}
+\leanref{Purelib.Roots.Isolation.BoxFTA.provePositive; Purelib.Papers.RFAP.Paper.isolateByBoxes}
 
 The proof is completed in \cref{sec:exact-isolation}.
 
@@ -1128,8 +1128,8 @@ $(2/3)^Nw\le\eps$.  Positivity of a finite minimum is proved by induction on
 the displayed list.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Isolation.SafeCandidates.geometricDepth;
-Purelib.RootIsolation.Isolation.SafeCandidates.geometricDepth_sufficient}
+\leanref{Purelib.Roots.Isolation.SafeCandidates.geometricDepth;
+Purelib.Roots.Isolation.SafeCandidates.geometricDepth_sufficient}
 
 \begin{lemma}[finite divided-difference bound]
 \label{lem:divided-difference-bound}
@@ -1256,9 +1256,9 @@ $M_U\Norm{f(z)}$ and $M_V\Norm{f'(z)}$ would be at most $1/16$.
 The right side would therefore be at most $1/4$, contradicting $1\le1/4$.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Isolation.LocalExtraction.derivativeMargin;
-Purelib.RootIsolation.Isolation.LocalExtraction.derivativeMargin_le_of_small_residual;
-Purelib.RootIsolation.Isolation.LocalExtraction.derivative_ne_zero_of_small_residual}
+\leanref{Purelib.Roots.Isolation.LocalExtraction.derivativeMargin;
+Purelib.Roots.Isolation.LocalExtraction.derivativeMargin_le_of_small_residual;
+Purelib.Roots.Isolation.LocalExtraction.derivative_ne_zero_of_small_residual}
 
 \section{Sturm chains as finite programs}
 
@@ -1287,10 +1287,10 @@ node, and the finitely many leaves of the tree are extracted as a finite
 list.
 \end{definition}
 
-\leanref{Purelib.RootIsolation.Sturm.EventPartition.Cell;
-Purelib.RootIsolation.Sturm.EventPartition.SafeSplit;
-Purelib.RootIsolation.Sturm.EventPartition.Subdivision;
-Purelib.RootIsolation.Sturm.EventPartition.Subdivision.leaves}
+\leanref{Purelib.Roots.Sturm.EventPartition.Cell;
+Purelib.Roots.Sturm.EventPartition.SafeSplit;
+Purelib.Roots.Sturm.EventPartition.Subdivision;
+Purelib.Roots.Sturm.EventPartition.Subdivision.leaves}
 
 \begin{definition}[central-third cut]
 \label{def:central-third-cut}
@@ -1333,12 +1333,12 @@ candidate has nonzero evaluation.  Return the first such candidate in the
 displayed list.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Isolation.SafeCandidates.centralLower;
-Purelib.RootIsolation.Isolation.SafeCandidates.centralUpper;
-Purelib.RootIsolation.Isolation.SafeCandidates.centralBounds;
-Purelib.RootIsolation.Isolation.SafeCandidates.centralSearchValue;
-Purelib.RootIsolation.Isolation.SafeCandidates.centralSearchValue_spec;
-Purelib.RootIsolation.Isolation.SafeCandidates.centralSearchValue_contraction}
+\leanref{Purelib.Roots.Isolation.SafeCandidates.centralLower;
+Purelib.Roots.Isolation.SafeCandidates.centralUpper;
+Purelib.Roots.Isolation.SafeCandidates.centralBounds;
+Purelib.Roots.Isolation.SafeCandidates.centralSearchValue;
+Purelib.Roots.Isolation.SafeCandidates.centralSearchValue_spec;
+Purelib.Roots.Isolation.SafeCandidates.centralSearchValue_contraction}
 
 The central-third condition and a finite guard polynomial solve two
 independent problems at once.  Choosing near the middle guarantees visible
@@ -1371,8 +1371,8 @@ Note this is twice the normal definition, but removing the $1/2$ here removes th
 need to double the contributions for the Cauchy--Sturm index calculation.
 \end{definition}
 
-\leanref{Purelib.RootIsolation.Sturm.signJump; Purelib.RootIsolation.Sturm.variation2;
-Purelib.RootIsolation.Sturm.endpointVariation2}
+\leanref{Purelib.Roots.Sturm.signJump; Purelib.Roots.Sturm.variation2;
+Purelib.Roots.Sturm.endpointVariation2}
 
 To interpret this number, freeze the parameter at $t$ and read the signs of
 the chain from left to right.  $\Var_t$ records sign switches on the
@@ -1430,11 +1430,11 @@ If both chain members vanished at $t$, the left-hand side would be zero,
 contradicting $0\ne1$ in $\Q$.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Sturm.signedRemainderChain;
-Purelib.RootIsolation.Sturm.signedRemainderChain_length_le;
-Purelib.RootIsolation.Sturm.signedRemainderChain_all_nonzero;
-Purelib.RootIsolation.Sturm.noAdjacentZero_signedRemainderChain;
-Purelib.RootIsolation.Sturm.RootCount.reducedChain}
+\leanref{Purelib.Roots.Sturm.signedRemainderChain;
+Purelib.Roots.Sturm.signedRemainderChain_length_le;
+Purelib.Roots.Sturm.signedRemainderChain_all_nonzero;
+Purelib.Roots.Sturm.noAdjacentZero_signedRemainderChain;
+Purelib.Roots.Sturm.RootCount.reducedChain}
 
 \begin{corollary}[safe cut for a signed remainder chain]
 \label{cor:sturm-safe-cut}
@@ -1456,10 +1456,10 @@ member of the finite chain.  The contraction conclusion is
 \cref{lem:central-third-contraction}.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Sturm.RootCount.chainGuard;
-Purelib.RootIsolation.Sturm.RootCount.safeCut;
-Purelib.RootIsolation.Sturm.RootCount.safeCut_avoids_chain;
-Purelib.RootIsolation.Sturm.RootCount.safeCut_contraction}
+\leanref{Purelib.Roots.Sturm.RootCount.chainGuard;
+Purelib.Roots.Sturm.RootCount.safeCut;
+Purelib.Roots.Sturm.RootCount.safeCut_avoids_chain;
+Purelib.Roots.Sturm.RootCount.safeCut_contraction}
 
 \begin{definition}[finite Cauchy--Sturm index]
 \label{def:index}
@@ -1477,7 +1477,7 @@ factor is inserted here.  Reversing the endpoints changes the sign by
 definition.
 \end{definition}
 
-\leanref{Purelib.RootIsolation.Sturm.cauchyIndex2}
+\leanref{Purelib.Roots.Sturm.cauchyIndex2}
 
 The word \emph{index} therefore refers to a signed event count, not to a
 location.  A nonzero index certifies that the interval contains an
@@ -1529,11 +1529,11 @@ its two children, and induction over the same finite depth telescopes the
 leaf list.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Sturm.cauchyIndex2_add; Purelib.RootIsolation.Sturm.cauchyIndex2_reverse;
-Purelib.RootIsolation.Sturm.RootCount.reducedCauchyIndex2_even;
-Purelib.RootIsolation.Sturm.EventPartition.classifyEvents;
-Purelib.RootIsolation.Sturm.EventPartition.leafEvent_index2;
-Purelib.RootIsolation.Sturm.EventPartition.eventSubdivision_cellIndex2_sum}
+\leanref{Purelib.Roots.Sturm.cauchyIndex2_add; Purelib.Roots.Sturm.cauchyIndex2_reverse;
+Purelib.Roots.Sturm.RootCount.reducedCauchyIndex2_even;
+Purelib.Roots.Sturm.EventPartition.classifyEvents;
+Purelib.Roots.Sturm.EventPartition.leafEvent_index2;
+Purelib.Roots.Sturm.EventPartition.eventSubdivision_cellIndex2_sum}
 
 \subsection{Univariate approximation tracks and positive lower bounds}
 
@@ -1550,7 +1550,7 @@ finite nested interval of at most that width, again carrying an explicit
 nonzero-index certificate.
 \end{definition}
 
-\leanref{Purelib.RootIsolation.Sturm.OneDimensional.ZeroEventTrack}
+\leanref{Purelib.Roots.Sturm.OneDimensional.ZeroEventTrack}
 
 The retained certificate is exactly the nonzero signed event that survives
 each refinement request; it is not silently strengthened to count one.
@@ -1632,17 +1632,17 @@ for the first, and those for the first refine the original; transitivity of
 the two endpoint inequalities proves the claimed nesting.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Sturm.OneDimensional.classify;
-Purelib.RootIsolation.Sturm.OneDimensional.ClassifiedPartition.indexSum;
-Purelib.RootIsolation.Sturm.NonzeroEvent.step;
-Purelib.RootIsolation.Sturm.NonzeroEvent.refineN_refines;
-Purelib.RootIsolation.Sturm.NonzeroEvent.refineN_width_le;
-Purelib.RootIsolation.Isolation.SafeCandidates.geometricDepth_sufficient;
-Purelib.RootIsolation.Sturm.OneDimensional.ZeroEventTrack.request;
-Purelib.RootIsolation.Sturm.OneDimensional.ZeroEventTrack.request_refines;
-Purelib.RootIsolation.Sturm.OneDimensional.ZeroEventTrack.request_width_le;
-Purelib.RootIsolation.Sturm.OneDimensional.ZeroEventTrack.request_countNonzero;
-Purelib.RootIsolation.Sturm.OneDimensional.ZeroEventTrack.successive_refines}
+\leanref{Purelib.Roots.Sturm.OneDimensional.classify;
+Purelib.Roots.Sturm.OneDimensional.ClassifiedPartition.indexSum;
+Purelib.Roots.Sturm.NonzeroEvent.step;
+Purelib.Roots.Sturm.NonzeroEvent.refineN_refines;
+Purelib.Roots.Sturm.NonzeroEvent.refineN_width_le;
+Purelib.Roots.Isolation.SafeCandidates.geometricDepth_sufficient;
+Purelib.Roots.Sturm.OneDimensional.ZeroEventTrack.request;
+Purelib.Roots.Sturm.OneDimensional.ZeroEventTrack.request_refines;
+Purelib.Roots.Sturm.OneDimensional.ZeroEventTrack.request_width_le;
+Purelib.Roots.Sturm.OneDimensional.ZeroEventTrack.request_countNonzero;
+Purelib.Roots.Sturm.OneDimensional.ZeroEventTrack.successive_refines}
 
 The next construction converts symbolic coprimality into a numerical safety
 margin.  The identity $UP+VQ=1$ says that $P$ and $Q$ cannot vanish
@@ -1842,7 +1842,7 @@ $\operatorname{edges}(B)$ proves the box identity.
 \end{proof}
 
 \leanref{Purelib.RationalFunctions.Winding.rationalQuadrupledWinding;
-Purelib.RootIsolation.Winding.quadrupledBoxWinding}
+Purelib.Roots.Winding.quadrupledBoxWinding}
 
 Every $\Wind_4$ value is obtained by four finite Euclidean chains, and every
 winding-one state stores the exact equality $\Wind_4(f;B)=4$.
@@ -1865,7 +1865,7 @@ $e$ from $t=1$ to $t=0$.  The reversal identity in \cref{thm:sturm} negates
 that index.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Sturm.cauchyIndex2_reverse}
+\leanref{Purelib.Roots.Sturm.cauchyIndex2_reverse}
 
 \begin{lemma}[box subdivision]
 \label{lem:winding-add}
@@ -1888,8 +1888,8 @@ therefore exactly $\Wind_4(f;B)$.  Iterating the same finite argument over
 the cuts proves the rectangular-grid case.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Winding.quadrupledBoxWinding_vertical_split;
-Purelib.RootIsolation.Winding.quadrupledBoxWinding_horizontal_split}
+\leanref{Purelib.Roots.Winding.quadrupledBoxWinding_vertical_split;
+Purelib.Roots.Winding.quadrupledBoxWinding_horizontal_split}
 
 \begin{proposition}[coordinate winding]
 \label{prop:coordinate-normalization}
@@ -1903,7 +1903,7 @@ Each index is the variation of a chain of degree at most one; the finite sign
 table gives edge contributions $0,2,0,2$, whose sum is four.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Winding.Global.coordinate_symmetric_normalization}
+\leanref{Purelib.Roots.Winding.Global.coordinate_symmetric_normalization}
 
 \begin{proposition}[winding parity]
 \label{prop:parity}
@@ -1916,7 +1916,7 @@ The four endpoint parity corrections telescope at the shared vertices of
 the oriented boundary, so the box sum is even.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Winding.quadrupledBoxWinding_even_of_boundaryCoprime}
+\leanref{Purelib.Roots.Winding.quadrupledBoxWinding_even_of_boundaryCoprime}
 
 \begin{proposition}[product formula]
 \label{prop:product}
@@ -1947,7 +1947,7 @@ coordinate events, the coordinate-degenerate branches are checked
 separately, and only then are the endpoint corrections telescoped.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Winding.Product.quadrupledBoxWinding_mul_of_boundaryClearances}
+\leanref{Purelib.Roots.Winding.Product.quadrupledBoxWinding_mul_of_boundaryClearances}
 
 \begin{theorem}[finite quotient winding formula]
 \label{thm:rfap-quotient}
@@ -2038,7 +2038,7 @@ The four corrections telescope around the box, leaving the displayed winding
 identity.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Winding.Homotopy.quadrupledBoxWinding_add_of_boundaryNormDominance}
+\leanref{Purelib.Roots.Winding.Homotopy.quadrupledBoxWinding_add_of_boundaryNormDominance}
 
 \begin{corollary}[finite Rouché rule]
 \label{cor:rouche}
@@ -2054,7 +2054,7 @@ The supplied strict rational inequality is a dominance certificate.
 Lemma~\ref{lem:dominance-homotopy} gives the displayed identity.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Winding.Homotopy.quadrupledBoxWinding_add_of_boundaryNormDominance}
+\leanref{Purelib.Roots.Winding.Homotopy.quadrupledBoxWinding_add_of_boundaryNormDominance}
 
 \section{Clearing axis-parallel lines}
 
@@ -2203,7 +2203,7 @@ Purelib.LinearAlgebra.PolynomialMatrix.Leading.scaledInverseData_scalar_nonzero;
 Purelib.Polynomial.SeparatedVariables.separatedScalar_nonzero;
 RFAP.ConstructiveSylvesterBezout.scalarEliminant_nonzero;
 RFAP.ConstructiveSylvesterBezout.horizontalEliminant_nonzero;
-Purelib.RootIsolation.Isolation.AxisSafeCuts.separatedEliminationDegree}
+Purelib.Roots.Isolation.AxisSafeCuts.separatedEliminationDegree}
 
 \begin{lemma}[specialized axis B\'ezout certificates]
 \label{lem:axis-bezout}
@@ -2314,12 +2314,12 @@ $r\le t\le s$.  This is exactly $m_c\le\Norm{f(c+it)}$.  The calculation
 for $E_y$ is identical after interchanging the coordinates.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Isolation.AxisSafeCuts.separatedAxisEliminationCertificate;
-Purelib.RootIsolation.Isolation.AxisSafeCuts.verticalSafeCoordinate_spec;
-Purelib.RootIsolation.Isolation.AxisSafeCuts.horizontalSafeCoordinate_spec;
-Purelib.RootIsolation.Isolation.AxisSafeCuts.verticalSafeCoordinate_contraction;
-Purelib.RootIsolation.Isolation.AxisSafeCuts.horizontalSafeCoordinate_contraction;
-Purelib.RootIsolation.Isolation.AxisSafeCuts.buildClearFourGrid}
+\leanref{Purelib.Roots.Isolation.AxisSafeCuts.separatedAxisEliminationCertificate;
+Purelib.Roots.Isolation.AxisSafeCuts.verticalSafeCoordinate_spec;
+Purelib.Roots.Isolation.AxisSafeCuts.horizontalSafeCoordinate_spec;
+Purelib.Roots.Isolation.AxisSafeCuts.verticalSafeCoordinate_contraction;
+Purelib.Roots.Isolation.AxisSafeCuts.horizontalSafeCoordinate_contraction;
+Purelib.Roots.Isolation.AxisSafeCuts.buildClearFourGrid}
 
 The inequalities in \cref{lem:central-third-contraction} make both child widths
 strictly less than $2/3$ of the parent width.  This is the contraction used
@@ -2405,12 +2405,12 @@ Subtracting the two rational bounds yields
 \]
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Winding.Global.leadingMonomial;
-Purelib.RootIsolation.Winding.Global.lowerTermsPolynomial;
-Purelib.RootIsolation.Winding.Global.leadingMonomial_add_lowerTerms_eval;
-Purelib.RootIsolation.Winding.Global.largeSquareDominanceMargin;
-Purelib.RootIsolation.Winding.Global.largeSquareDominanceMargin_pos;
-Purelib.RootIsolation.Winding.Global.largeSquare_radial_dominance_margin}
+\leanref{Purelib.Roots.Winding.Global.leadingMonomial;
+Purelib.Roots.Winding.Global.lowerTermsPolynomial;
+Purelib.Roots.Winding.Global.leadingMonomial_add_lowerTerms_eval;
+Purelib.Roots.Winding.Global.largeSquareDominanceMargin;
+Purelib.Roots.Winding.Global.largeSquareDominanceMargin_pos;
+Purelib.Roots.Winding.Global.largeSquare_radial_dominance_margin}
 
 Let $K_R=(-R,R,-R,R)$.  Its boundary satisfies
 $R^2\le\Norm z\le2R^2$, so
@@ -2446,7 +2446,7 @@ $\Wind_f(K_R)=d$ follows from
 \cref{def:rational-function-winding}.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Winding.Global.quadrupledBoxWinding_largeSquare_eq_degree}
+\leanref{Purelib.Roots.Winding.Global.quadrupledBoxWinding_largeSquare_eq_degree}
 
 \section{Local extraction from a nonzero-winding box}
 \label{sec:local-extraction}
@@ -2708,7 +2708,7 @@ $\Wind_4(f;D)=0$, as required.
 Purelib.Polynomial.Geometry.ProtectedBoundary.protectedBoundaryRadius_dominates;
 Purelib.Polynomial.Geometry.ProtectedBoundary.quadrupledBoxWinding_eq_zero_of_boundaryStripWitness;
 Purelib.Polynomial.Geometry.ProtectedBoundary.strictly_inside_protectedBoundary;
-Purelib.RootIsolation.Isolation.LocalExtraction.quadrupledBoxWinding_eq_zero_of_anchorResidualBound_lt}
+Purelib.Roots.Isolation.LocalExtraction.quadrupledBoxWinding_eq_zero_of_anchorResidualBound_lt}
 
 \subsection{Newton center and extraction}
 
@@ -2753,8 +2753,8 @@ using multiplicativity of the Gaussian-rational norm and the two preceding
 bounds.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Isolation.LocalExtraction.anchor_residual_le_of_quadrupledBoxWinding_ne_zero;
-Purelib.RootIsolation.Isolation.LocalExtraction.computeNewtonCenterOfRawWinding}
+\leanref{Purelib.Roots.Isolation.LocalExtraction.anchor_residual_le_of_quadrupledBoxWinding_ne_zero;
+Purelib.Roots.Isolation.LocalExtraction.computeNewtonCenterOfRawWinding}
 
 \begin{definition}[local extraction scales]
 \label{def:local-extraction-scales}
@@ -2797,17 +2797,17 @@ denominators cleared.  The three bounds on $\theta$ follow identically from
 its three minimum projections.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Newton.Extraction.extractionRadius;
-Purelib.RootIsolation.Newton.Extraction.extractionRadius_pos;
-Purelib.RootIsolation.Newton.Extraction.extractionRadius_twice_le_protected;
-Purelib.RootIsolation.Newton.Extraction.extractionRadius_le_one;
-Purelib.RootIsolation.Newton.Extraction.extractionRadius_le_eighth;
-Purelib.RootIsolation.Newton.Extraction.extractionRadius_taylor;
-Purelib.RootIsolation.Newton.Extraction.sourceDiagonalThreshold;
-Purelib.RootIsolation.Newton.Extraction.sourceDiagonalThreshold_pos;
-Purelib.RootIsolation.Newton.Extraction.sourceDiagonalThreshold_le_protected;
-Purelib.RootIsolation.Newton.Extraction.sourceDiagonalThreshold_le_derivative;
-Purelib.RootIsolation.Newton.Extraction.sourceDiagonalThreshold_le_displacement}
+\leanref{Purelib.Roots.Newton.Extraction.extractionRadius;
+Purelib.Roots.Newton.Extraction.extractionRadius_pos;
+Purelib.Roots.Newton.Extraction.extractionRadius_twice_le_protected;
+Purelib.Roots.Newton.Extraction.extractionRadius_le_one;
+Purelib.Roots.Newton.Extraction.extractionRadius_le_eighth;
+Purelib.Roots.Newton.Extraction.extractionRadius_taylor;
+Purelib.Roots.Newton.Extraction.sourceDiagonalThreshold;
+Purelib.Roots.Newton.Extraction.sourceDiagonalThreshold_pos;
+Purelib.Roots.Newton.Extraction.sourceDiagonalThreshold_le_protected;
+Purelib.Roots.Newton.Extraction.sourceDiagonalThreshold_le_derivative;
+Purelib.Roots.Newton.Extraction.sourceDiagonalThreshold_le_displacement}
 
 \begin{definition}[Newton band]
 \label{def:newton-band}
@@ -2827,9 +2827,9 @@ carries the four full-line clearance certificates obtained by selecting its
 sides with the bounded safe-cut searches.
 \end{definition}
 
-\leanref{Purelib.RootIsolation.Newton.Band.NewtonBandBox;
-Purelib.RootIsolation.Newton.Band.NewtonBandBox.center_strictly_inside;
-Purelib.RootIsolation.Newton.Band.NewtonBandBox.diagonalSq_le}
+\leanref{Purelib.Roots.Newton.Band.NewtonBandBox;
+Purelib.Roots.Newton.Band.NewtonBandBox.center_strictly_inside;
+Purelib.Roots.Newton.Band.NewtonBandBox.diagonalSq_le}
 
 \begin{theorem}[local extraction]
 \label{thm:extract-one}
@@ -2918,7 +2918,7 @@ Both side lengths are at most $4r$, so
 $\diamq(D)\le32r^2\le\eps^2$.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Newton.Extraction.extract}
+\leanref{Purelib.Roots.Newton.Extraction.extract}
 
 \section{Finite derivative--Taylor track separation}
 \label{sec:track-separation}
@@ -2978,12 +2978,12 @@ residual estimate and the definition of $r_h$ gives
 $L_1(f,K_R)r_h^2\le\beta_h$.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Isolation.TrackSeparation.uniquenessDiagonalThreshold;
-Purelib.RootIsolation.Isolation.TrackSeparation.uniquenessDiagonalThreshold_pos;
-Purelib.RootIsolation.Isolation.TrackSeparation.pairResidualThreshold;
-Purelib.RootIsolation.Isolation.TrackSeparation.pairResidualThreshold_pos;
-Purelib.RootIsolation.Isolation.TrackSeparation.residualRefinementRadius;
-Purelib.RootIsolation.Isolation.TrackSeparation.refined_anchor_residual_le}
+\leanref{Purelib.Roots.Isolation.TrackSeparation.uniquenessDiagonalThreshold;
+Purelib.Roots.Isolation.TrackSeparation.uniquenessDiagonalThreshold_pos;
+Purelib.Roots.Isolation.TrackSeparation.pairResidualThreshold;
+Purelib.Roots.Isolation.TrackSeparation.pairResidualThreshold_pos;
+Purelib.Roots.Isolation.TrackSeparation.residualRefinementRadius;
+Purelib.Roots.Isolation.TrackSeparation.refined_anchor_residual_le}
 
 \begin{theorem}[root-track separation]
 \label{thm:root-separation}
@@ -3029,7 +3029,7 @@ contradicting the displayed positivity of both factors.  Thus the common
 box cannot exist.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Isolation.TrackSeparation.separated_tracks_not_supported_in_small_common_box}
+\leanref{Purelib.Roots.Isolation.TrackSeparation.separated_tracks_not_supported_in_small_common_box}
 
 \begin{corollary}[finite packing bound]
 \label{cor:packing}
@@ -3049,8 +3049,8 @@ induction therefore bounds the list length by the number of cells; take that
 number as $P_f$.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Isolation.Packing.packingBound;
-Purelib.RootIsolation.Isolation.Packing.family_card_le_packingBound}
+\leanref{Purelib.Roots.Isolation.Packing.packingBound;
+Purelib.Roots.Isolation.Packing.family_card_le_packingBound}
 
 \section{Nonnegativity and exact extraction of \texorpdfstring{$d$}{d} tracks}
 \label{sec:exact-isolation}
@@ -3094,7 +3094,7 @@ so it remains negative and the operation may be repeated.
 Perform this finite loop exactly $P_f+1$ times.  It returns $P_f+1$ pairwise distinct winding-one boxes, each carrying the deterministic refinement routine of \cref{thm:extract-one}.  This contradicts the finite packing bound \cref{cor:packing}.  Therefore the original total could not be negative.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Isolation.GlobalNonnegativity.quadrupledBoxWinding_nonnegative}
+\leanref{Purelib.Roots.Isolation.GlobalNonnegativity.quadrupledBoxWinding_nonnegative}
 
 \begin{theorem}[exact finite isolation]
 \label{thm:isolation}
@@ -3115,7 +3115,7 @@ iterations the remaining total is zero, and nonnegativity forces every
 remaining member to have winding zero.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Isolation.ExactIsolation.isolateLargeSquare}
+\leanref{Purelib.Roots.Isolation.ExactIsolation.isolateLargeSquare}
 
 Operationally, a RAT is a certified zoom command: supply its current finite
 record and a requested scale, and it returns one smaller certified record.
@@ -3148,7 +3148,7 @@ exactly the fields of the next finite state.  Reapplying the same definition
 therefore gives a total request-driven refinement track.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Isolation.ShrinkingTrack.refineState_accurate}
+\leanref{Purelib.Roots.Isolation.ShrinkingTrack.refineState_accurate}
 
 \paragraph{Output ownership.}
 Fix the output of \cref{thm:isolation}.  Its partition has output boxes
@@ -3217,8 +3217,8 @@ finite cell assignment, into the $d$ output boxes.  Its length is at most
 $d$.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Isolation.Maximality.family_card_le_natDegree;
-Purelib.RootIsolation.Isolation.BoxFTA.provePositive}
+\leanref{Purelib.Roots.Isolation.Maximality.family_card_le_natDegree;
+Purelib.Roots.Isolation.BoxFTA.provePositive}
 
 The main theorem gives the easy direction: a sufficiently small
 winding-one box makes the residual at its anchor small.  The next result asks
@@ -3238,8 +3238,8 @@ No winding value is part of this record.  A winding-one state supplies a
 protected parent by forgetting its winding certificate.
 \end{definition}
 
-\leanref{Purelib.RootIsolation.Winding.Residual.ProtectedAmbient;
-Purelib.RootIsolation.Winding.Residual.ProtectedAmbient.ofWindingOne}
+\leanref{Purelib.Roots.Winding.Residual.ProtectedAmbient;
+Purelib.Roots.Winding.Residual.ProtectedAmbient.ofWindingOne}
 
 \begin{theorem}[local residual-to-Hermitian-projective-quadrance converse]
 \label{thm:residual-projective-converse}
@@ -4187,14 +4187,14 @@ coefficientwise identities and windings already used by the paper-facing
 theorems.
 \end{proof}
 
-\leanref{Purelib.RootIsolation.Sturm.Normalized.erase_canonical_signedRemainderChain;
-Purelib.RootIsolation.Sturm.Normalized.chainMember_resource;
+\leanref{Purelib.Roots.Sturm.Normalized.erase_canonical_signedRemainderChain;
+Purelib.Roots.Sturm.Normalized.chainMember_resource;
 Purelib.Polynomial.NormalizedEliminant.erase_normalizedEliminant;
 Purelib.Polynomial.NormalizedBezoutResource.normalizedSeparatedData_within;
 Purelib.Polynomial.ClearingCalculationSize.scaledGaussianCoefficient_component_le;
-Purelib.RootIsolation.Isolation.CalculationSize.refineTo_box_within;
-Purelib.RootIsolation.CalculationSize.stageThreeStepBudget;
-Purelib.RootIsolation.CalculationSize.stageThreeBitBudget;
+Purelib.Roots.Isolation.CalculationSize.refineTo_box_within;
+Purelib.Roots.CalculationSize.stageThreeStepBudget;
+Purelib.Roots.CalculationSize.stageThreeBitBudget;
 Purelib.Papers.RFAP.Paper.stageThreeResourceCertificate}
 
 The estimates deliberately prefer transparent uniform recurrences to tight

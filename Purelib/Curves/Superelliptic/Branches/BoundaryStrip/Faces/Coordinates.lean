@@ -17,9 +17,9 @@ import Purelib.Curves.Superelliptic.Branches.Holes.Lift.Cycle
 import Purelib.Curves.Superelliptic.Branches.Mesh
 import Purelib.Curves.Superelliptic.Branches.Mesh.Sewing
 import Purelib.Curves.Superelliptic.Branches.MeshCoords
-import Purelib.RootIsolation.Power.Mesh
-import Purelib.RootIsolation.Power.Mesh.Exterior.Hosts
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Mesh
+import Purelib.Roots.Power.Mesh.Exterior.Hosts
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -31,7 +31,6 @@ import Purelib.Data.Fin.Product.Code
 import Purelib.Data.Fin.Cyclic.Successor
 import Purelib.Curves.Superelliptic.Branches.Holes.Overlap
 import Purelib.Data.Rat.Fraction
-import Purelib.Riemann.Branches.ClearSheetContinuation
 
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid.PuncturedFaces
 
@@ -48,8 +47,8 @@ open Purelib.Data.Fin.Product
 open Purelib.Data.Fin.Cyclic
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Roots
+open Purelib.Polynomial.ClearSheetContinuation
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)

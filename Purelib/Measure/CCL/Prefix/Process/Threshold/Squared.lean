@@ -1,6 +1,6 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.CCL.Measure.Basic
+import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.CCL.Cylinder.Spread
 import Purelib.Approximation.CCL.Prefix.Threshold.Squared
 public import Purelib.Approximation.Rational.Budget.Dyadic

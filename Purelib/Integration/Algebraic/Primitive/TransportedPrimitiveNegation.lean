@@ -5,25 +5,30 @@ import Purelib.Approximation.Gaussian.Name.Arithmetic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Evaluation
 
-import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
-import Purelib.Riemann.Normalization.RegularFaceInverseModels
-public import Purelib.Riemann.Normalization.TransportedFaceInverseModels
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
-import Purelib.Riemann.Normalization.ContinuedInverseRootNegation
-import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.Normalization.AlignedInverseRootSeed
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Normalization.OwnerSeededInverseRoot
+import Purelib.Curves.Hyperelliptic.Normalization.RegularFaceInverseModels
+public import Purelib.Curves.Hyperelliptic.Normalization.TransportedFaceInverseModels
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRootNegation
+import Purelib.Roots.SquareRoot.Continuation.CertifiedSquareRoot
+import Purelib.Curves.Hyperelliptic.Normalization.AlignedInverseRootSeed
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Riemann.Paths.ClearBoxPaths
-import Purelib.Riemann.Paths.PreparedPathTrace
+import Purelib.Roots.Continuation.ClearBoxPaths
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathTrace
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
-public import Purelib.Riemann.Integration.ContinuedPrimitiveOverlap
+public import Purelib.Curves.Hyperelliptic.Integration.ContinuedPrimitiveOverlap
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots
 
 public section
 
@@ -41,11 +46,11 @@ open Purelib.Approximation.Gaussian
 open Purelib.Data.Gaussian
 open Purelib.Geometry.Rational
 open Purelib.Integration
-open Purelib.Riemann.Normalization
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Readings
 
-open Purelib.Riemann.Normalization.InverseRootPolynomial
+open Purelib.Approximation.InverseRootPolynomial
 
 /-- Opposite named root owners make the sum of the transported-cell and neighborhood samples no larger than their
 difference.

@@ -2,10 +2,15 @@ module
 
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives
 import Purelib.Curves.Superelliptic.Branches.Mesh
-import Purelib.RootIsolation.Power.MeshCoords.InverseModel.Payment
+import Purelib.Roots.Power.MeshCoords.InverseModel.Payment
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
 
 /-! A common ordinary primitive stage paid by the original budget of every saved Model. -/
 
@@ -21,8 +26,7 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Roots
 open Power.Frame.Preparation.Region.Budget
 
 variable {chosenDepth : Nat} {degree : Nat.Positive.RootDegree}

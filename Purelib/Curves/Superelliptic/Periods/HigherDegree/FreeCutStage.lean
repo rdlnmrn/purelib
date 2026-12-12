@@ -13,6 +13,11 @@ import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Geometric.QuarterRadius
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Roots.Continuation
+
 /-! # Proof-free wedge stage selectors and clock floor/monotonicity pack for higher-degree periods -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
@@ -25,9 +30,9 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_antitone)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.Riemann.Normalization
-open Purelib.RootIsolation
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Integration.InverseModel
+open Purelib.Roots
 open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
 open Purelib.Curves.Superelliptic.Branches.Neighborhoods
 open BranchGrid (LiftedMeshes)
@@ -363,10 +368,10 @@ set_option cleanup.letToHave false in
     (collars : Collars (domains := frame.domains) realized 3 1 squareAt)
     {fine : collars.Refinement}
     {poly : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
-    {consts : Riemann.Normalization.InverseRootComparison.Power.MismatchConstants
+    {consts : InverseRootComparison.Power.MismatchConstants
       ⟨sheets, neighborhoods.sheetsPositive⟩}
     {ceil : {v : Rational //
-      v = Riemann.Normalization.InverseRootPolynomial.Power.threshold
+      v = InverseRootPolynomial.Power.threshold
         ⟨sheets, neighborhoods.sheetsPositive⟩ ∧ 0 < v}}
     {sources : InverseSources prepared.cells poly consts ceil}
     {fineRealized : prepared.VertexPreparation ⟨prepared.cells.depth + fine.1, fine.2.val⟩}

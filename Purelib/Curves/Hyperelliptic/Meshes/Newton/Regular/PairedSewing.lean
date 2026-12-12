@@ -10,7 +10,7 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -20,7 +20,7 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ContactBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SignedSourceChartRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Integration.Path.PairedIncrementArea
+import Purelib.Geometry.Path.Gaussian.PairedIncrementArea
 import Purelib.Topology.Surface.Sewing.SewnPathAreaRequests
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 
@@ -45,17 +45,17 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Extension
-import Purelib.Riemann.Branches.NewtonCutPrimitiveSources
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedFaces
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Meshes.PuncturedGridBoundary
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Branches.NewtonCutPrimitiveSources
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedFaces
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridBoundary
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
@@ -70,6 +70,7 @@ public section
 /-! The original regular-cell cut word and its canonical resplit polygon
 are compared for two differentials on the same sewn surfaces. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.PairedSewing
+open Purelib.Topology.Surface.Boundary
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings
 
@@ -88,11 +89,11 @@ open Purelib.Topology.Polygon.Stokes
 
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces hiding Coordinate
 
-open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
-open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace)
+open Purelib.Curves.Hyperelliptic.Meshes (LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces (RegularFace)
 
-open Purelib.Riemann.Branches.NewtonCutPrimitiveSources.SewnPrimitiveFaces (CutSourceWord)
+open Purelib.Curves.Hyperelliptic.Branches.NewtonCutPrimitiveSources.SewnPrimitiveFaces (CutSourceWord)
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.Sewing (SewingData)
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.ChartAreaRequests (PairedChartAreaRequest)
@@ -230,7 +231,7 @@ theorem accurate (request : PairedSheetRequest words sheet word leftFixed rightF
           (⟨edgeValuation lifted.mesh readings.leftReadings.values edge,
             PuncturedGrid.CanonicalEdgeValues.edgeValuation lifted.mesh
               readings.rightReadings.values edge⟩
-              : PrimitivePoint)))) ≤ error := open Riemann in by
+              : PrimitivePoint)))) ≤ error := open Purelib.Curves.Hyperelliptic in by
   have leftLater := request.left_contact_le.trans later
   have rightLater := request.right_contact_le.trans later
   let retainedLeftMagnitude := readings.leftMagnitude leftFixed (request.left_magnitude_le.trans later)
@@ -242,7 +243,7 @@ theorem accurate (request : PairedSheetRequest words sheet word leftFixed rightF
     (fun _ member => request.rightSewing.contacts.entries_eq.symm ▸ member) le_rfl rightLater readings.rightReadings
       rightSurface.sewn.readings
   have bounded : ∀ source ∈ word.sources.sources,
-      Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded (⟨source.increment readings.leftReadings.values,
+      PrimitiveAreaBounds.PrimitivePoint.Bounded (⟨source.increment readings.leftReadings.values,
         source.increment
         readings.rightReadings.values⟩ : PrimitivePoint) request.magnitude := by
     intro source _

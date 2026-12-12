@@ -5,8 +5,8 @@ public import Purelib.Curves.Superelliptic.Branches.Mesh.Incidence
 public import Purelib.Topology.Polygon.Stokes.ActiveVertices
 public import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices.Fibres
 import Purelib.Curves.Superelliptic.Branches.Mesh.Vertices.Fibres.Contacts
-import Purelib.RootIsolation.Power.Mesh.Vertices
-import Purelib.RootIsolation.Power.Frame.Preparation.Region.Vertices
+import Purelib.Roots.Power.Mesh.Vertices
+import Purelib.Roots.Power.Frame.Preparation.Region.Vertices
 import Purelib.Data.List.Deduplicate
 import Purelib.Data.List.Filter
 import Purelib.Data.List.Flatten
@@ -30,7 +30,7 @@ open Purelib.Data
 open Purelib.Data.List
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 
 variable {chosenDepth sheets : Nat}
   {DegreeShape : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial → Type}

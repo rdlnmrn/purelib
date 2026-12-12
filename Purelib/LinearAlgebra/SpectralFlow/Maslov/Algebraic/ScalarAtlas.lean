@@ -4,7 +4,7 @@ public import Purelib.LinearAlgebra.SpectralFlow.Maslov.Algebraic.Atlas
 public import Purelib.LinearAlgebra.Symplectic.ScalarShear
 import Purelib.LinearAlgebra.Symplectic.FrameClosure
 import Purelib.LinearAlgebra.Symplectic.FrameEmbedding
-import Purelib.RootIsolation.Sturm.Count.Comparison
+import Purelib.Roots.Sturm.Count.Comparison
 import Purelib.Algebra.Ring.Multiplication
 import Purelib.Tactic.Ring
 
@@ -21,7 +21,7 @@ open Purelib.LinearAlgebra.Symplectic
 open ScalarShear (coordinate)
 open Purelib.LinearAlgebra.Matrix.Determinant.Laplace (scalarDeterminant scalarDeterminant_one)
 open Purelib.LinearAlgebra.SpectralFlow.Algebraic (detPoly)
-open Purelib.RootIsolation.Sturm.Count (count_zero_of_constant)
+open Purelib.Roots.Sturm.Count (count_zero_of_constant)
 
 /-- For a real plane frame the Wall signature against the axes is the sign of its coordinate product. -/
 theorem wall_axes_scalar (F : LagrangianFrame 1) (x y : Rational) (hx : F.x = coordinate x) (hy : F.y = coordinate y) :

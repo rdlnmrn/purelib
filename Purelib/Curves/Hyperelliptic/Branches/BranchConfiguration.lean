@@ -35,7 +35,7 @@ and endpoint distinction.
 
 namespace Purelib.Curves.Hyperelliptic.Branches.BranchConfiguration
 
-open Purelib.Riemann.Curves.AlgebraicDifferentials
+open Purelib.Curves.Hyperelliptic.Curves.AlgebraicDifferentials
 open Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 
 /-- One ramification site: an indexed finite polynomial root or the point at infinity used only by the odd-degree shape.

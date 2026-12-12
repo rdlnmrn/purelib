@@ -16,8 +16,8 @@ open Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece)
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Exact.Ownership
+open Purelib.Roots
+open Purelib.Roots.Exact.Ownership
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
 
 variable {n : Nat} {piece : RawPiece n} {t : Rational}

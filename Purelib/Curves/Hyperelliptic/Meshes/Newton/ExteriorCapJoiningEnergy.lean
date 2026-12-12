@@ -13,13 +13,12 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.ConjugatePhysicalRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.MagnitudeBank
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Periods.BilinearCombination
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PreparedObservationCoercivity
-import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Topology.Surface.Sewing.BilinearCombination
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.RootContinuation.NewtonPuncturedGrid
+import Purelib.Integration.Surface.PreparedSurfaceCoercivity
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
@@ -53,14 +52,18 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.ShrinkingPuncturedGrid
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Surface
+
+open Purelib.Topology.Surface.Sewing
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalMeshRequest
 
@@ -77,11 +80,11 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib
 open Purelib.Geometry
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open _root_.Purelib.Curves.Hyperelliptic.Meshes.Newton.ConjugatePhysicalRequest (exterior)
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 open Purelib.Data.Rat.Fraction.Compatibility
 
@@ -154,7 +157,7 @@ theorem Samples.exterior_joining_bound (samples :
     dsimp only [residual]
     rw [((samples.get first).get second).exterior_eq]
     exact bounded first second
-  have estimate := Periods.BilinearCombination.combination_bound (fun basis => Gaussian.Basic.conj
+  have estimate := BilinearCombination.combination_bound (fun basis => Gaussian.Basic.conj
     (coefficients basis)) coefficients residual bounds
   rw [FiniteSum.Fin.sumFin_congr (fun basis => Gaussian.Norm.Basic.normSq_conj (coefficients basis))] at estimate
   have expanded : FiniteSum.Fin.sumFin (fun first => FiniteSum.Fin.sumFin (fun second => Gaussian.Basic.conj
@@ -230,7 +233,7 @@ theorem Samples.exterior_joining_energy_upper (samples :
     Readings.PreparedObservationCoercivity.coefficientNormSq coefficients)) ^ 2 := by
     rw [Gaussian.Basic.sub_zero]
     exact close.trans scaled
-  have bound := Topology.PreparedSurfaceCoercivity.boundaryEnergy_sub_budget_le residual 0
+  have bound := PreparedSurfaceCoercivity.boundaryEnergy_sub_budget_le residual 0
     (allowance * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients)
       (Fraction.Order.Arithmetic.mul_nonneg_direct nonnegative normNonnegative) squared
   have shifted := Fraction.Order.Arithmetic.add_le_add_right_direct bound (allowance *

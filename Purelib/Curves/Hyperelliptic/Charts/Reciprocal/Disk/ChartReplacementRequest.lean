@@ -13,21 +13,22 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
-import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
-import Purelib.Riemann.Normalization.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility
+import Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore
+import Purelib.Approximation.InverseRootPolynomial
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.Branches.ClearSheetContinuation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 public section
 
 open Purelib.Approximation
 open Purelib.Curves
 open Purelib.Data.Rat
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 /-!
 # Cell budgets for replacing an existing joined parent
@@ -56,12 +57,12 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
 
 The original edge count fixes the local comparison allowance without rebuilding source requests. -/
 structure ChartReplacementRequest (prepared : ParentComparison.Preparation regular
-  cover) (target : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) where
+  cover) (target : InverseRootPolynomial.Coordinate) (floor : Nat) where
   /-- The retained local tolerance for the original chart replacements. -/ localTarget :
-    Normalization.InverseRootPolynomial.Coordinate
+    InverseRootPolynomial.Coordinate
   /-- The original local replacement tolerance is strictly positive. -/ localPositive : 0 < localTarget
   /-- The retained original edge-count-squared replacement error is strictly below the requested target. -/ paid :
-    (cover.mesh.edges.length : Normalization.InverseRootPolynomial.Coordinate) ^ 2 * (2 * (localTarget + localTarget /
+    (cover.mesh.edges.length : InverseRootPolynomial.Coordinate) ^ 2 * (2 * (localTarget + localTarget /
     4)) < target
   /-- The actual chart requests for the original retained owner bank and floor. -/ charts :
     ParentChartRequests.ChartRequests localTarget floor prepared.owners
@@ -72,7 +73,7 @@ namespace ChartReplacementRequest
 
 /-- Prepare chart replacements for the original retained owner bank at a positive count-paid local tolerance. -/
 @[expose] def build (prepared : ParentComparison.Preparation regular cover) (target
-  : Normalization.InverseRootPolynomial.Coordinate) (positive : 0 < target) (floor : Nat) :
+  : InverseRootPolynomial.Coordinate) (positive : 0 < target) (floor : Nat) :
     ChartReplacementRequest prepared target floor :=
   let localTarget := Rational.Budget.Aggregate.perTerm target cover.mesh.edges.length / 4
   have localPositive : 0 < localTarget := Fraction.Order.Field.div_pos_direct

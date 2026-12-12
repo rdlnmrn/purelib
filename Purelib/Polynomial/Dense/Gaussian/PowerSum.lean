@@ -2,7 +2,7 @@ module
 
 public import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 public import Purelib.Polynomial.Dense.Gaussian.GCD
-public import Purelib.Riemann.Normalization.InverseRootPolynomial
+public import Purelib.Approximation.InverseRootPolynomial
 public import Purelib.Data.Vector.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 public import Purelib.Data.Gaussian.Power.Bounds
@@ -20,6 +20,8 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation
 
 /-!
 # Positive polynomial-power sums over retained Gaussian row values
@@ -48,7 +50,6 @@ open Dense.Gaussian
 open Purelib.Data.Gaussian.Power.Bounds
 open Purelib.Geometry.Rational (Box)
 open Purelib.Algebra.FiniteSum.Fin
-open Purelib.Riemann.Normalization
 
 variable {count : Nat}
 

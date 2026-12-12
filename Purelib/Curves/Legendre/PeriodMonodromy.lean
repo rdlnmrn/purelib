@@ -27,10 +27,10 @@ public import Purelib.Curves.Legendre.FractionalWords.Periods
 
 import Purelib.Curves.Legendre.Monodromy
 import Purelib.Curves.Legendre.Paths
-public import Purelib.Riemann.Integration.LegendreModularMonodromy
+public import Purelib.Curves.Legendre.Periods.ModularMonodromy
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Projective
-import Purelib.Riemann.Periods.PeriodMatrix
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
 import Init.Data.Fin.Basic
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -84,9 +84,9 @@ open Purelib.Curves.Legendre.Periods
 
 open Purelib.LinearAlgebra.Matrix
 
-open Purelib.Riemann.Integration
+open Purelib.Curves.Hyperelliptic.Integration
 
-open Purelib.Riemann.Periods
+open Purelib.Curves.Hyperelliptic.Periods
 
 open Purelib.Topology.Knot.Braid.ThreeStrand.Integral
 
@@ -108,12 +108,12 @@ not the constant unit.
 namespace Purelib.Curves.Legendre.PeriodMonodromy
 
 open Purelib.Approximation.Gaussian.FractionalAction.Integral.Projective (chart cleared)
-open Purelib.Riemann.Integration.LegendreGaussManin
-open Purelib.Riemann.Integration.LegendreModularMonodromy
+open Purelib.Curves.Hyperelliptic.Integration.LegendreGaussManin
+open Purelib.Curves.Legendre.Periods.ModularMonodromy
 open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
   hiding IntegralMatrix RawPeriodVector VectorEquivalent
-open Purelib.Riemann.Integration.LegendreFractionalAction
-open Purelib.Riemann.Integration.LegendreFractionalWords
+open Purelib.Curves.Hyperelliptic.Integration.LegendreFractionalAction
+open Purelib.Curves.Hyperelliptic.Integration.LegendreFractionalWords
 
 /-- Exact Gaussian rational parameters and matrix coefficients. -/
 abbrev Gaussian := Data.Gaussian.Basic.Canonical

@@ -6,8 +6,8 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.BoundaryTraceP
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Integration.Path.Dyadic.DyadicTrace
 import Purelib.Integration.Path.Dyadic.SourceResampling
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Paths.RectangularDyadicPairedTrace
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Paths.RectangularDyadicPairedTrace
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceChordData
 public import Purelib.Integration.Path.Dyadic.SourceListResampling
@@ -29,19 +29,19 @@ namespace Purelib.Integration.Path.Resampling.OrientedBounds
 
 open Purelib
 open Purelib.Data.Rat
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
+open Purelib.Approximation.InverseRootPolynomial (Coordinate)
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceChordData (sourceParameters sourceParameters_first
   sourceParameters_last)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.BoundaryTraceParameters (firstParameter lastParameter)
 
-open Purelib.Riemann.Normalization in
+open Purelib.Curves.Hyperelliptic.Normalization in
 /-- Keep a forward parameter or reflect a backward parameter through one-half. -/
 @[expose] def orientParameter (forward : Bool) (parameter : Coordinate) : Coordinate :=
   if forward then parameter else 1 - parameter
 
 open Purelib.Integration.Path in
-open Purelib.Riemann.Normalization in
+open Purelib.Curves.Hyperelliptic.Normalization in
 /-- Applying the same parameter orientation twice returns the original parameter. -/
 theorem orientParameter_twice (forward : Bool) (parameter : Coordinate) :
     orientParameter forward (orientParameter forward parameter) =
@@ -67,7 +67,7 @@ end
 
 open Purelib.Integration.Path in
 open Purelib.Integration.Path.Dyadic in
-open Purelib.Riemann.Normalization in
+open Purelib.Curves.Hyperelliptic.Normalization in
 open Purelib.Topology.Polygon in
 /-- Orienting both the source and original parameter chain preserves its exact primitive increment list. -/
 theorem oriented_increments (values : Coordinate → Stokes.PrimitivePoint) (forward : Bool)
@@ -89,7 +89,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior in
 open Purelib.Geometry.Rectangle.Partition in
 open Purelib.Integration.Path in
 open Purelib.Integration.Path.Dyadic in
-open Purelib.Riemann.Paths in
+open Purelib.Curves.Hyperelliptic.Paths in
 /-- The original oriented source step equals the retained interval width times the dyadic step. -/
 theorem sourceParameters_step (forward : Bool) (range : PreparedAxisPartitions.Interval) (depth : Nat)
     (edge : Fin (RectangularDyadicPairedTrace.dyadicCount depth)) :
@@ -117,7 +117,7 @@ open Purelib.Data.Rat in
 open Purelib.Geometry.Rectangle.Partition in
 open Purelib.Integration.Path in
 open Purelib.Integration.Path.Dyadic in
-open Purelib.Riemann.Paths in
+open Purelib.Curves.Hyperelliptic.Paths in
 /-- The exact oriented source parameters form an ordered chain with their retained interval endpoints.
 
 The original orientation, interval owner and dyadic depth determine every vertex without replacing the original source
@@ -145,8 +145,8 @@ open Purelib.Data.Rat in
 open Purelib.Geometry.Rectangle.Partition in
 open Purelib.Integration.Path in
 open Purelib.Integration.Path.Dyadic in
-open Purelib.Riemann.Normalization in
-open Purelib.Riemann.Paths in
+open Purelib.Curves.Hyperelliptic.Normalization in
+open Purelib.Curves.Hyperelliptic.Paths in
 /-- A unit-subinterval source chain inherits any common bound on its original dyadic step.
 
 The retained interval containment and orientation certify the exact ordered parameter widths at the supplied depth. -/

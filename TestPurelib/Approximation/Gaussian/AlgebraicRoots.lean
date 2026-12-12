@@ -29,11 +29,13 @@ import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Prov
 import Purelib.Approximation.Gaussian.Division.Prepared.Decision.Laws
 import Purelib.Approximation.Gaussian.Division.Obstruction.Zero
 import Purelib.Approximation.Gaussian.Division.Prepared.Equivalence
-import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
-import Purelib.Riemann.RootContinuation.CoherentRoot.PointSeparation
+import Purelib.Roots.Coherent.CoherentRoot.Polynomial
+import Purelib.Roots.Coherent.CoherentRoot.PointSeparation
 import Purelib.Polynomial.Power.Gaussian.Squarefree
 import Purelib.Tactic.OperationalEquivalence
-import Purelib.Riemann.RootContinuation.CoherentRoot.CommonSource
+import Purelib.Roots.Coherent.CoherentRoot.CommonSource
+
+open Purelib.Roots.Coherent
 
 /-!
 # Nonlinear identities and original-channel acquisition from admitted roots
@@ -47,8 +49,7 @@ namespace TestPurelib.Approximation.Gaussian.AlgebraicRoots
 
 open Purelib
 open Purelib.Polynomial
-open Purelib.RootIsolation
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
@@ -994,7 +995,6 @@ private def originalComparison {first second : CoherentNamed}
                     inspectInitial inspectLocal
                   Compared.ofIntrinsic left right firstStart secondStart ⟨first, second, prepared, rfl⟩ inspectBound
 
-
 -- Compare complete retained records at arbitrary request bits and original owners.
 example {first second : CoherentNamed} (left : Algebraic.Sidecar first) (right : Algebraic.Sidecar second)
     (firstStart secondStart : Nat) (inspectInitial inspectLocal inspectBound : Bool) :
@@ -1026,7 +1026,6 @@ example {first second : CoherentNamed} (left : Algebraic.Sidecar first) (right :
             (⟨⟨leftRoot, leftFound⟩, ⟨leftView, leftViewFound⟩⟩ : Compared.RootInput left)
             (⟨⟨rightRoot, rightFound⟩, ⟨rightView, rightViewFound⟩⟩ : Compared.RootInput right)]
           rfl
-
 
 end ComparisonContract
 

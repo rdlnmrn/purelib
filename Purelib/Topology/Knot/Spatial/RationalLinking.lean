@@ -2234,7 +2234,6 @@ theorem coneLinkingNumber_delta_inv (apex : Point3) (L₁ L₂ : PolygonalLoop)
   rw [sumFinPrefix_congr (fun j => segmentTrianglePierceSign_eq_zero_of_disjoint (hDisj j))]
   exact sumFinPrefix_zero _ _
 
-
 end
 
 end Purelib.Topology.Knot.Spatial.RationalLinking

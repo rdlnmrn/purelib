@@ -16,11 +16,11 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.FamilyTriangles
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PeriodFamilies
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PeriodPrimitiveComparison
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PeriodSegmentBanks
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 public import Purelib.Topology.Surface.Boundary.DualCoordinateBounds
 import Purelib.Topology.Surface.Boundary.NormalFormArea
 import Purelib.Topology.Surface.Cut.BoundaryWord
@@ -44,9 +44,9 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.Riemann.Periods.WeightedPeriods
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Approximation.Budget.WeightedPeriods
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.CutCycleChains
@@ -55,13 +55,19 @@ import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Sewing.VertexSewing
 
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
+
+open Purelib.Topology.Surface.Boundary
+
 open Purelib.Curves
 
 open Purelib
 
 open Purelib.LinearAlgebra.Alternating
 
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 public section
 
@@ -99,8 +105,8 @@ variable {family : Cut.PeriodFamilies.PrimitiveFamily programs comparison.domain
     pairing (Periods.PeriodMatrix.standardDifferential differential) comparison.domains}
   {reference : BoundaryPrimitiveReferences.BoundaryReference boundary comparison
     prepared.prepared}
-  {lengthBound : Nat} {pathTarget areaTarget : Normalization.InverseRootPolynomial.Coordinate}
-  {targets : Data.Vector Normalization.InverseRootPolynomial.Coordinate count} {floor : Nat}
+  {lengthBound : Nat} {pathTarget areaTarget : InverseRootPolynomial.Coordinate}
+  {targets : Data.Vector InverseRootPolynomial.Coordinate count} {floor : Nat}
 
 /-- The actual centered generator readings are bounded by four times the retained original boundary reference. -/
 theorem word_values_bounded (budget : Cut.WordAreaRequests.WordAreaBudget family
@@ -116,17 +122,17 @@ theorem word_values_bounded (budget : Cut.WordAreaRequests.WordAreaBudget family
       (centered.energyValues lifted.cutPolygon.patch.cut.anchor))
     (word_eq : wordData = Topology.Surface.Cut.BoundaryWord.ProjectedEdgePairing.boundaryWord pairing) (index : Fin
       wordData.alphabet.count) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded (wordSample.values index) (4 * reference.bound) := open
+    PrimitiveAreaBounds.PrimitivePoint.Bounded (wordSample.values index) (4 * reference.bound) := open
       Data in by
   apply Topology.Surface.Cut.GeneratorBounds.CutBoundaryWord.AreaSample.values_bounded wordSample pairing word_eq ?_
     index
   intro edge member
   constructor
-  · apply Readings.PrimitiveAreaBounds.PrimitivePoint.bounded_of_conjugate (centered.conjugate _)
+  · apply PrimitiveAreaBounds.PrimitivePoint.bounded_of_conjugate (centered.conjugate _)
     rw [centered.right_eq, centered.primitives_eq]
     simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using
       reference.start_bounded budget.reference_later sample.triangles sample.surface edge member
-  · apply Readings.PrimitiveAreaBounds.PrimitivePoint.bounded_of_conjugate (centered.conjugate _)
+  · apply PrimitiveAreaBounds.PrimitivePoint.bounded_of_conjugate (centered.conjugate _)
     rw [centered.right_eq, centered.primitives_eq]
     simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using
       reference.finish_bounded budget.reference_later sample.triangles sample.surface edge member
@@ -151,7 +157,7 @@ theorem normal_values_bounded (budget : Cut.WordAreaRequests.WordAreaBudget fami
       Topology.Surface.Boundary.DualCoordinateBounds.DualMagnitude normal.reduction)
     (evaluated : Topology.Surface.Boundary.NormalFormArea normal wordSample.values) (index : Fin
       wordData.alphabet.count) :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded (evaluated.points index) (profile.factor * (4 *
+    PrimitiveAreaBounds.PrimitivePoint.Bounded (evaluated.points index) (profile.factor * (4 *
       reference.bound)) :=
   open Purelib.Data.Rat in Topology.Surface.Word.NormalFormMagnitude.NormalFormArea.bounded evaluated profile
     (Fraction.Order.Arithmetic.mul_nonneg_direct (by decide) reference.bound_positive.le)

@@ -1,18 +1,18 @@
 module
-import Purelib.Riemann.Integration.PreparedCoveredParentLists
+import Purelib.Curves.Hyperelliptic.Integration.PreparedCoveredParentLists
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Integration.CertifiedProgram.Arithmetic
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Certificates
-public import Purelib.Riemann.Paths.PreparedPathParentCaches
+public import Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches
 public import Purelib.Data.Vector.Dependent
 import Purelib.Curves.Legendre.Periods.Jets.Source.Observations.Comparison
-import Purelib.Riemann.Normalization.ContinuedInverseRootOverlap
+import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRootOverlap
 public import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
 public import Purelib.Data.Nat.List.Maximum
-import Purelib.Riemann.Paths.PreparedPathDecomposition
-import Purelib.Riemann.Paths.PreparedSegmentParentBanks
-import Purelib.Riemann.Paths.PreparedClearPathModels
+import Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition
+import Purelib.Curves.Hyperelliptic.Paths.PreparedSegmentParentBanks
+import Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Approximation.Rational.Geometric.Search
@@ -22,6 +22,9 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Progressive source integrals on an unchanged finite covered path
@@ -41,7 +44,7 @@ parameter differentiation are separate certificates.
 
 public section
 
-attribute [local irreducible] Purelib.Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
+attribute [local irreducible] CertifiedSquareRoot.rawRoot
 
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParent
 
@@ -52,8 +55,8 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
     {parent : CenteredEdge (Fibre.frameCurve frame) basis} {patch : PreparedPatch parent} {count floor : Nat}
@@ -143,9 +146,10 @@ section CommonPrimitive
 
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Rational.Geometric
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Integration.ContinuedPrimitiveOverlap (PrimitivePairBudget)
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Integration
+open Purelib.Curves.Hyperelliptic.Integration.ContinuedPrimitiveOverlap (PrimitivePairBudget)
+open Purelib.Curves.Hyperelliptic.Normalization
+open Purelib.Integration.InverseModel
 open ContinuedInverseRoot (ContinuedNeighborhood)
 open InverseModelEdgeTransition (EdgeTransition)
 
@@ -251,8 +255,8 @@ open Purelib.Data.Rat.Fraction
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
-open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedDirectDyadicRefinements (CenteredPathChain)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 
 /-- A scalar head and bounded scalar tail retain their exact finite summation order. -/
 private theorem sumFin_cases {size : Nat} (head : Canonical) (tail : Fin size → Canonical) :
@@ -341,11 +345,11 @@ section BlockRows
 open Purelib.Data.List (DependentProduct)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
-open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath (Blocks)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
-open Purelib.Riemann.Integration.PreparedCoveredParentLists.CoveredParents (append)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath (Blocks)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedCoveredParentLists.CoveredParents (append)
 
 /-- The original source path reads precisely the ordered cells from its retained prepared-parent product.
 
@@ -585,8 +589,8 @@ theorem sources_cells_blockRows {sheet : Fin 2}
 section
 
 attribute [local irreducible]
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
-  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
@@ -728,12 +732,13 @@ section SegmentRows
 
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Geometry (ClearPath)
-open Purelib.Riemann.Paths.PreparedClearPathModels (PreparedPath)
-open Purelib.Riemann.Paths.PreparedPathDecomposition.PreparedPath (CoveredSegments)
-open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels.PreparedPath.CoveredSegments (ParentCaches)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.PreparedSegmentParentBanks.PreparedPath.CoveredSegments (parents)
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedClearPathModels (PreparedPath)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathDecomposition.PreparedPath (CoveredSegments)
+open Purelib.Curves.Hyperelliptic.Paths.PreparedPathParentCaches.PreparedClearPathModels.PreparedPath.CoveredSegments (
+  ParentCaches)
+open Purelib.Curves.Hyperelliptic.Paths
+open Purelib.Curves.Hyperelliptic.Paths.PreparedSegmentParentBanks.PreparedPath.CoveredSegments (parents)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
 
 variable {ambient : Box}
@@ -1410,8 +1415,8 @@ section CommonPayments
 
 open Purelib.Data.List (DependentProduct)
 open Purelib.Data.Vector (DependentVector)
-open Purelib.Riemann.Integration.ContinuedPrimitiveOverlap (PrimitivePairBudget)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Integration.ContinuedPrimitiveOverlap (PrimitivePairBudget)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Data.Nat.List
 
@@ -1520,7 +1525,7 @@ end CommonPayments
 section AppendProgrammes
 
 open Purelib.Integration.CertifiedProgram
-open Purelib.Riemann.Integration.PreparedCoveredParentLists.CoveredParents (append)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedCoveredParentLists.CoveredParents (append)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
 /-- The original global source sample is close to the same two retained local source samples.

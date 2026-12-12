@@ -9,7 +9,7 @@ import Purelib.Data.CCL.Transducer.Replay.Machine.Consume
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Machine
 
-import Purelib.CCL.Progressive.IntegrationQueries
+import Purelib.Integration.CCL.Queries
 import Purelib.Computation.Query.Basic
 import Purelib.Examples.Integration.Program.Gaussian.Cached.Constant.WorkedExamples
 import Mathlib.Algebra.Ring.Defs
@@ -42,7 +42,7 @@ open Purelib.Integration.Program.Gaussian.CCL
 open Purelib.Data.CCL
 open Purelib.Data.CCL.Transducer
 
-open Purelib.CCL
+open Purelib.Integration.CCL
 open Purelib
 open Purelib.Data
 open Purelib.Examples
@@ -82,14 +82,14 @@ theorem inverse_queries :
 
 /-- An empty trace is rejected when the controller requests source index zero. -/
 theorem missing :
-    (Replay.Machine.advance (Progressive.IntegrationReplay.control
+    (Replay.Machine.advance (Queries.control
       (Constant.WorkedExamples.program 1))
       (Replay.Machine.initial 0) 10).replayExact [] =
       .error (.missing 0) := rfl
 
 /-- A reply tagged with index one is rejected when index zero is requested. -/
 theorem mismatch :
-    (Replay.Machine.advance (Progressive.IntegrationReplay.control
+    (Replay.Machine.advance (Queries.control
       (Constant.WorkedExamples.program 1))
       (Replay.Machine.initial 0) 10).replayExact
       [⟨1, (Constant.WorkedExamples.program 1).stage 0⟩] = .error (.mismatch 0 1 (by
@@ -97,7 +97,7 @@ theorem mismatch :
 
 /-- An unused source reply is rejected after a zero-step run. -/
 theorem trailing :
-    (Replay.Machine.advance (Progressive.IntegrationReplay.control
+    (Replay.Machine.advance (Queries.control
       (Constant.WorkedExamples.program 1))
       (Replay.Machine.initial 0) 0).replayExact
       [⟨0, (Constant.WorkedExamples.program 1).stage 0⟩] = .error (.trailing 0) :=
@@ -105,7 +105,7 @@ theorem trailing :
 
 /-- A reply inconsistent with the retained source center produces the checked source failure. -/
 theorem invalid_source_reply :
-    (Replay.Machine.advance (Progressive.IntegrationReplay.control
+    (Replay.Machine.advance (Queries.control
       (Constant.WorkedExamples.program 0))
       (Replay.Machine.initial 0) 1).replayExact
       [⟨0, (Constant.WorkedExamples.program 1).stage 0⟩] = .ok (.error (.source
@@ -134,13 +134,13 @@ theorem valid_ball :
 
 /-- The low chart rejects the displayed overshooting ball. -/
 theorem invalid_low_chart :
-    Replay.Emission.Step.lowAfter (Progressive.IntegrationReplay.control
+    Replay.Emission.Step.lowAfter (Queries.control
       (Constant.WorkedExamples.program 0)) 0 ⟨.source, 0⟩ ⟨2, 0⟩ =
       .error (.lowOvershoot ⟨.source, 0⟩ ⟨2, 0⟩ (by decide)) := rfl
 
 /-- The loop chart rejects the displayed unnormalized zero ball. -/
 theorem invalid_loop_chart :
-    Replay.Emission.Step.loopAfter (Progressive.IntegrationReplay.control
+    Replay.Emission.Step.loopAfter (Queries.control
       (Constant.WorkedExamples.program 0)) .loop 0 ⟨.source, 0⟩ ⟨0, 0⟩ =
       .error (.unnormalized ⟨.source, 0⟩ ⟨0, 0⟩ (by decide)) := rfl
 

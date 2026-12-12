@@ -5,7 +5,7 @@ public import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 public import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
-public import Purelib.Riemann.Paths.OwnerLoopMonodromy
+public import Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Data.Nat.Order
 import Purelib.Tactic.QuotientFreeOmega
@@ -24,12 +24,17 @@ import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Realization
 import Purelib.Data.List.Append
 import Purelib.Data.List.Flatten.Occurrence
-import Purelib.Riemann.Topology.PreparedBankRootChains
-import Purelib.Riemann.Topology.PreparedRefinementRootChains
-import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Riemann.Paths.OwnerTraceReadings
-import Purelib.Riemann.Paths.OwnerTracePath
+import Purelib.Curves.Hyperelliptic.Topology.PreparedBankRootChains
+import Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains
+import Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence
+import Purelib.Roots.OwnerTraceReadings
+import Purelib.Roots.OwnerTracePath
 import Purelib.Approximation.Gaussian.Equivalence
+
+open Purelib.Roots.SquareRoot
+
+open Purelib.Roots.Coherent
+open Purelib.Roots.SquareRoot.Continuation
 
 /-! # The original four-quarter source assembly and its literal global occurrences
 
@@ -51,11 +56,11 @@ namespace Steps.Acquisition.Quarter.Circuit
 
 open Purelib
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
-open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
-open Purelib.Riemann.RootContinuation
+open Purelib.Roots.OwnerTraceReadings (ownerName)
+open Purelib.Roots.OwnerTracePath (OwnerPath)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Roots.Coherent.CoherentRoot.StateCache (Entry)
+open Purelib.Curves.Hyperelliptic.RootContinuation
 open Purelib.Curves.Legendre.Periods
 open Purelib.Geometry.Gaussian.UnitCircle.Basic (UnitVertex)
 open Purelib.Geometry.Gaussian.UnitCircle
@@ -66,9 +71,9 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.List
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedPath)
 open Purelib.Integration.Path.Primitive.PrimitiveEdge
-open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (Endpoint finalTarget)
-open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
-open Purelib.Riemann.Meshes
+open Purelib.Polynomial.ClearSheetContinuation.Subdivision (Endpoint finalTarget)
+open Purelib.Curves.Hyperelliptic.Integration.PreparedSubdivisionModelCore (CenteredEdge)
+open Purelib.Curves.Hyperelliptic.Meshes
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
 open Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider (AxisClearances)
 open Purelib.Polynomial.Dense.Gaussian.Bounds
@@ -91,7 +96,7 @@ variable
 
 attribute [local irreducible] coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
-attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
+attribute [local irreducible] SquareRootTrackEquivalence.ownerRootName
 
 namespace Execution.Cache.Sources
 
@@ -276,11 +281,11 @@ theorem parent_eq :
 
 section SignedRoots
 
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
-open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology.PreparedRefinementRootChains (RootChain)
-open Purelib.Riemann.Topology
+open Purelib.Roots.SquareRoot.Continuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Roots.Coherent.CoherentRoot.StateCache (Entry)
+open Purelib.Curves.Hyperelliptic.RootContinuation
+open Purelib.Curves.Hyperelliptic.Topology.PreparedRefinementRootChains (RootChain)
+open Purelib.Curves.Hyperelliptic.Topology
 
 /-- Derive one closed signed root chain of these SAME actual four-quarter source parents.
 
@@ -761,7 +766,7 @@ theorem detour_inclusion (lines : Lines execution elimination clearances)
 
 open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
 
 /-- A winding-one reference at an actual cached detour vertex, derived from the same original branch bank.
 
@@ -1226,7 +1231,7 @@ structure DetourReference {degreeBound : Nat}
   /-- The cached numeric detour built on the retained line banks and branch-bank grid. -/
   cached : Lines.DetourCache lines bank.grid
   /-- The winding-one reference loop at the initial moved detour vertex. -/
-  reference : Riemann.Paths.OwnerLoopMonodromy.WindingOneLoop (Paths.polynomial parameter)
+  reference : Curves.Hyperelliptic.Paths.OwnerLoopMonodromy.WindingOneLoop (Paths.polynomial parameter)
     (Geometry.move elimination circuit.first.regular
       (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter))
 
@@ -1346,7 +1351,7 @@ def prepareSignedDetour {degreeBound : Nat}
 
 namespace Lines.DetourCache.Signed
 
-open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
+open Purelib.Curves.Hyperelliptic.Paths.OwnerLoopMonodromy (WindingOneLoop)
 
 variable
   {degreeBound : Nat}
@@ -1370,7 +1375,7 @@ comparison and complete numerical loop remain untouched.
     (reference : ∀ point, Grid.FromStates.ContainsVertex cached.val.1 point →
       WindingOneLoop (Paths.polynomial parameter) point)
     (prepared : Signed cached reference) :
-    Riemann.Topology.SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval
+    SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval
       (Geometry.move elimination circuit.first.regular
         (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter))) :=
   let heads := cached.components

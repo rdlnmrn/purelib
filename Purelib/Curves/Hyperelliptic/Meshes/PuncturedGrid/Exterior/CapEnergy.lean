@@ -29,9 +29,9 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurre
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
 import Purelib.Integration.Path.Dyadic.RadialTriangles
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.LiftedPuncturedGrid
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.LiftedPuncturedGrid
+import Purelib.Integration.Surface.PreparedSurfaceCoercivity
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapRefinement
 import Mathlib.Algebra.Ring.Defs
@@ -44,14 +44,16 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Meshes.PuncturedGridFaces
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Topology.PreparedSurfacePartitions
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Curves.Hyperelliptic.Topology.PreparedSurfacePartitions
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Tactic.Ring
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Geometry.Triangles.SignedArea
+
+open Purelib.Integration.Surface
 
 open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
@@ -86,11 +88,11 @@ open Purelib.Data.Rat
 open Purelib
 open Purelib.Geometry
 open Purelib.Integration
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 open Purelib.Topology.Polygon.Stokes
 
-open Purelib.Riemann.Normalization
+open Purelib.Curves.Hyperelliptic.Normalization
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -130,10 +132,10 @@ structure RegularPolynomialSample (refinement : CapRefinement.Refinement
     : ∀ face, coefficients face = sample.coefficient.eval (refinement.coordinates
     (parameters.mesh.mesh.triangulation.faces face).first)
   /-- The cached affine surface sample on the original refined triangulation. -/ surface :
-    Topology.PreparedSurfaceCoercivity.AffineSurfaceSample parameters.mesh.mesh.vertices.length
+    PreparedSurfaceCoercivity.AffineSurfaceSample parameters.mesh.mesh.vertices.length
     (Rectangle.Partition.PreparedBoxTriangulation.boxTriangles parameters.mesh.partition.leaves).length
   /-- The surface sample is constructed from these exact coordinates, values, coefficients and positive radius. -/
-    surface_eq : surface = Topology.PreparedSurfaceCoercivity.AffineSurfaceSample.ofVertices
+    surface_eq : surface = PreparedSurfaceCoercivity.AffineSurfaceSample.ofVertices
     parameters.mesh.mesh.triangulation
     refinement.coordinates values coefficients radius radius_positive
   /-- The cached affine energy is nonnegative on the original oriented refinement. -/ affine_nonnegative : 0 ≤
@@ -156,7 +158,7 @@ cache their affine surface energy bound. -/
   let values := Vector.Basic.vectorOfFn (fun vertex => sample.primitive.value.eval (refinement.coordinates vertex))
   let coefficients := Vector.Basic.vectorOfFn (fun face => sample.coefficient.eval (refinement.coordinates
     (parameters.mesh.mesh.triangulation.faces face).first))
-  let surface := Topology.PreparedSurfaceCoercivity.AffineSurfaceSample.ofVertices parameters.mesh.mesh.triangulation
+  let surface := PreparedSurfaceCoercivity.AffineSurfaceSample.ofVertices parameters.mesh.mesh.triangulation
     refinement.coordinates values coefficients radius radiusPositive
   have nonnegative : 0 ≤ surface.affineEnergy := by
     change 0 ≤ FiniteSum.Fin.sumFin (fun face => coordinateTriangleArea

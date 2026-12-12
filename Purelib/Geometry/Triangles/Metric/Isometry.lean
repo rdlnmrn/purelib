@@ -83,7 +83,6 @@ theorem transport_lifted (isometry : Gram.Isometry source target map)
       Lifted.transport isometry.parameterMap isometry.positive targetPositive.2 (corner.lifted sourcePositive) :=
   Lifted.ext (transport_direction isometry corner) rfl
 
-
 /-- A signed metric pullback identifies the full turn of an independently scanned affine corner.
 
 The original metric corner, coordinate matrix and positive parameter map

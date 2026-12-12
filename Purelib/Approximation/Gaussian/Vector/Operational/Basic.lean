@@ -27,11 +27,11 @@ each homology matrix, and proves that this finite fold is exactly the dual
 `periodMatrix` action.
 -/
 
-namespace Purelib.Riemann.Integration.LegendreFractionalWords
+namespace Purelib.Curves.Hyperelliptic.Integration.LegendreFractionalWords
 
 namespace FoldPreparations
 end FoldPreparations
-end Purelib.Riemann.Integration.LegendreFractionalWords
+end Purelib.Curves.Hyperelliptic.Integration.LegendreFractionalWords
 
 end
 

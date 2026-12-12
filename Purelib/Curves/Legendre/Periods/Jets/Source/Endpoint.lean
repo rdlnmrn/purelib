@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source
-public import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Request
+public import Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.Primitive.Request
 import Purelib.Curves.Legendre.PicardFuchs.Polynomials
 import Purelib.Curves.Legendre.Paths.Polynomial
 import Purelib.Data.Nat.Order
@@ -22,8 +22,8 @@ namespace Purelib.Curves.Legendre.Periods.Jets.Source
 open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point
 open Purelib.Curves.Legendre.PicardFuchs
 open Purelib.Data.Nat
 

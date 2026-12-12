@@ -1,13 +1,15 @@
 module
 
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Overlap
-import Purelib.RootIsolation.Power.Localization
-import Purelib.RootIsolation.Power.Track.Value
-import Purelib.RootIsolation.Track.Comparison.Refinement
-import Purelib.RootIsolation.Track.Rebase
+import Purelib.Roots.Power.Localization
+import Purelib.Roots.Power.Track.Value
+import Purelib.Roots.Track.Comparison.Refinement
+import Purelib.Roots.Track.Rebase
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 
-open Purelib.RootIsolation.Power
+open Purelib.Roots.Coherent
+
+open Purelib.Roots.Power
 
 /-!
 # Automatic ordinary overlaps at original nonzero infinity parameters
@@ -27,14 +29,13 @@ namespace Purelib.Curves.Superelliptic.Charts.Infinity.Overlap
 open Purelib
 open Purelib.Data
 open Purelib.Polynomial
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods (ObservationNeighborhood)
 open Purelib.Geometry.Rational (Box)
 
 variable {sheets : Nat}

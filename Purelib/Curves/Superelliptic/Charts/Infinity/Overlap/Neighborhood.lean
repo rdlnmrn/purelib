@@ -3,14 +3,16 @@ module
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Overlap.Point
 import Purelib.Curves.Superelliptic.Charts.Infinity.Variation
 import Purelib.Geometry.Rational.Box.Interior
-import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive
-import Purelib.RootIsolation.Track.Comparison
+import Purelib.Roots.Power.Track.Neighborhood.Coordinates.Progressive
+import Purelib.Roots.Track.Comparison
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 import Purelib.Data.Nat.Order
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Coherent
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Rational
@@ -18,7 +20,7 @@ open Purelib.Approximation.Rational
 open Purelib.Approximation
 open Purelib.Data.Rat.Fraction
 open Purelib.Geometry.Rational.Box.Square
-open Purelib.RootIsolation.Power
+open Purelib.Roots.Power
 
 /-!
 # Positive ordinary/infinity overlap regions from original point caches
@@ -39,14 +41,13 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry.Rational
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Readings.PreparedObservationNeighborhoods
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationNeighborhoods
 
 variable {sheets : Nat} {curve : Curve sheets} {sheet : Fin sheets} {point : Gaussian.Basic.Canonical}
   {pointInside : (curve.infinityInverseCoordinates sheet).box.Contains point} {nonzero : point ≠ 0}

@@ -12,7 +12,7 @@ import Purelib.Geometry.Projective.Line.Gaussian
 import Purelib.Measure.Distribution.Basic
 import Purelib.Data.Rat.Distance.Basic
 
-public import Purelib.CCL.Measure.Basic
+public import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Projective.Line.Basic
 public import Purelib.Measure.Distribution.Moments.Basic
 import Purelib.Measure.Distribution.Moments.Stability
@@ -38,6 +38,8 @@ distance-to-`omega` probe supplies its own `[0, 1]` range proof.
 
 namespace Purelib.Measure.CCL.EncodedPrefix
 
+open Purelib.Data.Rat.Fraction (Rational)
+
 open Purelib in
 open Purelib.Data in
 open Purelib.Data.CCL.Encoding in
@@ -48,7 +50,7 @@ theorem encodedSquaredSensitiveProbe_variance_eq_values
     (distribution : Measure.Distribution index)
     (fraction : index → GaussianInt.Fraction.Basic.SourceEncodingEncoderFracAlias)
     (numeratorNonzero : ∀ item, (fraction item).numerator ≠ 0)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (sensitive : Chordal.Probe.SquaredProbeSensitive probe factor) :
     distribution.variance (fun item => probe
         (Encoder.Blocks.encodeBlocks
@@ -93,10 +95,10 @@ theorem encodedSquaredProbe_variance_separation_le_requested
     (distribution : Measure.Distribution index)
     (fraction : index → GaussianInt.Fraction.Basic.SourceEncodingEncoderFracAlias)
     (numeratorNonzero : ∀ item, (fraction item).numerator ≠ 0)
-    (probe : Line.GaussianLine → CCL.Measure.Coordinate) (factor : CCL.Measure.Coordinate)
+    (probe : Line.GaussianLine → Rational) (factor : Rational)
     (factorPositive : 0 < factor)
     (sensitive : Chordal.Probe.SquaredProbeSensitive probe factor)
-    (epsilon : CCL.Measure.Coordinate) (epsilonPositive : 0 < epsilon)
+    (epsilon : Rational) (epsilonPositive : 0 < epsilon)
     (enough : ∀ atom, atom ∈ distribution.atoms →
       Budget.requiredSquaredProbeBlockCount epsilon factor ≤
         (Encoder.Blocks.encodeBlocks (fraction atom.item)
@@ -149,7 +151,7 @@ theorem encodedChordalOmegaProbe_variance_separation_le_requested
     (distribution : Measure.Distribution index)
     (fraction : index → GaussianInt.Fraction.Basic.SourceEncodingEncoderFracAlias)
     (numeratorNonzero : ∀ item, (fraction item).numerator ≠ 0)
-    (epsilon : CCL.Measure.Coordinate) (epsilonPositive : 0 < epsilon)
+    (epsilon : Rational) (epsilonPositive : 0 < epsilon)
     (enough : ∀ atom, atom ∈ distribution.atoms →
       Budget.requiredSquaredProbeBlockCount epsilon 2 ≤
         (Encoder.Blocks.encodeBlocks (fraction atom.item)

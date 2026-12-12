@@ -17,6 +17,7 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 import Purelib.Integration.Program.Gaussian.Arithmetic
+import Purelib.Approximation.Matrix.Operational.Named
 
 /-!
 # Whole-cell admission of synchronized singleton sources
@@ -46,7 +47,7 @@ open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Rational.Geometric
-open Purelib.Riemann.Periods
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed ScaledInverseCertificate)
 
 /-- The actual singleton source cells admit a physical coefficient throughout their same unit parameter interval.
 
@@ -575,8 +576,8 @@ private def outputs_equivalent (sourceAdmitted : source.Admits first)
     (targetGeometricOriginal : targetGeometric = target.geometric)
     (scale : Rational) (scaleOriginal : scale = 4 * (source.errorScale + target.errorScale))
     (nonnegative : 0 ≤ scale)
-    (before : Equivalence.NamedEquivalent sourceOutput.name (PeriodMatrix.geometricNamed sourceGeometric).name)
-    (after : Equivalence.NamedEquivalent targetOutput.name (PeriodMatrix.geometricNamed targetGeometric).name) :
+    (before : Equivalence.NamedEquivalent sourceOutput.name (geometricNamed sourceGeometric).name)
+    (after : Equivalence.NamedEquivalent targetOutput.name (geometricNamed targetGeometric).name) :
     Equivalence.NamedEquivalent sourceOutput.name targetOutput.name := by
   let middle := Comparison.geometricNamed_equivalent_of_samples_close sourceGeometric targetGeometric
     scale nonnegative (by
@@ -884,9 +885,9 @@ def scaled_observations_equivalent (factor : Canonical) (coefficient : CoherentN
     exact paid
   let coefficientCompared := Eq.ndrec
     (motive := fun retained : CoherentNamed => Equivalence.NamedEquivalent retained.name
-      (PeriodMatrix.geometricNamed exact).name)
+      (geometricNamed exact).name)
     (Coherent.Comparison.geometricExact_equivalent_exact factor).symm coefficientOriginal.symm
-  let multiplication := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+  let multiplication := ScaledInverseCertificate.coherentMul_equivalent_geometricMul
     coefficient sourceObservation.output exact sourceObservation.geometric
     coefficientCompared sourceObservation.comparison
   let middle := Comparison.geometricNamed_equivalent_of_samples_close product targetObservation.geometric
@@ -920,9 +921,9 @@ theorem scaled_observations_equivalent_original (factor : Canonical) (coefficien
           exact paid
         let coefficientCompared := Eq.ndrec
           (motive := fun retained : CoherentNamed => Equivalence.NamedEquivalent retained.name
-            (PeriodMatrix.geometricNamed exact).name)
+            (geometricNamed exact).name)
           (Coherent.Comparison.geometricExact_equivalent_exact factor).symm coefficientOriginal.symm
-        let multiplication := PeriodMatrix.ScaledInverseCertificate.coherentMul_equivalent_geometricMul
+        let multiplication := ScaledInverseCertificate.coherentMul_equivalent_geometricMul
           coefficient sourceObservation.output exact sourceObservation.geometric
           coefficientCompared sourceObservation.comparison
         let middle := Comparison.geometricNamed_equivalent_of_samples_close product targetObservation.geometric

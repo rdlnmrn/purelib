@@ -1,6 +1,6 @@
 module
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Ordinary
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples.Numerator
+import Purelib.Curves.Hyperelliptic.Readings.PreparedPrimitiveSamples.Numerator
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Norm.Basic
@@ -15,15 +15,15 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CanonicalEdgeValues
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
-import Purelib.Riemann.Meshes.GridLiftedMesh
-import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
-import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
-import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
+import Purelib.Curves.Hyperelliptic.Meshes.FramedPuncturedGrid
+import Purelib.Curves.Hyperelliptic.Meshes.GridLiftedMesh
+import Purelib.Roots.SquareRoot.Grid.LiftedVertices
+import Purelib.Roots.SquareRoot.Grid.RootEdgeBank
+import Purelib.Roots.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleChartRequests
-public import Purelib.Riemann.Periods.WeightedPeriods
+public import Purelib.Approximation.Budget.WeightedPeriods
 import Purelib.Data.Vector.Dependent
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -31,11 +31,12 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Topology.Surface.Sewing
+open Purelib.Approximation.Budget
 
 public section
 
@@ -49,14 +50,15 @@ open Purelib.Curves
 open Purelib.Data
 open Purelib.Data.Rat
 open Purelib
-open Purelib.Riemann
-open Purelib.RootIsolation
+open Purelib.Curves.Hyperelliptic
+open Purelib.Roots
 
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic.OddPowerDifferential (Ordinary)
-open Purelib.Riemann.Readings
+open Purelib.Curves.Hyperelliptic.Readings
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SignedFaceChartRequests
+open Purelib.Approximation.Budget
 
 /-- The original signed face correction is the finite index sum of its integer-weighted boundary values. -/
 private theorem faceValue_sum {count faces : Nat} (triangles : Fin faces → OrientedTriangle
@@ -103,7 +105,7 @@ structure SignedFaceChartRequest (mesh : Meshes.GridLiftedMesh.LiftedMesh vertic
       Fraction.Rational) (polynomial : Option (Ordinary curve.polynomial) := none) where
   /-- The requested whole signed correction target is positive. -/ positive : 0 < target
   /-- The retained finite coefficient bound for the actual original integer weights. -/ coefficients :
-    Periods.WeightedPeriods.Coefficients (Vector.Basic.vectorOfFn (fun index : Fin terms.length =>
+    WeightedPeriods.Coefficients (Vector.Basic.vectorOfFn (fun index : Fin terms.length =>
     terms[index.val].1))
   /-- The retained local triangle comparison allowance. -/ component : Fraction.Rational
   /-- The local allowance is the original coefficient-based target allocation. -/ component_eq : component =
@@ -135,7 +137,7 @@ comparison. -/
     (polynomial : Option (Ordinary curve.polynomial) := none) :
       SignedFaceChartRequest mesh terms differential domains
       target polynomial :=
-  let coefficients := Periods.WeightedPeriods.Coefficients.build (Vector.Basic.vectorOfFn (fun index : Fin
+  let coefficients := WeightedPeriods.Coefficients.build (Vector.Basic.vectorOfFn (fun index : Fin
     terms.length => terms[index.val].1))
   let component := coefficients.perComponent target
   let requests := Vector.DependentVector.ofFn (fun index : Fin terms.length =>
@@ -147,7 +149,7 @@ comparison. -/
 private theorem faceValue_component_le
     (value : OrientedEdge vertices.count → Gaussian.Basic.Canonical)
     (block : List (SewingRetraction.FaceTerm mesh.triangles.length))
-    (coefficients : Periods.WeightedPeriods.Coefficients (Vector.Basic.vectorOfFn (fun entry : Fin block.length =>
+    (coefficients : WeightedPeriods.Coefficients (Vector.Basic.vectorOfFn (fun entry : Fin block.length =>
       block[entry.val].1))) (component : Fraction.Rational)
     (bounded : ∀ entry : Fin block.length,
       Gaussian.Basic.Canonical.normSq (SewingRetraction.wordValue value
@@ -258,13 +260,13 @@ theorem comparison_accurate {polynomial : Option (Ordinary curve.polynomial)}
 
 /-- The exact coefficient mass of the retained signed occurrence list. -/
 def faceCoefficientMass (block : List (SewingRetraction.FaceTerm mesh.triangles.length)) : Fraction.Rational :=
-  (Periods.WeightedPeriods.Coefficients.build
+  (WeightedPeriods.Coefficients.build
     (Vector.Basic.vectorOfFn (fun entry : Fin block.length => block[entry.val].1))).mass
 
 /-- Both empty and nonempty signed occurrence lists have nonnegative coefficient mass. -/
 theorem faceCoefficientMass_nonnegative (block : List (SewingRetraction.FaceTerm mesh.triangles.length)) :
     0 ≤ faceCoefficientMass block :=
-  Periods.WeightedPeriods.Coefficients.mass_nonnegative _
+  WeightedPeriods.Coefficients.mass_nonnegative _
 
 /-- Pay a specified family from the original retained occurrence comparisons on the same surface.
 
@@ -286,7 +288,7 @@ def selectionPayment {polynomial : Option (Ordinary curve.polynomial)}
     {charge : Fraction.Rational //
       Gaussian.Norm.Basic.normSq (SewingRetraction.faceValue mesh.triangulation.faces
         (CanonicalEdgeValues.edgeValuation mesh readings.values) block) ≤ charge} := by
-  let coefficients := Periods.WeightedPeriods.Coefficients.build
+  let coefficients := WeightedPeriods.Coefficients.build
     (Vector.Basic.vectorOfFn (fun entry : Fin block.length => block[entry.val].1))
   have bounded (entry : Fin block.length) :
       Gaussian.Basic.Canonical.normSq (SewingRetraction.wordValue

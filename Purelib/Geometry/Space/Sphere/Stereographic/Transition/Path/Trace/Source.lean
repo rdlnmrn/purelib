@@ -1,5 +1,6 @@
 module
 
+import Purelib.Approximation.Matrix.Operational.Named
 public import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Path.Trace
 public import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Frame.Source
 public import Purelib.Integration.Program.Gaussian.Admission
@@ -9,6 +10,8 @@ import Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Tactic.Ring
+
+open Purelib.Approximation.Matrix.Operational.Named (geometricNamed)
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -41,7 +44,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
 open Purelib.Integration.Program
-open Purelib.Riemann.Periods
 
 variable {boundaries : Sector.Boundaries} {preparations : boundaries.Preparations}
 variable {metricPartials : Field.Expressions metric}
@@ -318,8 +320,8 @@ the imaginary unit. Exact finite samples derive their operational equality.
 def quotient_source_equivalent (programs circlePrograms : List RefinementProgram)
     (circlePrograms_eq : circlePrograms = programs.map (fun program => program.scale (⟨0, -1⟩ : Canonical)))
     (quotient physical : CoherentNamed) (quotientView physicalView : GeometricApproximation)
-    (quotientEquivalent : Equivalence.NamedEquivalent quotient.name (PeriodMatrix.geometricNamed quotientView).name)
-    (physicalEquivalent : Equivalence.NamedEquivalent physical.name (PeriodMatrix.geometricNamed physicalView).name)
+    (quotientEquivalent : Equivalence.NamedEquivalent quotient.name (geometricNamed quotientView).name)
+    (physicalEquivalent : Equivalence.NamedEquivalent physical.name (geometricNamed physicalView).name)
     (quotientSamples : ∀ stage, quotientView.sample stage = circlePrograms.foldr (fun program total =>
       ((program.scale (-2)).model stage).integralSample + total) 0)
     (physicalSamples : ∀ stage, physicalView.sample stage = programs.foldr (fun program total =>
@@ -346,9 +348,9 @@ def quotient_source_period (programs circlePrograms : List RefinementProgram)
     (circlePrograms_eq : circlePrograms = programs.map (fun program => program.scale (⟨0, -1⟩ : Canonical)))
     (quotient physical circle : CoherentNamed)
     (quotientView physicalView circleView : GeometricApproximation)
-    (quotientEquivalent : Equivalence.NamedEquivalent quotient.name (PeriodMatrix.geometricNamed quotientView).name)
-    (physicalEquivalent : Equivalence.NamedEquivalent physical.name (PeriodMatrix.geometricNamed physicalView).name)
-    (circleEquivalent : Equivalence.NamedEquivalent circle.name (PeriodMatrix.geometricNamed circleView).name)
+    (quotientEquivalent : Equivalence.NamedEquivalent quotient.name (geometricNamed quotientView).name)
+    (physicalEquivalent : Equivalence.NamedEquivalent physical.name (geometricNamed physicalView).name)
+    (circleEquivalent : Equivalence.NamedEquivalent circle.name (geometricNamed circleView).name)
     (quotientSamples : ∀ stage, quotientView.sample stage = circlePrograms.foldr (fun program total =>
       ((program.scale (-2)).model stage).integralSample + total) 0)
     (physicalSamples : ∀ stage, physicalView.sample stage = programs.foldr (fun program total =>

@@ -1,14 +1,16 @@
 module
 
 import Purelib.Algebra.FiniteSum.Fin
-public import Purelib.Riemann.Periods.PeriodMatrix.SampleBounds
-public import Purelib.Riemann.Readings.RawEnergyPerturbation
+public import Purelib.Approximation.Matrix.Operational.SampleBounds
+public import Purelib.Integration.Readings.RawEnergyPerturbation
 public import Purelib.Topology.Surface.Sewing.SewnEnergyBoundary.PeriodMatrix.Requests
 import Purelib.Data.Gaussian.Norm.Basic
 
 /-! # The signed cut energy of the original named period matrices -/
 
 namespace Purelib.Topology.Surface.Sewing.SewnEnergyBoundary
+
+open Purelib.Approximation.Matrix.Operational
 
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
 open Purelib.Approximation.Rational.Geometric
@@ -19,8 +21,9 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector unnormalizedEnergyForm)
-open Purelib.Riemann.Periods.PeriodMatrix (NamedMatrix sampledMatrix)
-open Purelib.Riemann.Readings.RawEnergyPerturbation
+open Purelib.Approximation.Matrix.Operational.Named (NamedMatrix sampledMatrix)
+open Purelib.Approximation.Matrix.Operational.Named.NamedMatrix (SampleBounds)
+open Purelib.Integration.Readings.RawEnergyPerturbation
   (rawEnergyMatrixTarget rawEnergyMatrixTarget_positive raw_energy_sub_selected_allowance_le)
 open Purelib.Topology.Polygon.Stokes (OrientedTriangle)
 open Purelib.Topology.Surface.Cut.BoundaryWord (ClosedCutWord)
@@ -42,7 +45,7 @@ public def prepareNamedEnergyComparison
     (weights : DependentVector prepared.PeriodCoefficients)
     (models : Vec (Vec RefinementProgram prepared.1.word.alphabet.count) dimension)
     (rates : Fin dimension → Fin prepared.1.word.alphabet.count → Rational)
-    (bounds : NamedMatrix.SampleBounds (prepared.namedMatrices count weights models).1
+    (bounds : SampleBounds (prepared.namedMatrices count weights models).1
       (prepared.namedMatrices count weights models).2)
     (floor : Nat) (allowance : Rational) (positive : 0 < allowance) :
     Search.Selection (namedMatrixComparisonScale prepared weights models rates) floor
@@ -66,7 +69,7 @@ public theorem namedMatrixEnergy_lower_at_selection (surfaces : EnergySurfaces p
     (weights : DependentVector prepared.PeriodCoefficients)
     (models : Vec (Vec RefinementProgram prepared.1.word.alphabet.count) dimension)
     (rates : Fin dimension → Fin prepared.1.word.alphabet.count → Rational)
-    (bounds : NamedMatrix.SampleBounds (prepared.namedMatrices count weights models).1
+    (bounds : SampleBounds (prepared.namedMatrices count weights models).1
       (prepared.namedMatrices count weights models).2)
     {floor stage : Nat} {allowance : Rational} (positive : 0 < allowance)
     (selection : Search.Selection (namedMatrixComparisonScale prepared weights models rates) floor

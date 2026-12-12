@@ -1,12 +1,14 @@
 module
 
 import Purelib.Polynomial.Approximation.Gaussian.Residual.Localization
-import Purelib.Riemann.RootContinuation.CoherentRoot.Arithmetic
+import Purelib.Roots.Coherent.CoherentRoot.Arithmetic
 import Purelib.Approximation.Gaussian.Division.Prepared.Decision.Laws
 import Purelib.Data.Gaussian.Field
 meta import Purelib.Polynomial.Approximation.Gaussian.Residual.Localization
 meta import Purelib.Approximation.Gaussian.Division.Prepared.Decision.Laws
 meta import Purelib.Data.Gaussian.Field
+
+open Purelib.Roots.Coherent
 
 /-! # Reusable quantitative residuals on exact, original root and arithmetic channels -/
 
@@ -18,7 +20,6 @@ open Purelib.Polynomial.Approximation.Gaussian (Residual)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.RootContinuation
 
 example {polynomial : CoefficientPolynomial} {channel : CoherentNamed} (residual : Residual polynomial channel) :
     Equivalence.NamedEquivalent

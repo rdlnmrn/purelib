@@ -3,20 +3,20 @@ module
 public import scripts.checkpoint.CoherentRootSamples
 import scripts.checkpoint.InitialExtraction
 import Purelib.Data.List.DependentProduct
-import Purelib.Riemann.RootContinuation.CoherentRoot.Multiplicity.Separation
+import Purelib.Roots.Coherent.CoherentRoot.Multiplicity.Separation
 import Init.System.IO
-import Purelib.RootIsolation.FTA.Squarefree.Preparation
+import Purelib.Roots.FTA.Squarefree.Preparation
 import Purelib.Approximation.Rational.SquareRoot.Radius.Dyadic
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Polynomial.Approximation.Gaussian.Residual.Localization
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive
 import Purelib.Tactic.QuotientFreeOmega
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Localization
+public import Purelib.Roots.Coherent.CoherentRoot.Localization
 public import Purelib.Polynomial.Approximation.Gaussian.Localization.Selection
-import Purelib.RootIsolation.Exact.Ownership.Replay
-import Purelib.RootIsolation.Newton.Restart.Seed.State
-import Purelib.RootIsolation.Newton.Restart.Seed.Track
-public import Purelib.RootIsolation.Track.Newton.Canonical
+import Purelib.Roots.Exact.Ownership.Replay
+import Purelib.Roots.Newton.Restart.Seed.State
+import Purelib.Roots.Newton.Restart.Seed.Track
+public import Purelib.Roots.Track.Newton.Canonical
 import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor
 import Purelib.Geometry.Rational.Box.Band.Basic
 import Purelib.Geometry.Rational.Box.Refinement
@@ -27,6 +27,8 @@ meta import Purelib.Elab.ConstructiveInjectivity
 public import Purelib.Approximation.Gaussian.Provenance.Algebraic.Comparison
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Union
 
+open Purelib.Roots.Coherent
+
 /-! # Saved original localization and selected-root comparison requests -/
 
 public section
@@ -34,17 +36,16 @@ public section
 namespace RootSelectionCheckpoint
 
 open Purelib
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Residual
+open Purelib.Roots
+open Purelib.Roots.Residual
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Bounds
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.RootContinuation.CoherentRoot
-open Purelib.Riemann.RootContinuation.CoherentRoot.Localization
+open Purelib.Roots.Coherent.CoherentRoot
+open Purelib.Roots.Coherent.CoherentRoot.Localization
 open Purelib.Approximation.Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
-open Purelib.RootIsolation.Newton.Restart
+open Purelib.Roots.Newton.Restart
 open Purelib.System.FilePath (join)
 open Purelib.Geometry.Rational.Box.Band.Basic (BandBox)
 open Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor (anchorNewtonCenter)
@@ -506,7 +507,7 @@ open Purelib.Polynomial.Approximation.Gaussian.Localization
 open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive
   (PositiveEntry positiveEntries unitValue CoprimePairs)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
-open Purelib.RootIsolation.Residual.Multiplicity (Factor Family)
+open Purelib.Roots.Residual.Multiplicity (Factor Family)
 open Purelib.Approximation.Rational.SquareRoot.Radius
 open CoherentRoot.Multiplicity (Realization)
 open CoherentRoot.Multiplicity renaming Family -> RootFamily

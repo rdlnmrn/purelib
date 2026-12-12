@@ -5,23 +5,16 @@ import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Gaussian.Corners
-import Purelib.Integration.Energy.Polygon
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Polynomial.Geometry.Grid.CellBoundary.Subdivision
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
-public import Purelib.Riemann.Topology.TriangulatedPartition
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
-import Purelib.Riemann.Topology.PreparedSurfacePartitions
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -53,8 +46,6 @@ open Purelib.Geometry.Rational.Box.Gaussian
 
 open Purelib.Geometry.Rectangle.Partition
 
-open Purelib.Integration.Energy
-
 open Purelib.Topology.Mesh
 
 open Purelib.Topology.Polygon
@@ -73,11 +64,9 @@ open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
 open Purelib.Geometry.Rational.Box.Gaussian.Corners (lowerLeft lowerRight upperLeft upperRight)
-open Purelib.Integration.Energy.Polygon (energyPrimitivePoint)
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions (midpoint halfLower halfUpper cells child)
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation (boxTriangles lowerTriangle upperTriangle)
-open Purelib.Riemann.Topology (TriangulatedPartition)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 /-- Left-to-right trapezoidal boundary contribution on a dyadic horizontal side. Only the displayed finite vertex values
@@ -277,68 +266,5 @@ theorem sumCoordinateWedges_boxTriangles (primitive : Canonical -> PrimitivePoin
         sumCoordinateWedges, inductionHypothesis,
         sumBoxBoundaries]
       rw [<- add_assoc, coordinateWedge_box]
-
-namespace TriangulatedPartition
-
-/-- Exact geometric identification of the computed boundary *sum* with the four refined outer sides, for every shared
-coordinate primitive assignment. This does not assert equality of the boundary lists or a global period word. -/
-theorem boundaryArea_eq_rectangleBoundary {depth : Nat} (surface : TriangulatedPartition depth)
-    (primitive : Canonical -> PrimitivePoint) :
-    Stokes.edgeListArea (fun vertex => primitive (surface.mesh.coordinate vertex)) surface.mesh.triangulation.boundary =
-      rectangleBoundary primitive depth surface.partition.parent := by
-  rw [<- surface.mesh.wedgeSum_eq_boundaryArea]
-  calc
-    _ = FiniteSum.Fin.sumFin (fun index : Fin (boxTriangles surface.partition.leaves).length =>
-        coordinateWedge primitive
-          (boxTriangles surface.partition.leaves)[index.val]) := by
-      apply FiniteSum.Fin.sumFin_congr
-      intro index
-      have coordinates := surface.mesh.face_coordinates index
-      unfold coordinateWedge
-      dsimp only
-      rw [coordinates.1, coordinates.2.1, coordinates.2.2]
-    _ = sumCoordinateWedges primitive
-      (boxTriangles surface.partition.leaves) :=
-      (sumCoordinateWedges_eq_sumFin _ _).symm
-    _ = sumBoxBoundaries primitive surface.partition.leaves :=
-      sumCoordinateWedges_boxTriangles _ _
-    _ = rectangleBoundary primitive depth surface.partition.parent :=
-      by
-      rw [surface.partition.leaves_eq, sumBoxBoundaries_cells]
-
-/-- The cached error-controlled energy sample uses that same geometric exterior boundary; no separate
-boundary-identification witness is needed. -/
-theorem affineSample_boundaryArea {depth : Nat} (surface : TriangulatedPartition depth)
-    (primitive : Canonical -> Canonical)
-    (coefficient : Fin (boxTriangles surface.partition.leaves).length ->
-      Canonical)
-    (radius : Fraction.Rational) (positive : 0 < radius) :
-    (surface.affineSample (fun vertex => primitive (surface.mesh.coordinate vertex))
-      coefficient radius positive).boundaryArea =
-        rectangleBoundary (fun point => energyPrimitivePoint
-          (primitive point)) depth surface.partition.parent :=
-  boundaryArea_eq_rectangleBoundary surface
-    (fun point => energyPrimitivePoint (primitive point))
-
-/-- The computed affine energy, after paying all computed local errors, is bounded by the energy on the actual
-subdivided outer sides. Establishing smallness of those errors for prepared integrals remains the analytic step. -/
-theorem affineSample_energy_le_rectangleBoundary {depth : Nat} (surface : TriangulatedPartition
-  depth)
-    (primitive : Canonical -> Canonical)
-    (coefficient : Fin (boxTriangles surface.partition.leaves).length ->
-      Canonical)
-    (radius : Fraction.Rational) (positive : 0 < radius) :
-    let sample := surface.affineSample (fun vertex => primitive (surface.mesh.coordinate vertex))
-      coefficient radius positive
-    sample.affineEnergy - sample.errorBudget <=
-      (rectangleBoundary (fun point => energyPrimitivePoint
-        (primitive point)) depth surface.partition.parent).im / 4 := by
-  have bounded := (surface.affineSample (fun vertex => primitive (surface.mesh.coordinate vertex))
-    coefficient radius positive).affineEnergy_sub_errorBudget_le_boundaryEnergy
-  rw [affineSample_boundaryArea
-    surface primitive coefficient radius positive] at bounded
-  exact bounded
-
-end TriangulatedPartition
 
 end Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary

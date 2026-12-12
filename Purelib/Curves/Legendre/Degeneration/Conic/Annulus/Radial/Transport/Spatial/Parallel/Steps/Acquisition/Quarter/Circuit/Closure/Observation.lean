@@ -1,9 +1,11 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Circuit.Closure
-import Purelib.Riemann.Paths.OwnerTraceReadings.Observation
+import Purelib.Roots.OwnerTraceReadings.Observation
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation.OwnerPath
 import Purelib.Data.Rat.AccuracyRequest
+
+open Purelib.Roots.SquareRoot
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Primitive observations on the actual paid circuit's closing join
@@ -30,8 +32,8 @@ open Purelib.Curves.Hyperelliptic.Differentials
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
-open Purelib.Riemann.Meshes
-open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
+open Purelib.Curves.Hyperelliptic.Meshes
+open Purelib.Roots.OwnerTracePath (OwnerPath)
 
 variable {site : Fin 2} {parameter : Canonical}
 variable {circuit : Transport.Circuit site parameter}

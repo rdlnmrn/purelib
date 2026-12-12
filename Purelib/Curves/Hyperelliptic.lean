@@ -1,5 +1,6 @@
 module
 
+public import Purelib.Curves.Hyperelliptic.BilinearRelations.Certificate
 public import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBankReplay
 public import Purelib.Curves.Hyperelliptic.Charts.Infinity
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.BoundaryArea
@@ -45,7 +46,7 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedC
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedCapPaths
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.RequestedEnergy
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.WeightedPeriodTrace
-public import Purelib.Riemann.Branches.ContainedPreparedPolynomialSheets
+public import Purelib.Curves.Hyperelliptic.Branches.ContainedPreparedPolynomialSheets
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveComparison
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.QueryNegation
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.RootComparison
@@ -81,9 +82,11 @@ public import Purelib.Curves.Hyperelliptic.Family
 public import Purelib.Curves.Hyperelliptic.GaussManin.Connection
 public import Purelib.Curves.Hyperelliptic.GaussManin.Transport
 public import Purelib.Curves.Hyperelliptic.PicardLefschetz
+public import Purelib.Curves.Hyperelliptic.Periods.CurveFirstBilinearRelation
 public import Purelib.Curves.Hyperelliptic.Periods.MixedOrderedBilinear
 public import Purelib.Curves.Hyperelliptic.Periods.Normalization.CurveOrderedDeterminantRequest
 public import Purelib.Curves.Hyperelliptic.Periods.Normalization.ZeroTail
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodTheorem
 
 /-!
 # Hyperelliptic curve constructions (`m = 2` specialization)

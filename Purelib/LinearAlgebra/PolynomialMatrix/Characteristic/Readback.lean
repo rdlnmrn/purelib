@@ -1,7 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Realization
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Family
+public import Purelib.Roots.Coherent.CoherentRoot.Family
 import Purelib.Data.List.Map
 import Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -18,8 +18,8 @@ open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian.Squarefree
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
 open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic (PositiveContext)
-open Purelib.RootIsolation
-open Purelib.Riemann.RootContinuation.CoherentRoot (Family CertifiedName)
+open Purelib.Roots
+open Purelib.Roots.Coherent.CoherentRoot (Family CertifiedName)
 
 /-- The retained root-cache type for one actual returned factor.
 

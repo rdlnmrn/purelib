@@ -1,8 +1,7 @@
 module
 
 public import Purelib.Curves.Superelliptic.Branches.BoundarySubdivision.Indexed
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Endpoints
-import Purelib.Riemann.Branches.ClearSheetContinuation
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Endpoints
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 
@@ -21,8 +20,8 @@ open Purelib.Geometry.Rational.Affine
 open Purelib.Geometry.Rational.Polygon.Collar
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.RootIsolation
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Roots
+open Purelib.Polynomial.ClearSheetContinuation
 open Framed (ChartDomains)
 
 variable {sheets : Nat}

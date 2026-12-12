@@ -1,21 +1,29 @@
 module
+public import Purelib.Integration.Energy.Polygon
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Basic
 import Purelib.Integration.Energy.Polygon
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
-import Purelib.Riemann.Meshes.RectangularObservationMesh
-import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Riemann.Periods.BilinearCombination
-public import Purelib.Riemann.Readings.RectangularClippedLocalBoundary
+import Purelib.Geometry.Rectangle.Partition.RectangularObservationMesh
+import Purelib.Approximation.InverseRootPolynomial
+import Purelib.Integration.InverseModel.RectangularInverseModels
+import Purelib.Topology.Surface.Sewing.BilinearCombination
+public import Purelib.Integration.Readings.RectangularClippedLocalBoundary
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Integration.Polynomial.Rectangle.ClippedBoundaryCombination
+
+open Purelib.Integration.InverseModel
+
+open Purelib.Approximation
+
+open Purelib.Polynomial.Dense.Gaussian
 
 open Purelib.Data.Gaussian.Basic (conj)
 
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.Periods.BilinearCombination (sumFin_pair_add sumFin_pair_sub sumFin_pair_zero)
+open Purelib.Geometry.Rectangle.Partition
+open Purelib.Topology.Surface.Sewing.BilinearCombination (sumFin_pair_add sumFin_pair_sub sumFin_pair_zero)
 
 public section
 
@@ -48,7 +56,8 @@ open Purelib.Algebra in
 open Purelib.Data.Gaussian in
 open Purelib.Integration in
 open Purelib.Integration.Polynomial in
-open Purelib.Riemann.Periods in
+open Purelib.Curves.Hyperelliptic.Periods in
+open Purelib.Topology.Surface.Sewing in
 open Purelib.Topology.Polygon in
 /-- The energy area of a finite linear combination expands into conjugate-left times right coefficient pair areas.
 
@@ -122,7 +131,6 @@ open Purelib.Data.Gaussian
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Integration
 open Purelib.Integration.Polynomial
-open Purelib.Riemann.Normalization
 /-- The dyadic horizontal energy boundary distributes over the original coefficient family and its conjugate.
 
 The dyadic split keeps the original endpoints and fixed vertical coordinate. Every ordered coefficient pair contributes
@@ -189,15 +197,13 @@ end Purelib.Integration.Polynomial.Rectangle.ClippedEnergyCombination.PreparedBo
 namespace Purelib.Integration.Polynomial.Rectangle.ClippedEnergyCombination.ObservationPieces
 
 attribute [local congr] Purelib.Algebra.FiniteSum.Fin.sumFin_congr
-variable {columns rows count : Nat} {geometry : Purelib.Riemann.Normalization.RectangularInverseModels.Geometry columns
+variable {columns rows count : Nat} {geometry : RectangularInverseModels.Geometry columns
   rows}
 
 open Purelib.Algebra in
 open Purelib.Data.Gaussian in
 open Purelib.Integration in
 open Purelib.Integration.Polynomial in
-open Purelib.Riemann.Meshes in
-open Purelib.Riemann.Normalization in
 /-- The retained observation pieces' local energy boundary is the double weighted sum of pair boundaries.
 
 The original pieces, polynomial values and subdivision depth are shared by every term, with conjugation applied only to

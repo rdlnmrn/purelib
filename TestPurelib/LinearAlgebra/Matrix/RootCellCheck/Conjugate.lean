@@ -13,14 +13,14 @@ import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate.Translation.Sy
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate.Tensor
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate.Tensor.Bounds
 import Purelib.System.IO
-import Purelib.RootIsolation.Newton.Extraction.Source
-import Purelib.RootIsolation.Newton.Extraction.Source.Replay
-import Purelib.RootIsolation.Newton.Extraction.Geometry
-import Purelib.RootIsolation.Newton.Band.State
-import Purelib.RootIsolation.State.WindingOne.Raw
-import Purelib.RootIsolation.Subdivision.Raw.Grid.Elimination
-import Purelib.RootIsolation.Subdivision.Raw.Selection
-import Purelib.RootIsolation.Newton.Search.Dyadic
+import Purelib.Roots.Newton.Extraction.Source
+import Purelib.Roots.Newton.Extraction.Source.Replay
+import Purelib.Roots.Newton.Extraction.Geometry
+import Purelib.Roots.Newton.Band.State
+import Purelib.Roots.State.WindingOne.Raw
+import Purelib.Roots.Subdivision.Raw.Grid.Elimination
+import Purelib.Roots.Subdivision.Raw.Selection
+import Purelib.Roots.Newton.Search.Dyadic
 
 /-! Bounded execution of classified interior cell preparations. -/
 
@@ -33,15 +33,15 @@ open Purelib.LinearAlgebra renaming Matrix → MatrixOwner
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.LinearAlgebra.Matrix.Determinant.Coherent (Reading)
 open Purelib.LinearAlgebra.SpectralFlow.Clusters
-open Purelib.Riemann.RootContinuation.CoherentRoot
-open Purelib.RootIsolation
-open Purelib.RootIsolation.Newton.Extraction.Source
+open Purelib.Roots.Coherent.CoherentRoot
+open Purelib.Roots
+open Purelib.Roots.Newton.Extraction.Source
 open Purelib.Polynomial
 open Purelib.Polynomial.Approximation.Gaussian
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Provenance
 open Dense.Gaussian.Squarefree
-open Purelib.RootIsolation.FTA.Positive
+open Purelib.Roots.FTA.Positive
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)

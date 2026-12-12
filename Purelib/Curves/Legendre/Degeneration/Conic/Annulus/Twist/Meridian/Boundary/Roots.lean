@@ -1,12 +1,12 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Meridian.Boundary
-public import Purelib.Riemann.RootContinuation.FixedRootBoxPath.Preparation.Reading
+public import Purelib.Roots.Continuation.FixedRootBoxPath.Preparation.Reading
 public import Purelib.Curves.Legendre.Degeneration.Conic
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Meridian.Cofactor
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Variation
 import Purelib.Curves.Legendre.Degeneration.UnitRoot
-import Purelib.RootIsolation.SquareRoot.Owner.Transport
+import Purelib.Roots.SquareRoot.Owner.Transport
 import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
 import Purelib.Data.Gaussian.Norm.Product
 import Purelib.Data.Gaussian.Norm.Power
@@ -14,6 +14,8 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+
+open Purelib.Roots.Continuation
 
 /-! # Signed roots along meridian transport fixing the large boundary coordinates
 
@@ -34,8 +36,7 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Fraction.Order
-open Purelib.Riemann.RootContinuation
-open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
+open Purelib.Roots.SquareRoot.Continuation.SquareRootContinuationChain (Owner)
 
 variable {site : Fin 2} {parameter : Canonical} (original : Point site parameter)
     (regular : parameter ≠ criticalValue site)
@@ -294,7 +295,7 @@ theorem path_point (time : Fraction.Rational) : actualPath.point time = cofactor
 /-- Reindex the same queried Owner through its whole cofactor-path factory. -/
 def unit (time : Fraction.Rational) (reading : FixedRootBoxPath.Preparation.Reading actualPath time) :
     Owner (cofactor original time) :=
-  RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter
+  Roots.SquareRoot.Owner.Transport.castOwnerParameter
     (path_point original regular bound inside source budget movement factory time) reading.owner
 
 /-- The reindexed query retains its actual refinement into the original signed source box. -/
@@ -302,7 +303,7 @@ theorem unit_refines (time : Fraction.Rational) (reading : FixedRootBoxPath.Prep
     (unit original regular bound inside source budget movement factory time reading).track.initial.box.Refines
       source.track.initial.box := by
   unfold unit
-  rewrite [RootIsolation.SquareRoot.Owner.Transport.castOwnerParameter_initial_box]
+  rewrite [Roots.SquareRoot.Owner.Transport.castOwnerParameter_initial_box]
   exact reading.refines
 
 /-- Construct the cubic Lift from the same supplied queried cofactor Owner. -/

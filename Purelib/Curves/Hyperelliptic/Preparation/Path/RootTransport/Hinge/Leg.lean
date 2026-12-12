@@ -14,7 +14,7 @@ open Purelib.Data.Rat (Interval)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational
 open Purelib.Polynomial.Dense.Bivariate
-open Purelib.RootIsolation.Owner.Family.Basic (OwnerFamily)
+open Purelib.Roots.Owner.Family.Basic (OwnerFamily)
 
 variable {family : Basic.DenseBivariate Canonical} {origin direction nextOrigin nextDirection : Canonical}
   {interval nextInterval : Interval.Bounds}

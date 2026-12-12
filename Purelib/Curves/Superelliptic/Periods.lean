@@ -4,16 +4,16 @@ public import Purelib.Approximation.Matrix
 public import Purelib.Curves.Superelliptic.Basic
 public import Purelib.Curves.Superelliptic.Differentials.Basic
 public import Purelib.LinearAlgebra.Gaussian.QuadraticForm
-public import Purelib.Riemann.Integration.RawEnergyTail
-public import Purelib.Riemann.Periods.PeriodMatrix
-public import Purelib.Riemann.Periods.PeriodMatrix.SynchronizedQuotient
-public import Purelib.Riemann.Periods.PeriodMatrix.SynchronizedQuotient.Requests
-public import Purelib.Riemann.Readings.NamedMatrixActionBound
-public import Purelib.Riemann.Readings.PreparedObservationCoercivity
+public import Purelib.Integration.Rectangular.RawEnergyTail
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix.SynchronizedQuotient
+public import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix.SynchronizedQuotient.Requests
+public import Purelib.Integration.Periods.NamedMatrixActionBound
+public import Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity
 import Purelib.Approximation.Matrix.Operational.Bilinear
 import Purelib.Curves.Superelliptic.Periods.DegreeOne
 import Purelib.Curves.Superelliptic.Periods.HigherDegree
-import Purelib.Riemann.Periods.PeriodMatrix.SynchronizedQuotient.Comparison
+import Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix.SynchronizedQuotient.Comparison
 import Purelib.Tactic.QuotientFreeOmega
 
 /-!
@@ -34,13 +34,13 @@ open Purelib.LinearAlgebra.Gaussian.Energy (gaussianVectorOfRational)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm
   (NonzeroVector RationalVector imaginaryQuadraticForm)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Riemann.Integration (RawEnergyTail)
-open Purelib.Riemann.Integration.ScalarTailLower (ScalarTailLowerCertificate)
-open Purelib.Riemann.Periods.PeriodMatrix
+open Purelib.Curves.Hyperelliptic.Integration (RawEnergyTail)
+open Purelib.Curves.Hyperelliptic.Integration.ScalarTailLower (ScalarTailLowerCertificate)
+open Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix
   (MatrixEquivalent NamedMatrix ScaledInverseCertificate TailSynchronizedPreparation TailSynchronizedReading
     matrixMul normalize prepareTailSynchronizedQuotient prepareTailSynchronizedReading transpose)
-open Purelib.Riemann.Readings.NamedMatrixActionBound (UniformActionBound)
-open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
+open Purelib.Curves.Hyperelliptic.Readings.NamedMatrixActionBound (UniformActionBound)
+open Purelib.Curves.Hyperelliptic.Readings.PreparedObservationCoercivity (coefficientNormSq)
 
 /-- View any bounded superelliptic curve under the default `DegreeCertificate` shape while preserving
 its exact defining polynomial, squarefree certificate, and differential dimension definitionally. -/
@@ -199,8 +199,8 @@ private def rawEnergyZero {n : Nat} (hZero : n = 0) (a b : NamedMatrix n) : RawE
   refine ⟨0, 1, by decide, fun stage _ c => ?_⟩
   have hL : coefficientNormSq c = 0 := rfl
   have hR : Purelib.LinearAlgebra.Gaussian.Energy.unnormalizedEnergyForm c
-      (Purelib.Riemann.Periods.PeriodMatrix.sampledMatrix a stage)
-      (Purelib.Riemann.Periods.PeriodMatrix.sampledMatrix b stage) = 0 :=
+      (Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix.sampledMatrix a stage)
+      (Purelib.Curves.Hyperelliptic.Periods.PeriodMatrix.sampledMatrix b stage) = 0 :=
     Purelib.LinearAlgebra.Gaussian.Energy.unnormalizedEnergyForm_eq_zero_of_aPeriods_zero _ _ _
       fun i => Fin.elim0 i
   rw [hL, hR]

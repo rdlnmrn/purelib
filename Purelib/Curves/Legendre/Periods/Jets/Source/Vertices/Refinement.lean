@@ -1,8 +1,10 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Vertices
-public import Purelib.Riemann.RootContinuation.RootOwnerCommonRefinement
+public import Purelib.Roots.Continuation.RootOwnerCommonRefinement
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
+
+open Purelib.Roots.Continuation
 
 /-! # Actual common refinements for original source branches
 
@@ -20,8 +22,7 @@ open Purelib
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint)
-open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.Riemann.RootContinuation
+open Purelib.Curves.Hyperelliptic.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 
 variable {parameter point : Canonical} {firstCount lastCount : Nat}
 variable {firstPatch : ContinuedNeighborhood (Paths.polynomial parameter) firstCount}

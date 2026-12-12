@@ -8,8 +8,7 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideNeighborConsistency
-import Purelib.Riemann.Meshes.GridLiftedDualSteps
-import Purelib.Riemann.Meshes.PuncturedGridFaces
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGridFaces
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingPairSums
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SplitLocations
@@ -18,7 +17,7 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Tactic.QuotientFreeOmega
 
-open Purelib.Riemann.Meshes
+open Purelib.Curves.Hyperelliptic.Meshes
 
 /-! Exact finite selection of regular and physical side contributions. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NeighborPerimeterSums
@@ -26,7 +25,7 @@ public section
 open Purelib.Algebra
 open Purelib.Curves
 open Purelib.Data
-open Purelib.Riemann
+open Purelib.Curves.Hyperelliptic
 
 namespace BranchCellBank.PuncturedFaces
 

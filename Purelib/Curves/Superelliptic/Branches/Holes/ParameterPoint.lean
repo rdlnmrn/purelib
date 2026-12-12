@@ -2,7 +2,6 @@ module
 
 public import Purelib.Curves.Superelliptic.Branches.Holes.Sampling
 import Purelib.Curves.Superelliptic.Branches.Holes.Overlap
-import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Curves.Superelliptic.Branches.MeshCoords
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Rational.Geometric.Search
@@ -46,7 +45,7 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 open Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box (largeSquareBox)
-open Purelib.RootIsolation
+open Purelib.Roots
 open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Equivalence (Comparison NamedEquivalent)
 open Purelib.Approximation.Rational.Geometric
@@ -55,7 +54,7 @@ open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.Riemann.Branches.ClearSheetContinuation
+open Purelib.Polynomial.ClearSheetContinuation
 open Framed (ChartDomains)
 
 variable {capSquare : Purelib.Geometry.Rational.Box}

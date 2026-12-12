@@ -8,8 +8,8 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 public import Purelib.Integration.Path.NoisyPathArea
 import Purelib.Integration.Path.WeightedPathComparison
-import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
+import Purelib.Integration.Periods.CenteredBilinearPath
+import Purelib.Topology.Surface.Boundary.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Integration.Path.OwnedPathComparison
 import Purelib.Data.Rat.Fraction
@@ -17,6 +17,8 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Integration.Periods
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -27,13 +29,11 @@ namespace Purelib.Integration.Path.HomogeneousOwnedPathComparison
 
 open Purelib.Integration.Path.NoisyPathArea (LengthErrorBudget)
 
-
 open Purelib.Algebra in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
-open Purelib.Riemann.Periods in
-open Purelib.Riemann.Readings in
+open Purelib.Topology.Surface.Boundary in
 open Purelib.Topology.Polygon in
 /-- Compare owned and fixed centered areas while retaining the common nonnegative mass factor.
 

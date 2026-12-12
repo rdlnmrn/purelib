@@ -2,8 +2,8 @@ module
 
 public import Purelib.Curves.Superelliptic.Infinity.Radial
 public import Purelib.Curves.Superelliptic.Branches.MeshBoundary.Parameters.Homotopy.Circuit
-public import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Intervals
-import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Interpolation
+public import Purelib.Roots.Progressive.Power.Unit.Circuit.Loop.Intervals
+import Purelib.Polynomial.ClearSheetContinuation.Subdivision.Interpolation
 
 /-! # A reflected bottom comparison column with the original reference clock held at one -/
 
@@ -16,9 +16,9 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Gaussian.UnitCircle
 open Purelib.Geometry.Rational
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
-open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit
-open Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop
+open Purelib.Polynomial.ClearSheetContinuation (Subdivision)
+open Purelib.Roots.Progressive.Power.Unit.Circuit
+open Purelib.Roots.Progressive.Power.Unit.Circuit.Loop
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.Meshes.Incidence
 open BoundaryPreparation.FrameSources
 open SourceOccurrences (ReciprocalReflection)
@@ -36,7 +36,7 @@ variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
 /-- Retagging an indexed fibre along a scalar equality retains the whole original fibre. -/
 private theorem pointFibre_cast_heq {lower upper : Purelib.Data.Rat.Fraction.Rational}
     {degree : Purelib.Data.Nat.Positive.RootDegree}
-    {budget : Purelib.RootIsolation.Power.Frame.Preparation.Budget lower upper degree}
+    {budget : Purelib.Roots.Power.Frame.Preparation.Budget lower upper degree}
     {first last : Canonical} (read : first = last) (fibre : PointFibre budget last) :
     HEq (Eq.mpr (congrArg (PointFibre budget) read) fibre) fibre := by
   cases read
