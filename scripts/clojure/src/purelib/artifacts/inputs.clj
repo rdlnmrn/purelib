@@ -186,10 +186,9 @@
                                   futures))
                           (mapv #(load-module-entry context search % include-ir? ir-imports? contexts? packages (boolean retained-context))
                                 frontier))
-                next-frontier (transient [])
+                next-frontier (into [] (comp (mapcat :dependencies) (filter #(.add seen %))) entries)
                 next-nodes
                 (reduce (fn [acc {:keys [name module parts ir-parts ir-path dependencies package-value context-value]}]
-                          (run! (fn [dep] (when (.add seen dep) (conj! next-frontier dep))) dependencies)
                           (.addAll regions (.-roots ^purelib.artifacts.imports.Module module))
                           (when (seq ir-parts) (.addAll regions ir-parts))
                           (.add rows {:name name :imports dependencies :files (mapv :path parts)
@@ -198,7 +197,7 @@
                           (when contexts? (.add contexts context-value))
                           (assoc acc name {:parts parts :ir-parts (mapv pin ir-parts) :ir-path ir-path :imports dependencies}))
                         nodes entries)]
-            (recur (persistent! next-frontier) next-nodes))))
+            (recur next-frontier next-nodes))))
       (finally
         (when executor
           (.shutdownNow executor)

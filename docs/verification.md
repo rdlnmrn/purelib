@@ -297,12 +297,23 @@ Verification manifests live under `.lake/verification/`. GitHub Actions CI
 non-draft PRs targeting `master`, and manual dispatches. First, the `build` job
 runs `verifyAxioms verifyTooling verifyModules` followed by `verifyRegressions`
 (using one worker on runners with four or fewer CPUs so each native regression
-mode gets dedicated CPU time within its watchdog) and caches the built Lean
-artifacts. Once `build` succeeds, a two-job `modular` matrix runs
-`verifyModularConLeche` and `verifyModularConRon` in parallel, restoring the
-exact compiled artifacts from `build` (with no redundant Lean compilation) plus
-each checker's own modular pass cache (saved even on timeout so partial cold
-progress is retained). The final `Build and audit` job requires `build` and both
-modular checker jobs to succeed. Each job saves the checked SDK and pinned
-checker installations after setup, and uploads logs and timings under
-`.lake/verification/full/`, `.lake/module-times/`, and `.lake/ci-logs/`.
+mode gets dedicated CPU time within its watchdog).
+
+The build caches the pinned Lean installation, Lake packages, checked SDK,
+checker binaries and incremental project outputs separately. A cold build
+compiles the required Mathlib imports with the checked SDK. It disables the
+full upstream Mathlib download. The SDK cache stores identical Core files
+once and restores independent copies before validation. Native Lake selection
+uses input paths and hashes. Restored files with changed filesystem metadata
+must pass byte validation before reuse.
+
+After verification, `purelib.build.modular-archive` packages the source report's
+module list, its resolved proof and interpreter files, the checked compiler
+for temporary umbrella modules, the supervisor and both pinned checkers.
+The two `modular` jobs check the same run's archive checksum and invoke
+`scripts/check-modular.sh` directly. Each checker validates its own cached
+passes and retains partial progress on failure. A missing or damaged archive
+fails the job. Rerun the build if the artifact has expired.
+
+The final `Build and audit` job requires the build and both modular checks
+to succeed. Inspect the completion artifacts for logs and timings.

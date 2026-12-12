@@ -443,6 +443,9 @@
         (when candidate-cache (swap! candidate-cache assoc name entry))
         entry)))
 
+(defn- group-ir-evidence [graph-ir-by-mod order]
+  (into {} (mapcat graph-ir-by-mod) order))
+
 (defn- audit-group!
   [{:keys [root input-cache inputs pin-cache ldd-cache graph-ir-by-mod sources support
            rules driver-fingerprints worker-env-digest replay-env-digest
@@ -454,11 +457,7 @@
                                       (when-let [row (sources text)] [text row])))) (:order graph))
         need-sources? (some #(seq (get % "candidates")) (vals source-rows))
         ir-evidence (if need-sources?
-                      (let [acc (transient {})]
-                        (doseq [name (:order graph)
-                                [file digest] (get graph-ir-by-mod name)]
-                          (assoc! acc file digest))
-                        (persistent! acc))
+                      (group-ir-evidence graph-ir-by-mod (:order graph))
                       {})
         candidates (into {}
                         (keep (fn [[name source]]

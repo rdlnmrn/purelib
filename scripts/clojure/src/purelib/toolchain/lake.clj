@@ -33,8 +33,10 @@
                             (concat lake-files runtime-files))
         in (into (mapv #(sdk/bind! binding %) [parent config-path]) native-inputs)
         reader (sdk/reader! session 'purelib.toolchain.lake)
+        ;; Restoring the same bytes changes device, inode and timestamps. Keep
+        ;; those observations in the receipt for refresh-rows, outside the key.
         recipe {"schema" "purelib-official-lake-sdk-v1" "prefix" (str prefix)
-                "inputs" in "reader" (sdk/reader-identity reader)}
+                "inputs" (mapv #(dissoc % "signature") in) "reader" (sdk/reader-identity reader)}
         key (f/record-key recipe)
         _ (sdk/mkdir! cache)
         receipt (f/child cache (str key ".json"))]

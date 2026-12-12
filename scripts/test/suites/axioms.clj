@@ -8,6 +8,16 @@
 
 (defn- passes [result] (is (= 0 (:raw-exit-code result)) (:out result)) (:out result))
 
+(deftest group-evidence-retains-both-ir-files-beyond-eight-entries
+  (let [root (t/root)
+        classpath (str (.resolve root "scripts/bb") ":" (.resolve root "scripts/clojure/src"))
+        expression "(require 'purelib.build.axioms)
+                    (let [pairs (partition 2 (mapv (fn [i] [i (- i)]) (range 22)))
+                          files (zipmap (range) pairs)
+                          selected (#'purelib.build.axioms/group-ir-evidence files (range 10))]
+                      (prn (= selected (zipmap (range 20) (map - (range 20))))))"]
+    (is (= "true" (str/trim (:out (t/exec! ["bb" "-cp" classpath "-e" expression])))))))
+
 (deftest checked-environment-and-replay-share-the-artifact-read-lease
   (doseq [args [["Purelib.Target"] ["--no-build" "Purelib.Target"]]]
     (fixture/with-workflow!

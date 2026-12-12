@@ -216,6 +216,17 @@ script checkCanonical do
           stamp (Files/getLastModifiedTime library b/no-links)]
       (is (= lake (select! "lake" core cache)))
       (is (= stamp (Files/getLastModifiedTime library b/no-links)))
+      ;; A cache restore replaces files at the same paths, including SDK inputs.
+      (let [config (.resolve root "lake-config.json")
+            original (.resolve (t/root) "scripts/toolchain/lake.json")
+            copy! #(Files/copy original config (make-array java.nio.file.CopyOption 0))]
+        (copy!)
+        (let [selected (select! "lake" core cache config)]
+          (Files/move config (.resolve root "old-config.json") (make-array java.nio.file.CopyOption 0))
+          (copy!)
+          (is (= selected (select! "lake" core cache config)))
+          (spit (str config) "\n" :append true)
+          (is (not= selected (select! "lake" core cache config)))))
       (spit (str library) "damaged cached native library")
       (let [repaired (select! "lake" core cache)]
         (is (not= lake repaired))

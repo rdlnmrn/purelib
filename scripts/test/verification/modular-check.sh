@@ -169,13 +169,27 @@ check only-leche.json --checker con-leche --mode modular | rg 'Verified 3 module
 check only-ron.json --checker con-ron --mode modular | rg 'Verified 3 modules with con-ron\. Reused 0 of 3 module checks'
 check combined-from-checkers.json --reuse-only | rg 'Verified 3 modules with con-leche and con-ron\. Reused 6 of 6 module checks'
 
-# Use the real checker with a one-module chunk cap so the tiny fixture exercises chunking.
-bb --classpath "$root/scripts/bb:$root/scripts/clojure/src" -e '
-  (require (quote [purelib.build.modular :as modular]))
-  (with-redefs [modular/modular-per-job-cap 1]
-    (apply modular/-main *command-line-args*))' \
-  --tool-root "$root" --supervisor "$supervisor" --search-dir lib --cache chunked-passes \
-  --jobs 1 --receipt chunked.json --checker con-ron --mode modular -- \
-  ModularFixture.Left ModularFixture.Leaf ModularFixture.Right |
-  rg 'Verified 3 modules with con-ron\. Reused 0 of 3 module checks'
-test "$(rg -l '"only-modules":1' chunked-passes/passes | wc -l)" = 3
+# Make a single three-module closure so each CI checker gets a pair and a trailing singleton.
+cat > lib/ModularFixture/Right.lean <<'EOF'
+module
+
+prelude
+import ModularFixture.Left
+
+public theorem right (P : Prop) (p : P) : P := main P p
+EOF
+compile Right
+for checker in con-ron con-leche; do
+  bb --classpath "$root/scripts/bb:$root/scripts/clojure/src" -e '
+    (require (quote [purelib.build.modular :as modular]))
+    (with-redefs [modular/modular-per-job-cap 2]
+      (apply modular/-main *command-line-args*))' \
+    --tool-root "$root" --supervisor "$supervisor" --search-dir lib --cache chunked-passes \
+    --jobs 1 --receipt "chunked-$checker.json" --checker "$checker" --mode modular -- \
+    ModularFixture.Left ModularFixture.Leaf ModularFixture.Right |
+    rg -F "Verified 3 modules with $checker. Reused 0 of 3 module checks"
+done
+test "$(rg -l '"only-modules":2' chunked-passes/passes | wc -l)" = 4
+test "$(rg -l '"only-modules":1' chunked-passes/passes | wc -l)" = 2
+check chunked-warm.json --cache chunked-passes --reuse-only |
+  rg 'Verified 3 modules with con-leche and con-ron\. Reused 6 of 6 module checks'
