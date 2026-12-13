@@ -193,3 +193,19 @@ test "$(rg -l '"only-modules":2' chunked-passes/passes | wc -l)" = 4
 test "$(rg -l '"only-modules":1' chunked-passes/passes | wc -l)" = 2
 check chunked-warm.json --cache chunked-passes --reuse-only |
   rg 'Verified 3 modules with con-leche and con-ron\. Reused 6 of 6 module checks'
+
+# Verify small-host byte-weight chunking balances heavy modules without splitting large hosts.
+bb --classpath "$root/scripts/bb:$root/scripts/clojure/src" -e '
+  (require (quote [purelib.build.modular :as m]))
+  (let [chunk-count @(resolve (quote purelib.build.modular/modular-chunk-count))
+        balanced @(resolve (quote purelib.build.modular/balanced-chunks))
+        weight @(resolve (quote purelib.build.modular/module-work-weight))
+        mk (fn [ws] (into {} (map-indexed (fn [i w] [(str "M" i) {:observations [nil nil [nil [nil [nil nil w]]]]}]) ws)))
+        heavy (mk (concat [(* 28 1024 1024) (* 24 1024 1024) (* 20 1024 1024)] (repeat 1797 (* 700 1024))))
+        k (chunk-count heavy (vec (keys heavy)) 4)
+        chunks (balanced heavy (vec (keys heavy)) k)
+        cweights (mapv #(reduce + (map (partial weight heavy) %)) chunks)]
+    (assert (= 7 k) (str "expected 7 chunks, got " k))
+    (assert (= (set (keys heavy)) (set (apply concat chunks))))
+    (assert (< (- (apply max cweights) (apply min cweights)) (* 2 1024 1024)))
+    (assert (= 1 (chunk-count (mk (repeat 15000 (* 700 1024))) (vec (keys (mk (repeat 15000 (* 700 1024))))) 36))))'

@@ -361,6 +361,9 @@
 (def ^:private modular-max-closure-by-checker {"con-leche" 20000 "con-ron" 20000})
 (def ^:private modular-max-closure 20000)
 (def ^:private modular-per-job-cap 450)
+(def ^:private modular-small-host-per-job-cap 100)
+(def ^:private modular-small-host-max-jobs 16)
+(def ^:private modular-chunk-bytes-per-job (* 48 1024 1024))
 (def ^:private modular-bytes-per-module-by-checker
   {"con-leche" (* 2200 1024)
    "con-ron" (* 2850 1024)})
@@ -728,30 +731,69 @@
                 item))
             passes))))
 
+(defn- module-work-weight [modules m]
+  (let [obs (:observations (modules m))]
+    (long (or (get-in obs [2 1 1 2]) (get-in obs [0 1 1 2]) 0))))
+
+(defn- sort-tasks-longest-first [modules tasks]
+  (vec (sort-by (fn [[m _]] (- (module-work-weight modules m))) tasks)))
+
+(defn- modular-chunk-count [modules uncached-mods batch-jobs]
+  (let [n (count uncached-mods)
+        jobs (max 1 batch-jobs)]
+    (if (> jobs modular-small-host-max-jobs)
+      (let [cap (* modular-per-job-cap jobs)]
+        (if (<= n cap) 1 (quot (+ n cap -1) cap)))
+      (let [count-cap (* (min modular-per-job-cap modular-small-host-per-job-cap) jobs)
+            by-count (quot (+ n count-cap -1) count-cap)
+            total-bytes (reduce (fn [acc m] (+ acc (module-work-weight modules m))) 0 uncached-mods)
+            byte-cap (* modular-chunk-bytes-per-job jobs)
+            by-bytes (max 1 (quot (+ total-bytes byte-cap -1) byte-cap))]
+        (min n (max 1 by-count by-bytes))))))
+
+(defn- balanced-chunks [modules uncached-mods k]
+  (if (<= k 1)
+    [(vec uncached-mods)]
+    (let [ordered (sort-by (fn [m] (- (module-work-weight modules m))) uncached-mods)
+          weights (long-array k)
+          buckets (object-array k)]
+      (dotimes [i k] (aset buckets i (transient [])))
+      (doseq [m ordered]
+        (let [w (module-work-weight modules m)
+              best (loop [i 1, bi 0, bw (aget weights 0)]
+                     (if (< i k)
+                       (let [cw (aget weights i)]
+                         (if (< cw bw) (recur (inc i) i cw) (recur (inc i) bi bw)))
+                       bi))]
+          (aset weights best (+ (aget weights best) w))
+          (aset buckets best (conj! (aget buckets best) m))))
+      (into [] (comp (map persistent!) (filter seq)) buckets))))
+
 (defn- run-modular-batch!
   [opts checker search-dirs modules {:keys [closure] :as batch} uncached-set batch-jobs parallel-checkers? tracker verify! & [on-started!]]
-  (let [uncached-mods (filterv uncached-set closure)
-        chunk-cap (* modular-per-job-cap (max 1 batch-jobs))
-        commit-chunk! (fn [pairs]
-                        (if (seq pairs)
-                          (do
-                            (verify!)
-                            (let [committed (commit-passes! (mapv second pairs))]
-                              (mapv (fn [[m _] item] [m item]) pairs committed)))
-                          []))]
-    (if (<= (count uncached-mods) chunk-cap)
-      (commit-chunk!
-        (run-modular-batch-once! opts checker search-dirs modules batch uncached-mods
-                                 batch-jobs parallel-checkers? tracker on-started!))
-      (into []
-            (comp (partition-all chunk-cap)
-                  (map-indexed (fn [idx chunk]
-                                 (commit-chunk!
-                                   (run-modular-batch-once! opts checker search-dirs modules batch chunk
-                                                            batch-jobs parallel-checkers? tracker
-                                                            (when (zero? idx) on-started!)))))
-                  cat)
-            uncached-mods))))
+  (let [uncached-mods (filterv uncached-set closure)]
+    (if (empty? uncached-mods)
+      []
+      (let [chunks (balanced-chunks modules uncached-mods (modular-chunk-count modules uncached-mods batch-jobs))
+            commit-chunk! (fn [pairs]
+                            (if (seq pairs)
+                              (do
+                                (verify!)
+                                (let [committed (commit-passes! (mapv second pairs))]
+                                  (mapv (fn [[m _] item] [m item]) pairs committed)))
+                              []))]
+        (if (= 1 (count chunks))
+          (commit-chunk!
+            (run-modular-batch-once! opts checker search-dirs modules batch (first chunks)
+                                     batch-jobs parallel-checkers? tracker on-started!))
+          (into []
+                (comp (map-indexed (fn [idx chunk]
+                                     (commit-chunk!
+                                       (run-modular-batch-once! opts checker search-dirs modules batch chunk
+                                                                batch-jobs parallel-checkers? tracker
+                                                                (when (zero? idx) on-started!)))))
+                      cat)
+                chunks))))))
 
 (defn- run-graph-checks!
   [check-options checkers search-dirs owners graph-roots public-inputs graph-incarnation order edges subprocess-budget]
@@ -766,13 +808,6 @@
     (if (and (> subprocess-budget 1) (> (count checkers) 1))
       (mapv deref (mapv #(future (run-one %)) checkers))
       (mapv run-one checkers))))
-
-(defn- module-work-weight [modules m]
-  (let [obs (:observations (modules m))]
-    (long (or (get-in obs [2 1 1 2]) (get-in obs [0 1 1 2]) 0))))
-
-(defn- sort-tasks-longest-first [modules tasks]
-  (vec (sort-by (fn [[m _]] (- (module-work-weight modules m))) tasks)))
 
 (defn- run-single-module!
   [check-options modules search-dirs cache passes-present? pending-present? tracker [module checker]]
